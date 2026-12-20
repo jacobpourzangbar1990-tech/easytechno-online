@@ -1541,6 +1541,8 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
         <button class="nav-btn" data-page="accountsPage"><span class="right"><span class="icon">📒</span> حساب‌های مالی</span><span>‹</span></button>
         <button class="nav-btn" data-page="calendarPage"><span class="right"><span class="icon">🗓️</span> تقویم و یادآوری‌ها</span><span>‹</span></button>
         <button class="nav-btn" data-page="assistantPage"><span class="right"><span class="icon">💬</span> دستیار</span><span>‹</span></button>
+        <button class="nav-btn" type="button" data-page="capitalPage"><span class="right"><span class="icon">💰</span> مدیریت سرمایه</span><span>‹</span></button>
+        <button class="nav-btn" type="button" data-page="vaultPage"><span class="right"><span class="icon">🔐</span> گاوصندوق دیجیتال</span><span>‹</span></button>
         <button class="nav-btn" data-page="settingsPage"><span class="right"><span class="icon">⚙️</span> تنظیمات</span><span>‹</span></button>
         <button class="nav-btn" id="goSearchBtn"><span class="right"><span class="icon">🔎</span> جست‌وجو</span><span>‹</span></button>
       </div>
@@ -1759,6 +1761,149 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
         <div id="assistantChat" class="assistant-chat" role="log" aria-live="polite"><div class="assistant-bubble bot">سلام! این دستیار داخلی آفلاین است. به زبان معمولی بپرسید: «امروز چه کارهایی دارم؟»، «حساب علی چقدر است؟»، «چند کالا دارم؟» یا «راهنما».</div></div>
         <form class="assistant-input" id="assistantForm"><input id="assistantQuestion" required placeholder="سؤال خود را وارد کنید..."><button class="btn" type="submit">ارسال</button></form>
       </section>
+<section class="panel glass page hidden" id="capitalPage" aria-label="مدیریت سرمایه و اهداف">
+  <div class="panel-head"><div><h3>مدیریت سرمایه و اهداف مالی</h3><p>تقسیم مبلغ، ثبت واریز و برداشت و پیگیری اهداف شخصی</p></div></div>
+  <div class="etcap-metrics" aria-label="خلاصه سرمایه">
+    <div><small>مجموع تخصیص‌یافته</small><strong id="etcapTotalPlanned">0</strong><small>تومان</small></div>
+    <div><small>مجموع واریزها</small><strong id="etcapTotalIn">0</strong><small>تومان</small></div>
+    <div><small>مجموع برداشت‌ها</small><strong id="etcapTotalOut">0</strong><small>تومان</small></div>
+    <div class="etcap-balance"><small>مانده ثبت‌شده</small><strong id="etcapTotalBalance">0</strong><small>تومان</small></div>
+  </div>
+  <p class="etcap-status" id="etcapStatus" role="status" aria-live="polite"></p>
+  <div class="etcap-grid">
+    <section class="etcap-box">
+      <h4>تقسیم مبلغ جدید</h4>
+      <form id="etcapAllocForm">
+        <div class="etcap-fields">
+          <div class="field"><label for="etcapAmount">مبلغ قابل تخصیص (تومان)</label><input id="etcapAmount" inputmode="numeric" placeholder="مثلاً 100,000,000" required autocomplete="off"></div>
+          <div class="field"><label for="etcapAllocDate">تاریخ شمسی</label><input id="etcapAllocDate" placeholder="1405/09/29" required inputmode="numeric"></div>
+          <div class="field etcap-full"><label for="etcapAllocNote">توضیحات (اختیاری)</label><input id="etcapAllocNote" maxlength="300" placeholder="مثلاً تخصیص درآمد ماهانه"></div>
+        </div>
+        <div class="etcap-preview" id="etcapPreview" aria-live="polite"></div>
+        <button type="submit" class="btn" id="etcapAllocSave">ثبت تخصیص</button>
+        <p class="hint">تخصیص فقط برنامه تقسیم پول را ثبت می‌کند. واریز واقعی را جداگانه ثبت کن.</p>
+      </form>
+    </section>
+    <section class="etcap-box">
+      <div class="etcap-section-head"><h4>درصدهای تقسیم</h4><span class="etcap-total" id="etcapPercent">100%</span></div>
+      <div class="etcap-chart-layout">
+        <div class="etcap-donut" id="etcapDonut" role="img" aria-label="نمودار تقسیم سرمایه"><div><strong id="etcapDonutTotal">100%</strong><small>مجموع</small></div></div>
+        <div id="etcapLegend" class="etcap-legend"></div>
+      </div>
+      <p class="etcap-warning hidden" id="etcapConfigWarning"></p>
+      <button type="button" class="btn-soft" id="etcapConfigToggle">ویرایش عنوان‌ها و درصدها</button>
+    </section>
+  </div>
+  <section class="etcap-box hidden" id="etcapConfig">
+    <div class="etcap-section-head"><div><h4>تنظیم دسته‌ها و اهداف</h4><p class="hint">درصد دسته‌های اصلی باید 100% باشد. درصد زیرگروه‌های هر دسته نیز نسبت به همان دسته محاسبه می‌شود.</p></div><button type="button" class="btn-ghost" id="etcapCloseConfig">بستن</button></div>
+    <div class="etcap-actions"><button type="button" class="btn" id="etcapAddRoot">+ دسته اصلی</button><button type="button" class="btn-soft" id="etcapNormalize">تقسیم برابر دسته‌های اصلی</button><button type="button" class="btn-ghost" id="etcapUndo">لغو تغییرات</button></div>
+    <div id="etcapConfigList"></div>
+    <div class="etcap-section-head"><strong id="etcapDraftTotal"></strong><button type="button" class="btn" id="etcapSaveConfig">ذخیره تنظیمات</button></div>
+    <p class="hint">ویرایش درصدها فقط تخصیص‌های آینده را تغییر می‌دهد. دسته دارای سابقه را نمی‌توان حذف کرد؛ می‌توان درصد آن را صفر کرد.</p>
+  </section>
+  <section class="etcap-box">
+    <div class="etcap-section-head"><h4>هدف‌ها و موجودی‌ها</h4><div class="etcap-view" role="group" aria-label="نمایش اهداف"><button class="btn-soft" type="button" id="etcapCardsBtn" aria-pressed="true">▦ کارتی</button><button class="btn-soft" type="button" id="etcapTableBtn" aria-pressed="false">☷ جدولی</button></div></div>
+    <div class="etcap-cards" id="etcapCards"></div>
+    <div class="etcap-table-wrap hidden" id="etcapTableWrap"><table class="etcap-table"><thead><tr><th>عنوان</th><th>سهم از کل</th><th>تخصیص‌یافته</th><th>واریز</th><th>برداشت</th><th>مانده</th><th>هدف / پیشرفت</th><th>عملیات</th></tr></thead><tbody id="etcapTable"></tbody></table></div>
+  </section>
+  <section class="etcap-box" id="etcapTxSection">
+    <div class="etcap-section-head"><h4 id="etcapTxTitle">ثبت واریز یا برداشت واقعی</h4><button type="button" class="btn-ghost hidden" id="etcapCancelTx">لغو ویرایش</button></div>
+    <form id="etcapTxForm">
+      <div class="etcap-fields">
+        <div class="field"><label for="etcapTxCategory">دسته</label><select required id="etcapTxCategory"></select></div>
+        <div class="field"><label for="etcapTxType">نوع تراکنش</label><select id="etcapTxType"><option value="in">واریز</option><option value="out">برداشت</option></select></div>
+        <div class="field"><label for="etcapTxAmount">مبلغ (تومان)</label><input id="etcapTxAmount" required inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="etcapTxDate">تاریخ شمسی</label><input id="etcapTxDate" required placeholder="1405/09/29" inputmode="numeric"></div>
+        <div class="field etcap-full"><label for="etcapTxNote">توضیحات</label><input id="etcapTxNote" maxlength="300" placeholder="مثلاً خرید طلا"></div>
+      </div>
+      <button type="submit" class="btn" id="etcapSaveTx">ثبت تراکنش</button>
+    </form>
+  </section>
+  <section class="etcap-box">
+    <div class="etcap-section-head"><h4>گزارش و تاریخچه</h4><button class="btn-ghost" type="button" id="etcapCSV">خروجی CSV</button></div>
+    <div class="etcap-fields">
+      <div class="field"><label for="etcapPeriod">دوره گزارش</label><select id="etcapPeriod"><option value="all">تمام دوره‌ها</option><option value="month">ماه شمسی</option><option value="year">سال شمسی</option></select></div>
+      <div class="field hidden" id="etcapPeriodWrap"><label for="etcapPeriodKey">بازه شمسی</label><input id="etcapPeriodKey" placeholder="1405/09" inputmode="numeric"></div>
+      <div class="field"><label for="etcapReportCategory">دسته گزارش</label><select id="etcapReportCategory"></select></div>
+    </div>
+    <div class="etcap-summary" id="etcapReportSummary"></div>
+    <div class="etcap-table-wrap"><table class="etcap-table etcap-history"><thead><tr><th>تاریخ</th><th>نوع</th><th>دسته</th><th>مبلغ (تومان)</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody id="etcapHistory"></tbody></table></div>
+    <p class="etcap-empty hidden" id="etcapNoHistory">برای این دوره هنوز موردی ثبت نشده است.</p>
+    <div class="etcap-actions" id="etcapHistoryNav"><button type="button" class="btn-ghost" id="etcapPrev">قبلی</button><span id="etcapPageLabel"></span><button type="button" class="btn-ghost" id="etcapNext">بعدی</button></div>
+    <p class="hint">مانده ثبت‌شده بر مبنای واریز و برداشت است؛ ارزش روز سهام، ارز و طلا به‌طور خودکار محاسبه نمی‌شود.</p>
+  </section>
+</section>
+
+<section class="panel glass page hidden" id="vaultPage" aria-label="گاوصندوق دیجیتال">
+  <div class="panel-head"><div><h3>🔐 گاوصندوق دیجیتال</h3><p>حساب‌های کاربری، اطلاعات ورود و یادداشت‌های خصوصی</p></div><button type="button" class="btn-ghost hidden" id="etvLock">قفل گاوصندوق</button></div>
+  <div class="etv-notice">اطلاعات فقط در همین مرورگر و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. پشتیبان مخصوص گاوصندوق را جداگانه ذخیره کنید. از ثبت PIN بانکی، رمز یک‌بارمصرف و CVV خودداری کنید.</div>
+  <p id="etvStatus" class="etv-status" role="status" aria-live="polite"></p>
+  <div id="etvLocked" class="etv-lock-panel">
+    <div class="etv-lock-icon" aria-hidden="true">🔒</div>
+    <h3 id="etvLockTitle">گاوصندوق قفل است</h3>
+    <p id="etvLockHint" class="hint">برای باز کردن، رمز اصلی گاوصندوق را وارد کنید.</p>
+    <form id="etvUnlockForm" autocomplete="off">
+      <div class="field"><label for="etvMaster">رمز اصلی گاوصندوق</label><input id="etvMaster" type="password" maxlength="256" autocomplete="off" spellcheck="false" required></div>
+      <div id="etvConfirmWrap" class="field hidden"><label for="etvMasterConfirm">تکرار رمز اصلی</label><input id="etvMasterConfirm" type="password" maxlength="256" autocomplete="new-password" spellcheck="false"></div>
+      <button class="btn" type="submit" id="etvUnlockBtn">باز کردن گاوصندوق</button>
+    </form>
+    <div class="etv-tools">
+      <button type="button" class="btn-ghost" id="etvExportLocked">دانلود پشتیبان رمزنگاری‌شده</button>
+      <button type="button" class="btn-ghost" id="etvImportBtn">بازیابی پشتیبان</button>
+      <input id="etvImportFile" type="file" accept=".etvault,.json" hidden>
+      <button type="button" class="btn-ghost hidden" id="etvCancelImport">انصراف از بازیابی</button>
+    </div>
+    <p class="hint">رمز اصلی قابل بازیابی نیست. پاک شدن اطلاعات مرورگر نیز گاوصندوق محلی را حذف می‌کند.</p>
+  </div>
+  <div id="etvOpen" class="hidden">
+    <div class="etv-toolbar">
+      <button type="button" class="btn" id="etvAdd">+ افزودن اطلاعات</button>
+      <button type="button" class="btn-ghost" id="etvExport">پشتیبان رمزنگاری‌شده</button>
+      <button type="button" class="btn-ghost" id="etvChangeBtn">تغییر رمز اصلی</button>
+      <div class="etv-view" role="group" aria-label="نوع نمایش">
+        <button type="button" class="btn-soft" id="etvCardsBtn" aria-pressed="true">▦ کارتی</button>
+        <button type="button" class="btn-soft" id="etvTableBtn" aria-pressed="false">☷ جدولی</button>
+      </div>
+    </div>
+    <div class="etv-filter">
+      <div class="field"><label for="etvSearch">جست‌وجو</label><input id="etvSearch" placeholder="نام حساب، نام کاربری یا سایت" autocomplete="off" type="search"></div>
+      <div class="field"><label for="etvFilter">دسته‌بندی</label><select id="etvFilter"><option value="">همه دسته‌ها</option></select></div>
+    </div>
+    <div id="etvEditor" class="etv-editor hidden">
+      <div class="etv-editor-head"><h4 id="etvEditorTitle">افزودن اطلاعات</h4><button type="button" class="btn-ghost" id="etvCancel">انصراف</button></div>
+      <form id="etvEntryForm" autocomplete="off">
+        <div class="etv-fields">
+          <div class="field"><label for="etvTitle">عنوان حساب *</label><input id="etvTitle" required maxlength="160" placeholder="مثلاً اینترنت بانک" autocomplete="off"></div>
+          <div class="field"><label for="etvCategory">دسته‌بندی *</label><input id="etvCategory" required maxlength="80" list="etvCategories" placeholder="انتخاب یا نوشتن دسته جدید" autocomplete="off"></div>
+          <datalist id="etvCategories"><option value="بانک و امور مالی"><option value="ایمیل"><option value="سایت و حساب کاربری"><option value="شرکت و سازمان"><option value="بیمه و خدمات دولتی"><option value="اشتراک‌ها"><option value="یادداشت خصوصی"><option value="سایر"></datalist>
+          <div class="field"><label for="etvUsername">نام کاربری / شناسه</label><input id="etvUsername" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="field"><label for="etvPassword">رمز عبور</label><div class="etv-inline"><input id="etvPassword" type="password" maxlength="2000" autocomplete="off" spellcheck="false"><button type="button" class="btn-ghost" id="etvShowInput" aria-label="نمایش رمز عبور">نمایش</button></div></div>
+          <div class="field"><label for="etvURL">آدرس سایت</label><input id="etvURL" maxlength="1000" type="text" inputmode="url" autocomplete="off" placeholder="https://"></div>
+          <div class="field"><label for="etvContact">اطلاعات تماس / شماره مشتری</label><input id="etvContact" maxlength="300" autocomplete="off"></div>
+          <div class="field etv-full"><label for="etvNotes">توضیحات تکمیلی</label><textarea id="etvNotes" maxlength="8000" rows="4" autocomplete="off"></textarea></div>
+        </div>
+        <div class="etv-tools"><button type="submit" class="btn" id="etvSave">ذخیره رمزنگاری‌شده</button></div>
+      </form>
+    </div>
+    <div id="etvChangePanel" class="etv-editor hidden">
+      <div class="etv-editor-head"><h4>تغییر رمز اصلی</h4><button type="button" class="btn-ghost" id="etvCancelChange">انصراف</button></div>
+      <form id="etvChangeForm" autocomplete="off">
+        <div class="etv-fields">
+          <div class="field"><label for="etvOldMaster">رمز اصلی فعلی</label><input id="etvOldMaster" type="password" required maxlength="256" autocomplete="off"></div>
+          <div class="field"><label for="etvNewMaster">رمز اصلی جدید (حداقل 16 نویسه)</label><input id="etvNewMaster" type="password" required minlength="16" maxlength="256" autocomplete="new-password"></div>
+          <div class="field"><label for="etvNewConfirm">تکرار رمز جدید</label><input id="etvNewConfirm" type="password" required minlength="16" maxlength="256" autocomplete="new-password"></div>
+        </div>
+        <p class="hint">پشتیبان‌های قدیمی همچنان به رمز قبلی نیاز دارند. بعد از تغییر، یک پشتیبان تازه بگیرید.</p>
+        <button class="btn" type="submit">تغییر رمز</button>
+      </form>
+    </div>
+    <div class="etv-result-head"><span id="etvCount"></span><span class="hint">رمزها به‌صورت پیش‌فرض مخفی هستند.</span></div>
+    <div class="etv-card-grid" id="etvCardList"></div>
+    <div class="etv-table-wrap hidden" id="etvTableWrap"><table class="etv-table"><thead><tr><th>عنوان و دسته</th><th>نام کاربری</th><th>رمز عبور</th><th>سایت / تماس</th><th>عملیات</th></tr></thead><tbody id="etvTableBody"></tbody></table></div>
+    <p id="etvEmpty" class="etv-empty hidden">موردی پیدا نشد.</p>
+  </div>
+</section>
+
       <section class="panel glass page hidden" id="settingsPage">
         <div class="panel-head">
           <div>
@@ -3734,5 +3879,569 @@ renderArchive();render();
     -webkit-text-fill-color:#14243a !important;
   }
 </style>
+
+<style id="easytechno-vault-style">
+#vaultPage .etv-notice{border:1px solid var(--line);border-right:4px solid var(--primary);padding:11px 14px;border-radius:12px;background:var(--panel-strong);font-size:12px;line-height:1.9;margin:12px 0}
+#vaultPage .etv-status{min-height:1.6em;margin:8px 0;white-space:pre-wrap;font-size:13px;font-weight:700;color:var(--text)}
+#vaultPage .etv-status[data-error="true"]{color:#b42331}
+body.dark #vaultPage .etv-status[data-error="true"]{color:#ffb4bc}
+#vaultPage .etv-lock-panel{max-width:530px;margin:12px auto;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel-strong)}
+#vaultPage .etv-lock-icon{font-size:32px;text-align:center}
+#vaultPage .etv-lock-panel h3{text-align:center;margin:10px 0 6px}
+#vaultPage .etv-lock-panel .hint{line-height:1.8}
+#vaultPage .etv-lock-panel form{display:grid;gap:12px;margin:18px 0}
+#vaultPage .etv-toolbar,#vaultPage .etv-tools,#vaultPage .etv-view,#vaultPage .etv-actions,#vaultPage .etv-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#vaultPage .etv-toolbar{margin:16px 0}
+#vaultPage .etv-view{margin-inline-start:auto}
+#vaultPage .etv-view button[aria-pressed="true"]{background:var(--primary);color:white;border-color:var(--primary)}
+#vaultPage .etv-filter,#vaultPage .etv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#vaultPage .etv-filter>.field,#vaultPage .etv-fields>.field{min-width:0}
+#vaultPage .etv-full{grid-column:1/-1}
+#vaultPage .etv-inline{flex-wrap:nowrap}
+#vaultPage .etv-inline input{min-width:0;flex:1}
+#vaultPage .etv-editor{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;background:var(--panel-strong)}
+#vaultPage .etv-editor-head,#vaultPage .etv-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#vaultPage .etv-result-head{margin:16px 0 10px}
+#vaultPage .etv-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#vaultPage .etv-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel-strong);min-width:0;display:grid;gap:10px}
+#vaultPage .etv-card h4{margin:0;font-size:17px;overflow-wrap:anywhere}
+#vaultPage .etv-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#vaultPage .etv-category{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+#vaultPage .etv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#vaultPage .etv-row small{color:var(--muted);min-width:70px;font-size:11px}
+#vaultPage .etv-value{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0;flex:1;unicode-bidi:plaintext}
+#vaultPage .etv-secret{font-family:inherit;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;white-space:pre-wrap}
+#vaultPage .etv-actions button,#vaultPage .etv-row button{font-size:12px;padding:7px 10px;min-height:36px}
+#vaultPage .etv-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:3px}
+#vaultPage .etv-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-width:100%}
+#vaultPage .etv-table{width:100%;min-width:720px;border-collapse:collapse;table-layout:auto;background:var(--panel-strong)}
+#vaultPage .etv-table th,#vaultPage .etv-table td{padding:10px;text-align:start;vertical-align:middle;border-bottom:1px solid var(--line);max-width:280px;overflow-wrap:anywhere}
+#vaultPage .etv-table td .etv-actions{border:0;margin:0;padding:0}
+#vaultPage .etv-empty{padding:32px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+#vaultPage .hidden{display:none!important}
+#vaultPage button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){#vaultPage .etv-filter,#vaultPage .etv-fields{grid-template-columns:1fr}#vaultPage .etv-view{margin-inline-start:0}#vaultPage .etv-lock-panel{padding:16px}#vaultPage .etv-toolbar>*{max-width:100%}}
+</style>
+<script id="easytechno-vault">
+/* Separate encrypted vault format; no plaintext or key is persisted. */
+const VaultCrypto = (() => {
+  const format = 'EasyTechno-Vault', version = 1, iterations = 600000;
+  const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', {fatal:true});
+  const aad = encoder.encode(format + ':1:PBKDF2-SHA256:AES-256-GCM');
+  const maxBytes = 8 * 1024 * 1024;
+  const fields = {title:160, category:80, username:300, password:2000, url:1000, contact:300, notes:8000};
+  const b64 = bytes => { const a = new Uint8Array(bytes); let out = ''; for(let i=0;i<a.length;i+=8192) out += String.fromCharCode(...a.subarray(i,i+8192)); return btoa(out); };
+  const unb64 = value => { if(typeof value !== 'string' || value.length > maxBytes*1.5 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value) || value.length%4!==0) throw Error('قالب پشتیبان نامعتبر است.'); const raw=atob(value), out=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i); return out; };
+  function parse(text){
+    if(typeof text!=='string' || text.length>maxBytes*1.5) throw Error('فایل گاوصندوق نامعتبر یا بیش از حد بزرگ است.');
+    let e; try{e=JSON.parse(text);}catch{throw Error('فایل گاوصندوق معتبر نیست.');}
+    if(!e || e.format!==format || e.version!==version || e.kdf!=='PBKDF2-SHA256' || e.iterations!==iterations || e.cipher!=='AES-256-GCM')throw Error('این فایل پشتیبان گاوصندوق سازگار نیست.');
+    const salt=unb64(e.salt), iv=unb64(e.iv), ciphertext=unb64(e.ciphertext);
+    if(salt.length!==16 || iv.length!==12 || ciphertext.length<16 || ciphertext.length>maxBytes)throw Error('ساختار گاوصندوق نامعتبر است.');
+    return {salt,iv,ciphertext};
+  }
+  async function derive(password,salt){
+    if(typeof password!=='string' || !password.length || password.length>256)throw Error('رمز اصلی را وارد کنید.');
+    const bytes=encoder.encode(password);
+    let material; try{material=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);}finally{bytes.fill(0);}
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  function clean(records){
+    if(!Array.isArray(records)||records.length>500)throw Error('ساختار اطلاعات گاوصندوق معتبر نیست یا تعداد موارد بیش از 500 است.');
+    const seen=new Set();
+    return records.map(r=>{
+      if(!r||typeof r.id!=='string'||!/^[a-f0-9-]{36}$/i.test(r.id)||seen.has(r.id)||typeof r.updated!=='string'||!Number.isFinite(Date.parse(r.updated)))throw Error('ساختار یک مورد معتبر نیست.');
+      seen.add(r.id); const out={id:r.id,updated:r.updated};
+      for(const [field,limit] of Object.entries(fields)){
+        if(typeof r[field]!=='string'||r[field].length>limit)throw Error('اطلاعات یک مورد نامعتبر یا بیش از حد طولانی است.');
+        out[field]=r[field];
+      }
+      if(!out.title.trim()||!out.category.trim())throw Error('عنوان و دسته‌بندی الزامی هستند.');
+      return out;
+    });
+  }
+  async function encrypt(records,key,salt){
+    const checked=clean(records);
+    const data=encoder.encode(JSON.stringify({version,records:checked}));
+    if(data.length>maxBytes-16){data.fill(0);throw Error('حجم اطلاعات گاوصندوق بیش از حد مجاز است.');}
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    let ciphertext; try{ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},key,data);}finally{data.fill(0);}
+    return JSON.stringify({format,version,kdf:'PBKDF2-SHA256',iterations,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ciphertext:b64(ciphertext)});
+  }
+  async function unlock(text,password){
+    const e=parse(text), key=await derive(password,e.salt);
+    let bytes; try{bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.iv,additionalData:aad,tagLength:128},key,e.ciphertext));}catch{throw Error('رمز اصلی اشتباه است یا فایل گاوصندوق آسیب دیده است.');}
+    try{const data=JSON.parse(decoder.decode(bytes));if(data.version!==version)throw Error('نسخه اطلاعات نامعتبر است.');return {key,salt:e.salt,records:clean(data.records)};}finally{bytes.fill(0);}
+  }
+  async function create(password,records=[]){
+    if(password.length<16||password.length>256||!password.trim())throw Error('رمز اصلی باید حداقل 16 نویسه و حداکثر 256 نویسه باشد.');
+    const salt=crypto.getRandomValues(new Uint8Array(16)),key=await derive(password,salt);
+    return {key,salt,records:clean(records),envelope:await encrypt(records,key,salt)};
+  }
+  return {parse,create,unlock,encrypt,clean,maxBytes};
+})();
+(() => {
+  'use strict';
+  const by = id => document.getElementById(id);
+  const page=by('vaultPage');
+  if(!page)return;
+  const dbName=ETDBPrefix+'easytechno_private_vault_v1', storeName='encrypted', recordKey='vault';
+  const cryptoOK=window.isSecureContext && !!window.crypto?.subtle && !!window.indexedDB;
+  const fieldIds={title:'etvTitle',category:'etvCategory',username:'etvUsername',password:'etvPassword',url:'etvURL',contact:'etvContact',notes:'etvNotes'};
+  const categories=['بانک و امور مالی','ایمیل','سایت و حساب کاربری','شرکت و سازمان','بیمه و خدمات دولتی','اشتراک‌ها','یادداشت خصوصی','سایر'];
+  let envelope=null, pending=null, key=null, salt=null, records=[], editing=null, view='cards', epoch=0, busy=false, idle=null, revealTimers=[], visible=false, loaded=false;
+  const show=(id,on)=>by(id).classList.toggle('hidden',!on);
+  function message(msg='',error=false){by('etvStatus').textContent=msg;by('etvStatus').dataset.error=String(error);}
+  function dbOpen(){return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(dbName,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(storeName))req.result.createObjectStore(storeName);};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(Error('دسترسی به فضای ذخیره‌سازی گاوصندوق ممکن نیست.'));
+    req.onblocked=()=>reject(Error('گاوصندوق در صفحه دیگری باز است.'));
+  });}
+  async function read(){const db=await dbOpen();return new Promise((resolve,reject)=>{
+    let value=null;const tx=db.transaction(storeName,'readonly'), req=tx.objectStore(storeName).get(recordKey);
+    req.onsuccess=()=>{value=req.result??null;};
+    tx.oncomplete=()=>{db.close();resolve(value);};
+    tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن گاوصندوق ممکن نیست.'));};
+  });}
+  async function write(next,expected){const db=await dbOpen();return new Promise((resolve,reject)=>{
+    let conflict=false;const tx=db.transaction(storeName,'readwrite'), store=tx.objectStore(storeName), req=store.get(recordKey);
+    req.onsuccess=()=>{if((req.result??null)!==expected){conflict=true;tx.abort();return;}store.put(next,recordKey);};
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onabort=tx.onerror=()=>{db.close();reject(Error(conflict?'گاوصندوق در پنجره دیگری تغییر کرده است. آن را قفل کنید و دوباره باز کنید.':'ذخیره گاوصندوق انجام نشد. فضای مرورگر را بررسی کنید.'));};
+  });}
+  const hideSecrets=()=>{for(const t of revealTimers)clearTimeout(t);revealTimers=[];for(const input of page.querySelectorAll('.etv-secret'))if(input.dataset.hasSecret==='true')input.value='••••••••';};
+  function clearEditor(){editing=null;by('etvEntryForm').reset();by('etvPassword').type='password';by('etvShowInput').textContent='نمایش';show('etvEditor',false);}
+  function clearChange(){by('etvChangeForm').reset();show('etvChangePanel',false);}
+  function updateLocked(){
+    if(!cryptoOK){by('etvLockTitle').textContent='گاوصندوق در این مرورگر در دسترس نیست';by('etvLockHint').textContent='اتصال HTTPS و پشتیبانی مرورگر از رمزنگاری و ذخیره‌سازی لازم است.';by('etvUnlockBtn').disabled=true;return;}
+    const creating=!envelope&&!pending;
+    by('etvLockTitle').textContent=pending?'بازیابی گاوصندوق':creating?'ساخت گاوصندوق دیجیتال':'گاوصندوق قفل است';
+    by('etvLockHint').textContent=pending?'رمز اصلی فایل پشتیبان را وارد کنید.':creating?'یک عبارت عبور طولانی و منحصربه‌فرد (حداقل 16 نویسه) بسازید. این رمز جدا از رمز ورود برنامه است.':'برای باز کردن، رمز اصلی گاوصندوق را وارد کنید.';
+    by('etvUnlockBtn').textContent=pending?'تأیید و بازیابی':creating?'ساخت گاوصندوق':'باز کردن گاوصندوق';
+    by('etvMaster').minLength=creating?16:1;by('etvMaster').autocomplete=creating?'new-password':'off';
+    show('etvConfirmWrap',creating);by('etvMasterConfirm').required=creating;
+    show('etvCancelImport',!!pending);
+    by('etvUnlockBtn').disabled=busy||!loaded;by('etvImportBtn').disabled=busy||!loaded;by('etvExportLocked').disabled=busy||!envelope;
+  }
+  function setBusy(on){busy=on;for(const id of ['etvAdd','etvExport','etvChangeBtn','etvSave','etvCancel','etvCancelChange'])by(id).disabled=on;for(const b of by('etvChangeForm').querySelectorAll('button'))b.disabled=on;updateLocked();}
+  const active = token => token===epoch && visible && !document.hidden;
+  function resetIdle(){clearTimeout(idle);if(key)idle=setTimeout(()=>{lock('به دلیل عدم فعالیت، گاوصندوق قفل شد.');if(visible&&!document.hidden)load();},120000);}
+  function lock(msg=''){
+    epoch++;clearTimeout(idle);idle=null;hideSecrets();key=null;salt=null;records=[];pending=null;busy=false;loaded=false;
+    by('etvUnlockForm').reset();by('etvImportFile').value='';by('etvSearch').value='';by('etvFilter').replaceChildren(new Option('همه دسته‌ها',''));
+    clearEditor();clearChange();by('etvCardList').replaceChildren();by('etvTableBody').replaceChildren();by('etvCount').textContent='';
+    show('etvOpen',false);show('etvLocked',true);show('etvLock',false);setBusy(false);message(msg);
+  }
+  async function load(){if(!cryptoOK){updateLocked();return;}const token=++epoch;loaded=false;setBusy(true);
+    try{const value=await read();if(active(token)){envelope=value;loaded=true;setBusy(false);}}
+    catch(e){if(active(token)){loaded=false;setBusy(false);message(e.message,true);}}
+  }
+  function opened(data,newEnvelope){envelope=newEnvelope;key=data.key;salt=data.salt;records=data.records;pending=null;
+    by('etvUnlockForm').reset();show('etvOpen',true);show('etvLocked',false);show('etvLock',true);setBusy(false);resetIdle();draw();
+  }
+  by('etvUnlockForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(busy||!loaded||!cryptoOK)return;
+    const token=epoch, expected=envelope, restore=pending;let password=by('etvMaster').value, confirmation=by('etvMasterConfirm').value;
+    by('etvUnlockForm').reset();setBusy(true);message('در حال بررسی رمز و اطلاعات…');
+    try{
+      let data,next=expected;
+      if(restore){
+        data=await VaultCrypto.unlock(restore,password);
+        if(!active(token))return;
+        if(expected!==null&&!confirm('گاوصندوق فعلی با محتوای فایل جایگزین می‌شود. مطمئن هستید؟ ابتدا پشتیبان قبلی را نگه دارید.')){message('بازیابی لغو شد.');return;}
+        next=await VaultCrypto.encrypt(data.records,data.key,data.salt);
+        if(!active(token))return;await write(next,expected);
+      }else if(expected===null){
+        if(password!==confirmation)throw Error('تکرار رمز اصلی یکسان نیست.');
+        data=await VaultCrypto.create(password);next=data.envelope;
+        if(!active(token))return;await write(next,null);
+      }else data=await VaultCrypto.unlock(expected,password);
+      if(!active(token))return;opened(data,next);message(restore?'پشتیبان بازیابی شد.':'گاوصندوق باز شد.');
+    }catch(err){if(active(token))message(err.message||'باز کردن گاوصندوق ممکن نیست.',true);}
+    finally{password='';confirmation='';if(active(token))setBusy(false);}
+  });
+  function exportEnvelope(){
+    if(!envelope){message('هنوز گاوصندوقی برای تهیه پشتیبان وجود ندارد.',true);return;}
+    try{VaultCrypto.parse(envelope);const blob=new Blob([envelope],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='EasyTechno-Vault-'+new Date().toISOString().replace(/[:.]/g,'-')+'.etvault';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+      message('فایل پشتیبان رمزنگاری‌شده آماده شد. آن را در جای امن نگه دارید.');
+    }catch(err){message(err.message,true);}
+  }
+  by('etvExport').addEventListener('click',exportEnvelope);by('etvExportLocked').addEventListener('click',exportEnvelope);
+  by('etvImportBtn').addEventListener('click',()=>by('etvImportFile').click());
+  by('etvImportFile').addEventListener('change',async e=>{
+    const f=e.target.files?.[0];e.target.value='';if(!f||!visible||key)return;
+    const token=epoch;try{if(f.size>VaultCrypto.maxBytes*1.5)throw Error('فایل پشتیبان بیش از حد بزرگ است.');const text=await f.text();VaultCrypto.parse(text);if(!active(token))return;pending=text;by('etvUnlockForm').reset();updateLocked();message('رمز اصلی پشتیبان را وارد کنید.');}catch(err){if(active(token))message(err.message,true);}
+  });
+  by('etvCancelImport').addEventListener('click',()=>{pending=null;by('etvUnlockForm').reset();updateLocked();message();});
+  function el(tag,cls='',txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function button(label,fn,cls='btn-ghost'){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+  function copy(value){if(!key||!value)return;resetIdle();if(!navigator.clipboard?.writeText){message('کپی در این مرورگر در دسترس نیست.',true);return;}navigator.clipboard.writeText(value).then(()=>{if(key)message('کپی شد. محتوای کلیپ‌بورد را پس از استفاده پاک کنید.');},()=>{if(key)message('کپی ممکن نشد.',true);});}
+  function val(txt){return el('span','etv-value',txt||'—');}
+  function displaySecret(r){const wrap=el('div','etv-row'),input=el('input','etv-secret');input.type='text';input.readOnly=true;input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','رمز عبور');input.dataset.hasSecret=String(!!r.password);input.value=r.password?'••••••••':'—';input.style.width='min(100%,150px)';wrap.append(input);
+    if(r.password){const b=button('نمایش',()=>{if(!key)return;if(input.dataset.revealed==='true'){input.value='••••••••';input.dataset.revealed='false';b.textContent='نمایش';}else{input.value=r.password;input.dataset.revealed='true';b.textContent='مخفی';revealTimers.push(setTimeout(()=>{input.value='••••••••';input.dataset.revealed='false';b.textContent='نمایش';},15000));}});wrap.append(b,button('کپی رمز',()=>copy(r.password)));}
+    return wrap;
+  }
+  function itemRow(label,text,copyable=false){const row=el('div','etv-row');row.append(el('small','',label),val(text));if(copyable&&text)row.append(button('کپی',()=>copy(text)));return row;}
+  function actions(r){const wrap=el('div','etv-actions');wrap.append(button('ویرایش',()=>edit(r.id),'btn-soft'),button('حذف',()=>remove(r.id),'btn-danger'));return wrap;}
+  function titleBlock(r){const d=el('div');d.append(el('h4','',r.title),el('span','etv-category',r.category));return d;}
+  function draw(){
+    if(!key)return;hideSecrets();const filter=by('etvFilter'), current=filter.value;const cats=[...new Set([...categories,...records.map(r=>r.category)])];filter.replaceChildren(new Option('همه دسته‌ها',''),...cats.map(c=>new Option(c,c)));if(cats.includes(current))filter.value=current;
+    const q=by('etvSearch').value.trim().toLocaleLowerCase('fa'),c=filter.value;const list=records.filter(r=>(!c||r.category===c)&&(!q||[r.title,r.category,r.username,r.url,r.contact].some(t=>t.toLocaleLowerCase('fa').includes(q)))).sort((a,b)=>b.updated.localeCompare(a.updated));
+    by('etvCount').textContent=list.length+' از '+records.length+' مورد';
+    by('etvCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etvTableBtn').setAttribute('aria-pressed',String(view==='table'));
+    by('etvCardList').replaceChildren();by('etvTableBody').replaceChildren();show('etvCardList',view==='cards'&&list.length>0);show('etvTableWrap',view==='table'&&list.length>0);show('etvEmpty',list.length===0);
+    for(const r of list){
+      if(view==='cards'){
+        const card=el('article','etv-card'),top=el('div','etv-card-top');top.append(titleBlock(r));card.append(top,itemRow('نام کاربری',r.username,true),displaySecret(r),itemRow('سایت',r.url,true),itemRow('تماس',r.contact,true));
+        if(r.notes){const d=el('details');d.append(el('summary','','یادداشت'),val(r.notes));card.append(d);}card.append(actions(r));by('etvCardList').append(card);
+      }else{
+        const tr=el('tr');for(const content of [titleBlock(r),itemRow('',r.username,true),displaySecret(r),(()=>{const d=el('div');d.append(itemRow('سایت',r.url,true),itemRow('تماس',r.contact,true));return d;})(),actions(r)]){const td=el('td');td.append(content);tr.append(td);}by('etvTableBody').append(tr);
+      }
+    }
+  }
+  function edit(id=null){if(!key||busy)return;clearChange();clearEditor();const r=id?records.find(x=>x.id===id):null;if(id&&!r)return;if(!r&&records.length>=500){message('حداکثر 500 مورد قابل ثبت است.',true);return;}editing=id;by('etvEditorTitle').textContent=r?'ویرایش اطلاعات':'افزودن اطلاعات';for(const [f,i] of Object.entries(fieldIds))by(i).value=r?r[f]:f==='category'?'سایر':'';show('etvEditor',true);by('etvTitle').focus();by('etvEditor').scrollIntoView({block:'nearest'});}
+  async function persist(next,token){
+    const previous=envelope,k=key,s=salt;if(!k)return false;
+    const encrypted=await VaultCrypto.encrypt(next,k,s);if(!active(token)||!key)return false;await write(encrypted,previous);
+    if(!active(token)||!key)return false;envelope=encrypted;records=next;return true;
+  }
+  by('etvEntryForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!key||busy)return;const token=epoch,r={id:editing||crypto.randomUUID(),updated:new Date().toISOString()};
+    for(const [f,i] of Object.entries(fieldIds))r[f]=by(i).value;
+    r.title=r.title.trim();r.category=r.category.trim();const next=editing?records.map(x=>x.id===editing?r:x):[...records,r];setBusy(true);
+    try{if(await persist(next,token)){clearEditor();draw();message('اطلاعات به صورت رمزنگاری‌شده ذخیره شد.');}}catch(err){if(active(token))message(err.message,true);}finally{if(active(token))setBusy(false);}
+  });
+  async function remove(id){if(!key||busy)return;const token=epoch;if(!confirm('این مورد حذف شود؟ حذف آن از گاوصندوق محلی دائمی است.'))return;if(!active(token)||!key)return;setBusy(true);try{if(await persist(records.filter(r=>r.id!==id),token)){clearEditor();draw();message('مورد حذف شد.');}}catch(err){if(active(token))message(err.message,true);}finally{if(active(token))setBusy(false);}}
+  by('etvAdd').addEventListener('click',()=>edit());by('etvCancel').addEventListener('click',clearEditor);
+  by('etvShowInput').addEventListener('click',()=>{const p=by('etvPassword');p.type=p.type==='password'?'text':'password';by('etvShowInput').textContent=p.type==='password'?'نمایش':'مخفی';});
+  by('etvSearch').addEventListener('input',draw);by('etvFilter').addEventListener('change',draw);
+  by('etvCardsBtn').addEventListener('click',()=>{view='cards';draw();});by('etvTableBtn').addEventListener('click',()=>{view='table';draw();});
+  by('etvChangeBtn').addEventListener('click',()=>{if(!key||busy)return;clearEditor();clearChange();show('etvChangePanel',true);by('etvOldMaster').focus();});
+  by('etvCancelChange').addEventListener('click',clearChange);
+  by('etvChangeForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!key||busy)return;const token=epoch,expected=envelope, snapshot=records;let old=by('etvOldMaster').value,newPass=by('etvNewMaster').value,confirmPass=by('etvNewConfirm').value;by('etvChangeForm').reset();setBusy(true);
+    try{if(newPass!==confirmPass)throw Error('تکرار رمز جدید یکسان نیست.');await VaultCrypto.unlock(expected,old);if(!active(token)||!key)return;const data=await VaultCrypto.create(newPass,snapshot);if(!active(token)||!key)return;await write(data.envelope,expected);if(!active(token)||!key)return;envelope=data.envelope;key=data.key;salt=data.salt;records=data.records;clearChange();draw();message('رمز تغییر کرد. یک نسخه پشتیبان تازه تهیه کنید.');}catch(err){if(active(token))message(err.message,true);}finally{old=newPass=confirmPass='';if(active(token))setBusy(false);}
+  });
+  by('etvLock').addEventListener('click',()=>{lock('گاوصندوق قفل شد.');load();});
+  for(const event of ['pointerdown','keydown','input','touchstart'])page.addEventListener(event,resetIdle,{passive:true});
+  function syncPage(){const now=!page.classList.contains('hidden');if(now===visible)return;visible=now;if(now){lock();load();}else lock();}
+  new MutationObserver(syncPage).observe(page,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){lock();}else if(visible){load();}});
+  window.addEventListener('pagehide',()=>lock());
+  by('quickLockBtn')?.addEventListener('click',()=>{lock();if(visible&&!document.hidden)load();},true);
+  syncPage();updateLocked();
+})();
+</script>
+
+<style id="easytechno-capital-style">
+#capitalPage .etcap-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+#capitalPage .etcap-metrics>div,#capitalPage .etcap-box,#capitalPage .etcap-card{border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);padding:16px;min-width:0}
+#capitalPage .etcap-metrics>div{display:grid;gap:6px;padding:14px}
+#capitalPage .etcap-metrics strong{font-size:clamp(16px,2.1vw,24px);overflow-wrap:anywhere;line-height:1.5}
+#capitalPage .etcap-metrics small,#capitalPage .etcap-card small{color:var(--muted);font-size:12px}
+#capitalPage .etcap-balance{border-color:var(--primary)!important}
+#capitalPage .etcap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#capitalPage .etcap-box{margin:12px 0}
+#capitalPage .etcap-grid>.etcap-box{margin:0}
+#capitalPage .etcap-box h4,#capitalPage .etcap-card h4{margin:0 0 10px}
+#capitalPage .etcap-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#capitalPage .etcap-fields .field,#capitalPage .etcap-config-row .field{min-width:0}
+#capitalPage .etcap-full{grid-column:1/-1}
+#capitalPage .etcap-section-head,#capitalPage .etcap-actions,#capitalPage .etcap-view{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#capitalPage .etcap-section-head{justify-content:space-between;margin-bottom:12px}
+#capitalPage .etcap-section-head h4{margin:0}
+#capitalPage .etcap-view button[aria-pressed=true]{background:var(--primary);color:white;border-color:var(--primary)}
+#capitalPage .etcap-status{min-height:1.4em;font-size:13px;font-weight:700;line-height:1.7;color:var(--text);margin:7px 0}
+#capitalPage .etcap-status[data-error=true],#capitalPage .etcap-negative{color:#b42331!important}
+body.dark #capitalPage .etcap-status[data-error=true],body.dark #capitalPage .etcap-negative{color:#ffb4bc!important}
+#capitalPage .etcap-total{font-weight:850;font-size:18px}
+#capitalPage .etcap-chart-layout{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:18px;margin:17px 0}
+#capitalPage .etcap-donut{height:140px;width:140px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none}
+#capitalPage .etcap-donut>div{width:88px;height:88px;border-radius:50%;background:var(--panel-strong);display:grid;align-content:center;justify-items:center;gap:3px}
+#capitalPage .etcap-donut strong{font-size:20px}
+#capitalPage .etcap-donut small{font-size:11px;color:var(--muted)}
+#capitalPage .etcap-legend{display:grid;gap:6px;min-width:0}
+#capitalPage .etcap-legend-row{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+#capitalPage .etcap-legend-row span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#capitalPage .etcap-swatch{height:10px;width:10px;border-radius:3px;flex:none}
+#capitalPage .etcap-warning{font-size:12px;background:rgba(224,149,32,.12);padding:10px;border:1px solid #ca9538;border-radius:10px;line-height:1.8}
+#capitalPage .etcap-preview{display:grid;gap:4px;margin:8px 0 14px;padding:8px 0}
+#capitalPage .etcap-preview-row,#capitalPage .etcap-stat-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}
+#capitalPage .etcap-preview-row span,#capitalPage .etcap-stat-row span{overflow-wrap:anywhere}
+#capitalPage .etcap-config-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) auto;gap:9px;align-items:end;border-bottom:1px solid var(--line);padding:12px 0}
+#capitalPage .etcap-config-child{padding-inline-start:18px;border-inline-start:3px solid var(--line)}
+#capitalPage .etcap-config-group{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:10px}
+#capitalPage .etcap-config-group>small{color:var(--muted);display:block;margin:9px 0}
+#capitalPage .etcap-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#capitalPage .etcap-card{display:grid;gap:8px;border-top:4px solid var(--primary)}
+#capitalPage .etcap-card .etcap-section-head{margin:0;gap:6px}
+#capitalPage .etcap-card .etcap-section-head h4{overflow-wrap:anywhere}
+#capitalPage .etcap-card .etcap-stat-row{font-size:13px}
+#capitalPage .etcap-card .etcap-sub{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:3px}
+#capitalPage .etcap-progress{height:9px;background:var(--line);border-radius:999px;overflow:hidden}
+#capitalPage .etcap-progress>div{height:100%;background:#16a37a;border-radius:999px}
+#capitalPage .etcap-progress-label{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#capitalPage .etcap-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;max-width:100%}
+#capitalPage .etcap-table{width:100%;min-width:900px;border-collapse:collapse;table-layout:auto;background:var(--panel-strong)}
+#capitalPage .etcap-table th,#capitalPage .etcap-table td{border-bottom:1px solid var(--line);padding:10px;text-align:start;vertical-align:middle;overflow-wrap:anywhere;max-width:250px}
+#capitalPage .etcap-history{min-width:700px}
+#capitalPage .etcap-table button,#capitalPage .etcap-config-row button,#capitalPage .etcap-card button{font-size:12px;padding:7px 10px}
+#capitalPage .etcap-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#capitalPage .etcap-summary>div{padding:9px 12px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:120px;display:grid;gap:4px}
+#capitalPage .etcap-summary small{color:var(--muted);font-size:11px}
+#capitalPage .etcap-empty{text-align:center;padding:20px;color:var(--muted)}
+#capitalPage .hidden{display:none!important}
+#capitalPage button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:840px){#capitalPage .etcap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#capitalPage .etcap-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#capitalPage .etcap-fields{grid-template-columns:1fr}#capitalPage .etcap-config-row{grid-template-columns:repeat(2,minmax(0,1fr))}#capitalPage .etcap-config-row>.field:first-child{grid-column:1/-1}#capitalPage .etcap-chart-layout{grid-template-columns:112px minmax(0,1fr);gap:10px}#capitalPage .etcap-donut{width:112px;height:112px}#capitalPage .etcap-donut>div{width:72px;height:72px}#capitalPage .etcap-box,#capitalPage .etcap-card{padding:12px}}
+</style>
+<script id="easytechno-capital">
+const CapitalCore = (() => {
+  const MAX_AMOUNT=1e12;
+  const digits=v=>String(v??'').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  function amount(v,{zero=false}={}){
+    const s=digits(v).trim().replace(/[,٬\s]/g,'');
+    if(zero&&s==='')return 0;
+    if(!/^\d+$/.test(s))throw Error('مبلغ باید عدد صحیح به تومان باشد.');
+    const n=Number(s);
+    if(!Number.isSafeInteger(n)||n<(zero?0:1)||n>MAX_AMOUNT)throw Error('مبلغ باید در بازه مجاز باشد (حداکثر 1,000,000,000,000 تومان).');
+    return n;
+  }
+  function bp(v){
+    const t=digits(v).trim().replace(/٫/g,'.');
+    if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(t))throw Error('درصد را بین 0 و 100 با حداکثر دو رقم اعشار وارد کنید.');
+    const [whole,fraction='']=t.split('.'),n=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+    if(n>10000)throw Error('درصد هر دسته حداکثر 100 است.');
+    return n;
+  }
+  const pct=n=>(n/100).toFixed(2).replace(/\.?0+$/,'')+'%';
+  function cleanDate(v){
+    const m=digits(v).trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    if(!m)throw Error('تاریخ شمسی را به صورت سال/ماه/روز وارد کنید.');
+    const [y,mo,d]=m.slice(1).map(Number);
+    if(y<1200||y>1600||mo<1||mo>12||d<1||d>(mo<=6?31:30))throw Error('تاریخ شمسی معتبر نیست.');
+    if(mo===12&&d===30){
+      const f=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
+      let found=false;for(let i=14;i<=26;i++){const parts=Object.fromEntries(f.formatToParts(new Date(Date.UTC(y+622,2,i))).map(x=>[x.type,x.value]));if(+parts.year===y&&+parts.month===12&&+parts.day===30){found=true;break;}}
+      if(!found)throw Error('این سال شمسی اسفند 30 روزه ندارد.');
+    }
+    return y+'/'+String(mo).padStart(2,'0')+'/'+String(d).padStart(2,'0');
+  }
+  function seed(){
+    return {version:1,categories:[
+      {id:'shop',title:'مغازه',bp:1000,goal:0,parentId:null},
+      {id:'shop-buy',title:'خرید مغازه',bp:1000,goal:0,parentId:null},
+      {id:'personal',title:'شخصی',bp:1000,goal:0,parentId:null},
+      {id:'stock',title:'بورس',bp:500,goal:0,parentId:null},
+      {id:'reserve',title:'زاپاس',bp:500,goal:0,parentId:null},
+      {id:'products',title:'خرید محصول',bp:2000,goal:0,parentId:null},
+      {id:'assets',title:'سهام، دلار و طلا',bp:4000,goal:0,parentId:null}
+    ],allocations:[],transactions:[]};
+  }
+  function validate(d){
+    if(!d||d.version!==1||!Array.isArray(d.categories)||!Array.isArray(d.allocations)||!Array.isArray(d.transactions)||d.categories.length<1)throw Error('ساختار اطلاعات سرمایه معتبر نیست یا بیش از حد مجاز است.');
+    const ids=new Set(),eventIds=new Set(),cats=new Map();let totalAllocation=0,totalIn=0,totalOut=0;
+    const text=(x,limit,required=false)=>typeof x==='string'&&x.length<=limit&&(!required||!!x.trim());
+    const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+    for(const c of d.categories){
+      if(!c||!text(c.id,80,true)||ids.has(c.id)||!text(c.title,100,true)||!integer(c.bp,0,10000)||!integer(c.goal,0,MAX_AMOUNT)||(c.parentId!==null&&!text(c.parentId,80,true)))throw Error('یک دسته سرمایه نامعتبر است.');
+      ids.add(c.id);cats.set(c.id,c);
+    }
+    if(!d.categories.some(c=>c.parentId===null))throw Error('حداقل یک دسته اصلی لازم است.');
+    for(const c of d.categories)if(c.parentId!==null&&(!cats.has(c.parentId)||cats.get(c.parentId).parentId!==null))throw Error('زیرگروه معتبر نیست.');
+    const event=e=>{if(!e||!text(e.id,80,true)||eventIds.has(e.id)||!text(e.note,300)||!integer(e.amount,1,MAX_AMOUNT)||cleanDate(e.date)!==e.date)throw Error('ثبت مالی نامعتبر است.');eventIds.add(e.id);};
+    for(const a of d.allocations){event(a);if(!Array.isArray(a.parts)||!a.parts.length||a.parts.length>d.categories.length)throw Error('جزئیات تخصیص نامعتبر است.');const seen=new Set();let sum=0;for(const p of a.parts){if(!p||!ids.has(p.categoryId)||seen.has(p.categoryId)||!integer(p.amount,1,MAX_AMOUNT))throw Error('جزئیات دسته تخصیص نامعتبر است.');seen.add(p.categoryId);sum+=p.amount;}if(sum!==a.amount)throw Error('مجموع اجزای تخصیص با مبلغ برابر نیست.');totalAllocation+=a.amount;if(!Number.isSafeInteger(totalAllocation))throw Error('مجموع مبالغ تخصیص از محدوده دقت عددی خارج شده است.');}
+    for(const t of d.transactions){event(t);if(!['in','out'].includes(t.type)||!ids.has(t.categoryId))throw Error('تراکنش نامعتبر است.');if(t.type==='in')totalIn+=t.amount;else totalOut+=t.amount;if(!Number.isSafeInteger(totalIn)||!Number.isSafeInteger(totalOut))throw Error('مجموع مبالغ تراکنش‌ها از محدوده دقت عددی خارج شده است.');}
+    return d;
+  }
+  const roots=cs=>cs.filter(c=>c.parentId===null), children=(cs,id)=>cs.filter(c=>c.parentId===id);
+  function config(cs){
+    const root=roots(cs), total=root.reduce((a,c)=>a+c.bp,0), bad=[];
+    if(total!==10000)bad.push('مجموع دسته‌های اصلی '+pct(total)+' است.');
+    for(const p of root){const sub=children(cs,p.id);if(sub.length){const sum=sub.reduce((a,c)=>a+c.bp,0);if(sum!==10000)bad.push('مجموع زیرگروه‌های '+p.title+'، '+pct(sum)+' است.');}}
+    return {total,bad,valid:!bad.length};
+  }
+  function split(n,group){
+    const total=BigInt(n);
+    const parts=group.map((c,index)=>{const mul=total*BigInt(c.bp);return {categoryId:c.id,amount:Number(mul/10000n),remainder:mul%10000n,index};});
+    let left=n-parts.reduce((a,p)=>a+p.amount,0);
+    const order=[...parts].sort((a,b)=>a.remainder===b.remainder?a.index-b.index:a.remainder>b.remainder?-1:1);
+    for(let i=0;i<left;i++)order[i].amount++;
+    return parts.map(({categoryId,amount})=>({categoryId,amount})).filter(p=>p.amount>0);
+  }
+  function allocate(n,cs){
+    if(!Number.isSafeInteger(n)||n<1||n>MAX_AMOUNT)throw Error('مبلغ تخصیص معتبر نیست.');
+    if(!config(cs).valid)throw Error('ابتدا مجموع درصدها را اصلاح کنید.');
+    return split(n,roots(cs)).flatMap(p=>{const sub=children(cs,p.categoryId);return sub.length?split(p.amount,sub):[p];});
+  }
+  const blank=()=>({planned:0,in:0,out:0,balance:0});
+  function stats(d){
+    const map=new Map(d.categories.map(c=>[c.id,blank()]));
+    for(const a of d.allocations)for(const p of a.parts)map.get(p.categoryId).planned+=p.amount;
+    for(const t of d.transactions)map.get(t.categoryId)[t.type]+=t.amount;
+    for(const m of map.values())m.balance=m.in-m.out;
+    const total=blank();for(const m of map.values())for(const k of Object.keys(total))total[k]+=m[k];
+    const aggregate=new Map([...map].map(([id,m])=>[id,{...m}]));
+    for(const c of d.categories)if(c.parentId){const a=aggregate.get(c.parentId),m=map.get(c.id);for(const k of Object.keys(a))a[k]+=m[k];}
+    return {direct:map,aggregate,total};
+  }
+  const hasHistory=(d,id)=>d.transactions.some(t=>t.categoryId===id)||d.allocations.some(a=>a.parts.some(p=>p.categoryId===id));
+  function effective(c,cs){return c.parentId===null?c.bp:c.bp*(cs.find(x=>x.id===c.parentId)?.bp||0)/10000;}
+  function report(d,prefix='',id=''){
+    const include=id?new Set([id,...children(d.categories,id).map(c=>c.id)]):new Set(d.categories.map(c=>c.id));
+    const total=blank(),rows=[];
+    for(const a of d.allocations){if(prefix&&!a.date.startsWith(prefix))continue;const parts=a.parts.filter(p=>include.has(p.categoryId)),n=parts.reduce((s,p)=>s+p.amount,0);if(!n)continue;total.planned+=n;rows.push({kind:'allocation',id:a.id,date:a.date,note:a.note,amount:n,parts,sourceAmount:a.amount});}
+    for(const t of d.transactions){if((prefix&&!t.date.startsWith(prefix))||!include.has(t.categoryId))continue;total[t.type]+=t.amount;rows.push({kind:'transaction',...t});}
+    total.balance=total.in-total.out;rows.sort((a,b)=>b.date.localeCompare(a.date));return {rows,total};
+  }
+  return {MAX_AMOUNT,digits,amount,bp,pct,cleanDate,seed,validate,roots,children,config,allocate,stats,hasHistory,effective,report};
+})();
+(() => {
+  'use strict';
+  const C=CapitalCore, by=id=>document.getElementById(id), page=by('capitalPage');
+  if(!page)return;
+  const KEY='shopCapitalPlan_v1', palette=['#2563eb','#0e9f88','#e7a127','#8658c8','#dd6668','#0891b2','#64748b','#d97706','#16a34a','#be4899'];
+  const money=n=>Number(n).toLocaleString('en-US'), show=(id,on)=>by(id).classList.toggle('hidden',!on), uid=()=>crypto.randomUUID();
+  let data=C.seed(),raw=null,ready=false,draft=null,view='cards',editing=null,historyPage=0,reportRows=[];
+  function el(tag,cls='',txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function button(label,fn,cls='btn-ghost'){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+  function say(msg='',error=false){by('etcapStatus').textContent=msg;by('etcapStatus').dataset.error=String(error);}
+  function today(){const t=todayJalali();return makeJalaliString(t.y,t.m,t.d);}
+  function title(id){const c=data.categories.find(x=>x.id===id);if(!c)return 'دسته نامشخص';return c.parentId?((data.categories.find(x=>x.id===c.parentId)?.title||'')+' / '+c.title):c.title;}
+  function load(){
+    try{const current=ETStorage.getItem(KEY);const next=current===null?C.seed():C.validate(JSON.parse(current));if(current!==raw){draft=null;show('etcapConfig',false);resetTx();}data=next;raw=current;ready=true;return true;}
+    catch(e){ready=false;say('خواندن اطلاعات سرمایه ممکن نیست. اطلاعات موجود دست‌نخورده باقی مانده‌اند؛ از پشتیبان معتبر استفاده کنید. '+e.message,true);return false;}
+  }
+  function save(next,message){
+    if(!ready){say('ذخیره‌سازی در دسترس نیست.',true);return false;}
+    try{
+      C.validate(next);const value=JSON.stringify(next);
+      if(ETStorage.getItem(KEY)!==raw)throw Error('اطلاعات در دستگاه یا پنجره دیگری تغییر کرده است. صفحه را دوباره باز کنید.');
+      ETStorage.setItem(KEY,value);
+      if(ETStorage.getItem(KEY)!==value)throw Error('ثبت اطلاعات در مرورگر تأیید نشد.');
+      data=next;raw=value;draw();say(message);return true;
+    }catch(e){say(e.message,true);return false;}
+  }
+  function fillSelect(id,all=false){
+    const select=by(id),old=select.value;select.replaceChildren();
+    if(all)select.append(new Option('همه دسته‌ها',''));
+    for(const root of C.roots(data.categories)){
+      select.append(new Option(root.title,root.id));
+      for(const sub of C.children(data.categories,root.id))select.append(new Option('↳ '+sub.title,sub.id));
+    }
+    if([...select.options].some(o=>o.value===old))select.value=old;
+  }
+  function metrics(){
+    const t=C.stats(data).total;
+    by('etcapTotalPlanned').textContent=money(t.planned);by('etcapTotalIn').textContent=money(t.in);by('etcapTotalOut').textContent=money(t.out);by('etcapTotalBalance').textContent=money(t.balance);by('etcapTotalBalance').classList.toggle('etcap-negative',t.balance<0);
+  }
+  function chart(){
+    const config=C.config(data.categories),roots=C.roots(data.categories),legend=by('etcapLegend');legend.replaceChildren();
+    let start=0,stops=[];
+    roots.forEach((c,i)=>{
+      const color=palette[i%palette.length],r=el('div','etcap-legend-row'),dot=el('span','etcap-swatch');dot.style.backgroundColor=color;r.append(dot,el('span','',c.title),el('strong','',C.pct(c.bp)));legend.append(r);
+      if(config.total===10000&&c.bp){const end=start+c.bp/100;stops.push(color+' '+start+'% '+end+'%');start=end;}
+    });
+    by('etcapDonut').style.background=stops.length?'conic-gradient('+stops.join(',')+')':'var(--line)';by('etcapDonutTotal').textContent=C.pct(config.total);by('etcapPercent').textContent=C.pct(config.total);
+    by('etcapConfigWarning').textContent=config.bad.join(' ')+' '+(config.valid?'':'تا اصلاح درصدها، تخصیص جدید امکان‌پذیر نیست.');show('etcapConfigWarning',!config.valid);
+    by('etcapAllocSave').disabled=!ready||!config.valid;
+  }
+  function preview(){
+    const p=by('etcapPreview');p.replaceChildren();if(!ready||!C.config(data.categories).valid)return;
+    const input=by('etcapAmount').value;if(!input.trim())return;
+    try{const amount=C.amount(input),parts=C.allocate(amount,data.categories);for(const r of parts){const row=el('div','etcap-preview-row');row.append(el('span','',title(r.categoryId)),el('strong','',money(r.amount)));p.append(row);}const total=el('div','etcap-preview-row');total.append(el('strong','','مجموع'),el('strong','',money(amount)+' تومان'));p.append(total);}
+    catch(e){p.append(el('span','etcap-warning',e.message));}
+  }
+  function progress(c,s){
+    const wrap=el('div');if(!c.goal){wrap.append(el('small','','هدف تعیین نشده'));return wrap;}
+    const actual=Math.max(0,s.balance/c.goal*100),bar=el('div','etcap-progress'),fill=el('div');fill.style.width=Math.min(100,actual)+'%';bar.append(fill);wrap.append(el('div','etcap-progress-label','هدف: '+money(c.goal)+' تومان · '+actual.toFixed(1).replace(/\.0$/,'')+'%'),bar,el('div','etcap-progress-label',s.balance>=c.goal?'هدف تکمیل شده':'باقی‌مانده: '+money(c.goal-s.balance)+' تومان'));return wrap;
+  }
+  function statRow(label,n){const r=el('div','etcap-stat-row'),value=el('strong',n<0?'etcap-negative':'',money(n));r.append(el('span','',label),value);return r;}
+  function txActions(c){const a=el('div','etcap-actions');a.append(button('+ واریز',()=>jumpTx(c.id,'in'),'btn-soft'),button('− برداشت',()=>jumpTx(c.id,'out')));return a;}
+  function card(c,s,sub=false){const box=el(sub?'div':'article',sub?'etcap-sub':'etcap-card'),head=el('div','etcap-section-head');head.append(el('h4','',c.title),el('strong','',C.pct(C.effective(c,data.categories))));box.append(head,statRow('تخصیص‌یافته',s.planned),statRow('واریز',s.in),statRow('برداشت',s.out),statRow('مانده ثبت‌شده',s.balance),progress(c,s),txActions(c));return box;}
+  function goals(){
+    const cs=data.categories,stats=C.stats(data).aggregate,root=C.roots(cs);by('etcapCards').replaceChildren();by('etcapTable').replaceChildren();show('etcapCards',view==='cards');show('etcapTableWrap',view==='table');by('etcapCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etcapTableBtn').setAttribute('aria-pressed',String(view==='table'));
+    function row(c,sub){const s=stats.get(c.id),tr=el('tr');const values=[el('strong','',(sub?'↳ ':'')+c.title),el('span','',C.pct(C.effective(c,cs))),...['planned','in','out','balance'].map(k=>el('span',s[k]<0?'etcap-negative':'',money(s[k]))),progress(c,s),txActions(c)];for(const v of values){const td=el('td');td.append(v);tr.append(td);}by('etcapTable').append(tr);}
+    root.forEach((c,i)=>{const sub=C.children(cs,c.id);if(view==='cards'){const box=card(c,stats.get(c.id));box.style.borderTopColor=palette[i%palette.length];if(sub.length){box.append(el('small','','زیرگروه‌ها (در ارقام دسته اصلی لحاظ شده‌اند)'));for(const s of sub)box.append(card(s,stats.get(s.id),true));}by('etcapCards').append(box);}else{row(c,false);for(const s of sub)row(s,true);}});
+  }
+  function toDraft(c){return {id:c.id,parentId:c.parentId,title:c.title,percent:String(c.bp/100),goal:String(c.goal||'')};}
+  function draftConfig(){if(!draft)return;try{const cs=draft.map(c=>({id:c.id,title:c.title.trim(),bp:C.bp(c.percent),goal:C.amount(c.goal,{zero:true}),parentId:c.parentId}));const conf=C.config(cs);by('etcapDraftTotal').textContent='مجموع اصلی: '+C.pct(conf.total)+(conf.bad.length?' · نیاز به اصلاح':' · معتبر');by('etcapDraftTotal').classList.toggle('etcap-negative',!conf.valid);}catch(e){by('etcapDraftTotal').textContent=e.message;by('etcapDraftTotal').classList.add('etcap-negative');}
+    for(const root of draft.filter(c=>c.parentId===null)){const tag=by('etcapGroup-'+root.id);if(!tag)continue;const sub=draft.filter(s=>s.parentId===root.id);if(!sub.length){tag.textContent='بدون زیرگروه';continue;}try{tag.textContent='مجموع زیرگروه‌ها: '+C.pct(sub.reduce((n,x)=>n+C.bp(x.percent),0));}catch{tag.textContent='درصد زیرگروه نامعتبر است.';}}
+  }
+  function configRow(c,child){
+    const row=el('div','etcap-config-row'+(child?' etcap-config-child':''));
+    for(const [key,label,mode,max] of [['title','عنوان','text',100],['percent',child?'درصد از دسته اصلی':'درصد از کل','decimal',6],['goal','مبلغ هدف (تومان)','numeric',20]]){const f=el('div','field'),l=el('label','',label),input=el('input');input.type='text';input.inputMode=mode;input.maxLength=max;input.value=c[key];input.setAttribute('aria-label',label+' '+c.title);input.addEventListener('input',()=>{c[key]=input.value;draftConfig();});f.append(l,input);row.append(f);}
+    row.append(button('حذف',()=>removeDraft(c.id),'btn-danger'));return row;
+  }
+  function drawConfig(){
+    if(!draft)return;const list=by('etcapConfigList');list.replaceChildren();
+    for(const c of draft.filter(x=>x.parentId===null)){const box=el('div','etcap-config-group');box.append(configRow(c,false));for(const sub of draft.filter(x=>x.parentId===c.id))box.append(configRow(sub,true));const label=el('small');label.id='etcapGroup-'+c.id;box.append(label,button('+ زیرگروه',()=>addDraft(c.id),'btn-soft'));list.append(box);}draftConfig();
+  }
+  function openConfig(){if(!ready)return;if(!draft){draft=data.categories.map(toDraft);drawConfig();}show('etcapConfig',true);by('etcapConfig').scrollIntoView({block:'nearest'});}
+  function addDraft(parentId){if(!draft)return;const first=parentId&&!draft.some(c=>c.parentId===parentId);draft.push({id:uid(),parentId,title:'',percent:first?'100':'0',goal:''});drawConfig();}
+  function removeDraft(id){if(!draft)return;const c=draft.find(x=>x.id===id);if(!c)return;if(draft.some(x=>x.parentId===id)){say('ابتدا زیرگروه‌ها را حذف کنید.',true);return;}if(C.hasHistory(data,id)){say('این دسته سابقه مالی دارد. برای حفظ سوابق، به‌جای حذف درصد آن را صفر کنید.',true);return;}if(c.parentId===null&&draft.filter(x=>x.parentId===null).length===1){say('حداقل یک دسته اصلی لازم است.',true);return;}if(!confirm('دسته «'+(c.title||'بدون عنوان')+'» از تنظیمات حذف شود؟'))return;draft=draft.filter(x=>x.id!==id);drawConfig();}
+  function saveConfig(){
+    if(!draft||!ready)return;try{
+      const cs=draft.map(c=>({id:c.id,parentId:c.parentId,title:c.title.trim(),bp:C.bp(c.percent),goal:C.amount(c.goal,{zero:true})}));
+      const conf=C.config(cs);if(!conf.valid&&!confirm(conf.bad.join('\n')+'\nتنظیمات ذخیره شوند؟ تا اصلاح درصدها، تخصیص جدید ممکن نیست.'))return;
+      if(save({...data,categories:cs},'تنظیمات سرمایه ذخیره شد. تخصیص‌های قبلی بدون تغییر باقی ماندند.')){draft=null;show('etcapConfig',false);}
+    }catch(e){say(e.message,true);}
+  }
+  function jumpTx(id,type){if(!ready)return;resetTx();by('etcapTxCategory').value=id;by('etcapTxType').value=type;by('etcapTxSection').scrollIntoView({block:'nearest'});by('etcapTxAmount').focus();}
+  function resetTx(){editing=null;by('etcapTxForm').reset();by('etcapTxDate').value=today();by('etcapTxTitle').textContent='ثبت واریز یا برداشت واقعی';by('etcapSaveTx').textContent='ثبت تراکنش';show('etcapCancelTx',false);}
+  function editTx(id){const r=data.transactions.find(t=>t.id===id);if(!r||!ready)return;editing=id;by('etcapTxCategory').value=r.categoryId;by('etcapTxType').value=r.type;by('etcapTxAmount').value=money(r.amount);by('etcapTxDate').value=r.date;by('etcapTxNote').value=r.note;by('etcapTxTitle').textContent='ویرایش تراکنش';by('etcapSaveTx').textContent='ذخیره تغییرات';show('etcapCancelTx',true);by('etcapTxSection').scrollIntoView({block:'nearest'});}
+  function deleteTx(id){if(!ready||!confirm('این تراکنش حذف شود؟ مانده سرمایه دوباره محاسبه خواهد شد.'))return;const wasEditing=editing===id;if(save({...data,transactions:data.transactions.filter(x=>x.id!==id)},'تراکنش حذف شد.')&&wasEditing)resetTx();}
+  function deleteAllocation(id){if(!ready||!confirm('کل این ثبت تخصیص و تمام سهم‌های آن حذف شوند؟ واریزها و برداشت‌های واقعی تغییر نمی‌کنند.'))return;save({...data,allocations:data.allocations.filter(x=>x.id!==id)},'ثبت تخصیص حذف شد.');}
+  function periodPrefix(){
+    const mode=by('etcapPeriod').value;if(mode==='all')return '';
+    const raw=C.digits(by('etcapPeriodKey').value).trim();
+    if(mode==='year'){if(!/^\d{4}$/.test(raw)||+raw<1200||+raw>1600)throw Error('سال شمسی معتبر را وارد کنید.');return raw+'/';}
+    const m=raw.match(/^(\d{4})\/(\d{1,2})$/);if(!m||+m[1]<1200||+m[1]>1600||+m[2]<1||+m[2]>12)throw Error('ماه شمسی را مانند 1405/09 وارد کنید.');return m[1]+'/'+m[2].padStart(2,'0')+'/';
+  }
+  function renderReport(){
+    const body=by('etcapHistory'),summary=by('etcapReportSummary');body.replaceChildren();summary.replaceChildren();
+    let result;try{result=C.report(data,periodPrefix(),by('etcapReportCategory').value);}catch(e){reportRows=[];summary.append(el('p','etcap-warning',e.message));show('etcapNoHistory',false);show('etcapHistoryNav',false);by('etcapCSV').disabled=true;return;}
+    reportRows=result.rows;by('etcapCSV').disabled=!ready||!reportRows.length;
+    for(const [k,l] of [['planned','تخصیص دوره'],['in','واریز دوره'],['out','برداشت دوره'],['balance','خالص واریز و برداشت دوره']]){const d=el('div');d.append(el('small','',l),el('strong',result.total[k]<0?'etcap-negative':'',money(result.total[k])));summary.append(d);}
+    const pages=Math.max(1,Math.ceil(reportRows.length/50));historyPage=Math.min(Math.max(0,historyPage),pages-1);by('etcapPageLabel').textContent=(historyPage+1)+' / '+pages;by('etcapPrev').disabled=historyPage===0;by('etcapNext').disabled=historyPage>=pages-1;show('etcapHistoryNav',pages>1);show('etcapNoHistory',!reportRows.length);
+    for(const r of reportRows.slice(historyPage*50,historyPage*50+50)){
+      const tr=el('tr'),alloc=r.kind==='allocation',cat=el('div'),action=el('div','etcap-actions');
+      if(alloc){const details=el('details');details.append(el('summary','','جزئیات '+r.parts.length+' سهم'));for(const p of r.parts)details.append(el('div','',title(p.categoryId)+' : '+money(p.amount)));cat.append(details);action.append(button('حذف تخصیص',()=>deleteAllocation(r.id),'btn-danger'));}
+      else {cat.textContent=title(r.categoryId);action.append(button('ویرایش',()=>editTx(r.id),'btn-soft'),button('حذف',()=>deleteTx(r.id),'btn-danger'));}
+      for(const v of [el('span','',r.date),el('span','',alloc?'تخصیص':r.type==='in'?'واریز':'برداشت'),cat,el('strong','',money(r.amount)),el('span','',r.note||'—'),action]){const td=el('td');td.append(v);tr.append(td);}body.append(tr);
+    }
+  }
+  function csv(){
+    if(!ready||!reportRows.length)return;
+    const quote=v=>{let s=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const lines=[['تاریخ شمسی','نوع','دسته','مبلغ تومان','توضیحات']];
+    for(const r of reportRows){if(r.kind==='allocation')for(const p of r.parts)lines.push([r.date,'تخصیص',title(p.categoryId),p.amount,r.note]);else lines.push([r.date,r.type==='in'?'واریز':'برداشت',title(r.categoryId),r.amount,r.note]);}
+    const blob=new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='EasyTechno-Capital-'+today().replaceAll('/','-')+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function draw(){if(!ready)return;metrics();chart();preview();goals();fillSelect('etcapTxCategory');fillSelect('etcapReportCategory',true);renderReport();by('etcapConfigToggle').disabled=false;by('etcapSaveTx').disabled=false;}
+  by('etcapAllocForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;try{const amount=C.amount(by('etcapAmount').value),date=C.cleanDate(by('etcapAllocDate').value),parts=C.allocate(amount,data.categories),r={id:uid(),date,note:by('etcapAllocNote').value.trim(),amount,parts};if(save({...data,allocations:[...data.allocations,r]},'تخصیص ثبت شد؛ موجودی واقعی تغییر نکرد.')){by('etcapAmount').value='';by('etcapAllocNote').value='';preview();}}catch(e){say(e.message,true);}});
+  by('etcapAmount').addEventListener('input',preview);
+  by('etcapTxForm').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;try{
+    const categoryId=by('etcapTxCategory').value,type=by('etcapTxType').value,amount=C.amount(by('etcapTxAmount').value),date=C.cleanDate(by('etcapTxDate').value),r={id:editing||uid(),categoryId,type,amount,date,note:by('etcapTxNote').value.trim()};
+    const previous=editing?data.transactions.filter(t=>t.id!==editing):data.transactions;const base={...data,transactions:previous};const balance=C.stats(base).direct.get(categoryId)?.balance??0;
+    if(type==='out'&&amount>balance&&!confirm('برداشت بیش از مانده مستقیم این دسته است و مانده ممکن است منفی شود. ثبت شود؟'))return;
+    const transactions=editing?data.transactions.map(t=>t.id===editing?r:t):[...data.transactions,r];if(save({...data,transactions},editing?'تراکنش ویرایش شد.':'تراکنش ثبت شد.'))resetTx();
+  }catch(e){say(e.message,true);}});
+  by('etcapCancelTx').addEventListener('click',resetTx);
+  by('etcapConfigToggle').addEventListener('click',openConfig);by('etcapCloseConfig').addEventListener('click',()=>{if(draft&&!confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;draft=null;show('etcapConfig',false);});by('etcapAddRoot').addEventListener('click',()=>addDraft(null));
+  by('etcapUndo').addEventListener('click',()=>{if(confirm('تنظیمات ویرایش‌نشده به آخرین نسخه ذخیره‌شده بازگردند؟')){draft=data.categories.map(toDraft);drawConfig();}});
+  by('etcapNormalize').addEventListener('click',()=>{if(!draft||!confirm('درصد دسته‌های اصلی به صورت مساوی تغییر کند؟'))return;const r=draft.filter(c=>c.parentId===null),n=Math.floor(10000/r.length),extra=10000-n*r.length;r.forEach((c,i)=>c.percent=String((n+(i<extra?1:0))/100));drawConfig();});
+  by('etcapSaveConfig').addEventListener('click',saveConfig);
+  by('etcapCardsBtn').addEventListener('click',()=>{view='cards';goals();});by('etcapTableBtn').addEventListener('click',()=>{view='table';goals();});
+  by('etcapPeriod').addEventListener('change',()=>{const p=by('etcapPeriod').value;show('etcapPeriodWrap',p!=='all');by('etcapPeriodKey').value=p==='month'?today().slice(0,7):today().slice(0,4);historyPage=0;renderReport();});by('etcapPeriodKey').addEventListener('input',()=>{historyPage=0;renderReport();});
+  by('etcapReportCategory').addEventListener('change',()=>{historyPage=0;renderReport();});by('etcapPrev').addEventListener('click',()=>{historyPage--;renderReport();});by('etcapNext').addEventListener('click',()=>{historyPage++;renderReport();});by('etcapCSV').addEventListener('click',csv);
+  by('etcapAllocDate').value=today();by('etcapTxDate').value=today();
+  function activate(){if(!page.classList.contains('hidden')){if(load()){draw();}else{for(const id of ['etcapAllocSave','etcapConfigToggle','etcapSaveTx','etcapCSV'])by(id).disabled=true;}}}
+  new MutationObserver(activate).observe(page,{attributes:true,attributeFilter:['class']});activate();
+})();
+</script>
 </body>
 </html>
