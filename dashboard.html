@@ -1524,6 +1524,7 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
 </head>
 <body>
 <div class="app">
+  <div id="etMobileNav" aria-label="ناوبری موبایل"><button type="button" id="etMobileMenu">☰ منو</button><strong id="etMobileSection">داشبورد</strong></div>
   <div class="layout">
     <aside class="sidebar glass">
       <div class="brand">
@@ -1556,6 +1557,7 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
           <h2 id="pageTitle">مدیریت محصولات</h2>
           
         </div>
+        <button type="button" id="etMobileTools" aria-expanded="false">ابزارهای بیشتر ▾</button>
         <div class="top-actions">
           <div class="header-date" aria-label="تاریخ شمسی امروز"><span class="date-icon">📅</span><span><small>امروز</small><span id="headerJalaliDate">—</span></span></div>
           <button type="button" class="btn-ghost" id="quickLockBtn" title="قفل فوری برنامه">🔒 قفل برنامه</button>
@@ -4367,13 +4369,13 @@ const CapitalCore = (() => {
     function row(c,sub){const s=stats.get(c.id),tr=el('tr');const values=[el('strong','',(sub?'↳ ':'')+c.title),el('span','',C.pct(C.effective(c,cs))),...['planned','in','out','balance'].map(k=>el('span',s[k]<0?'etcap-negative':'',money(s[k]))),progress(c,s),txActions(c)];for(const v of values){const td=el('td');td.append(v);tr.append(td);}by('etcapTable').append(tr);}
     root.forEach((c,i)=>{const sub=C.children(cs,c.id);if(view==='cards'){const box=card(c,stats.get(c.id));box.style.borderTopColor=palette[i%palette.length];if(sub.length){box.append(el('small','','زیرگروه‌ها (در ارقام دسته اصلی لحاظ شده‌اند)'));for(const s of sub)box.append(card(s,stats.get(s.id),true));}by('etcapCards').append(box);}else{row(c,false);for(const s of sub)row(s,true);}});
   }
-  function toDraft(c){return {id:c.id,parentId:c.parentId,title:c.title,percent:String(c.bp/100),goal:String(c.goal||'')};}
+  function toDraft(c){return {id:c.id,parentId:c.parentId,title:c.title,percent:String(c.bp/100),goal:c.goal?money(c.goal):''};}
   function draftConfig(){if(!draft)return;try{const cs=draft.map(c=>({id:c.id,title:c.title.trim(),bp:C.bp(c.percent),goal:C.amount(c.goal,{zero:true}),parentId:c.parentId}));const conf=C.config(cs);by('etcapDraftTotal').textContent='مجموع اصلی: '+C.pct(conf.total)+(conf.bad.length?' · نیاز به اصلاح':' · معتبر');by('etcapDraftTotal').classList.toggle('etcap-negative',!conf.valid);}catch(e){by('etcapDraftTotal').textContent=e.message;by('etcapDraftTotal').classList.add('etcap-negative');}
     for(const root of draft.filter(c=>c.parentId===null)){const tag=by('etcapGroup-'+root.id);if(!tag)continue;const sub=draft.filter(s=>s.parentId===root.id);if(!sub.length){tag.textContent='بدون زیرگروه';continue;}try{tag.textContent='مجموع زیرگروه‌ها: '+C.pct(sub.reduce((n,x)=>n+C.bp(x.percent),0));}catch{tag.textContent='درصد زیرگروه نامعتبر است.';}}
   }
   function configRow(c,child){
     const row=el('div','etcap-config-row'+(child?' etcap-config-child':''));
-    for(const [key,label,mode,max] of [['title','عنوان','text',100],['percent',child?'درصد از دسته اصلی':'درصد از کل','decimal',6],['goal','مبلغ هدف (تومان)','numeric',20]]){const f=el('div','field'),l=el('label','',label),input=el('input');input.type='text';input.inputMode=mode;input.maxLength=max;input.value=c[key];input.setAttribute('aria-label',label+' '+c.title);input.addEventListener('input',()=>{c[key]=input.value;draftConfig();});f.append(l,input);row.append(f);}
+    for(const [key,label,mode,max] of [['title','عنوان','text',100],['percent',child?'درصد از دسته اصلی':'درصد از کل','decimal',6],['goal','مبلغ هدف (تومان)','numeric',20]]){const f=el('div','field'),l=el('label','',label),input=el('input');input.type='text';input.inputMode=mode;input.maxLength=max;input.value=c[key];if(key==='goal')input.setAttribute('data-etcap-money','');input.setAttribute('aria-label',label+' '+c.title);input.addEventListener('input',()=>{c[key]=input.value;draftConfig();});f.append(l,input);row.append(f);}
     row.append(button('حذف',()=>removeDraft(c.id),'btn-danger'));return row;
   }
   function drawConfig(){
@@ -4441,6 +4443,166 @@ const CapitalCore = (() => {
   by('etcapAllocDate').value=today();by('etcapTxDate').value=today();
   function activate(){if(!page.classList.contains('hidden')){if(load()){draw();}else{for(const id of ['etcapAllocSave','etcapConfigToggle','etcapSaveTx','etcapCSV'])by(id).disabled=true;}}}
   new MutationObserver(activate).observe(page,{attributes:true,attributeFilter:['class']});activate();
+})();
+</script>
+
+<style id="easytechno-mobile-responsive-2026">
+/* Warm light background with readable white surfaces, not solid saturated yellow. */
+html body:not(.dark){--bg:#fff0bc!important;--bg2:#fff8df!important;--line:#ead9a2!important;--line2:#f0e2b9!important;background:linear-gradient(145deg,#fff1b8,#fff9e6 70%,#fff3c9)!important}
+html body:not(.dark) .layout{background:#fff5d5!important;border-color:#e9d79c!important;box-shadow:0 12px 35px rgba(139,109,24,.10)!important}
+html body:not(.dark) .layout>.content{background:#fff6d9!important}
+html body:not(.dark) .layout>.sidebar{background:linear-gradient(180deg,#fff9e5,#fff0bd)!important}
+html body:not(.dark) .layout>.sidebar .nav .nav-btn:not(.active){background:#fffaf0!important;border:1px solid #ecdcab!important;color:#26364b!important}
+html body:not(.dark):not([data-appearance-configured=true]) .layout>.sidebar .nav .nav-btn.active{background:#ffdf72!important;border:1px solid #d5ab36!important;color:#263140!important}
+html body:not(.dark) .layout>.sidebar .brand-icon{background:#ffecaa!important;color:#8b600e!important}
+html body:not(.dark) #capitalPage .etcap-donut>div{background:#fffdf4}
+html body:not(.dark) #capitalPage .etcap-box,html body:not(.dark) #vaultPage .etv-lock-panel{border-color:#e9d9a5}
+#etMobileNav,#etMobileTools{display:none}
+@media screen and (max-width:1080px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  @supports(overflow:clip){html,body{overflow-x:clip;overflow-y:visible}}
+  .app,.layout,.layout>.sidebar,.layout>.content{box-sizing:border-box;max-width:100%!important;min-width:0!important;width:100%!important}
+  .layout>.content{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:min-content!important;align-content:start!important;align-items:start!important;gap:10px!important}
+  .layout>.content>.page,.layout>.sidebar,.layout>.content>.topbar{scroll-margin-top:57px}
+  .layout>.content>.topbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;align-content:start!important;align-items:center!important;justify-content:start!important;justify-items:stretch!important;gap:8px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:12px!important;flex:none!important}
+  .layout>.content>.topbar>.title{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;align-self:start!important}
+  .layout>.content>.topbar>.title h2{margin:0!important;font-size:17px!important;line-height:1.55!important;text-align:start!important;overflow-wrap:anywhere}
+  .layout>.content>.topbar>.top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;align-items:stretch!important;gap:6px!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;width:100%!important}
+  .layout>.content>.topbar>.top-actions>.header-date{grid-column:1/-1!important;min-height:0!important;height:auto!important;padding:6px 9px!important;justify-content:center!important;margin:0!important}
+  .layout>.content>.topbar>.top-actions>.header-date small{display:none}
+  .layout>.content>.topbar>.top-actions>:is(button,label){width:100%!important;min-width:0!important;max-width:100%!important;min-height:38px!important;height:auto!important;padding:8px 7px!important;font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.5!important;margin:0!important}
+  .layout>.content>.topbar:not(.et-mobile-tools-open)>.top-actions>[data-et-mobile-extra]{display:none!important}
+  .layout>.sidebar{padding:8px!important}
+  .layout>.sidebar .brand{margin:0 0 7px!important;padding:3px!important;min-height:0!important}
+  .layout>.sidebar .nav{gap:6px!important}
+  .layout>.sidebar .nav .nav-btn{min-height:46px!important;justify-content:flex-start!important;border:1px solid var(--line)!important;box-shadow:none!important;padding:7px!important;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .layout>.sidebar .nav .nav-btn .right{font-size:clamp(11px,3vw,13px)!important}
+  #etMobileNav{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;min-height:49px;max-width:100%;background:#fffaf0;border:1px solid #e8d9a8;border-radius:12px;margin:0 0 5px;color:#26364b;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+  body.dark #etMobileNav{background:#172a46;border-color:#3a557c;color:#edf4ff}
+  #etMobileNav strong{min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:900}
+  #etMobileNav button,#etMobileTools{min-height:38px;font:inherit;line-height:1.45;font-size:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);padding:7px 10px;cursor:pointer;touch-action:manipulation;white-space:nowrap;box-shadow:none}
+  #etMobileNav button{flex:none}
+  #etMobileTools{display:flex;align-items:center;justify-content:center;justify-self:start}
+  /* The desktop tables retain their structure. On phones each row uses compact labeled fields. */
+  #capitalPage .etcap-table-wrap,#vaultPage .etv-table-wrap,#accountsPage .account-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;border:0!important;background:transparent!important}
+  #capitalPage .etcap-table,#capitalPage .etcap-table tbody,#vaultPage .etv-table,#vaultPage .etv-table tbody,#accountsPage .account-table,#accountsPage .account-table tbody{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;background:transparent!important}
+  #capitalPage .etcap-table thead,#vaultPage .etv-table thead,#accountsPage .account-table thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;border:0!important}
+  #capitalPage .etcap-table tr,#vaultPage .etv-table tr,#accountsPage .account-table tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 9px;padding:10px!important;margin:0 0 9px!important;border:1px solid var(--line)!important;border-radius:11px!important;background:var(--panel-strong)!important;min-width:0!important;max-width:100%!important;width:100%!important;text-align:start!important}
+  #capitalPage .etcap-table thead tr,#vaultPage .etv-table thead tr,#accountsPage .account-table thead tr{padding:0!important;border:0!important;margin:0!important}
+  #capitalPage .etcap-table td,#vaultPage .etv-table td,#accountsPage .account-table td{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:start!important;gap:3px;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;padding:6px 0!important;min-width:0!important;max-width:100%!important;width:auto!important;font-size:12px!important;line-height:1.6!important;text-align:start!important;border:0!important;border-bottom:1px solid var(--line)!important}
+  #capitalPage .etcap-table td::before,#vaultPage .etv-table td::before,#accountsPage .account-table td::before{content:attr(data-mobile-label);font-size:10px;font-weight:800;color:var(--muted);display:block;text-align:start}
+  #capitalPage .etcap-table td:first-child,#capitalPage .etcap-table td:nth-child(7),#capitalPage .etcap-table td:last-child,#vaultPage .etv-table td:first-child,#vaultPage .etv-table td:nth-child(3),#vaultPage .etv-table td:nth-child(4),#vaultPage .etv-table td:last-child,#accountsPage .account-table td:first-child,#accountsPage .account-table td:nth-child(2),#accountsPage .account-table td:last-child{grid-column:1/-1!important}
+  #capitalPage .etcap-history td:first-child{grid-column:auto!important}
+  #capitalPage .etcap-history td:nth-child(3),#capitalPage .etcap-history td:nth-child(5){grid-column:1/-1!important}
+  #capitalPage .etcap-table td:last-child,#vaultPage .etv-table td:last-child,#accountsPage .account-table td:last-child{border-bottom:0!important}
+  #capitalPage .etcap-table td .etcap-actions,#vaultPage .etv-table td .etv-actions,#vaultPage .etv-table td .etv-row,#accountsPage .account-table td .account-person-actions{min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}
+  #capitalPage .etcap-table button,#vaultPage .etv-table button,#accountsPage .account-table button{max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.5!important}
+  #vaultPage .etv-table input{max-width:100%!important;min-width:0!important}
+  #vaultPage .etv-table td .etv-row small:empty{display:none}
+  #accountsPage .account-table .person-name-cell{min-width:0!important}
+  #accountsPage .account-table .account-row-selected{outline:2px solid var(--primary)}
+  #capitalPage .etcap-table details,#vaultPage .etv-table details{min-width:0;overflow-wrap:anywhere}
+  #vaultPage .etv-table td .etv-value{overflow-wrap:anywhere}
+  #capitalPage .etcap-table td strong,#capitalPage .etcap-table td span{min-width:0;overflow-wrap:anywhere}
+  #capitalPage .etcap-preview,#capitalPage .etcap-draft,#capitalPage .etcap-fields,#capitalPage .etcap-summary{max-width:100%;min-width:0}
+  #capitalPage .etcap-grid,#capitalPage .etcap-cards,#vaultPage .etv-card-grid{min-width:0;max-width:100%}
+  #vaultPage .etv-card .etv-row,#capitalPage .etcap-card .etcap-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+  #vaultPage .etv-card .etv-secret{max-width:100%}
+  #capitalPage .etcap-config-row input{min-width:0;width:100%}
+}
+@media screen and (max-width:600px){
+  .layout>.sidebar .nav .nav-btn .icon{height:27px!important;width:27px!important;flex-basis:27px!important;font-size:17px!important}
+  .layout>.sidebar .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+<script id="easytechno-mobile-nav-money">
+(() => {
+  'use strict';
+  const by=id=>document.getElementById(id);
+  const mobile=()=>window.matchMedia('(max-width:1080px)').matches;
+  const sidebar=document.querySelector('.layout>.sidebar'),nav=by('etMobileNav'),label=by('etMobileSection'),topbar=document.querySelector('.layout>.content>.topbar');
+  const menuBtn=by('etMobileMenu'),tools=by('etMobileTools');
+  function behavior(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';}
+  function sectionName(id){
+    const btn=[...document.querySelectorAll('.nav-btn[data-page]')].find(b=>b.dataset.page===id),right=btn?.querySelector('.right');
+    if(right){const copy=right.cloneNode(true);copy.querySelectorAll('.icon').forEach(n=>n.remove());return copy.textContent.trim();}
+    return 'مدیریت فروشگاه';
+  }
+  function updateName(id){if(label)label.textContent=sectionName(id);}
+  function scrollHere(target){if(!target)return;target.scrollIntoView({block:'start',inline:'nearest',behavior:behavior()});}
+  const previousSwitch=switchPage;
+  let navRevision=0;
+  switchPage=function(id){
+    previousSwitch.apply(this,arguments);
+    updateName(id);
+    const revision=++navRevision;
+    if(mobile())requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(revision!==navRevision)return;const target=by(id);
+      if(target&&!target.classList.contains('hidden'))scrollHere(target);
+    }));
+  };
+  if(menuBtn)menuBtn.addEventListener('click',()=>{navRevision++;scrollHere(sidebar);});
+  const active=document.querySelector('.nav-btn.active[data-page]');if(active)updateName(active.dataset.page);
+  if(topbar&&tools){
+    for(const id of ['exportCsvBtn','backupBtn','excelBackupBtn']){const item=by(id);if(item)item.setAttribute('data-et-mobile-extra','');}
+    const restoreLabel=topbar.querySelector('label[for="restoreInput"]');if(restoreLabel)restoreLabel.setAttribute('data-et-mobile-extra','');
+    tools.addEventListener('click',()=>{
+      const open=topbar.classList.toggle('et-mobile-tools-open');tools.setAttribute('aria-expanded',String(open));tools.textContent=open?'ابزارهای بیشتر ▴':'ابزارهای بیشتر ▾';
+    });
+  }
+  // Keep the outside session header in the corresponding theme. No credentials or data are transferred.
+  function updateParentTheme(){try{if(parent!==window)parent.document.documentElement.classList.toggle('et-dashboard-dark',document.body.classList.contains('dark'));}catch{}}
+  new MutationObserver(updateParentTheme).observe(document.body,{attributes:true,attributeFilter:['class']});updateParentTheme();
+
+  // Responsive table labels derived from the actual column headings; preserve desktop column structure.
+  const tableSelector='#capitalPage .etcap-table,#vaultPage .etv-table,#accountsPage .account-table';
+  let labelScheduled=false;
+  function labelTables(){
+    labelScheduled=false;
+    for(const table of document.querySelectorAll(tableSelector)){
+      table.setAttribute('role','table');
+      const heads=[...table.querySelectorAll('thead th')].map(th=>{th.setAttribute('role','columnheader');return th.textContent.trim();});
+      for(const group of table.querySelectorAll('thead,tbody'))group.setAttribute('role','rowgroup');
+      for(const row of table.querySelectorAll('tr')){
+        row.setAttribute('role','row');let column=0;
+        for(const cell of row.querySelectorAll(':scope > td')){cell.setAttribute('role','cell');const n=cell.colSpan||1;if(n===1&&heads[column])cell.setAttribute('data-mobile-label',heads[column]);column+=n;}
+      }
+    }
+  }
+  function scheduleLabels(){if(labelScheduled)return;labelScheduled=true;queueMicrotask(labelTables);}
+  for(const id of ['capitalPage','vaultPage','accountPeople']){const target=by(id);if(target)new MutationObserver(scheduleLabels).observe(target,{childList:true,subtree:true});}
+  labelTables();
+
+  // Convert Persian/Arabic digits, add comma grouping and retain the caret position.
+  const capital=by('capitalPage');
+  if(capital){
+    const isMoney=t=>t instanceof HTMLInputElement&&(t.id==='etcapAmount'||t.id==='etcapTxAmount'||t.hasAttribute('data-etcap-money'));
+    const latin=s=>s.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+    function groupMoney(raw){
+      const str=latin(raw);
+      if(!/^[0-9,٬\s]*$/.test(str))return null;
+      const digits=str.replace(/[,٬\s]/g,'');
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    }
+    function update(input){
+      const raw=input.value,formatted=groupMoney(raw);if(formatted===null||raw===formatted)return;
+      const oldPos=input.selectionStart??raw.length,numberBefore=latin(raw.slice(0,oldPos)).replace(/\D/g,'').length;
+      input.value=formatted;let pos=0,seen=0;
+      while(pos<formatted.length&&seen<numberBefore){if(/\d/.test(formatted[pos]))seen++;pos++;}
+      if(numberBefore===0)pos=0;
+      try{input.setSelectionRange(pos,pos);}catch{}
+    }
+    capital.addEventListener('input',e=>{if(isMoney(e.target))update(e.target);},true);
+    capital.addEventListener('beforeinput',e=>{
+      const t=e.target;if(!isMoney(t)||t.selectionStart!==t.selectionEnd||!e.cancelable)return;
+      const p=t.selectionStart,v=t.value;
+      if(e.inputType==='deleteContentBackward'&&p>1&&v[p-1]===','){
+        e.preventDefault();t.setRangeText('',p-2,p,'end');t.dispatchEvent(new Event('input',{bubbles:true}));
+      }else if(e.inputType==='deleteContentForward'&&v[p]===','&&p+1<v.length){
+        e.preventDefault();t.setRangeText('',p,p+2,'end');t.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
+  }
 })();
 </script>
 </body>
