@@ -3694,5 +3694,45 @@ renderArchive();render();
   observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
 </script>
+
+<style id="easytechno-dark-input-contrast">
+  /* Keep the native field, focus and autofill colors readable in dark mode. */
+  html body.dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]),textarea,select) {
+    background-color:#0f223f !important;
+    color:#edf4ff !important;
+    -webkit-text-fill-color:#edf4ff !important;
+    caret-color:#edf4ff;
+    color-scheme:dark;
+  }
+  html body.dark :is(input,textarea)::placeholder {
+    color:#a6b9d1 !important;
+    -webkit-text-fill-color:#a6b9d1 !important;
+    opacity:1;
+  }
+  html body.dark select option {
+    background:#0f223f;
+    color:#edf4ff;
+  }
+  html body.dark input:-webkit-autofill {
+    -webkit-box-shadow:0 0 0 1000px #0f223f inset !important;
+    -webkit-text-fill-color:#edf4ff !important;
+  }
+  /* The calendar entry form intentionally has a white background. */
+  html body.dark #calendarPage .calendar-entry-form input {
+    background:#fff !important;
+    color:#14243a !important;
+    -webkit-text-fill-color:#14243a !important;
+    caret-color:#14243a;
+    color-scheme:light;
+  }
+  html body.dark #calendarPage .calendar-entry-form input::placeholder {
+    color:#52637a !important;
+    -webkit-text-fill-color:#52637a !important;
+  }
+  html body.dark #calendarPage .calendar-entry-form input:-webkit-autofill {
+    -webkit-box-shadow:0 0 0 1000px #fff inset !important;
+    -webkit-text-fill-color:#14243a !important;
+  }
+</style>
 </body>
 </html>
