@@ -1891,10 +1891,10 @@ function renderProductsTable(){ const rows = filteredProducts(); const tbody = $
     <td><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
     <td>${esc(p.jalaliDate || '-')}</td>
     <td>
-      <button class="action-btn action-add" onclick="increaseStock('${p.id}')">+موجودی</button>
-      <button class="action-btn action-edit" onclick="editProduct('${p.id}')">ویرایش</button>
-      <button class="action-btn action-link" onclick="openLookup('${p.id}')">استعلام</button>
-      <button class="action-btn action-del" onclick="deleteProduct('${p.id}')">حذف</button>
+      <button type="button" class="action-btn action-add" onclick="increaseStock('${p.id}')">+موجودی</button>
+      <button type="button" class="action-btn action-edit" onclick="editProduct('${p.id}')">ویرایش</button>
+      <button type="button" class="action-btn action-link" onclick="openLookup('${p.id}')">استعلام</button>
+      <button type="button" class="action-btn action-del" onclick="event.preventDefault();deleteProduct('${p.id}')">حذف</button>
     </td>
   </tr>`).join(''); }
 const productDisplayKey='shopProductDisplayMode_v1';
@@ -1914,13 +1914,15 @@ function renderProductCards(){
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
  const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy">`:'<span class="product-card-no-image">📦</span>';
- return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>قیمت خرید</span><b>${fmt(p.buyPrice)} <small>تومان</small></b></div><div class="product-card-price"><span>قیمت فروش</span><b>${fmt(salePrice(p))} <small>تومان</small></b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions"><button class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
+ return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>قیمت خرید</span><b>${fmt(p.buyPrice)} <small>تومان</small></b></div><div class="product-card-price"><span>قیمت فروش</span><b>${fmt(salePrice(p))} <small>تومان</small></b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions"><button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
-$('#viewCardsBtn').addEventListener('click',()=>setProductDisplay('cards'));
-$('#viewTableBtn').addEventListener('click',()=>setProductDisplay('table'));
+function renderProductViews(){renderProductsTable();renderProductCards();}
+$('#viewCardsBtn').addEventListener('click',()=>{setProductDisplay('cards');renderProductViews();});
+$('#viewTableBtn').addEventListener('click',()=>{setProductDisplay('table');renderProductViews();});
 $('#productCardGrid').addEventListener('click',e=>{
  const btn=e.target.closest('[data-product-action]');if(!btn)return;
+ e.preventDefault();
  const id=btn.dataset.pid;
  if(btn.dataset.productAction==='add')increaseStock(id);
  if(btn.dataset.productAction==='edit')editProduct(id);
@@ -1979,11 +1981,11 @@ $('#valueSelectVisible').addEventListener('click',()=>{
   $('#valueSelectionMode').value='selected';renderValueList();
 });
 $('#valueClearSelection').addEventListener('click',()=>{selectedValueIds.clear();$('#valueSelectionMode').value='selected';renderValueList();});
-function renderAll(){ renderHomeReminders(); fillCategoryInputs(); renderStats(); renderProductsTable(); renderProductCards(); renderCategories(); renderReports(); renderValueReports(); renderSettings(); if(typeof renderDashboard==='function')renderDashboard(); saveState(); }
-function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
+function renderAll(){ fillCategoryInputs(); renderProductViews(); renderHomeReminders(); renderStats(); renderCategories(); renderReports(); renderValueReports(); renderSettings(); if(typeof renderDashboard==='function')renderDashboard(); saveState(); }
+function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); if(id==='productsPage')renderProductViews(); $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
 
 window.editProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; editingId=id; currentImageData = p.imageData || ''; $('#pCode').value = p.code || ''; $('#pName').value = p.name || ''; $('#pCategory').value = p.category || ''; $('#pLookupLink').value = p.lookupLink || ''; $('#pLookupLink2').value=p.lookupLink2||''; $('#pLookupLink3').value=p.lookupLink3||''; $('#pLastQuote').value=fmt(p.lastQuote||0); $('#pQty').value = p.qty || 0; $('#pBuyPrice').value = fmt(p.buyPrice || 0); $('#pProfit').value = p.profit || 25; $('#pManualPrice').value = fmt(p.manualPrice || 0); $('#pDesc').value = p.desc || ''; $('#modalTitle').textContent='ویرایش محصول'; $('#saveBtn').textContent='✏️ ذخیره تغییرات'; fillJalaliSelects(); if(p.jalaliDate){ const parts=p.jalaliDate.split('/'); if(parts.length===3){ $('#pJYear').value=Number(parts[0]); $('#pJMonth').value=Number(parts[1]); $('#pJMonth').dispatchEvent(new Event('change')); $('#pJDay').value=Number(parts[2]); } } updateAutoPrice(); openModal(); }
-window.deleteProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`محصول «${p.name}» حذف شود؟`)) return; logChange(p,'حذف محصول','موجودی هنگام حذف: '+fmt(p.qty)); state.products = state.products.filter(x=>x.id!==id); renderAll(); }
+window.deleteProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`محصول «${p.name}» حذف شود؟`)) return; logChange(p,'حذف محصول','موجودی هنگام حذف: '+fmt(p.qty)); state.products = state.products.filter(x=>x.id!==id); if(state.products.length&&!filteredProducts().length){$('#searchInput').value='';$('#categoryFilter').value='';$('#stockFilter').value='';} saveState(); renderAll(); }
 window.increaseStock = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; const amount = prompt(`چه تعداد به «${p.name}» اضافه شود؟`,'1'); if(amount===null) return; const n=Number(toEnglishDigits(amount)); if(Number.isNaN(n)||n<=0){ alert('تعداد معتبر وارد کنید.'); return; } const before=p.qty; p.qty = Number(p.qty||0) + n; logChange(p,'افزایش موجودی',fmt(before)+' ← '+fmt(p.qty)); renderAll(); }
 window.openLookup = function(id){const p=state.products.find(x=>x.id===id); if(!p)return; const links=urlsFor(p); if(!links.length){alert('برای این محصول لینک معتبر ثبت نشده است.');return;} $('#lookupProductTitle').textContent='استعلام «'+p.name+'»'; const list=$('#lookupLinkList'); list.replaceChildren(); links.forEach((url,i)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='lookup-card';a.textContent='🔗 باز کردن سایت استعلام '+(i+1);list.appendChild(a);}); $('#lookupQuoteInfo').textContent=p.lastQuote?'آخرین قیمت استعلامی ثبت‌شده: '+fmt(p.lastQuote)+' تومان':'قیمت استعلامی هنوز ثبت نشده است.';$('#lookupBackdrop').classList.add('show'); };
 window.renameCategory = function(encoded){ const oldCat = decodeURIComponent(encoded); const newCat = prompt('نام جدید دسته‌بندی را وارد کنید:', oldCat); if(newCat===null) return; const trimmed=newCat.trim(); if(!trimmed) return alert('نام دسته‌بندی نمی‌تواند خالی باشد.'); state.categories = state.categories.map(c=>c===oldCat?trimmed:c); state.products.forEach(p=>{ if((p.category||'')===oldCat) p.category=trimmed; }); renderAll(); }
@@ -2009,8 +2011,8 @@ $('#resetBtn').addEventListener('click', clearForm);
 $('#openAddModalBtn').addEventListener('click', () => { clearForm(); openModal(); });
 $('#closeModalBtn').addEventListener('click', closeModal);
 $('#productModalBackdrop').addEventListener('click', e => { if(e.target.id==='productModalBackdrop') closeModal(); });
-['#searchInput','#categoryFilter','#stockFilter'].forEach(sel => $(sel).addEventListener('input', renderProductsTable)); ['#categoryFilter','#stockFilter'].forEach(sel => $(sel).addEventListener('change', renderProductsTable));
-$('#clearFiltersBtn').addEventListener('click', ()=>{ $('#searchInput').value=''; $('#categoryFilter').value=''; $('#stockFilter').value=''; renderProductsTable(); });
+['#searchInput','#categoryFilter','#stockFilter'].forEach(sel => $(sel).addEventListener('input', renderProductViews)); ['#categoryFilter','#stockFilter'].forEach(sel => $(sel).addEventListener('change', renderProductViews));
+$('#clearFiltersBtn').addEventListener('click', ()=>{ $('#searchInput').value=''; $('#categoryFilter').value=''; $('#stockFilter').value=''; renderProductViews(); });
 $$('.nav-btn[data-page]').forEach(btn => btn.addEventListener('click', ()=> switchPage(btn.dataset.page)));
 $('#goSearchBtn').addEventListener('click', ()=>{ switchPage('productsPage'); $('#searchInput').focus(); });
 $('#addCategoryBtn').addEventListener('click', ()=>{ const val=$('#newCategoryInput').value.trim(); if(!val) return alert('نام دسته را وارد کنید.'); if(state.categories.includes(val)) return alert('این دسته از قبل وجود دارد.'); state.categories.push(val); $('#newCategoryInput').value=''; renderAll(); });
