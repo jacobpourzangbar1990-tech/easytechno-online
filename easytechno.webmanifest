@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "ایزی تکنو | مدیریت فروشگاه",
+  "short_name": "ایزی تکنو",
+  "description": "مدیریت محصولات، حساب‌ها، خرید و فروش فروشگاه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#202124",
+  "theme_color": "#202124",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./easytechno-metal-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./easytechno-metal-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
