@@ -1,10 +1,10 @@
 {
   "id": "./",
-  "name": "ایزی تکنو | مدیریت فروشگاه",
-  "short_name": "ایزی تکنو",
-  "description": "مدیریت محصولات، حساب‌ها، خرید و فروش فروشگاه",
-  "lang": "fa",
-  "dir": "rtl",
+  "name": "EasyTechno",
+  "short_name": "EasyTechno",
+  "description": "Retail inventory, purchases, sales and account management.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,16 +13,22 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./easytechno-metal-192.png",
+      "src": "./easytechno-06-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./easytechno-metal-512.png",
+      "src": "./easytechno-06-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./easytechno-06-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
