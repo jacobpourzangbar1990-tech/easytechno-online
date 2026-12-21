@@ -1824,6 +1824,8 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
         <div class="field"><label for="etcTProduct">کالا *</label><select id="etcTProduct" required></select><small id="etcTStock" class="hint"></small></div>
         <div class="field"><label for="etcTQty">تعداد / مقدار *</label><input id="etcTQty" inputmode="decimal" value="1" required></div>
         <div class="field"><label for="etcTPrice">قیمت واحد (تومان) *</label><input id="etcTPrice" data-etc-money inputmode="numeric" required></div>
+        <div class="field"><label for="etcTDiscountMode">نوع تخفیف (اختیاری)</label><select id="etcTDiscountMode"><option value="amount">مبلغ ثابت (تومان)</option><option value="percent">درصد (%)</option></select></div>
+        <div class="field"><label for="etcTDiscount" id="etcTDiscountLabel">مبلغ کل تخفیف (تومان)</label><input id="etcTDiscount" data-etc-money inputmode="numeric" placeholder="0"></div>
         <div class="field"><label for="etcTDate">تاریخ شمسی *</label><input id="etcTDate" inputmode="numeric" required></div>
         <div class="field"><label id="etcTNameLabel" for="etcTName">نام مشتری (برای نسیه الزامی)</label><input id="etcTName" maxlength="120"></div>
         <div class="field"><label for="etcTPhone">شماره موبایل</label><input id="etcTPhone" inputmode="tel" maxlength="60"></div>
@@ -1834,20 +1836,21 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
       </div>
       <div id="etcTradePreview" class="etc-preview"></div>
       <button type="submit" class="btn">ثبت معامله و به‌روزرسانی موجودی</button>
-      <p class="hint">در خرید، میانگین موزون قیمت خرید کالا به‌روزرسانی می‌شود. فروش نسیه، فقط مانده پرداخت‌نشده را در بدهکاران ثبت می‌کند. حساب‌های دیگر و سرمایه به‌صورت خودکار تغییر نمی‌کنند.</p>
+      <p class="hint">در خرید، میانگین موزون قیمت خرید بر اساس مبلغ پس از تخفیف به‌روزرسانی می‌شود. سود و مانده نسیه نیز پس از تخفیف محاسبه می‌شوند. فروش نسیه، فقط مانده پرداخت‌نشده را در بدهکاران ثبت می‌کند. حساب‌های دیگر و سرمایه به‌صورت خودکار تغییر نمی‌کنند.</p>
     </form>
   </div>
   <div class="etc-box">
     <div class="etc-head"><h4>تاریخچه خرید و فروش</h4><button type="button" class="btn-ghost" id="etcTradeCSV">خروجی CSV</button></div>
     <div class="etc-fields"><div class="field"><label for="etcTradeSearch">جست‌وجو</label><input id="etcTradeSearch" placeholder="کالا، مشتری، تأمین‌کننده"></div><div class="field"><label for="etcTradeFilter">نوع</label><select id="etcTradeFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcTradeMonth">ماه شمسی (اختیاری)</label><input id="etcTradeMonth" placeholder="1405/09" inputmode="numeric"></div></div>
-    <div class="etc-table-wrap"><table class="etc-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>کالا / طرف معامله</th><th>تعداد</th><th>قیمت واحد</th><th>مبلغ</th><th>دریافتی / نسیه</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="etcTradeTable"></tbody></table></div>
+    <div class="etc-table-wrap"><table class="etc-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>کالا / طرف معامله</th><th>تعداد</th><th>قیمت واحد</th><th>قبل از تخفیف</th><th>تخفیف</th><th>مبلغ نهایی</th><th>دریافتی / نسیه</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="etcTradeTable"></tbody></table></div>
     <p id="etcTradeEmpty" class="etc-empty hidden">معامله‌ای ثبت نشده است.</p>
     <p class="hint">سود ناخالص، هزینه‌های جانبی و کارمزد را در بر نمی‌گیرد. ابطال فقط برای آخرین معامله کالایی که موجودی و قیمت آن تغییر نکرده و بدهی مرتبط پرداخت نشده، امکان‌پذیر است.</p>
   </div>
 </section>
 
 <section class="panel glass page hidden" id="privateDocsPage">
- <div class="panel-head"><div><h3>مدارک شخصی</h3><p>آرشیو خصوصی تصاویر و فایل‌های PDF</p></div></div>
+ <div class="panel-head"><div><h3>مدارک شخصی</h3><p>آرشیو خصوصی مدارک هر شخص</p></div><button class="btn-ghost" id="etdHelpBtn" type="button" aria-expanded="false" aria-controls="etdHelp">ⓘ راهنما</button></div>
+ <div id="etdHelp" class="etc-box hidden"><p>۱. نام شخص و عنوان مدرک را وارد کن. ۲. چند تصویر یا PDF را هم‌زمان یا جداگانه انتخاب کن. ۳. برای هر فایل نامی مثل «روی کارت» یا «پشت کارت» بنویس و ذخیره کن. برای افزودن فایل به مدرک قبلی، ویرایش را بزن. مدارک به‌صورت محلی و با رمز مستقل ذخیره می‌شوند.</p></div>
  <p id="etdStatus" class="etc-status" role="status" aria-live="polite"></p>
  <div id="etdLocked" class="etc-box etc-form-box">
   <h4 id="etdTitle">مدارک قفل است</h4><p id="etdHint" class="hint">رمز مستقل مدارک را وارد کنید.</p>
@@ -1866,21 +1869,22 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
    <h4 id="etdEditorTitle">افزودن مدرک</h4>
    <form id="etdForm" autocomplete="off">
     <div class="etc-fields">
+     <div class="field"><label for="etdPerson">نام صاحب مدرک</label><input id="etdPerson" list="etdPeople" maxlength="120" placeholder="مثلاً علی احمدی یا خودم"><datalist id="etdPeople"></datalist></div>
      <div class="field"><label for="etdName">عنوان *</label><input id="etdName" maxlength="160" required placeholder="مثلاً کارت ملی"></div>
      <div class="field"><label for="etdCategory">دسته</label><select id="etdCategory"><option>هویتی</option><option>بانکی</option><option>کاری</option><option>ملکی</option><option>بیمه و درمان</option><option>سایر</option></select></div>
      <div class="field"><label for="etdExpiry">انقضا (شمسی، اختیاری)</label><input id="etdExpiry" placeholder="1406/01/01" inputmode="numeric"></div>
-     <div class="field"><label for="etdFile">تصویر یا PDF (حداکثر 6 MB)</label><input id="etdFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+     <div class="field"><label for="etdFile">افزودن چند تصویر یا PDF (هر فایل حداکثر 6 MB)</label><input id="etdFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
      <div class="field etc-full"><label for="etdCamera">عکس با دوربین</label><input id="etdCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div>
      <div class="field etc-full"><label for="etdNote">توضیحات</label><textarea id="etdNote" maxlength="1200" rows="3"></textarea></div>
     </div>
-    <div id="etdFileHint" class="hint"></div><div class="etc-actions"><button class="btn" type="submit">ذخیره رمزگذاری‌شده</button><button id="etdCancel" class="btn-ghost" type="button">انصراف</button></div>
+    <div id="etdFileHint" class="hint">برای هر فایل می‌توانی عنوان جداگانه مثل روی کارت یا پشت کارت ثبت کنی.</div><div id="etdDraftList" class="etc-doc-files"></div><div class="etc-actions"><button class="btn" type="submit">ذخیره رمزگذاری‌شده</button><button id="etdCancel" class="btn-ghost" type="button">انصراف</button></div>
    </form>
   </div>
   <div class="etc-box hidden" id="etdPreview">
    <div class="etc-head"><h4 id="etdPreviewTitle"></h4><button id="etdClosePreview" class="btn-ghost" type="button">بستن</button></div>
    <div id="etdPreviewBody" class="etc-doc-preview"></div>
   </div>
-  <div class="etc-box"><div class="etc-head"><h4>مدارک ذخیره‌شده</h4></div><div class="etc-fields"><div class="field"><label for="etdSearch">جست‌وجو</label><input id="etdSearch" placeholder="عنوان، دسته یا توضیحات"></div><div class="field"><label for="etdFilter">دسته</label><select id="etdFilter"><option value="">همه</option><option>هویتی</option><option>بانکی</option><option>کاری</option><option>ملکی</option><option>بیمه و درمان</option><option>سایر</option></select></div></div><div id="etdList" class="etc-cards"></div></div>
+  <div class="etc-box"><div class="etc-head"><h4>مدارک ذخیره‌شده</h4></div><div class="etc-fields"><div class="field"><label for="etdSearch">جست‌وجو</label><input id="etdSearch" placeholder="نام شخص، عنوان یا نام فایل"></div><div class="field"><label for="etdFilter">دسته</label><select id="etdFilter"><option value="">همه</option><option>هویتی</option><option>بانکی</option><option>کاری</option><option>ملکی</option><option>بیمه و درمان</option><option>سایر</option></select></div></div><div class="field"><label for="etdPersonFilter">صاحب مدرک</label><select id="etdPersonFilter"><option value="">همه اشخاص</option></select></div><div id="etdList" class="etc-doc-persons"></div></div>
  </div>
  <div class="etc-box"><p class="hint">مدارک تنها در همین مرورگر و دستگاه نگهداری می‌شوند؛ به همگام‌سازی یا پشتیبان عادی برنامه اضافه نمی‌شوند. یک پشتیبان رمزگذاری‌شده جداگانه بگیرید. در صورت فراموشی رمز، راه بازیابی وجود ندارد. سقف مجموع فایل‌ها 12 MB است. پیش از استفاده از مدارک واقعی، بازیابی پشتیبان را با یک فایل آزمایشی بررسی کنید.</p></div>
 </section>
@@ -4860,6 +4864,28 @@ html body.dark :is(button,input,select,textarea):focus-visible{outline-color:#ff
  .etc-table td:last-child,.etc-table td[data-wide=true]{grid-column:1/-1}.etc-table td:last-child{border:0}
 }
 @media(max-width:600px){.etc-fields{grid-template-columns:1fr}.etc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.etc-metric{padding:9px}.etc-actions button{white-space:normal}.etc-box{padding:11px!important}}
+/* Person folders and readable attachment rows on small screens. */
+.etc-doc-persons,.etc-doc-files{display:grid;gap:10px;min-width:0}
+.etc-doc-person{border:1px solid var(--line);background:var(--panel-strong);border-radius:14px;padding:12px;min-width:0}
+.etc-doc-person-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.etc-doc-person-head h4{margin:0 0 4px!important;overflow-wrap:anywhere}
+.etc-doc-attachment,.etc-file-name{display:flex;align-items:center;gap:8px;min-width:0}
+.etc-doc-attachment{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);flex-wrap:wrap}
+.etc-doc-attachment-detail{flex:1 1 100px;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.etc-doc-attachment-detail strong{font-size:12px;overflow-wrap:anywhere}
+.etc-doc-attachment-detail small{font-size:10px;overflow-wrap:anywhere}
+.etc-file-icon{display:inline-grid;place-items:center;flex:0 0 44px;min-height:38px;padding:4px;border-radius:9px;font-size:10px;font-weight:900;border:1px solid var(--line);background:var(--panel-strong);color:var(--text)}
+.etc-file-pdf{border-color:#df715c;color:#b83224;background:#fff1eb}
+.etc-file-image{border-color:#dca754;color:#8f5014;background:#fff5db}
+body.dark .etc-file-pdf,body.dark .etc-file-image{background:var(--panel-strong);color:var(--text)}
+.etc-doc-file{display:grid;gap:8px;padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.etc-doc-file input{width:100%;min-width:0}
+.etc-file-name{flex-wrap:wrap;overflow-wrap:anywhere}
+.etc-doc-attachment button{flex-shrink:0}
+#etdHelpBtn{flex-shrink:0}
+@media(max-width:480px){.etc-doc-person{padding:8px}.etc-doc-person .etc-cards{grid-template-columns:minmax(0,1fr)}.etc-doc-attachment button{width:100%}}
+
+.etc-file-thumbnail{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--panel-strong)}
 
 </style>
 <script>
@@ -4908,6 +4934,11 @@ const CommerceCore=(()=>{
   }
   for(const t of v.trades){
    if(!t||!text(t.id,80,true)||tradeIds.has(t.id)||!['sale','purchase'].includes(t.type)||!text(t.productId,150,true)||!text(t.productName,300,true)||!text(t.code,100)||!text(t.name,120)||!text(t.phone,60)||!text(t.note,500)||!canonical(t.date)||!Number.isFinite(t.qty)||t.qty<=0||!isMoney(t.unit)||!isMoney(t.total)||!isMoney(t.paid)||t.paid>t.total||!Number.isSafeInteger(t.profit)||!Number.isFinite(t.beforeQty)||!Number.isFinite(t.afterQty)||!Number.isFinite(t.beforeCost)||!Number.isFinite(t.afterCost)||typeof t.voided!=='boolean'||!(t.debtId===null||text(t.debtId,80,true)))throw Error('ساختار یک معامله نامعتبر است.');
+   if(t.discount!==undefined||t.gross!==undefined||t.discountMode!==undefined||t.discountValue!==undefined){
+    if(!['amount','percent'].includes(t.discountMode)||!Number.isSafeInteger(t.discountValue))throw Error('نوع تخفیف معامله نامعتبر است.');
+    const calc=discountAmount(Math.round(t.qty*t.unit),{mode:t.discountMode,value:t.discountValue});
+    if(t.gross!==Math.round(t.qty*t.unit)||t.discount!==calc||t.total!==t.gross-t.discount)throw Error('اطلاعات تخفیف معامله نامعتبر است.');
+   }
    tradeIds.add(t.id);
    if(t.debtId&&!t.voided&&!v.debts.some(d=>d.id===t.debtId&&d.tradeId===t.id))throw Error('بدهی مرتبط با فروش پیدا نشد.');
   }
@@ -4915,16 +4946,24 @@ const CommerceCore=(()=>{
   return v;
  }
  function qty(v){const x=C.digits(v).trim().replace(/٫/g,'.');if(!/^\d+(?:\.\d{1,3})?$/.test(x))throw Error('تعداد باید بیشتر از صفر و حداکثر سه رقم اعشار باشد.');const n=Number(x);if(!Number.isFinite(n)||n<=0||n>1e9)throw Error('تعداد معتبر نیست.');return n;}
- function trade(p,type,n,unit){
+ function discountAmount(gross,{mode='amount',value=0}={}){
+  if(!isMoney(gross))throw Error('مبلغ معامله خارج از بازه مجاز است.');
+  if(!['amount','percent'].includes(mode)||!Number.isSafeInteger(value)||value<0)throw Error('تخفیف معتبر نیست.');
+  if(mode==='percent'&&value>10000)throw Error('تخفیف درصدی باید بین 0 و 100 باشد.');
+  const discount=mode==='percent'?Number((BigInt(gross)*BigInt(value)+5000n)/10000n):value;
+  if(!isMoney(discount)||discount>gross)throw Error('تخفیف نمی‌تواند بیشتر از مبلغ معامله باشد.');
+  return discount;
+ }
+ function trade(p,type,n,unit,options={mode:'amount',value:0}){
   const oldQty=Number(p.qty||0),oldCost=Number(p.buyPrice||0);
   if(!Number.isFinite(oldQty)||oldQty<0||!Number.isFinite(oldCost)||oldCost<0||!Number.isFinite(n)||n<=0||!isMoney(unit)||!['purchase','sale'].includes(type))throw Error('موجودی یا قیمت معتبر نیست.');
-  const total=Math.round(n*unit);if(!isMoney(total))throw Error('مبلغ معامله خارج از بازه مجاز است.');
+  const gross=Math.round(n*unit),discount=discountAmount(gross,options),total=gross-discount;
   if(type==='sale'&&n>oldQty+1e-9)throw Error('تعداد فروش بیشتر از موجودی است.');
-  const afterQty=Math.max(0,Number((oldQty+(type==='purchase'?n:-n)).toFixed(6))),afterCost=type==='purchase'?Math.round((oldQty*oldCost+n*unit)/afterQty):oldCost;
+  const afterQty=Math.max(0,Number((oldQty+(type==='purchase'?n:-n)).toFixed(6))),afterCost=type==='purchase'?Math.round((oldQty*oldCost+total)/afterQty):oldCost;
   const profit=type==='sale'?total-Math.round(n*oldCost):0;if(!Number.isSafeInteger(profit)||!Number.isFinite(afterCost)||afterCost<0)throw Error('قیمت یا سود خارج از محدوده محاسبه است.');
-  return {total,beforeQty:oldQty,beforeCost:oldCost,afterQty,afterCost,profit};
+  return {gross,discount,discountMode:options.mode,discountValue:options.value,total,beforeQty:oldQty,beforeCost:oldCost,afterQty,afterCost,profit};
  }
- return {seed,day,debt,validate,qty,trade,MAX};
+ return {seed,day,debt,validate,qty,trade,discountAmount,MAX};
 })();
 
 </script>
@@ -4985,15 +5024,17 @@ for(const id of ['etcDebtSearch','etcDebtFilter'])by(id).addEventListener('input
 for(const [id,v] of [['etcDebtCardsBtn','cards'],['etcDebtTableBtn','table']])by(id).onclick=()=>{view=v;by('etcDebtCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etcDebtTableBtn').setAttribute('aria-pressed',String(view==='table'));drawDebt();};
 const selected=()=>state.products.find(p=>String(p.id)===val('etcTProduct'));
 function products(){let old=val('etcTProduct');by('etcTProduct').replaceChildren(new Option('انتخاب کالا',''),...state.products.map(p=>new Option(p.name+' — '+(p.code||'')+' | موجودی '+money(p.qty||0),String(p.id))));if(state.products.some(p=>String(p.id)===old))set('etcTProduct',old);}
-function typeChange(){let sale=val('etcTType')==='sale';show(by('etcTPaidWrap'),sale);by('etcTNameLabel').textContent=sale?'نام مشتری (برای نسیه الزامی)':'نام تأمین‌کننده';const p=selected();set('etcTPrice',p?money(sale?salePrice(p):p.buyPrice):'');set('etcTPaid','');preview();}
-function preview(){let p=selected(),type=val('etcTType'),isSale=type==='sale';by('etcTStock').textContent=p?'موجودی فعلی: '+money(p.qty||0):'';try{if(!p)throw Error('کالا را انتخاب کنید.');let r=K.trade(p,type,K.qty(val('etcTQty')),C.amount(val('etcTPrice'),{zero:true}));if(!val('etcTPrice'))throw Error('قیمت واحد را وارد کنید.');let paid=isSale&&val('etcTPaid')!==''?C.amount(val('etcTPaid'),{zero:true}):r.total;if(paid>r.total)throw Error('دریافتی بیشتر از مبلغ کل است.');const credit=isSale&&paid<r.total;show(by('etcTRateWrap'),credit);show(by('etcTDueWrap'),credit);if(credit&&!val('etcTDue'))set('etcTDue',val('etcTDate'));by('etcTradePreview').textContent='مبلغ کل: '+money(r.total)+' تومان | موجودی جدید: '+money(r.afterQty)+(isSale?' | سود ناخالص تقریبی: '+money(r.profit)+' تومان | نسیه: '+money(r.total-paid)+' تومان':' | میانگین قیمت خرید: '+money(r.afterCost)+' تومان');return {r,paid,credit};}catch(e){show(by('etcTRateWrap'),false);show(by('etcTDueWrap'),false);by('etcTradePreview').textContent=e.message;return null;}}
-by('etcTProduct').onchange=typeChange;by('etcTType').onchange=typeChange;for(const id of ['etcTQty','etcTPrice','etcTPaid'])by(id).addEventListener('input',preview);by('etcTDate').onchange=()=>{set('etcTDue',val('etcTDate'));};
+function discountMode(reset=false){const pct=val('etcTDiscountMode')==='percent';by('etcTDiscountLabel').textContent=pct?'درصد تخفیف (%)':'مبلغ کل تخفیف (تومان)';by('etcTDiscount').inputMode=pct?'decimal':'numeric';by('etcTDiscount').toggleAttribute('data-etc-money',!pct);if(reset)set('etcTDiscount','');}
+function transactionDiscount(){let mode=val('etcTDiscountMode'),raw=val('etcTDiscount');return {mode,value:raw?(mode==='percent'?C.bp(raw):C.amount(raw,{zero:true})):0};}
+function typeChange(){let sale=val('etcTType')==='sale';show(by('etcTPaidWrap'),sale);by('etcTNameLabel').textContent=sale?'نام مشتری (برای نسیه الزامی)':'نام تأمین‌کننده';const p=selected();set('etcTPrice',p?money(sale?salePrice(p):p.buyPrice):'');set('etcTPaid','');set('etcTDiscount','');discountMode();preview();}
+function preview(){let p=selected(),type=val('etcTType'),isSale=type==='sale';by('etcTStock').textContent=p?'موجودی فعلی: '+money(p.qty||0):'';try{if(!p)throw Error('کالا را انتخاب کنید.');let r=K.trade(p,type,K.qty(val('etcTQty')),C.amount(val('etcTPrice'),{zero:true}),transactionDiscount());if(!val('etcTPrice'))throw Error('قیمت واحد را وارد کنید.');let paid=isSale&&val('etcTPaid')!==''?C.amount(val('etcTPaid'),{zero:true}):r.total;if(paid>r.total)throw Error('دریافتی بیشتر از مبلغ کل است.');const credit=isSale&&paid<r.total;show(by('etcTRateWrap'),credit);show(by('etcTDueWrap'),credit);if(credit&&!val('etcTDue'))set('etcTDue',val('etcTDate'));by('etcTradePreview').textContent='قبل از تخفیف: '+money(r.gross)+' تومان | تخفیف: '+money(r.discount)+' تومان | مبلغ نهایی: '+money(r.total)+' تومان | موجودی جدید: '+money(r.afterQty)+(isSale?' | سود ناخالص تقریبی: '+money(r.profit)+' تومان | نسیه: '+money(r.total-paid)+' تومان':' | میانگین قیمت خرید: '+money(r.afterCost)+' تومان');return {r,paid,credit};}catch(e){show(by('etcTRateWrap'),false);show(by('etcTDueWrap'),false);by('etcTradePreview').textContent=e.message;return null;}}
+by('etcTProduct').onchange=typeChange;by('etcTType').onchange=typeChange;by('etcTDiscountMode').onchange=()=>{discountMode(true);preview();};for(const id of ['etcTQty','etcTPrice','etcTPaid','etcTDiscount'])by(id).addEventListener('input',preview);by('etcTDate').onchange=()=>{set('etcTDue',val('etcTDate'));};
 function history(p,action,detail,date){return [{id:uid(),at:new Date().toISOString(),jalali:date,code:String(p.code||''),name:String(p.name||''),action,detail},...state.history];}
 by('etcTradeForm').onsubmit=e=>{e.preventDefault();try{if(!ready)return;const p=selected(),v=preview();if(!v)throw Error('اطلاعات معامله را کامل و اصلاح کنید.');let type=val('etcTType'),date=C.cleanDate(val('etcTDate')),name=val('etcTName'),phone=val('etcTPhone'),note=val('etcTNote'),qty=K.qty(val('etcTQty')),unit=C.amount(val('etcTPrice'),{zero:true});if(date>today())throw Error('تاریخ معامله نمی‌تواند در آینده باشد.');let id=uid(),debts=[...data.debts],debtId=null;
  if(v.credit){if(!name)throw Error('نام مشتری برای فروش نسیه الزامی است.');let due=C.cleanDate(val('etcTDue')),rate=C.bp(val('etcTRate')||'0');if(due<date)throw Error('سررسید قبل از تاریخ فروش است.');if(!rateCheck(rate))return;debtId=uid();debts.push({id:debtId,name,phone,reason:('فروش نسیه: '+p.name).slice(0,180),note,date,due,principal:v.r.total-v.paid,rate,method:'fee',events:[],tradeId:id});}
  let t={id,type,date,productId:String(p.id),productName:String(p.name).slice(0,300),code:String(p.code||'').slice(0,100),name,phone,note,qty,unit,...v.r,paid:v.paid,voided:false,debtId};
  let nextProducts=state.products.map(x=>x===p?{...x,qty:t.afterQty,buyPrice:t.afterCost}:x);
- commit({...data,debts,trades:[...data.trades,t]},nextProducts,history(p,type==='sale'?'فروش کالا':'خرید کالا','تعداد '+money(qty)+' | مبلغ '+money(t.total),date));
+ commit({...data,debts,trades:[...data.trades,t]},nextProducts,history(p,type==='sale'?'فروش کالا':'خرید کالا','تعداد '+money(qty)+' | تخفیف '+money(t.discount)+' | مبلغ نهایی '+money(t.total),date));
  by('etcTradeForm').reset();set('etcTDate',today());set('etcTDue',today());products();typeChange();drawTrade();drawDebt();msg('Trade','معامله ثبت شد و موجودی به‌روزرسانی شد.'+(debtId?' مانده نسیه به بدهکاران اضافه شد.':''));
  try{renderAll();}catch(err){console.warn('Refresh after saved transaction',err);}
  }catch(e){msg('Trade',e.message,true);}};
@@ -5001,12 +5042,12 @@ function voidTrade(t){try{let p=state.products.find(x=>String(x.id)===t.productI
  commit({...data,trades:data.trades.map(x=>x.id===t.id?{...x,voided:true}:x),debts:data.debts.filter(x=>x.id!==t.debtId)},state.products.map(x=>x===p?{...x,qty:t.beforeQty,buyPrice:t.beforeCost}:x),history(p,'ابطال معامله','شماره '+t.id,today()));products();preview();drawTrade();drawDebt();msg('Trade','معامله ابطال شد.');try{renderAll();}catch(e){console.warn(e);}
  }catch(e){msg('Trade',e.message,true);}}
 function drawTrade(){if(!ready)return;let s=val('etcTradeSearch').toLowerCase(),f=val('etcTradeFilter'),m=C.digits(val('etcTradeMonth'));if(/^\d{4}\/\d$/.test(m))m=m.slice(0,5)+'0'+m.slice(5);
- filteredTrades=data.trades.filter(t=>(!f||t.type===f)&&(!m||t.date.startsWith(m))&&[t.productName,t.name,t.code,t.note,t.phone].join(' ').toLowerCase().includes(s)).reverse();let live=filteredTrades.filter(t=>!t.voided),sales=live.filter(t=>t.type==='sale'),sum=(arr,key)=>arr.reduce((a,t)=>a+t[key],0);metrics('etcTradeMetrics',[['خرید',sum(live.filter(t=>t.type==='purchase'),'total')],['فروش',sum(sales,'total')],['سود ناخالص تقریبی',sum(sales,'profit')],['نقد دریافتی هنگام فروش',sum(sales,'paid')],['نسیه هنگام فروش',sum(sales,'total')-sum(sales,'paid')]]);
- by('etcTradeTable').replaceChildren();show(by('etcTradeEmpty'),!filteredTrades.length);for(const t of filteredTrades){let tr=node('tr');cell(tr,'تاریخ',t.date);cell(tr,'نوع',(t.type==='sale'?'فروش':'خرید')+(t.voided?' (باطل)':''));cell(tr,'کالا / طرف معامله',t.productName+' | '+(t.name||'—')+(t.note?' | '+t.note:''),true);cell(tr,'تعداد',money(t.qty));cell(tr,'قیمت واحد',money(t.unit));cell(tr,'مبلغ',money(t.total));cell(tr,'نقد / نسیه',t.type==='sale'?money(t.paid)+' / '+money(t.total-t.paid):'—');cell(tr,'سود ناخالص',t.type==='sale'?money(t.profit):'—');let a=node('div',undefined,'etc-actions');if(!t.voided){a.append(btn('ابطال',()=>voidTrade(t)));if(t.debtId)a.append(btn('مشاهده بدهی',()=>{switchPage('debtPage');openDebt(data.debts.find(d=>d.id===t.debtId));}));}else a.textContent='باطل‌شده';cell(tr,'عملیات',a);by('etcTradeTable').append(tr);}}
+ filteredTrades=data.trades.filter(t=>(!f||t.type===f)&&(!m||t.date.startsWith(m))&&[t.productName,t.name,t.code,t.note,t.phone].join(' ').toLowerCase().includes(s)).reverse();let live=filteredTrades.filter(t=>!t.voided),sales=live.filter(t=>t.type==='sale'),sum=(arr,key)=>arr.reduce((a,t)=>a+t[key],0);metrics('etcTradeMetrics',[['خرید',sum(live.filter(t=>t.type==='purchase'),'total')],['فروش پس از تخفیف',sum(sales,'total')],['تخفیف فروش',sales.reduce((a,t)=>a+(t.discount??0),0)],['تخفیف خرید',live.filter(t=>t.type==='purchase').reduce((a,t)=>a+(t.discount??0),0)],['سود ناخالص تقریبی',sum(sales,'profit')],['نقد دریافتی هنگام فروش',sum(sales,'paid')],['نسیه هنگام فروش',sum(sales,'total')-sum(sales,'paid')]]);
+ by('etcTradeTable').replaceChildren();show(by('etcTradeEmpty'),!filteredTrades.length);for(const t of filteredTrades){let tr=node('tr');cell(tr,'تاریخ',t.date);cell(tr,'نوع',(t.type==='sale'?'فروش':'خرید')+(t.voided?' (باطل)':''));cell(tr,'کالا / طرف معامله',t.productName+' | '+(t.name||'—')+(t.note?' | '+t.note:''),true);cell(tr,'تعداد',money(t.qty));cell(tr,'قیمت واحد',money(t.unit));cell(tr,'قبل از تخفیف',money(t.gross??t.total));cell(tr,'تخفیف',money(t.discount??0)+(t.discountMode==='percent'?' ('+t.discountValue/100+'%)':''));cell(tr,'مبلغ نهایی',money(t.total));cell(tr,'نقد / نسیه',t.type==='sale'?money(t.paid)+' / '+money(t.total-t.paid):'—');cell(tr,'سود ناخالص',t.type==='sale'?money(t.profit):'—');let a=node('div',undefined,'etc-actions');if(!t.voided){a.append(btn('ابطال',()=>voidTrade(t)));if(t.debtId)a.append(btn('مشاهده بدهی',()=>{switchPage('debtPage');openDebt(data.debts.find(d=>d.id===t.debtId));}));}else a.textContent='باطل‌شده';cell(tr,'عملیات',a);by('etcTradeTable').append(tr);}}
 for(const id of ['etcTradeSearch','etcTradeFilter','etcTradeMonth'])by(id).addEventListener('input',drawTrade);
-by('etcTradeCSV').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';let rows=[['تاریخ','نوع','کالا','طرف معامله','تعداد','قیمت واحد','کل','دریافتی','سود ناخالص','وضعیت'],...filteredTrades.map(t=>[t.date,t.type==='sale'?'فروش':'خرید',t.productName,t.name,t.qty,t.unit,t.total,t.paid,t.profit,t.voided?'باطل':'ثبت‌شده'])];let url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+by('etcTradeCSV').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';let rows=[['تاریخ','نوع','کالا','طرف معامله','تعداد','قیمت واحد','قبل از تخفیف','تخفیف','مبلغ نهایی','دریافتی','سود ناخالص','وضعیت'],...filteredTrades.map(t=>[t.date,t.type==='sale'?'فروش':'خرید',t.productName,t.name,t.qty,t.unit,t.gross??t.total,t.discount??0,t.total,t.paid,t.profit,t.voided?'باطل':'ثبت‌شده'])];let url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 for(const id of ['debtPage','tradePage'])by(id).addEventListener('input',e=>{let el=e.target;if(el.matches('input[data-etc-money]')){const s=C.digits(el.value).replace(/[,٬\s]/g,'');if(/^\d*$/.test(s))el.value=s.replace(/\B(?=(\d{3})+(?!\d))/g,',');}},true);
-load();resetDebt();set('etcTDate',today());set('etcTDue',today());products();preview();drawDebt();drawTrade();
+load();resetDebt();set('etcTDate',today());set('etcTDue',today());products();discountMode();preview();drawDebt();drawTrade();
 for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage')drawDebt();else{products();preview();drawTrade();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
 })();
 
@@ -5022,11 +5063,33 @@ const size=s=>s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0);
 const cats=['هویتی','بانکی','کاری','ملکی','بیمه و درمان','سایر'];
 function mime(a){const is=(offset,seq)=>seq.every((n,i)=>a[offset+i]===n);if(is(0,[0xff,0xd8,0xff]))return 'image/jpeg';if(is(0,[137,80,78,71,13,10,26,10]))return 'image/png';if(is(0,[82,73,70,70])&&is(8,[87,69,66,80]))return 'image/webp';if(is(0,[37,80,68,70,45]))return 'application/pdf';throw Error('فقط فایل JPEG، PNG، WebP و PDF پذیرفته می‌شود.');}
 const safeName=(s,kind)=>{let ext=({'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','application/pdf':'.pdf'})[kind];let n=String(s||'document').replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'_').replace(/\.[^.]+$/,'').slice(0,100).trim();return (n||'document')+ext;};
-function clean(records,verify=false){if(!Array.isArray(records)||records.length>200)throw Error('ساختار مدارک نامعتبر است.');let sum=0,ids=new Set();const str=(s,max,req=false)=>typeof s==='string'&&s.length<=max&&(!req||s.trim());for(const d of records){if(!d||!str(d.id,80,true)||ids.has(d.id)||!str(d.title,160,true)||!cats.includes(d.category)||!str(d.note,1200)||!str(d.expiry,10)||d.expiry&&CapitalCore.cleanDate(d.expiry)!==d.expiry||!str(d.filename,130,true)||!['image/jpeg','image/png','image/webp','application/pdf'].includes(d.mime)||typeof d.data!=='string'||d.data.length%4||!Number.isInteger(d.size)||d.size<=0||d.size>FILEMAX||size(d.data)!==d.size)throw Error('اطلاعات مدرک نامعتبر است.');ids.add(d.id);sum+=d.size;if(sum>LIMIT)throw Error('مجموع مدارک بیش از 12 MB است.');
- if(verify){let a=un64(d.data);try{if(mime(a)!==d.mime||safeName(d.filename,d.mime)!==d.filename)throw Error('نوع فایل مدرک نامعتبر است.');}finally{a.fill(0);}}}return records;}
+function clean(records,verify=false){
+ if(!Array.isArray(records)||records.length>200)throw Error('ساختار مدارک نامعتبر است.');
+ let sum=0,count=0,ids=new Set();
+ const str=(s,max,req=false)=>typeof s==='string'&&s.length<=max&&(!req||s.trim());
+ return records.map(d=>{
+  if(!d||!str(d.id,80,true)||ids.has(d.id)||!str(d.title,160,true)||!cats.includes(d.category)||!str(d.note,1200)||!str(d.expiry,10)||(d.expiry&&CapitalCore.cleanDate(d.expiry)!==d.expiry))throw Error('اطلاعات مدرک نامعتبر است.');
+  ids.add(d.id);
+  // Legacy backups used one top-level attachment; normalize without changing the encrypted backup until the next save.
+  const person=d.person===undefined?'':d.person;
+  if(!str(person,120))throw Error('نام مالک مدرک نامعتبر است.');
+  const source=d.files===undefined?[{id:d.id,label:'',filename:d.filename,mime:d.mime,size:d.size,data:d.data}]:d.files;
+  if(!Array.isArray(source)||!source.length||source.length>200)throw Error('هر مدرک باید حداقل یک فایل داشته باشد.');
+  const fileIds=new Set();
+  const files=source.map(f=>{
+   if(!f||!str(f.id,80,true)||fileIds.has(f.id)||!str(f.label,100)||!str(f.filename,130,true)||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.mime)||typeof f.data!=='string'||f.data.length%4||!Number.isInteger(f.size)||f.size<=0||f.size>FILEMAX||size(f.data)!==f.size)throw Error('اطلاعات فایل مدرک نامعتبر است.');
+   fileIds.add(f.id);sum+=f.size;count++;
+   if(sum>LIMIT)throw Error('مجموع مدارک بیش از 12 MB است.');
+   if(count>200)throw Error('حداکثر 200 فایل قابل ذخیره است.');
+   if(verify){let a=un64(f.data);try{if(mime(a)!==f.mime||safeName(f.filename,f.mime)!==f.filename)throw Error('نوع فایل مدرک نامعتبر است.');}finally{a.fill(0);}}
+   return {id:f.id,label:f.label,filename:f.filename,mime:f.mime,size:f.size,data:f.data};
+  });
+  return {id:d.id,person:person.trim(),title:d.title,category:d.category,expiry:d.expiry,note:d.note,files};
+ });
+}
 async function derive(pass,salt){if(typeof pass!=='string'||!pass.length||pass.length>256)throw Error('رمز معتبر نیست.');const material=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 function parse(raw){if(typeof raw!=='string'||raw.length>ENVMAX)throw Error('حجم پشتیبان نامعتبر است.');let e;try{e=JSON.parse(raw);}catch{throw Error('فایل پشتیبان مدارک معتبر نیست.');}if(e?.format!==FORMAT||e.version!==1||e.kdf!=='PBKDF2-SHA256'||e.iterations!==ITER||e.cipher!=='AES-256-GCM'||typeof e.ciphertext!=='string'||e.ciphertext.length>RAWMAX*4/3+100)throw Error('قالب پشتیبان مدارک پشتیبانی نمی‌شود.');let salt=un64(e.salt),iv=un64(e.iv),ct=un64(e.ciphertext);if(salt.length!==16||iv.length!==12||ct.length<16||ct.length>RAWMAX)throw Error('پشتیبان آسیب دیده است.');return {salt,iv,ct};}
-async function encrypt(records,key,salt){clean(records);let bytes=enc.encode(JSON.stringify({records}));if(bytes.length>RAWMAX-16){bytes.fill(0);throw Error('حجم مدارک بیش از حد مجاز است.');}let iv=crypto.getRandomValues(new Uint8Array(12)),ct;try{ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,bytes));}finally{bytes.fill(0);}return JSON.stringify({format:FORMAT,version:1,kdf:'PBKDF2-SHA256',iterations:ITER,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ciphertext:b64(ct)});}
+async function encrypt(records,key,salt){const checked=clean(records);let bytes=enc.encode(JSON.stringify({schema:2,records:checked}));if(bytes.length>RAWMAX-16){bytes.fill(0);throw Error('حجم مدارک بیش از حد مجاز است.');}let iv=crypto.getRandomValues(new Uint8Array(12)),ct;try{ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,bytes));}finally{bytes.fill(0);}return JSON.stringify({format:FORMAT,version:1,kdf:'PBKDF2-SHA256',iterations:ITER,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ciphertext:b64(ct)});}
 async function unlock(raw,pass){let {salt,iv,ct}=parse(raw),key=await derive(pass,salt),data;try{data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad},key,ct));}catch{throw Error('رمز اشتباه است یا پشتیبان آسیب دیده است.');}try{return {key,salt,records:clean(JSON.parse(dec.decode(data)).records,true)};}finally{data.fill(0);}}
 async function create(pass){if(pass.length<16||pass.length>256||!pass.trim())throw Error('عبارت عبور حداقل 16 نویسه و حداکثر 256 نویسه باشد.');let salt=crypto.getRandomValues(new Uint8Array(16)),key=await derive(pass,salt),records=[];return {key,salt,records,envelope:await encrypt(records,key,salt)};}
 async function file(f){if(!f||f.size<=0||f.size>FILEMAX)throw Error('حجم هر مدرک حداکثر 6 MB است.');let a=new Uint8Array(await f.arrayBuffer());try{let kind=mime(a);return {filename:safeName(f.name,kind),mime:kind,size:a.length,data:b64(a)};}finally{a.fill(0);}}
@@ -5042,7 +5105,7 @@ const D=DocsCore,K=CommerceCore,C=CapitalCore,by=id=>document.getElementById(id)
 const node=(t,s,c)=>{let e=document.createElement(t);if(s!==undefined)e.textContent=s;if(c)e.className=c;return e;},btn=(s,f)=>{let e=node('button',s,'btn-ghost');e.type='button';e.onclick=f;return e;};
 const today=()=>{const t=todayJalali();return makeJalaliString(t.y,t.m,t.d);};
 const dbname=ETDBPrefix+'easytechno_private_docs_v1',store='encrypted',keyid='documents',supported=window.isSecureContext&&!!crypto?.subtle&&!!window.indexedDB;
-let envelope=null,pending=null,key=null,salt=null,records=[],editing=null,loaded=false,busy=false,epoch=0,idle=null,urls=new Set(),pickerUntil=0;
+let envelope=null,pending=null,key=null,salt=null,records=[],editing=null,draftFiles=[],loaded=false,busy=false,epoch=0,idle=null,urls=new Set(),thumbUrls=new Set(),pickerUntil=0;
 const visible=()=>!page.classList.contains('hidden')&&!document.hidden,active=t=>t===epoch&&visible();
 function message(t='',error=false){by('etdStatus').textContent=t;by('etdStatus').dataset.error=String(error);}
 function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(dbname,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(store))r.result.createObjectStore(store);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('دسترسی به محل ذخیره مدارک ممکن نیست.'));r.onblocked=()=>reject(Error('مدارک در پنجره دیگری باز است.'));});}
@@ -5050,9 +5113,10 @@ async function read(){const db=await dbOpen();return new Promise((resolve,reject
 async function write(next,expected){const db=await dbOpen();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store),r=s.get(keyid);r.onsuccess=()=>{if((r.result??null)!==expected){conflict=true;tx.abort();return;}s.put(next,keyid);};tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(Error(conflict?'مدارک در جای دیگری تغییر کرده‌اند؛ دوباره باز کنید.':'ذخیره مدارک انجام نشد. فضای مرورگر را بررسی کنید.'));};});}
 function controls(){let creating=!envelope&&!pending;by('etdTitle').textContent=pending?'بازیابی مدارک':creating?'ساخت آرشیو مدارک':'مدارک قفل است';by('etdHint').textContent=!supported?'مرورگر امن با پشتیبانی رمزنگاری لازم است.':pending?'رمز اصلی پشتیبان را وارد کنید.':creating?'یک عبارت عبور مستقل (حداقل 16 نویسه) بسازید.':'رمز مستقل مدارک را وارد کنید.';by('etdUnlock').textContent=pending?'تأیید بازیابی':creating?'ساخت آرشیو':'باز کردن';show('etdConfirmWrap',creating);by('etdConfirm').required=creating;by('etdPass').minLength=creating?16:1;show('etdCancelImport',!!pending);
  by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
+function clearThumbs(){for(const u of thumbUrls)URL.revokeObjectURL(u);thumbUrls.clear();}
 function closePreview(){for(const u of urls)URL.revokeObjectURL(u);urls.clear();show('etdPreview',false);by('etdPreviewTitle').textContent='';by('etdPreviewBody').replaceChildren();}
-function clearEditor(){editing=null;by('etdForm').reset();by('etdFileHint').textContent='';show('etdEditor',false);}
-function lock(msg=''){epoch++;pickerUntil=0;clearTimeout(idle);key=salt=null;records=[];pending=null;loaded=false;busy=false;envelope=null;closePreview();clearEditor();by('etdUnlockForm').reset();by('etdImportFile').value='';by('etdSearch').value='';by('etdFilter').value='';by('etdList').replaceChildren();by('etdMetrics').replaceChildren();show('etdOpen',false);show('etdLocked',true);controls();message(msg);}
+function clearEditor(){editing=null;draftFiles=[];by('etdForm').reset();by('etdDraftList').replaceChildren();by('etdFileHint').textContent='برای هر فایل می‌توانی عنوان جداگانه مثل روی کارت یا پشت کارت ثبت کنی.';show('etdEditor',false);}
+function lock(msg=''){epoch++;pickerUntil=0;clearTimeout(idle);key=salt=null;records=[];pending=null;loaded=false;busy=false;envelope=null;closePreview();clearThumbs();clearEditor();by('etdUnlockForm').reset();by('etdImportFile').value='';by('etdSearch').value='';by('etdFilter').value='';by('etdPersonFilter').replaceChildren(new Option('همه اشخاص',''));by('etdPeople').replaceChildren();by('etdList').replaceChildren();by('etdMetrics').replaceChildren();show('etdOpen',false);show('etdLocked',true);controls();message(msg);}
 function touch(){clearTimeout(idle);if(key)idle=setTimeout(()=>{lock('به دلیل عدم فعالیت، مدارک قفل شدند.');if(visible())load();},120000);}
 async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();}}catch(e){if(active(t)){busy=false;controls();message(e.message,true);}}}
 function opened(d,raw){envelope=raw;key=d.key;salt=d.salt;records=d.records;pending=null;busy=false;by('etdUnlockForm').reset();show('etdLocked',false);show('etdOpen',true);controls();touch();draw();}
@@ -5067,16 +5131,103 @@ by('etdCancelImport').onclick=()=>{pending=null;by('etdUnlockForm').reset();cont
 by('etdImportFile').onchange=async()=>{pickerUntil=0;const file=by('etdImportFile').files[0];by('etdImportFile').value='';if(!file||busy||!loaded)return;let t=epoch;busy=true;controls();try{if(file.size>D.ENVMAX)throw Error('حجم فایل پشتیبان بیشتر از حد مجاز است.');let raw=await file.text();D.parse(raw);if(active(t)){pending=raw;message('رمز پشتیبان را برای بازیابی وارد کنید.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
 by('etdLock').onclick=()=>{lock('مدارک قفل شدند.');load();};
 async function commit(next,t){let expected=envelope;let raw=await D.encrypt(next,key,salt);if(!active(t)||!key)return false;await write(raw,expected);if(!active(t)||!key)return false;records=next;envelope=raw;return true;}
-function editor(d){if(busy||!key)return;clearEditor();editing=d?.id??null;by('etdEditorTitle').textContent=d?'ویرایش مدرک':'افزودن مدرک';if(d){by('etdName').value=d.title;by('etdCategory').value=d.category;by('etdExpiry').value=d.expiry;by('etdNote').value=d.note;by('etdFileHint').textContent='فایل فعلی: '+d.filename+' (برای تغییر، فایل جدید انتخاب کنید).';}show('etdEditor',true);by('etdEditor').scrollIntoView({block:'start',behavior:'smooth'});}
+const nameOf=d=>d.person||'بدون نام';
+const fileType=f=>f.mime==='application/pdf'||f.type==='application/pdf'||/\.pdf$/i.test(f.filename||f.name||'')?'PDF':'IMG';
+const fileIcon=f=>{let e=node('span',fileType(f)==='PDF'?'PDF':'تصویر','etc-file-icon');e.classList.add(fileType(f)==='PDF'?'etc-file-pdf':'etc-file-image');return e;};
+function thumbnail(f){
+ if(!f.mime.startsWith('image/'))return fileIcon(f);
+ try{let u=URL.createObjectURL(D.blob(f));thumbUrls.add(u);let img=node('img',undefined,'etc-file-thumbnail');img.alt='پیش‌نمایش کوچک تصویر';img.loading='lazy';img.decoding='async';img.src=u;img.onerror=()=>{if(thumbUrls.has(u)){img.replaceWith(fileIcon(f));URL.revokeObjectURL(u);thumbUrls.delete(u);}};return img;}
+ catch{return fileIcon(f);}
+}
+const sizeOf=d=>d.files.reduce((n,f)=>n+f.size,0);
+function drawDraft(){
+ const list=by('etdDraftList');list.replaceChildren();
+ if(!draftFiles.length){list.append(node('p','هنوز فایلی انتخاب نشده است.','hint'));return;}
+ for(const entry of draftFiles){
+  let f=entry.file||entry.saved,wrap=node('div',undefined,'etc-doc-file'),left=node('div',undefined,'etc-file-name'),controlsRow=node('div',undefined,'etc-actions');
+  left.append(fileIcon(f),node('span',f.name||f.filename),node('small',(f.size/1048576).toFixed(2)+' MB','hint'));
+  let label=node('input');label.type='text';label.maxLength=100;label.placeholder='مثلاً روی کارت، پشت کارت';label.setAttribute('aria-label','عنوان فایل '+(f.name||f.filename));label.value=entry.label;label.oninput=()=>entry.label=label.value;
+  controlsRow.append(btn('حذف از این مدرک',()=>{if(busy)return;draftFiles=draftFiles.filter(x=>x!==entry);drawDraft();}));
+  wrap.append(left,label,controlsRow);list.append(wrap);
+ }
+ by('etdFileHint').textContent=draftFiles.length.toLocaleString('en-US')+' فایل انتخاب شده است. تغییرات بعد از ذخیره اعمال می‌شوند.';
+}
+function editor(d,person=''){
+ if(busy||!key)return;clearEditor();editing=d?.id??null;by('etdEditorTitle').textContent=d?'ویرایش مدارک و فایل‌ها':'افزودن مدرک';by('etdPerson').value=d?.person??person;
+ if(d){by('etdName').value=d.title;by('etdCategory').value=d.category;by('etdExpiry').value=d.expiry;by('etdNote').value=d.note;draftFiles=d.files.map(f=>({saved:f,label:f.label}));}
+ drawDraft();show('etdEditor',true);by('etdEditor').scrollIntoView({block:'start',behavior:'smooth'});
+}
 by('etdAdd').onclick=()=>editor(null);by('etdCancel').onclick=clearEditor;
-for(const [id,other] of [['etdFile','etdCamera'],['etdCamera','etdFile']]){by(id).addEventListener('click',()=>{if(key&&!busy){closePreview();pickerUntil=Date.now()+120000;touch();}});by(id).onchange=()=>{pickerUntil=0;if(key&&by(id).files.length){by(other).value='';by('etdFileHint').textContent=by(id).files[0].name;touch();}};}
-by('etdForm').onsubmit=async e=>{e.preventDefault();if(!key||busy)return;let t=epoch,old=records.find(d=>d.id===editing),title=by('etdName').value.trim(),category=by('etdCategory').value,expiry=by('etdExpiry').value.trim(),note=by('etdNote').value.trim(),f=by('etdFile').files[0]||by('etdCamera').files[0];busy=true;controls();try{if(!title)throw Error('عنوان الزامی است.');if(expiry)expiry=C.cleanDate(expiry);if(!f&&!old)throw Error('فایل مدرک یا عکس را انتخاب کنید.');let metadata=f?await D.file(f):{filename:old.filename,mime:old.mime,size:old.size,data:old.data};if(!active(t)||!key)return;let d={id:old?.id??uid(),title,category,expiry,note,...metadata};let next=old?records.map(x=>x.id===old.id?d:x):[...records,d];if(await commit(next,t)){clearEditor();closePreview();draw();message('مدرک رمزگذاری و ذخیره شد.');touch();}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
-async function remove(d){if(busy||!key||!confirm('این مدرک از آرشیو حذف شود؟'))return;let t=epoch;busy=true;controls();try{if(await commit(records.filter(x=>x.id!==d.id),t)){closePreview();clearEditor();draw();message('مدرک حذف شد.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}}
-function view(d){if(!key||busy)return;try{closePreview();let b=by('etdPreviewBody');by('etdPreviewTitle').textContent=d.title;if(d.mime==='application/pdf'){b.append(node('p','برای مشاهده PDF، فایل را دانلود و در برنامه PDF دستگاه باز کنید. نسخه دانلودشده دیگر رمزگذاری‌شده نیست.'));}else{let u=URL.createObjectURL(D.blob(d));urls.add(u);let img=node('img');img.src=u;img.alt=d.title;b.append(img);}b.append(btn('دریافت فایل',()=>{if(key&&confirm('فایل خارج از آرشیو بدون رمز ذخیره خواهد شد. ادامه می‌دهید؟'))download(D.blob(d),d.filename,d.mime);}));show('etdPreview',true);by('etdPreview').scrollIntoView({behavior:'smooth',block:'start'});touch();}catch(e){message(e.message,true);}}
+for(const id of ['etdFile','etdCamera']){
+ by(id).addEventListener('click',()=>{if(key&&!busy){closePreview();pickerUntil=Date.now()+120000;touch();}});
+ by(id).onchange=()=>{
+  pickerUntil=0;let selected=[...by(id).files];by(id).value='';
+  if(!key||busy||!selected.length)return;
+  try{
+   if(selected.some(f=>f.size<=0||f.size>D.FILEMAX))throw Error('هر فایل حداکثر 6 MB باشد و خالی نباشد.');
+   const added=selected.filter(f=>!draftFiles.some(x=>x.file&&x.file.name===f.name&&x.file.size===f.size&&x.file.lastModified===f.lastModified));
+   if(draftFiles.length+added.length>200)throw Error('تعداد فایل‌ها بیش از حد مجاز است.');
+   if(draftFiles.reduce((n,x)=>n+(x.file||x.saved).size,0)+added.reduce((n,f)=>n+f.size,0)>D.LIMIT)throw Error('حجم فایل‌های این مدرک بیش از 12 MB است.');
+   draftFiles.push(...added.map(file=>({file,label:''})));drawDraft();message('');touch();
+  }catch(e){message(e.message,true);}
+ };
+}
+by('etdForm').onsubmit=async e=>{
+ e.preventDefault();if(!key||busy)return;
+ let t=epoch,old=records.find(d=>d.id===editing),person=by('etdPerson').value.trim().replace(/\s+/g,' '),title=by('etdName').value.trim(),category=by('etdCategory').value,expiry=by('etdExpiry').value.trim(),note=by('etdNote').value.trim(),draft=draftFiles.slice();
+ busy=true;controls();
+ try{
+  if(!title)throw Error('عنوان الزامی است.');if(expiry)expiry=C.cleanDate(expiry);
+  if(!draft.length)throw Error('حداقل یک فایل یا عکس را انتخاب کنید.');
+  let sum=records.reduce((n,d)=>n+sizeOf(d),0)-(old?sizeOf(old):0)+draft.reduce((n,x)=>n+(x.file||x.saved).size,0);
+  if(sum>D.LIMIT)throw Error('مجموع فایل‌های آرشیو بیشتر از 12 MB است.');
+  let files=[];
+  for(const entry of draft){
+   let label=entry.label.trim(),f=entry.saved?{...entry.saved,label}:{id:uid(),label,...await D.file(entry.file)};
+   if(!active(t)||!key)return;files.push(f);
+  }
+  let d={id:old?.id??uid(),person,title,category,expiry,note,files},next=old?records.map(x=>x.id===old.id?d:x):[...records,d];
+  if(await commit(next,t)){clearEditor();closePreview();draw();message(files.length+' فایل رمزگذاری و ذخیره شد.');touch();}
+ }catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}
+};
+async function remove(d){if(busy||!key||!confirm('مدرک «'+d.title+'» و همه '+d.files.length+' فایل آن حذف شود؟'))return;let t=epoch;busy=true;controls();try{if(await commit(records.filter(x=>x.id!==d.id),t)){closePreview();clearEditor();draw();message('مدرک حذف شد.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}}
+function view(d,f){
+ if(!key||busy)return;try{closePreview();let b=by('etdPreviewBody');by('etdPreviewTitle').textContent=nameOf(d)+' — '+d.title+' — '+(f.label||f.filename);
+  if(f.mime==='application/pdf'){b.append(node('p','برای مشاهده PDF، فایل را دانلود و در برنامه PDF دستگاه باز کنید. نسخه دانلودشده دیگر رمزگذاری‌شده نیست.'));}
+  else{let u=URL.createObjectURL(D.blob(f));urls.add(u);let img=node('img');img.src=u;img.alt=f.label||d.title;b.append(img);}
+  b.append(btn('دریافت فایل',()=>{if(key&&!busy&&confirm('فایل خارج از آرشیو بدون رمز ذخیره خواهد شد. ادامه می‌دهید؟'))download(D.blob(f),f.filename,f.mime);}));
+  show('etdPreview',true);by('etdPreview').scrollIntoView({behavior:'smooth',block:'start'});touch();
+ }catch(e){message(e.message,true);}
+}
 by('etdClosePreview').onclick=closePreview;
 function expiryText(d){if(!d.expiry)return 'بدون تاریخ انقضا';let n=K.day(d.expiry)-K.day(today());return d.expiry+(n<0?' (منقضی)':n<=30?' ('+n+' روز مانده)':'');}
-function draw(){if(!key)return;let total=records.reduce((s,d)=>s+d.size,0),expire=records.filter(d=>d.expiry&&K.day(d.expiry)-K.day(today())<=30).length;by('etdMetrics').replaceChildren(...[['تعداد مدارک',records.length],['حجم فایل‌ها',(total/1048576).toFixed(2)+' / 12 MB'],['انقضا تا 30 روز یا گذشته',expire]].map(([k,v])=>{let n=node('div',undefined,'etc-metric');n.append(node('small',k),node('strong',String(v)));return n;}));let query=by('etdSearch').value.toLowerCase(),cat=by('etdFilter').value,items=records.filter(d=>(!cat||d.category===cat)&&[d.title,d.category,d.note].join(' ').toLowerCase().includes(query)).reverse();let list=by('etdList');list.replaceChildren();if(!items.length)list.append(node('p','مدرکی یافت نشد.','etc-empty'));for(const d of items){let a=node('div',undefined,'etc-card'),actions=node('div',undefined,'etc-actions');actions.append(btn('مشاهده / دریافت',()=>view(d)),btn('ویرایش',()=>editor(d)),btn('حذف',()=>remove(d)));a.append(node('h4',d.title),node('span',d.category,'etc-tag'),node('p',expiryText(d)),node('p',d.filename+' | '+(d.size/1048576).toFixed(2)+' MB'),node('p',d.note||''),actions);list.append(a);}}
-by('etdSearch').oninput=by('etdFilter').onchange=draw;
+function updatePeople(){
+ let people=[...new Set(records.map(d=>d.person))].sort((a,b)=>a.localeCompare(b,'fa')),filter=by('etdPersonFilter'),prev=filter.value;
+ filter.replaceChildren(new Option('همه اشخاص',''),...people.map(p=>new Option(p||'بدون نام','p:'+p)));
+ if(people.some(p=>'p:'+p===prev))filter.value=prev;
+ by('etdPeople').replaceChildren(...people.filter(Boolean).map(p=>new Option(p,p)));
+}
+function draw(){
+ if(!key)return;
+ updatePeople();let total=records.reduce((s,d)=>s+sizeOf(d),0),files=records.reduce((s,d)=>s+d.files.length,0),persons=new Set(records.map(d=>d.person)).size,expire=records.filter(d=>d.expiry&&K.day(d.expiry)-K.day(today())<=30).length;
+ by('etdMetrics').replaceChildren(...[['افراد',persons],['مدارک',records.length],['فایل‌ها',files],['حجم فایل‌ها',(total/1048576).toFixed(2)+' / 12 MB'],['انقضا تا 30 روز یا گذشته',expire]].map(([k,v])=>{let n=node('div',undefined,'etc-metric');n.append(node('small',k),node('strong',String(v)));return n;}));
+ let query=by('etdSearch').value.toLowerCase(),cat=by('etdFilter').value,person=by('etdPersonFilter').value,
+ items=records.filter(d=>(!cat||d.category===cat)&&(!person||'p:'+d.person===person)&&[d.person,d.title,d.category,d.note,...d.files.flatMap(f=>[f.filename,f.label])].join(' ').toLowerCase().includes(query)).reverse();
+ clearThumbs();let list=by('etdList');list.replaceChildren();if(!items.length)list.append(node('p','مدرکی یافت نشد.','etc-empty'));
+ let groups=new Map();for(const d of items){if(!groups.has(d.person))groups.set(d.person,[]);groups.get(d.person).push(d);}
+ for(const [p,docs] of groups){
+  let group=node('section',undefined,'etc-doc-person'),head=node('div',undefined,'etc-doc-person-head'),titles=node('div'),cards=node('div',undefined,'etc-cards');
+  titles.append(node('h4','👤 '+(p||'بدون نام')),node('small',docs.length+' مدرک، '+docs.reduce((n,d)=>n+d.files.length,0)+' فایل','hint'));head.append(titles,btn('+ مدرک برای این شخص',()=>editor(null,p)));group.append(head,cards);
+  for(const d of docs){
+   let a=node('article',undefined,'etc-card'),actions=node('div',undefined,'etc-actions'),attachments=node('div',undefined,'etc-doc-files');
+   for(const f of d.files){let r=node('div',undefined,'etc-doc-attachment'),detail=node('div',undefined,'etc-doc-attachment-detail');detail.append(node('strong',f.label||f.filename),node('small',f.label?f.filename+' · '+(f.size/1048576).toFixed(2)+' MB':(f.size/1048576).toFixed(2)+' MB','hint'));r.append(thumbnail(f),detail,btn('مشاهده',()=>view(d,f)));attachments.append(r);}
+   actions.append(btn('ویرایش / افزودن فایل',()=>editor(d)),btn('حذف مدرک',()=>remove(d)));a.append(node('h4',d.title),node('span',d.category+' | '+d.files.length+' فایل','etc-tag'),node('p',expiryText(d)),node('p',d.note||''),attachments,actions);cards.append(a);
+  }
+  list.append(group);
+ }
+}
+by('etdSearch').oninput=by('etdFilter').onchange=by('etdPersonFilter').onchange=draw;
+by('etdHelpBtn').onclick=()=>{let on=by('etdHelp').classList.contains('hidden');show('etdHelp',on);by('etdHelpBtn').setAttribute('aria-expanded',String(on));};
 for(const ev of ['pointerdown','keydown','input'])page.addEventListener(ev,touch,{passive:true});
 new MutationObserver(()=>{if(visible()){if(!key&&!loaded&&!busy)load();}else lock();}).observe(page,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Date.now()>pickerUntil)lock();}else if(visible()){pickerUntil=0;if(key)touch();else if(!loaded&&!busy)load();}});window.addEventListener('pagehide',()=>lock());
