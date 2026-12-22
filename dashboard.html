@@ -1522,6 +1522,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sans-serif!important;}
 </style>
 <meta name="theme-color" content="#ff3434">
+
+<style id="easytechno-quick-sale-search">
+#productsPage .action-btn.action-sale{background:#16794b!important;color:#fff!important;border:1px solid #11623d!important;font-weight:900;min-height:34px}
+#productsPage .action-btn.action-sale:disabled{opacity:.48;cursor:not-allowed;background:var(--ux-soft,var(--panel))!important;color:var(--muted)!important;border-color:var(--line)!important}
+#productsPage .product-card-actions .action-sale{grid-column:1/-1;min-height:42px}
+#tradePage .etc-picker-line{display:flex;gap:7px;align-items:stretch;min-width:0}
+#tradePage .etc-picker-line input{flex:1;min-width:0;width:100%}
+#tradePage .etc-picker-line button{flex:none;padding:8px;white-space:nowrap;min-height:42px}
+#tradePage .etc-product-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px;max-height:300px;overflow:auto;overscroll-behavior:contain}
+#tradePage .etc-product-results.hidden{display:none!important}
+#tradePage .etc-product-result{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:5px;width:100%;min-width:0;background:var(--ux-panel,var(--panel-strong));color:var(--ux-text,var(--text));border:1px solid var(--ux-line,var(--line));border-radius:11px;padding:10px;overflow-wrap:anywhere;white-space:normal;cursor:pointer}
+#tradePage .etc-product-result small{color:var(--ux-muted,var(--muted));font-size:11px}
+#tradePage .etc-product-result:hover,#tradePage .etc-product-result[aria-pressed=true]{border-color:var(--ux-accent,var(--primary));background:var(--ux-soft,var(--panel))}
+#etcTradeForm,#etcTradeHistory{scroll-margin-top:70px}
+</style>
+
+<style id="easytechno-invoice-style">
+#productsPage .product-card-actions .action-sale{grid-column:auto}
+#productsPage .action-btn.action-purchase{background:var(--ux-gradient,var(--et-gradient,#2563eb))!important;color:var(--ux-foreground,#fff)!important;border:1px solid var(--ux-line,var(--line))!important;font-weight:900;min-height:34px}
+#productsPage .product-card-actions .action-purchase,#productsPage .product-card-actions .action-sale{min-height:42px}
+#tradePage .etc-cart-box,#tradePage .etc-invoice-detail{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--ux-bg2,var(--panel));min-width:0}
+#tradePage .etc-cart-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:var(--panel-strong);min-width:0}
+#tradePage .etc-cart-row>div:first-child{flex:1;min-width:135px}
+#tradePage .etc-cart-row strong,#tradePage .etc-cart-row small{display:block;overflow-wrap:anywhere}
+#tradePage .etc-cart-row small,#tradePage .etc-invoice-card small{color:var(--muted);font-size:11px}
+#tradePage .etc-invoice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:9px}
+#tradePage .etc-invoice-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel-strong);min-width:0;overflow-wrap:anywhere}
+#tradePage .etc-invoice-card-top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+#tradePage .etc-invoice-card p{margin:0;color:var(--muted);font-size:12px}
+#tradePage .etc-invoice-card button{margin-top:auto;min-height:40px}
+#etcInvoiceDetail{margin:12px 0 0;scroll-margin-top:70px}#etcInvoiceDetail p{overflow-wrap:anywhere}
+#etcInvoiceMore,#etcReportInvoices{margin-top:10px}
+#etcInvoiceFormat{scroll-margin-top:70px}#etcInvoiceFormat .form-grid{margin-bottom:10px}#etcInvoiceFormat textarea{width:100%;resize:vertical;min-height:90px}#etcInvoiceFormatStatus{min-height:1em}#tradePage .etc-invoice-terms{border:1px solid var(--line);border-radius:8px;padding:10px;line-height:1.8;overflow-wrap:anywhere;color:var(--text);background:var(--panel)}
+#etcInvoiceArchive,#etcDailyReport{scroll-margin-top:70px}
+#etcTradeHistory>summary{cursor:pointer;font-weight:900;padding:6px 0}
+#tradePage #etcTAddLine{min-height:44px;width:100%;border:1px dashed var(--ux-accent,var(--primary))}
+@media(max-width:600px){#tradePage .etc-cart-row>div:first-child{flex-basis:100%}#tradePage .etc-head>.etc-actions{width:100%}#tradePage .etc-head>.etc-actions button{flex:1}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1832,39 +1870,54 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
   </div>
 </section>
 <section class="panel glass page hidden" id="tradePage">
-  <div class="panel-head"><div><h3>خرید و فروش کالا</h3><p>ثبت معاملات، تغییر موجودی و گزارش سود ناخالص تقریبی</p></div></div>
+  <div class="panel-head"><div><h3>خرید و فروش کالا</h3><p>ثبت معاملات، تغییر موجودی و گزارش سود ناخالص تقریبی</p></div><div class="etc-actions"><button type="button" class="btn-ghost" id="etcHistoryJump">بایگانی فاکتورها</button><button type="button" class="btn-ghost" id="etcDailyJump">گزارش روزانه</button><button type="button" class="btn-ghost" id="etcInvoiceFormatJump">تنظیمات فاکتور</button></div></div>
   <div id="etcTradeMetrics" class="etc-metrics"></div>
   <p id="etcTradeStatus" class="etc-status" role="status" aria-live="polite"></p>
   <div class="etc-box">
-    <h4>ثبت معامله جدید</h4>
+    <h4>ثبت فاکتور جدید</h4>
     <form id="etcTradeForm" autocomplete="off">
       <div class="etc-fields">
         <div class="field"><label for="etcTType">نوع معامله</label><select id="etcTType"><option value="sale">فروش</option><option value="purchase">خرید</option></select></div>
-        <div class="field"><label for="etcTProduct">کالا *</label><select id="etcTProduct" required></select><small id="etcTStock" class="hint"></small></div>
-        <div class="field"><label for="etcTQty">تعداد / مقدار *</label><input id="etcTQty" inputmode="decimal" value="1" required></div>
-        <div class="field"><label for="etcTPrice">قیمت واحد (تومان) *</label><input id="etcTPrice" data-etc-money inputmode="numeric" required></div>
-        <div class="field"><label for="etcTDiscountMode">نوع تخفیف (اختیاری)</label><select id="etcTDiscountMode"><option value="amount">مبلغ ثابت (تومان)</option><option value="percent">درصد (%)</option></select></div>
+        <div class="field etc-full"><label for="etcTProductSearch">جست‌وجوی کالا</label><div class="etc-picker-line"><input id="etcTProductSearch" type="search" placeholder="نام، کد یا دسته‌بندی کالا" autocomplete="off" aria-controls="etcTProductResults"><button type="button" class="btn-ghost" id="etcTClearSearch">پاک کردن</button></div><small id="etcTProductCount" class="hint" role="status"></small><div id="etcTProductResults" class="etc-product-results hidden"></div></div>
+        <div class="field etc-full"><label for="etcTProduct">کالا *</label><select id="etcTProduct"></select><small id="etcTStock" class="hint"></small></div>
+        <div class="field"><label for="etcTQty">تعداد / مقدار *</label><input id="etcTQty" inputmode="decimal" value="1"></div>
+        <div class="field"><label for="etcTPrice">قیمت واحد (تومان) *</label><input id="etcTPrice" data-etc-money inputmode="numeric"></div>
+        <div class="field"><label for="etcTDiscountMode">نوع تخفیف این کالا</label><select id="etcTDiscountMode"><option value="amount">مبلغ ثابت (تومان)</option><option value="percent">درصد (%)</option></select></div>
         <div class="field"><label for="etcTDiscount" id="etcTDiscountLabel">مبلغ کل تخفیف (تومان)</label><input id="etcTDiscount" data-etc-money inputmode="numeric" placeholder="0"></div>
+        <div class="field etc-full"><button type="button" class="btn-ghost" id="etcTAddLine">+ افزودن کالا به فاکتور</button></div>
+        <div id="etcInvoiceCartBox" class="etc-full etc-cart-box hidden"><div class="etc-head"><h4 id="etcCartCount"></h4><button type="button" class="btn-ghost" id="etcTClearCart">پاک کردن ردیف‌ها</button></div><div id="etcInvoiceCart"></div></div>
         <div class="field"><label for="etcTDate">تاریخ شمسی *</label><input id="etcTDate" inputmode="numeric" required></div>
         <div class="field"><label id="etcTNameLabel" for="etcTName">نام مشتری (برای نسیه الزامی)</label><input id="etcTName" maxlength="120"></div>
         <div class="field"><label for="etcTPhone">شماره موبایل</label><input id="etcTPhone" inputmode="tel" maxlength="60"></div>
-        <div class="field" id="etcTPaidWrap"><label for="etcTPaid">دریافتی نقدی (تومان)</label><input id="etcTPaid" data-etc-money inputmode="numeric" placeholder="خالی = کل مبلغ"></div>
-        <div class="field hidden" id="etcTRateWrap"><label for="etcTRate">کارمزد توافقی نسیه (%)</label><input id="etcTRate" inputmode="decimal" value="0"></div>
+        <div class="field" id="etcTPaidWrap"><label for="etcTPaid">دریافتی نقدی کل فاکتور (تومان)</label><input id="etcTPaid" data-etc-money inputmode="numeric" placeholder="خالی = کل مبلغ"></div>
+        <div class="field hidden" id="etcTRateWrap"><label for="etcTRate">کارمزد روزانه توافقی نسیه (%)</label><input id="etcTRate" inputmode="decimal" value="5"><small class="hint">از روز پس از سررسید، بر اصل مانده بدهی محاسبه می‌شود.</small></div>
         <div class="field hidden" id="etcTDueWrap"><label for="etcTDue">سررسید نسیه (شمسی)</label><input id="etcTDue" inputmode="numeric"></div>
-        <div class="field etc-full"><label for="etcTNote">توضیحات / شماره فاکتور</label><textarea id="etcTNote" rows="2" maxlength="500"></textarea></div>
+        <div class="field etc-full"><label for="etcTNote">توضیحات / شماره مرجع اختیاری</label><textarea id="etcTNote" rows="2" maxlength="500"></textarea></div>
       </div>
       <div id="etcTradePreview" class="etc-preview"></div>
-      <button type="submit" class="btn">ثبت معامله و به‌روزرسانی موجودی</button>
+      <button type="submit" class="btn">ثبت فاکتور و به‌روزرسانی موجودی</button><p class="hint">برای فاکتور چندکالایی، هر کالا را اضافه کنید. کالای انتخاب‌شده فعلی نیز در جمع نهایی لحاظ می‌شود.</p>
       <p class="hint">در خرید، میانگین موزون قیمت خرید بر اساس مبلغ پس از تخفیف به‌روزرسانی می‌شود. سود و مانده نسیه نیز پس از تخفیف محاسبه می‌شوند. فروش نسیه، فقط مانده پرداخت‌نشده را در بدهکاران ثبت می‌کند. حساب‌های دیگر و سرمایه به‌صورت خودکار تغییر نمی‌کنند.</p>
     </form>
   </div>
-  <div class="etc-box">
+  <section class="etc-box" id="etcInvoiceArchive">
+    <div class="etc-head"><h4>بایگانی فاکتورها</h4></div>
+    <div class="etc-fields"><div class="field etc-full"><label for="etcInvoiceSearch">جست‌وجوی فاکتور</label><input id="etcInvoiceSearch" type="search" placeholder="شماره فاکتور، نام یا موبایل مشتری، کالا، مرجع"></div><div class="field"><label for="etcInvoiceFilter">نوع فاکتور</label><select id="etcInvoiceFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcInvoiceDate">تاریخ یا ماه شمسی</label><input id="etcInvoiceDate" placeholder="1405/10 یا 1405/10/01" inputmode="numeric"></div></div>
+    <p id="etcInvoiceCount" class="hint" role="status"></p><div id="etcInvoiceList" class="etc-invoice-grid"></div><button id="etcInvoiceMore" type="button" class="btn-ghost hidden">نمایش بیشتر</button>
+    <div id="etcInvoiceDetail" class="etc-invoice-detail hidden"></div>
+  </section>
+  <section class="etc-box" id="etcDailyReport">
+    <div class="etc-head"><h4>گزارش فروش روزانه</h4><button id="etcReportToday" type="button" class="btn-ghost">امروز</button></div>
+    <div class="etc-fields"><div class="field"><label for="etcReportDate">تاریخ شمسی</label><input id="etcReportDate" inputmode="numeric" placeholder="1405/10/01"></div></div>
+    <p id="etcDailyCount" class="hint" role="status"></p><div id="etcDailyMetrics" class="etc-metrics"></div>
+    <h4>پرفروش‌ترین کالاها بر اساس مبلغ</h4><div id="etcDailyProducts"></div><button id="etcReportInvoices" type="button" class="btn-ghost">فاکتورهای این روز</button>
+  </section>
+  <details class="etc-box etc-trade-details" id="etcTradeHistory"><summary>ریز معاملات و خروجی CSV</summary>
     <div class="etc-head"><h4>تاریخچه خرید و فروش</h4><button type="button" class="btn-ghost" id="etcTradeCSV">خروجی CSV</button></div>
-    <div class="etc-fields"><div class="field"><label for="etcTradeSearch">جست‌وجو</label><input id="etcTradeSearch" placeholder="کالا، مشتری، تأمین‌کننده"></div><div class="field"><label for="etcTradeFilter">نوع</label><select id="etcTradeFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcTradeMonth">ماه شمسی (اختیاری)</label><input id="etcTradeMonth" placeholder="1405/09" inputmode="numeric"></div></div>
-    <div class="etc-table-wrap"><table class="etc-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>کالا / طرف معامله</th><th>تعداد</th><th>قیمت واحد</th><th>قبل از تخفیف</th><th>تخفیف</th><th>مبلغ نهایی</th><th>دریافتی / نسیه</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="etcTradeTable"></tbody></table></div>
+    <div class="etc-fields"><div class="field"><label for="etcTradeSearch">جست‌وجوی معاملات</label><input id="etcTradeSearch" type="search" placeholder="کالا، کد، طرف معامله، موبایل یا فاکتور"></div><div class="field"><label for="etcTradeFilter">نوع</label><select id="etcTradeFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcTradeMonth">ماه شمسی (اختیاری)</label><input id="etcTradeMonth" placeholder="1405/09" inputmode="numeric"></div></div>
+    <p class="hint" id="etcTradeCount" role="status"></p><div class="etc-table-wrap"><table class="etc-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>کالا / طرف معامله</th><th>تعداد</th><th>قیمت واحد</th><th>قبل از تخفیف</th><th>تخفیف</th><th>مبلغ نهایی</th><th>دریافتی / نسیه</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="etcTradeTable"></tbody></table></div>
     <p id="etcTradeEmpty" class="etc-empty hidden">معامله‌ای ثبت نشده است.</p>
-    <p class="hint">سود ناخالص، هزینه‌های جانبی و کارمزد را در بر نمی‌گیرد. ابطال فقط برای آخرین معامله کالایی که موجودی و قیمت آن تغییر نکرده و بدهی مرتبط پرداخت نشده، امکان‌پذیر است.</p>
-  </div>
+    <p class="hint">سود ناخالص، هزینه‌های جانبی و کارمزد را در بر نمی‌گیرد. ابطال فقط برای آخرین معامله کالایی که موجودی و قیمت آن تغییر نکرده و بدهی مرتبط بدون سابقه پرداخت باشد، امکان‌پذیر است. فاکتور چندکالایی فقط به‌صورت کامل ابطال می‌شود.</p>
+  </details>
 </section>
 
 <section class="panel glass page hidden" id="privateDocsPage">
@@ -2064,6 +2117,20 @@ html,body,body *,body *::before,body *::after {font-family:Vazir,Tahoma,Arial,sa
           <div class="field"><label>متن زیرعنوان</label><input id="appDescInput" placeholder="مثلاً نسخه روشن ویندوز 11" /></div>
         </div>
         <div class="actions"><button class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button></div>
+<section id="etcInvoiceFormat" class="ux-settings">
+ <div class="ux-head"><h4>تنظیمات فاکتور</h4><button type="button" id="etcInvoiceFormatReset" class="btn-ghost">مقادیر پیش‌فرض</button></div>
+ <form id="etcInvoiceFormatForm" autocomplete="off">
+  <div class="form-grid">
+   <div class="field"><label for="etcInvoiceTitle">نام فروشگاه در سربرگ</label><input id="etcInvoiceTitle" maxlength="100" required></div>
+   <div class="field"><label for="etcInvoiceRateDefault">نرخ روزانه پیش‌فرض فروش نسیه (%)</label><input id="etcInvoiceRateDefault" inputmode="decimal" required><small class="hint">هنگام ثبت هر فاکتور قابل تغییر است.</small></div>
+   <div class="field"><label for="etcInvoiceHeader">متن سربرگ (آدرس، تماس و اطلاعات فروشگاه)</label><textarea id="etcInvoiceHeader" maxlength="600" rows="4" placeholder="آدرس فروشگاه، شماره تماس و ..."></textarea></div>
+   <div class="field"><label for="etcInvoiceFooter">متن پایین فاکتور (فوتر)</label><textarea id="etcInvoiceFooter" maxlength="800" rows="4" placeholder="با سپاس از خرید شما"></textarea></div>
+  </div>
+  <p class="hint">سربرگ و فوتر برای چاپ مجدد فاکتورهای قبلی هم استفاده می‌شوند. مبلغ و شرایط اولیه نسیه هر فاکتور تغییر نمی‌کند.</p>
+  <button type="submit" class="btn">ذخیره تنظیمات فاکتور</button>
+  <p id="etcInvoiceFormatStatus" class="etc-status" role="status" aria-live="polite"></p>
+ </form>
+</section>
 <section id="uxSettings" class="ux-settings">
  <div class="ux-head"><h4>تم و دسترسی سریع</h4><button id="uxRestore" type="button" class="btn-ghost">تنظیمات پیشنهادی</button></div>
  <p class="hint">تم روشن و تاریک، سبک آیکن و منوی دلخواه را جدا انتخاب کنید.</p>
@@ -2284,6 +2351,10 @@ function updateAutoPrice(){ const buy = parseNum($('#pBuyPrice').value); const p
 function filteredProducts(){ const q = ($('#searchInput').value||'').trim().toLowerCase(); const cat = $('#categoryFilter').value; const stock = $('#stockFilter').value; return state.products.filter(p => { const matchQ = !q || [p.name,p.code,p.category,p.desc].join(' ').toLowerCase().includes(q); const matchCat = !cat || p.category === cat; const t = stockType(p.qty); const matchStock = !stock || stock===t; return matchQ && matchCat && matchStock; }); }
 function renderStats(){ const count=state.products.length; const qty=state.products.reduce((a,b)=>a+quantityOf(b),0); const low=state.products.filter(p=>stockType(p.qty)!=='ok').length; const value=state.products.reduce((a,b)=>a+purchaseValue(b),0); const sale=state.products.reduce((a,b)=>a+sellingValue(b),0); $('#statCount').textContent=fmt(count); $('#statQty').textContent=fmt(qty); $('#statLow').textContent=fmt(low); $('#statValue').textContent=fmt(value); $('#statSaleValue').textContent=fmt(sale); }
 function thumbCell(p){ if(typeof p.imageData === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData)){ return `<img class="thumb" src="${p.imageData}" alt="${esc(p.name)}" />`; } return `<div class="thumb-fallback">📦</div>`; }
+function productTradeButtons(p){
+ const available=Number.isFinite(Number(p.qty))&&Number(p.qty)>=.001, id=esc(p.id);
+ return `<button type="button" class="action-btn action-sale" data-et-trade="sale" data-pid="${id}" ${available?'':'disabled title="موجودی کافی نیست"'}>فروش</button><button type="button" class="action-btn action-purchase" data-et-trade="purchase" data-pid="${id}">خرید</button>`;
+}
 function renderProductsTable(){ const rows = filteredProducts(); const tbody = $('#productsTable'); if(!rows.length){ tbody.innerHTML = `<tr><td colspan="10" class="empty">محصولی پیدا نشد.</td></tr>`; return; } tbody.innerHTML = rows.map(p => `
   <tr>
     <td>${thumbCell(p)}</td>
@@ -2296,6 +2367,7 @@ function renderProductsTable(){ const rows = filteredProducts(); const tbody = $
     <td><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
     <td>${esc(p.jalaliDate || '-')}</td>
     <td>
+      ${productTradeButtons(p)}
       <button type="button" class="action-btn action-add" onclick="increaseStock('${p.id}')">+موجودی</button>
       <button type="button" class="action-btn action-edit" onclick="editProduct('${p.id}')">ویرایش</button>
       <button type="button" class="action-btn action-link" onclick="openLookup('${p.id}')">استعلام</button>
@@ -2319,7 +2391,7 @@ function renderProductCards(){
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
  const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy">`:'<span class="product-card-no-image">📦</span>';
- return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>قیمت خرید</span><b>${fmt(p.buyPrice)} <small>تومان</small></b></div><div class="product-card-price"><span>قیمت فروش</span><b>${fmt(salePrice(p))} <small>تومان</small></b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions"><button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
+ return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>قیمت خرید</span><b>${fmt(p.buyPrice)} <small>تومان</small></b></div><div class="product-card-price"><span>قیمت فروش</span><b>${fmt(salePrice(p))} <small>تومان</small></b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
 function renderProductViews(){renderProductsTable();renderProductCards();}
@@ -2333,6 +2405,10 @@ $('#productCardGrid').addEventListener('click',e=>{
  if(btn.dataset.productAction==='edit')editProduct(id);
  if(btn.dataset.productAction==='lookup')openLookup(id);
  if(btn.dataset.productAction==='delete')deleteProduct(id);
+});
+$('#productsPage').addEventListener('click',e=>{
+ const button=e.target.closest('[data-et-trade]');if(!button||button.disabled)return;
+ e.preventDefault();window.openProductTrade?.(button.dataset.pid,button.dataset.etTrade);
 });
 setProductDisplay(productDisplayMode);
 function renderCategories(){ const tbody = $('#categoriesTable'); if(!state.categories.length){ tbody.innerHTML = `<tr><td colspan="3" class="empty">دسته‌ای ثبت نشده است.</td></tr>`; return; } tbody.innerHTML = state.categories.map(cat => { const count = state.products.filter(p => (p.category||'')===cat).length; return `<tr><td>${esc(cat)}</td><td>${fmt(count)}</td><td><button class="action-btn action-edit" onclick="renameCategory('${encodeURIComponent(cat)}')">ویرایش</button><button class="action-btn action-del" onclick="deleteCategory('${encodeURIComponent(cat)}')">حذف</button></td></tr>`; }).join(''); }
@@ -2917,12 +2993,12 @@ state.reminders.forEach(r=>{if((r.text||'').toLowerCase().includes(t))hits.push(
 state.ledger.forEach(l=>{if((l.note||'').toLowerCase().includes(t)){const p=state.people.find(p=>p.id===l.personId);hits.push({type:'accountsPage',title:'📒 '+(p?.name||'حساب')+' — '+(l.note||''),sub:num(l.amount)+' تومان',id:l.personId});}});
 const commerce=state.etCommerce||{};
 if(Array.isArray(commerce.debts))commerce.debts.forEach(d=>{if([d.name,d.phone,d.reason,d.note].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'debtPage',title:'🧾 '+d.name,sub:'مشتریان بدهکار',query:String(d.name||t)});});
-if(Array.isArray(commerce.trades))commerce.trades.forEach(r=>{if([r.productName,r.code,r.name,r.phone,r.note].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'tradePage',title:'🛒 '+r.productName,sub:(r.type==='sale'?'فروش':'خرید')+' | '+r.date,query:String(r.code||r.productName||t)});});
+if(Array.isArray(commerce.trades))commerce.trades.forEach(r=>{if([r.productName,r.code,r.name,r.phone,r.note,r.invoiceId,r.date].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'tradePage',title:'🛒 '+r.productName,sub:(r.type==='sale'?'فروش':'خرید')+' | '+r.date,query:String(r.invoiceId||r.code||r.productName||t)});});
 document.querySelectorAll('.sidebar .nav-btn[data-page]').forEach(b=>{let label=b.querySelector('.right')?.textContent.trim()||'';if(label.toLowerCase().includes(t))hits.push({type:b.dataset.page,title:label,sub:'رفتن به بخش'});});
 results.classList.remove('hidden');results.innerHTML=hits.length?hits.slice(0,35).map((r,i)=>`<button type="button" class="extra-result extra-split" style="display:flex;width:100%;background:none;color:var(--text);border:0;text-align:right;cursor:pointer" data-global-index="${i}"><b>${note(r.title)}</b><small>${note(r.sub)}</small></button>`).join(''):'<div class="extra-note">نتیجه‌ای پیدا نشد.</div>';results._hits=hits.slice(0,35);
 }
 X('globalSearch').addEventListener('input',e=>searchAll(e.target.value));
-X('globalSearchResults').addEventListener('click',e=>{const btn=e.target.closest('[data-global-index]');if(!btn)return;const hit=e.currentTarget._hits[+btn.dataset.globalIndex];if(!hit)return;switchPage(hit.type);if(hit.type==='calendarPage'&&hit.date){selectedCalKey=hit.date;calMonthYear=+hit.date.slice(0,4);calMonthNum=+hit.date.slice(5,7);renderCalendar();}if(hit.type==='accountsPage'&&hit.id){selectedPersonId=hit.id;accountExpanded=true;renderAccounts();}if(hit.type==='productsPage'&&hit.query){X('searchInput').value=hit.query;X('categoryFilter').value='';X('stockFilter').value='';X('searchInput').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='debtPage'&&hit.query){X('etcDebtFilter').value='all';X('etcDebtSearch').value=hit.query;X('etcDebtSearch').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='tradePage'&&hit.query){X('etcTradeFilter').value='';X('etcTradeMonth').value='';X('etcTradeSearch').value=hit.query;X('etcTradeSearch').dispatchEvent(new Event('input',{bubbles:true}));}X('globalSearch').value='';X('globalSearchResults').classList.add('hidden');});
+X('globalSearchResults').addEventListener('click',e=>{const btn=e.target.closest('[data-global-index]');if(!btn)return;const hit=e.currentTarget._hits[+btn.dataset.globalIndex];if(!hit)return;switchPage(hit.type);if(hit.type==='calendarPage'&&hit.date){selectedCalKey=hit.date;calMonthYear=+hit.date.slice(0,4);calMonthNum=+hit.date.slice(5,7);renderCalendar();}if(hit.type==='accountsPage'&&hit.id){selectedPersonId=hit.id;accountExpanded=true;renderAccounts();}if(hit.type==='productsPage'&&hit.query){X('searchInput').value=hit.query;X('categoryFilter').value='';X('stockFilter').value='';X('searchInput').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='debtPage'&&hit.query){X('etcDebtFilter').value='all';X('etcDebtSearch').value=hit.query;X('etcDebtSearch').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='tradePage'&&hit.query){window.openInvoiceSearch?.(hit.query);}X('globalSearch').value='';X('globalSearchResults').classList.add('hidden');});
 // Unified notifications dashboard
 const home=X('todayNextOverview');
 if(home)insert(home,`<section class="panel glass" style="grid-column:1/-1"><div class="panel-head"><h3>🔔 اعلان‌ها و کارهای عقب‌افتاده</h3><button class="btn-soft" id="extraRefresh" type="button">به‌روزرسانی</button></div><div id="extraNotices" class="extra-grid"></div></section>`);
@@ -4974,6 +5050,8 @@ const CommerceCore=(()=>{
   }
   for(const t of v.trades){
    if(!t||!text(t.id,80,true)||tradeIds.has(t.id)||!['sale','purchase'].includes(t.type)||!text(t.productId,150,true)||!text(t.productName,300,true)||!text(t.code,100)||!text(t.name,120)||!text(t.phone,60)||!text(t.note,500)||!canonical(t.date)||!Number.isFinite(t.qty)||t.qty<=0||!isMoney(t.unit)||!isMoney(t.total)||!isMoney(t.paid)||t.paid>t.total||!Number.isSafeInteger(t.profit)||!Number.isFinite(t.beforeQty)||!Number.isFinite(t.afterQty)||!Number.isFinite(t.beforeCost)||!Number.isFinite(t.afterCost)||typeof t.voided!=='boolean'||!(t.debtId===null||text(t.debtId,80,true)))throw Error('ساختار یک معامله نامعتبر است.');
+   if(t.invoiceId!==undefined&&!text(t.invoiceId,80,true))throw Error('شماره فاکتور نامعتبر است.');
+   if(t.invoiceCreditTerms!==undefined){const c=t.invoiceCreditTerms;if(!c||!t.invoiceId||t.type!=='sale'||!t.debtId||!Number.isInteger(c.rate)||c.rate<0||c.rate>10000||!canonical(c.due)||c.due<t.date)throw Error('شرایط نسیه فاکتور نامعتبر است.');}
    if(t.discount!==undefined||t.gross!==undefined||t.discountMode!==undefined||t.discountValue!==undefined){
     if(!['amount','percent'].includes(t.discountMode)||!Number.isSafeInteger(t.discountValue))throw Error('نوع تخفیف معامله نامعتبر است.');
     const calc=discountAmount(Math.round(t.qty*t.unit),{mode:t.discountMode,value:t.discountValue});
@@ -5005,6 +5083,87 @@ const CommerceCore=(()=>{
  }
  return {seed,day,debt,validate,qty,trade,discountAmount,MAX};
 })();
+
+const InvoiceCore=(()=>{
+ const K=CommerceCore;
+ const key=t=>t.invoiceId?'invoice:'+t.invoiceId:'legacy:'+t.id;
+ const number=t=>t.invoiceId||'OLD-'+t.id;
+ const sum=(lines,fn)=>lines.reduce((s,t)=>s+fn(t),0);
+ function totals(lines){
+  const gross=sum(lines,t=>t.gross??t.total),discount=sum(lines,t=>t.discount??0),total=sum(lines,t=>t.total),paid=sum(lines,t=>t.paid),profit=sum(lines,t=>t.profit||0),qty=sum(lines,t=>t.qty);
+  return {gross,discount,total,paid,credit:total-paid,profit,qty};
+ }
+ function groups(trades){
+  const map=new Map();
+  for(const t of trades){
+   const k=key(t);
+   if(!map.has(k))map.set(k,{key:k,number:number(t),date:t.date,type:t.type,name:t.name,phone:t.phone,note:t.note,lines:[]});
+   map.get(k).lines.push(t);
+  }
+  return [...map.values()].map(g=>{g.active=g.lines.filter(t=>!t.voided);g.status=g.active.length===0?'voided':g.active.length<g.lines.length?'partial':'active';g.original=totals(g.lines);g.totals=totals(g.active);return g;});
+ }
+ function plan(products,type,lines){
+  if(!['sale','purchase'].includes(type)||!Array.isArray(lines)||!lines.length)throw Error('حداقل یک کالا به فاکتور اضافه کنید.');
+  if(lines.length>100)throw Error('حداکثر 100 ردیف در یک فاکتور مجاز است.');
+  const work=new Map(products.map(p=>[String(p.id),p])),entries=[];
+  for(const item of lines){
+   const p=work.get(String(item.productId));
+   if(!p)throw Error('کالای انتخاب‌شده دیگر در انبار وجود ندارد.');
+   const qty=K.qty(String(item.qty)),unit=item.unit;
+   let r;
+   try{r=K.trade(p,type,qty,unit,{mode:item.discountMode,value:item.discountValue});}catch(e){throw Error(p.name+': '+e.message);}
+   entries.push({product:p,qty,unit,...r});
+   work.set(String(p.id),{...p,qty:r.afterQty,buyPrice:r.afterCost});
+  }
+  const total=totals(entries.map(e=>({...e,paid:0})));
+  if([total.gross,total.discount,total.total,total.profit].some(n=>!Number.isSafeInteger(n))||total.gross>K.MAX||total.total>K.MAX)throw Error('مبلغ فاکتور از محدوده مجاز بیشتر است.');
+  return {type,entries,products:products.map(p=>work.get(String(p.id))),total};
+ }
+ function finalize(plan,common,paid,makeId,creditTerms={}){
+  const {type,entries,total}=plan;
+  if(!Number.isSafeInteger(paid)||paid<0||paid>total.total||type==='purchase'&&paid!==total.total)throw Error('مبلغ دریافتی معتبر نیست.');
+  let left=paid;
+  const trades=entries.map(e=>{
+   const cash=Math.min(e.total,left);left-=cash;
+   const {product,...r}=e;
+   return {id:makeId(),invoiceId:common.invoiceId,type,date:common.date,productId:String(product.id),productName:String(product.name).slice(0,300),code:String(product.code||'').slice(0,100),name:common.name,phone:common.phone,note:common.note,...r,paid:cash,voided:false,debtId:null};
+  });
+  const credit=type==='sale'?total.total-paid:0;
+  let debt=null;
+  if(credit){
+   if(!common.name.trim())throw Error('نام مشتری برای فروش نسیه الزامی است.');
+   const anchor=trades.find(t=>t.paid<t.total),id=makeId();anchor.debtId=id;anchor.invoiceCreditTerms={rate:creditTerms.rate,due:creditTerms.due};
+   debt={id,name:common.name,phone:common.phone,reason:('فروش نسیه فاکتور '+common.invoiceId).slice(0,180),note:common.note,date:common.date,due:creditTerms.due,principal:credit,rate:creditTerms.rate,method:'fee',events:[],tradeId:anchor.id};
+  }
+  return {trades,debt};
+ }
+ function cancelPlan(trades,products,debts,invoiceKey){
+  const group=groups(trades).find(g=>g.key===invoiceKey);
+  if(!group||group.status!=='active')throw Error('این فاکتور قابل ابطال نیست.');
+  const ids=new Set(group.lines.map(t=>t.id)),debtIds=new Set(group.lines.map(t=>t.debtId).filter(Boolean));
+  if(debts.some(d=>debtIds.has(d.id)&&d.events.length))throw Error('برای بدهی مرتبط با فاکتور سابقه ثبت شده است؛ ابطال ممکن نیست.');
+  const work=new Map(products.map(p=>[String(p.id),p])),latestOutside=new Map();
+  for(let i=0;i<trades.length;i++){const t=trades[i];if(!t.voided&&!ids.has(t.id))latestOutside.set(t.productId,i);}
+  for(let i=trades.length-1;i>=0;i--){
+   const t=trades[i];if(!ids.has(t.id))continue;
+   const p=work.get(t.productId);
+   if(!p||(latestOutside.get(t.productId)??-1)>i||Number(p.qty)!==t.afterQty||Number(p.buyPrice)!==t.afterCost)throw Error('ابطال ممکن نیست؛ موجودی، قیمت یا معامله جدید کالای «'+t.productName+'» تغییر کرده است.');
+   work.set(t.productId,{...p,qty:t.beforeQty,buyPrice:t.beforeCost});
+  }
+  return {group,products:products.map(p=>work.get(String(p.id))),trades:trades.map(t=>ids.has(t.id)?{...t,voided:true}:t),debts:debts.filter(d=>!debtIds.has(d.id)),debtCount:debtIds.size};
+ }
+ function daily(trades,date){
+  const lines=trades.filter(t=>t.type==='sale'&&!t.voided&&t.date===date);
+  const items=new Map();
+  for(const t of lines){
+   const p=items.get(t.productId)||{name:t.productName,code:t.code,qty:0,total:0};
+   p.qty+=t.qty;p.total+=t.total;items.set(t.productId,p);
+  }
+  return {totals:totals(lines),count:new Set(lines.map(key)).size,items:[...items.values()].sort((a,b)=>b.total-a.total)};
+ }
+ return {key,number,totals,groups,plan,finalize,cancelPlan,daily};
+})();
+
 
 </script>
 <script>
@@ -5063,32 +5222,336 @@ function drawDebt(){if(!ready)return;let all=data.debts.map(d=>({d,a:K.debt(d,to
 for(const id of ['etcDebtSearch','etcDebtFilter'])by(id).addEventListener('input',drawDebt);
 for(const [id,v] of [['etcDebtCardsBtn','cards'],['etcDebtTableBtn','table']])by(id).onclick=()=>{view=v;by('etcDebtCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etcDebtTableBtn').setAttribute('aria-pressed',String(view==='table'));drawDebt();};
 const selected=()=>state.products.find(p=>String(p.id)===val('etcTProduct'));
-function products(){let old=val('etcTProduct');by('etcTProduct').replaceChildren(new Option('انتخاب کالا',''),...state.products.map(p=>new Option(p.name+' — '+(p.code||'')+' | موجودی '+money(p.qty||0),String(p.id))));if(state.products.some(p=>String(p.id)===old))set('etcTProduct',old);}
-function discountMode(reset=false){const pct=val('etcTDiscountMode')==='percent';by('etcTDiscountLabel').textContent=pct?'درصد تخفیف (%)':'مبلغ کل تخفیف (تومان)';by('etcTDiscount').inputMode=pct?'decimal':'numeric';by('etcTDiscount').toggleAttribute('data-etc-money',!pct);if(reset)set('etcTDiscount','');}
+const searchText=v=>C.digits(String(v??'')).normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ـ\u064b-\u065f]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
+function searchMatches(query,fields){
+ const words=searchText(query).split(' ').filter(Boolean);
+ if(!words.length)return true;
+ const haystack=searchText(fields.join(' '));
+ return words.every(w=>haystack.includes(w));
+}
+function matchedProducts(){
+ const q=val('etcTProductSearch');
+ return state.products.filter(p=>searchMatches(q,[p.name,p.code,p.category,p.desc]));
+}
+function productLabel(p){return p.name+' — '+(p.code||'')+' | موجودی '+money(p.qty||0);}
+function chooseTradeProduct(id){
+ const p=state.products.find(x=>String(x.id)===String(id));if(!p||!ready)return;
+ const old=val('etcTProduct');
+ set('etcTProductSearch','');products(String(p.id));
+ if(String(p.id)!==old)selectLine();else preview();
+}
+function products(keepId=val('etcTProduct')){
+ const q=val('etcTProductSearch'),matches=matchedProducts(),current=state.products.find(p=>String(p.id)===String(keepId));
+ const choices=matches.slice();
+ if(current&&!choices.includes(current))choices.unshift(current);
+ by('etcTProduct').replaceChildren(new Option('انتخاب کالا',''),...choices.map(p=>new Option((p===current&&!matches.includes(p)?'انتخاب فعلی: ':'')+productLabel(p),String(p.id))));
+ if(current)set('etcTProduct',String(current.id));
+ const results=by('etcTProductResults');results.replaceChildren();show(results,!!q);
+ by('etcTClearSearch').disabled=!q||!ready;
+ by('etcTProductCount').textContent=q?(money(matches.length)+' کالای مطابق جست‌وجو'+(matches.length>8?'؛ 8 مورد اول در دسترس سریع است.':'')):'';
+ if(q){
+  for(const p of matches.slice(0,8)){
+   const choice=node('button',undefined,'etc-product-result');choice.type='button';choice.disabled=!ready;
+   choice.setAttribute('aria-pressed',String(p===current));
+   const name=node('strong',p.name+(p.code?' · '+p.code:''));
+   const sale=val('etcTType')==='sale';
+   const details=node('small','موجودی: '+money(p.qty||0)+' | '+(sale?'قیمت فروش: ':'قیمت خرید: ')+money(sale?salePrice(p):p.buyPrice)+' تومان');
+   choice.append(name,details);choice.onclick=()=>chooseTradeProduct(p.id);results.append(choice);
+  }
+  if(!matches.length)results.append(node('p','کالای مطابقی پیدا نشد.','etc-empty'));
+ }
+}
+by('etcTProductSearch').addEventListener('input',()=>products());
+by('etcTProductSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const m=matchedProducts();if(val('etcTProductSearch')&&m.length===1)chooseTradeProduct(m[0].id);}});
+by('etcTClearSearch').onclick=()=>{set('etcTProductSearch','');products();by('etcTProductSearch').focus();};
+function scrollToTradeForm(){requestAnimationFrame(()=>by('etcTradeForm').scrollIntoView({block:'start',behavior:'smooth'}));}
+window.openProductTrade=(id,type)=>{
+ const p=state.products.find(x=>String(x.id)===String(id));
+ if(!p||!['sale','purchase'].includes(type)||type==='sale'&&(!Number.isFinite(Number(p.qty))||Number(p.qty)<.001))return;
+ load();if(!ready){switchPage('tradePage');return;}
+ const sameType=lastTradeType===type,same=sameType&&String(p.id)===val('etcTProduct');
+ if(!sameType&&hasTradeDraft()&&!confirm('نوع معامله تغییر می‌کند و فاکتور ثبت‌نشده پاک می‌شود. ادامه می‌دهید؟'))return;
+ if(sameType&&!same&&selected()&&!confirm('کالای فعلی هنوز به فاکتور افزوده نشده است. همین ردیف را جایگزین کنید؟'))return;
+ if(!sameType)resetTradeForm(type);
+ switchPage('tradePage');
+ if(!same){set('etcTProductSearch','');products(String(p.id));selectLine();}else preview();
+ drawCart();scrollToTradeForm();
+};
+window.openProductSale=id=>window.openProductTrade(id,'sale');
+const invoiceFormatDefaults=()=>({title:String(state.settings?.appTitle||'EasyTechno').slice(0,100),header:'',footer:'از اعتماد شما سپاسگزاریم.',rate:500});
+function invoiceFormat(){
+ const s=state.settings||{},d=invoiceFormatDefaults(),txt=(v,f,max)=>typeof v==='string'?v.slice(0,max):f;
+ return {title:txt(s.invoiceTitle,d.title,100).trim()||d.title,header:txt(s.invoiceHeader,d.header,600),footer:txt(s.invoiceFooter,d.footer,800),rate:Number.isInteger(s.invoiceDefaultRate)&&s.invoiceDefaultRate>=0&&s.invoiceDefaultRate<=10000?s.invoiceDefaultRate:d.rate};
+}
+function writeInvoiceFormatForm(f=invoiceFormat()){
+ set('etcInvoiceTitle',f.title);set('etcInvoiceHeader',f.header);set('etcInvoiceFooter',f.footer);set('etcInvoiceRateDefault',f.rate/100);
+}
+function formatStatus(t,error=false){const el=by('etcInvoiceFormatStatus');el.textContent=t;el.dataset.error=String(error);}
+function saveInvoiceFormat(f){
+ const raw=ETStorage.getItem(storageKey),prev=raw?JSON.parse(raw):null;
+ if(prev&&(JSON.stringify(prev.settings??null)!==JSON.stringify(state.settings??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)||JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)))throw Error('اطلاعات در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
+ const settings={...state.settings,invoiceTitle:f.title,invoiceHeader:f.header,invoiceFooter:f.footer,invoiceDefaultRate:f.rate};
+ const serial=JSON.stringify({...state,settings,people:undefined,ledger:undefined});
+ ETStorage.setItem(storageKey,serial);
+ if(ETStorage.getItem(storageKey)!==serial)throw Error('ذخیره تنظیمات تأیید نشد.');
+ state.settings=settings;
+}
+function invoiceCreditTerms(g,debts){
+ if(g.type!=='sale'||g.original.credit<=0)return null;
+ const stored=g.lines.find(t=>t.invoiceCreditTerms)?.invoiceCreditTerms;
+ if(stored)return stored;
+ const ids=new Set(g.lines.map(t=>t.debtId).filter(Boolean)),d=debts.find(x=>ids.has(x.id));
+ return d?{rate:d.rate,due:d.due}:null;
+}
+function invoiceCreditText(g,debts){
+ const terms=invoiceCreditTerms(g,debts);
+ if(!terms)return '';
+ const {rate,due}=terms;
+ const prefix=g.status==='voided'?'شرایط اولیه فاکتور باطل‌شده: ':'شرایط نسیه هنگام صدور: ';
+ if(!rate)return prefix+'نرخ کارمزد روزانه 0%؛ سررسید '+due+'.';
+ return prefix+'مانده نسیه از روز پس از سررسید ('+due+')، با نرخ اولیه روزانه '+String(rate/100)+'% از اصل مانده بدهی (بدون کارمزد مرکب) محاسبه می‌شود. پرداخت‌ها و تغییرات بعدی نرخ مطابق سوابق بدهی ثبت‌شده اعمال می‌شوند.';
+}
+by('etcInvoiceFormatForm').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const previous=invoiceFormat(),title=val('etcInvoiceTitle'),header=val('etcInvoiceHeader'),footer=val('etcInvoiceFooter'),rate=C.bp(val('etcInvoiceRateDefault'));
+  if(!title)throw Error('نام فروشگاه در سربرگ را وارد کنید.');
+  if(title.length>100||header.length>600||footer.length>800)throw Error('طول متن از حد مجاز بیشتر است.');
+  if(rate!==previous.rate&&!rateCheck(rate))return;
+  saveInvoiceFormat({title,header,footer,rate});
+  // Never replace a rate the user already changed on an unfinished sale.
+  if(Number(val('etcTRate')||'0')===previous.rate/100&&!hasTradeDraft(true))set('etcTRate',rate/100);
+  formatStatus('تنظیمات فاکتور ذخیره شد. از این پس در چاپ فاکتورها اعمال می‌شود.');
+ }catch(e){formatStatus(e.message,true);}
+};
+by('etcInvoiceFormatReset').onclick=()=>{writeInvoiceFormatForm(invoiceFormatDefaults());formatStatus('برای اعمال مقادیر پیش‌فرض، ذخیره تنظیمات فاکتور را بزنید.');};
+by('etcInvoiceFormatJump').onclick=()=>{switchPage('settingsPage');writeInvoiceFormatForm();requestAnimationFrame(()=>by('etcInvoiceFormat').scrollIntoView({block:'start',behavior:'smooth'}));};
+
+let cart=[],lastTradeType='sale',activeInvoiceKey=null,archiveLimit=20;
+function discountMode(reset=false){
+ const pct=val('etcTDiscountMode')==='percent';by('etcTDiscountLabel').textContent=pct?'درصد تخفیف این کالا (%)':'مبلغ کل تخفیف این کالا (تومان)';
+ by('etcTDiscount').inputMode=pct?'decimal':'numeric';by('etcTDiscount').toggleAttribute('data-etc-money',!pct);
+ if(reset)set('etcTDiscount','');
+}
 function transactionDiscount(){let mode=val('etcTDiscountMode'),raw=val('etcTDiscount');return {mode,value:raw?(mode==='percent'?C.bp(raw):C.amount(raw,{zero:true})):0};}
-function typeChange(){let sale=val('etcTType')==='sale';show(by('etcTPaidWrap'),sale);by('etcTNameLabel').textContent=sale?'نام مشتری (برای نسیه الزامی)':'نام تأمین‌کننده';const p=selected();set('etcTPrice',p?money(sale?salePrice(p):p.buyPrice):'');set('etcTPaid','');set('etcTDiscount','');discountMode();preview();}
-function preview(){let p=selected(),type=val('etcTType'),isSale=type==='sale';by('etcTStock').textContent=p?'موجودی فعلی: '+money(p.qty||0):'';try{if(!p)throw Error('کالا را انتخاب کنید.');let r=K.trade(p,type,K.qty(val('etcTQty')),C.amount(val('etcTPrice'),{zero:true}),transactionDiscount());if(!val('etcTPrice'))throw Error('قیمت واحد را وارد کنید.');let paid=isSale&&val('etcTPaid')!==''?C.amount(val('etcTPaid'),{zero:true}):r.total;if(paid>r.total)throw Error('دریافتی بیشتر از مبلغ کل است.');const credit=isSale&&paid<r.total;show(by('etcTRateWrap'),credit);show(by('etcTDueWrap'),credit);if(credit&&!val('etcTDue'))set('etcTDue',val('etcTDate'));by('etcTradePreview').textContent='قبل از تخفیف: '+money(r.gross)+' تومان | تخفیف: '+money(r.discount)+' تومان | مبلغ نهایی: '+money(r.total)+' تومان | موجودی جدید: '+money(r.afterQty)+(isSale?' | سود ناخالص تقریبی: '+money(r.profit)+' تومان | نسیه: '+money(r.total-paid)+' تومان':' | میانگین قیمت خرید: '+money(r.afterCost)+' تومان');return {r,paid,credit};}catch(e){show(by('etcTRateWrap'),false);show(by('etcTDueWrap'),false);by('etcTradePreview').textContent=e.message;return null;}}
-by('etcTProduct').onchange=typeChange;by('etcTType').onchange=typeChange;by('etcTDiscountMode').onchange=()=>{discountMode(true);preview();};for(const id of ['etcTQty','etcTPrice','etcTPaid','etcTDiscount'])by(id).addEventListener('input',preview);by('etcTDate').onchange=()=>{set('etcTDue',val('etcTDate'));};
+function lineFromForm(){
+ const p=selected();if(!p)throw Error('کالا را انتخاب کنید.');
+ if(!val('etcTPrice'))throw Error('قیمت واحد را وارد کنید.');
+ const d=transactionDiscount();
+ return {productId:String(p.id),qty:K.qty(val('etcTQty')),unit:C.amount(val('etcTPrice'),{zero:true}),discountMode:d.mode,discountValue:d.value};
+}
+function currentLines(){return selected()?[...cart,lineFromForm()]:cart.slice();}
+function alignedQty(p,type){return type==='sale'&&Number(p?.qty)>0&&Number(p.qty)<1?String(Math.floor(Number(p.qty)*1000)/1000):'1';}
+function selectLine(){
+ const p=selected(),sale=val('etcTType')==='sale';
+ set('etcTQty',p?alignedQty(p,sale?'sale':'purchase'):'1');
+ set('etcTPrice',p?money(sale?salePrice(p):p.buyPrice):'');
+ set('etcTDiscountMode','amount');set('etcTDiscount','');discountMode();preview();
+}
+function clearLine(){
+ set('etcTProductSearch','');products('');set('etcTQty','1');set('etcTPrice','');set('etcTDiscount','');set('etcTDiscountMode','amount');discountMode();
+}
+function configureTradeType(){
+ const sale=val('etcTType')==='sale';show(by('etcTPaidWrap'),sale);
+ by('etcTNameLabel').textContent=sale?'نام مشتری (برای نسیه الزامی)':'نام تأمین‌کننده';
+}
+function resetTradeForm(type='sale'){
+ cart=[];by('etcTradeForm').reset();set('etcTType',type);lastTradeType=type;
+ set('etcTDate',today());set('etcTDue',today());set('etcTRate',invoiceFormat().rate/100);clearLine();configureTradeType();drawCart();preview();
+}
+function hasTradeDraft(ignoreRate=false){
+ return cart.length>0||!!selected()||['etcTName','etcTPhone','etcTPaid','etcTNote','etcTPrice','etcTDiscount'].some(id=>val(id)!=='')||
+  (!!val('etcTDate')&&val('etcTDate')!==today())||(!ignoreRate&&Number(val('etcTRate')||'0')!==invoiceFormat().rate/100);
+}
+function drawCart(){
+ const list=by('etcInvoiceCart');list.replaceChildren();show(by('etcInvoiceCartBox'),cart.length>0);
+ by('etcCartCount').textContent=money(cart.length)+' ردیف افزوده‌شده';
+ cart.forEach((item,i)=>{
+  const p=state.products.find(x=>String(x.id)===item.productId),card=node('div',undefined,'etc-cart-row'),info=node('div'),actions=node('div',undefined,'etc-actions');
+  info.append(node('strong',p?.name||'کالای حذف‌شده'),node('small',money(item.qty)+' × '+money(item.unit)+' تومان'+(item.discountValue?' | تخفیف '+(item.discountMode==='percent'?item.discountValue/100+'%':money(item.discountValue)+' تومان'):'')));
+  actions.append(btn('ویرایش',()=>{
+   if(!ready)return;if(selected()&&!confirm('کالای فعلی هنوز افزوده نشده است. آن را با این ردیف جایگزین می‌کنید؟'))return;
+   if(!p){msg('Trade','این کالا در انبار وجود ندارد.',true);return;}
+   cart.splice(i,1);set('etcTProductSearch','');products(item.productId);set('etcTQty',String(item.qty));set('etcTPrice',money(item.unit));set('etcTDiscountMode',item.discountMode);discountMode();set('etcTDiscount',item.discountMode==='percent'?String(item.discountValue/100):money(item.discountValue));drawCart();preview();by('etcTProductSearch').scrollIntoView({block:'center',behavior:'smooth'});
+  }),btn('حذف ردیف',()=>{if(!ready)return;cart.splice(i,1);drawCart();preview();}));
+  card.append(info,actions);list.append(card);
+ });
+}
+function preview(){
+ const p=selected(),type=val('etcTType'),isSale=type==='sale';
+ by('etcTStock').textContent=p?'موجودی فعلی: '+money(p.qty||0):'';
+ try{
+  const lines=currentLines(),plan=InvoiceCore.plan(state.products,type,lines),t=plan.total;
+  const paid=isSale&&val('etcTPaid')!==''?C.amount(val('etcTPaid'),{zero:true}):t.total;
+  if(paid>t.total)throw Error('دریافتی بیشتر از مبلغ کل فاکتور است.');
+  const credit=isSale&&paid<t.total;show(by('etcTRateWrap'),credit);show(by('etcTDueWrap'),credit);
+  if(credit&&!val('etcTDue'))set('etcTDue',val('etcTDate'));
+  const summary=money(lines.length)+' ردیف | قبل از تخفیف: '+money(t.gross)+' تومان | تخفیف: '+money(t.discount)+' تومان | قابل پرداخت: '+money(t.total)+' تومان';
+  by('etcTradePreview').textContent=summary+(isSale?' | نقد: '+money(paid)+' | نسیه: '+money(t.total-paid)+' تومان | سود ناخالص: '+money(t.profit)+' تومان':'');
+  if(p){const next=plan.products.find(x=>String(x.id)===String(p.id));by('etcTStock').textContent+=' | پس از فاکتور: '+money(next.qty);}
+  return {plan,paid,credit};
+ }catch(e){show(by('etcTRateWrap'),false);show(by('etcTDueWrap'),false);by('etcTradePreview').textContent=e.message;return null;}
+}
+by('etcTAddLine').onclick=()=>{
+ if(!ready)return;
+ try{const item=lineFromForm();InvoiceCore.plan(state.products,val('etcTType'),[...cart,item]);cart.push(item);clearLine();drawCart();preview();msg('Trade','');}
+ catch(e){msg('Trade',e.message,true);}
+};
+by('etcTClearCart').onclick=()=>{if(!cart.length||!confirm('تمام ردیف‌های افزوده‌شده به فاکتور حذف شوند؟'))return;cart=[];drawCart();preview();};
+by('etcTProduct').onchange=()=>{set('etcTProductSearch','');products();selectLine();};
+by('etcTType').onchange=()=>{
+ const next=val('etcTType');if(next===lastTradeType){preview();return;}
+ if(hasTradeDraft()&&!confirm('با تغییر نوع معامله، فرم و اقلام ثبت‌نشده پاک می‌شوند. ادامه می‌دهید؟')){set('etcTType',lastTradeType);return;}
+ resetTradeForm(next);
+};
+by('etcTDiscountMode').onchange=()=>{discountMode(true);preview();};
+for(const id of ['etcTQty','etcTPrice','etcTPaid','etcTDiscount'])by(id).addEventListener('input',preview);
+by('etcTDate').onchange=()=>{set('etcTDue',val('etcTDate'));};
 function history(p,action,detail,date){return [{id:uid(),at:new Date().toISOString(),jalali:date,code:String(p.code||''),name:String(p.name||''),action,detail},...state.history];}
-by('etcTradeForm').onsubmit=e=>{e.preventDefault();try{if(!ready)return;const p=selected(),v=preview();if(!v)throw Error('اطلاعات معامله را کامل و اصلاح کنید.');let type=val('etcTType'),date=C.cleanDate(val('etcTDate')),name=val('etcTName'),phone=val('etcTPhone'),note=val('etcTNote'),qty=K.qty(val('etcTQty')),unit=C.amount(val('etcTPrice'),{zero:true});if(date>today())throw Error('تاریخ معامله نمی‌تواند در آینده باشد.');let id=uid(),debts=[...data.debts],debtId=null;
- if(v.credit){if(!name)throw Error('نام مشتری برای فروش نسیه الزامی است.');let due=C.cleanDate(val('etcTDue')),rate=C.bp(val('etcTRate')||'0');if(due<date)throw Error('سررسید قبل از تاریخ فروش است.');if(!rateCheck(rate))return;debtId=uid();debts.push({id:debtId,name,phone,reason:('فروش نسیه: '+p.name).slice(0,180),note,date,due,principal:v.r.total-v.paid,rate,method:'fee',events:[],tradeId:id});}
- let t={id,type,date,productId:String(p.id),productName:String(p.name).slice(0,300),code:String(p.code||'').slice(0,100),name,phone,note,qty,unit,...v.r,paid:v.paid,voided:false,debtId};
- let nextProducts=state.products.map(x=>x===p?{...x,qty:t.afterQty,buyPrice:t.afterCost}:x);
- commit({...data,debts,trades:[...data.trades,t]},nextProducts,history(p,type==='sale'?'فروش کالا':'خرید کالا','تعداد '+money(qty)+' | تخفیف '+money(t.discount)+' | مبلغ نهایی '+money(t.total),date));
- by('etcTradeForm').reset();set('etcTDate',today());set('etcTDue',today());products();typeChange();drawTrade();drawDebt();msg('Trade','معامله ثبت شد و موجودی به‌روزرسانی شد.'+(debtId?' مانده نسیه به بدهکاران اضافه شد.':''));
- try{renderAll();}catch(err){console.warn('Refresh after saved transaction',err);}
- }catch(e){msg('Trade',e.message,true);}};
-function voidTrade(t){try{let p=state.products.find(x=>String(x.id)===t.productId),i=data.trades.findIndex(x=>x.id===t.id),d=data.debts.find(x=>x.id===t.debtId);if(!p||data.trades.slice(i+1).some(x=>!x.voided&&x.productId===t.productId)||Number(p.qty)!==t.afterQty||Number(p.buyPrice)!==t.afterCost||d?.events.length)throw Error('ابطال ممکن نیست؛ معامله جدید، تغییر موجودی/قیمت یا سابقه بدهی وجود دارد.');if(!confirm('این معامله ابطال و تغییر موجودی برگردانده شود؟'+(d?' بدهی مرتبط نیز حذف می‌شود.':'')))return;
- commit({...data,trades:data.trades.map(x=>x.id===t.id?{...x,voided:true}:x),debts:data.debts.filter(x=>x.id!==t.debtId)},state.products.map(x=>x===p?{...x,qty:t.beforeQty,buyPrice:t.beforeCost}:x),history(p,'ابطال معامله','شماره '+t.id,today()));products();preview();drawTrade();drawDebt();msg('Trade','معامله ابطال شد.');try{renderAll();}catch(e){console.warn(e);}
- }catch(e){msg('Trade',e.message,true);}}
-function drawTrade(){if(!ready)return;let s=val('etcTradeSearch').toLowerCase(),f=val('etcTradeFilter'),m=C.digits(val('etcTradeMonth'));if(/^\d{4}\/\d$/.test(m))m=m.slice(0,5)+'0'+m.slice(5);
- filteredTrades=data.trades.filter(t=>(!f||t.type===f)&&(!m||t.date.startsWith(m))&&[t.productName,t.name,t.code,t.note,t.phone].join(' ').toLowerCase().includes(s)).reverse();let live=filteredTrades.filter(t=>!t.voided),sales=live.filter(t=>t.type==='sale'),sum=(arr,key)=>arr.reduce((a,t)=>a+t[key],0);metrics('etcTradeMetrics',[['خرید',sum(live.filter(t=>t.type==='purchase'),'total')],['فروش پس از تخفیف',sum(sales,'total')],['تخفیف فروش',sales.reduce((a,t)=>a+(t.discount??0),0)],['تخفیف خرید',live.filter(t=>t.type==='purchase').reduce((a,t)=>a+(t.discount??0),0)],['سود ناخالص تقریبی',sum(sales,'profit')],['نقد دریافتی هنگام فروش',sum(sales,'paid')],['نسیه هنگام فروش',sum(sales,'total')-sum(sales,'paid')]]);
- by('etcTradeTable').replaceChildren();show(by('etcTradeEmpty'),!filteredTrades.length);for(const t of filteredTrades){let tr=node('tr');cell(tr,'تاریخ',t.date);cell(tr,'نوع',(t.type==='sale'?'فروش':'خرید')+(t.voided?' (باطل)':''));cell(tr,'کالا / طرف معامله',t.productName+' | '+(t.name||'—')+(t.note?' | '+t.note:''),true);cell(tr,'تعداد',money(t.qty));cell(tr,'قیمت واحد',money(t.unit));cell(tr,'قبل از تخفیف',money(t.gross??t.total));cell(tr,'تخفیف',money(t.discount??0)+(t.discountMode==='percent'?' ('+t.discountValue/100+'%)':''));cell(tr,'مبلغ نهایی',money(t.total));cell(tr,'نقد / نسیه',t.type==='sale'?money(t.paid)+' / '+money(t.total-t.paid):'—');cell(tr,'سود ناخالص',t.type==='sale'?money(t.profit):'—');let a=node('div',undefined,'etc-actions');if(!t.voided){a.append(btn('ابطال',()=>voidTrade(t)));if(t.debtId)a.append(btn('مشاهده بدهی',()=>{switchPage('debtPage');openDebt(data.debts.find(d=>d.id===t.debtId));}));}else a.textContent='باطل‌شده';cell(tr,'عملیات',a);by('etcTradeTable').append(tr);}}
+function historyRows(rows,action,invoice,date){
+ const at=new Date().toISOString();
+ return [...rows.map(t=>({id:uid(),at,jalali:date,code:t.code,name:t.productName,action,detail:'فاکتور '+invoice+' | تعداد '+money(t.qty)+' | تخفیف '+money(t.discount??0)+' | مبلغ '+money(t.total)})).reverse(),...state.history];
+}
+function newInvoiceNumber(date){
+ const known=new Set(data.trades.map(InvoiceCore.number));let value;
+ do{value='ET-'+date.replaceAll('/','')+'-'+(typeof crypto.randomUUID==='function'?crypto.randomUUID().slice(0,8):uid()).toUpperCase();}while(known.has(value));
+ return value;
+}
+function makeRecordId(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():uid();}
+by('etcTradeForm').onsubmit=e=>{
+ e.preventDefault();if(!ready)return;
+ try{
+  const v=preview();if(!v)throw Error('اطلاعات فاکتور را کامل و اصلاح کنید.');
+  const type=val('etcTType'),date=C.cleanDate(val('etcTDate')),name=val('etcTName'),phone=val('etcTPhone'),note=val('etcTNote');
+  if(date>today())throw Error('تاریخ معامله نمی‌تواند در آینده باشد.');
+  let terms={};
+  if(v.credit){
+   if(!name)throw Error('نام مشتری برای فروش نسیه الزامی است.');
+   const due=C.cleanDate(val('etcTDue')),rate=C.bp(val('etcTRate')||String(invoiceFormat().rate/100));
+   if(due<date)throw Error('سررسید قبل از تاریخ فروش است.');if(!rateCheck(rate))return;terms={due,rate};
+  }
+  const invoiceId=newInvoiceNumber(date),result=InvoiceCore.finalize(v.plan,{invoiceId,date,name,phone,note},v.paid,makeRecordId,terms);
+  const debts=result.debt?[...data.debts,result.debt]:data.debts;
+  // All items, stock changes, invoice reference, and its single debt are committed together.
+  commit({...data,debts,trades:[...data.trades,...result.trades]},v.plan.products,historyRows(result.trades,type==='sale'?'فروش کالا':'خرید کالا',invoiceId,date));
+  resetTradeForm(type);set('etcInvoiceSearch','');set('etcInvoiceFilter','');set('etcInvoiceDate','');archiveLimit=20;
+  activeInvoiceKey=InvoiceCore.key(result.trades[0]);
+  drawTrade();drawDebt();drawArchive();drawDaily();
+  msg('Trade','فاکتور '+invoiceId+' ثبت شد و در بایگانی قرار گرفت.'+(result.debt?' مانده نسیه به بدهکاران اضافه شد.':''));
+  try{renderAll();}catch(err){console.warn('Refresh after saved invoice',err);}
+  by('etcInvoiceDetail').scrollIntoView({block:'start',behavior:'smooth'});
+ }catch(e){msg('Trade',e.message,true);}
+};
+function voidInvoice(k){
+ try{
+  const v=InvoiceCore.cancelPlan(data.trades,state.products,data.debts,k);
+  if(!confirm('تمام ردیف‌های فاکتور '+v.group.number+' باطل و موجودی برگردانده شود؟'+(v.debtCount?' بدهی مرتبط نیز حذف می‌شود.':'')))return;
+  commit({...data,trades:v.trades,debts:v.debts},v.products,historyRows(v.group.lines,'ابطال فاکتور',v.group.number,today()));
+  products();preview();drawTrade();drawDebt();drawArchive();drawDaily();msg('Trade','فاکتور باطل شد؛ سابقه آن در بایگانی باقی ماند.');
+  try{renderAll();}catch(e){console.warn(e);}
+ }catch(e){msg('Trade',e.message,true);alert(e.message);}
+}
+function voidTrade(t){voidInvoice(InvoiceCore.key(t));}
+function statusLabel(g){return g.status==='active'?'ثبت‌شده':g.status==='voided'?'باطل‌شده':'بخشی باطل‌شده';}
+function invoiceMatch(g,q){
+ const fields=[g.number,g.name,g.phone,g.note,g.date,g.type==='sale'?'فروش':'خرید',...g.lines.flatMap(t=>[t.productName,t.code,t.id])];
+ return searchMatches(q,fields);
+}
+function openInvoice(k){
+ const g=InvoiceCore.groups(data.trades).find(x=>x.key===k);if(!g)return;
+ activeInvoiceKey=k;drawInvoiceDetail(g);
+ by('etcInvoiceDetail').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function drawArchive(){
+ if(!ready)return;
+ const q=val('etcInvoiceSearch'),f=val('etcInvoiceFilter'),d=C.digits(val('etcInvoiceDate')).replaceAll('-','/');
+ const groups=InvoiceCore.groups(data.trades).reverse(),items=groups.filter(g=>(!f||g.type===f)&&(!d||g.date.startsWith(d))&&invoiceMatch(g,q));
+ by('etcInvoiceCount').textContent=money(items.length)+' فاکتور';
+ const list=by('etcInvoiceList');list.replaceChildren();
+ for(const g of items.slice(0,archiveLimit)){
+  const card=node('article',undefined,'etc-invoice-card'),title=node('div',undefined,'etc-invoice-card-top'),name=node('strong',g.name||'بدون نام'),tag=node('span',statusLabel(g),'etc-tag');
+  title.append(name,tag);
+  const ref=node('small',g.number+' | '+g.date);ref.dir='ltr';
+  const info=node('p',(g.type==='sale'?'فروش':'خرید')+' · '+money(g.lines.length)+' ردیف'+(g.phone?' · '+g.phone:''));
+  const amount=node('strong',money(g.original.total)+' تومان');
+  const a=btn('مشاهده فاکتور',()=>openInvoice(g.key));
+  card.append(title,ref,info,amount,a);list.append(card);
+ }
+ if(!items.length)list.append(node('p','فاکتور مطابقی پیدا نشد.','etc-empty'));
+ show(by('etcInvoiceMore'),items.length>archiveLimit);
+ const active=groups.find(g=>g.key===activeInvoiceKey);drawInvoiceDetail(active||null);
+}
+function drawInvoiceDetail(g){
+ const box=by('etcInvoiceDetail');box.replaceChildren();show(box,!!g);if(!g)return;
+ const head=node('div',undefined,'etc-head');const title=node('h4','فاکتور '+(g.type==='sale'?'فروش':'خرید'));
+ const actions=node('div',undefined,'etc-actions');actions.append(btn('چاپ / ذخیره PDF',()=>printInvoice(g.key)),btn('بستن',()=>{activeInvoiceKey=null;drawInvoiceDetail(null);}));
+ head.append(title,actions);box.append(head,node('p',g.number+' | '+g.date+' | '+statusLabel(g)),row('طرف معامله',g.name||'—'),row('شماره موبایل',g.phone||'—'));
+ if(g.note)box.append(row('توضیحات / مرجع',g.note));
+ const items=node('div',undefined,'etc-invoice-lines');
+ for(const t of g.lines){
+  const item=node('div',undefined,'etc-cart-row'),info=node('div');info.append(node('strong',t.productName+(t.voided?' (باطل)':'')),node('small',(t.code||'—')+' | تعداد '+money(t.qty)+' × '+money(t.unit)+' تومان | تخفیف '+money(t.discount??0)+' تومان'));
+  item.append(info,node('strong',money(t.total)+' تومان'));items.append(item);
+ }
+ box.append(items,row('جمع قبل از تخفیف',money(g.original.gross)+' تومان'),row('تخفیف کل',money(g.original.discount)+' تومان'),row('مبلغ فاکتور',money(g.original.total)+' تومان'));
+ if(g.type==='sale')box.append(row('نقد هنگام فروش',money(g.original.paid)+' تومان'),row('نسیه هنگام فروش',money(g.original.credit)+' تومان'));
+ if(g.status!=='active')box.append(row('مبلغ ردیف‌های فعال',money(g.totals.total)+' تومان'));
+ const termsText=invoiceCreditText(g,data.debts);if(termsText)box.append(node('p',termsText,'etc-invoice-terms'));
+ const debtIds=new Set(g.lines.map(t=>t.debtId).filter(Boolean)),linked=data.debts.filter(d=>debtIds.has(d.id));
+ if(linked.length){const balance=linked.reduce((a,d)=>a+K.debt(d,today()).total,0);box.append(row('مانده امروز بدهی مرتبط',money(balance)+' تومان'));for(const d of linked)box.append(btn('مشاهده بدهی / ثبت پرداخت',()=>{switchPage('debtPage');openDebt(d);}));}
+ if(g.status==='active')box.append(btn('ابطال کامل فاکتور',()=>voidInvoice(g.key)));
+}
+function invoicePrintHtml(g){
+ const e=esc,n=money,format=invoiceFormat(),shop=e(format.title);
+ const header=format.header?'<div class="customtext">'+e(format.header)+'</div>':'';
+ const footer=format.footer?'<footer class="customtext">'+e(format.footer)+'</footer>':'';
+ const terms=invoiceCreditText(g,data.debts),credit=terms?'<section class="terms"><strong>شرایط فروش نسیه</strong><p>'+e(terms)+'</p></section>':'';
+ const rowHtml=(label,value)=>'<tr><th>'+e(label)+'</th><td>'+e(value)+'</td></tr>';
+ const fontRegular=new URL('./easytechno-vazir-regular.woff2',location.href).href,fontBold=new URL('./easytechno-vazir-bold.woff2',location.href).href;
+ const items=g.lines.map((t,i)=>'<tr><td>'+String(i+1)+'</td><td>'+e(t.productName)+(t.voided?' (باطل)':'')+'<small>'+e(t.code||'')+'</small></td><td>'+n(t.qty)+'</td><td>'+n(t.unit)+'</td><td>'+n(t.discount??0)+'</td><td>'+n(t.total)+'</td></tr>').join('');
+ const summary=rowHtml('جمع قبل از تخفیف',n(g.original.gross)+' تومان')+rowHtml('تخفیف کل',n(g.original.discount)+' تومان')+rowHtml('مبلغ فاکتور',n(g.original.total)+' تومان')+(g.type==='sale'?rowHtml('دریافتی هنگام فروش',n(g.original.paid)+' تومان')+rowHtml('مانده نسیه هنگام فروش',n(g.original.credit)+' تومان'):'')+(g.status!=='active'?rowHtml('مبلغ ردیف‌های فعال',n(g.totals.total)+' تومان'):'');
+ return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(g.number)+'</title><style>@font-face{font-family:Vazir;src:url("'+e(fontRegular)+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+e(fontBold)+'") format("woff2");font-weight:700}*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px}main{max-width:780px;margin:auto}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:5px 0 16px}.head{border-bottom:2px solid #444;padding-bottom:12px}.customtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}footer{margin-top:22px;border-top:1px solid #999;padding-top:12px;break-inside:avoid}.terms{margin-top:16px;padding:10px;border:1px solid #888;border-radius:4px;line-height:1.8;break-inside:avoid}.terms p{margin:4px 0 0}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:right;overflow-wrap:anywhere;vertical-align:top}th{background:#eee}td small{display:block;color:#444;margin-top:3px}.num{direction:ltr;unicode-bidi:isolate}tr{break-inside:avoid}.sum{width:min(360px,100%);margin:14px 0 0 auto}.status{border:1px solid #555;padding:8px;margin:7px 0}button{background:#16794b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:bold;margin:0 0 14px;cursor:pointer}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none!important}thead{display:table-header-group}main{max-width:none}}</style></head><body><main><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><div class="head"><h1>'+shop+'</h1>'+header+'<h2>فاکتور '+(g.type==='sale'?'فروش':'خرید')+'</h2><strong class="num">'+e(g.number)+'</strong><span> | تاریخ: '+e(g.date)+'</span></div><div class="status">'+e(statusLabel(g))+'</div><div class="meta"><div>طرف معامله: '+e(g.name||'—')+'</div><div>موبایل: '+e(g.phone||'—')+'</div><div>مرجع / توضیحات: '+e(g.note||'—')+'</div></div><table><thead><tr><th>ردیف</th><th>کالا / کد</th><th>تعداد</th><th>واحد (تومان)</th><th>تخفیف</th><th>مبلغ نهایی</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum">'+summary+'</table>'+credit+footer+'</main></body></html>';
+}
+function printInvoice(k){
+ const g=InvoiceCore.groups(data.trades).find(x=>x.key===k);if(!g)return;
+ const popup=window.open('','_blank');if(!popup){alert('مرورگر اجازه باز شدن صفحه چاپ را نداد. پنجره‌های بازشو را برای این برنامه مجاز کنید.');return;}
+ try{
+  popup.document.open();popup.document.write(invoicePrintHtml(g));popup.document.close();
+  const doPrint=()=>{try{popup.focus();popup.print();}catch{}};
+  popup.document.getElementById('printInvoice').onclick=doPrint;
+  if(popup.document.fonts?.ready)popup.document.fonts.ready.then(doPrint).catch(()=>{});else doPrint();
+ }catch(e){popup.close();msg('Trade','آماده‌سازی فاکتور برای چاپ ممکن نشد.',true);}
+}
+function drawDaily(){
+ if(!ready)return;
+ const input=val('etcReportDate');
+ let day;try{day=C.cleanDate(input);}catch{by('etcDailyMetrics').replaceChildren();by('etcDailyProducts').replaceChildren();by('etcDailyCount').textContent='تاریخ شمسی را کامل وارد کنید.';return;}
+ const r=InvoiceCore.daily(data.trades,day),t=r.totals;
+ by('etcDailyCount').textContent=money(r.count)+' فاکتور فروش ثبت‌شده | '+money(t.qty)+' واحد کالا';
+ metrics('etcDailyMetrics',[['فروش قبل از تخفیف',t.gross],['تخفیف',t.discount],['فروش خالص',t.total],['نقد هنگام فروش',t.paid],['نسیه هنگام فروش',t.credit],['سود ناخالص تقریبی',t.profit]]);
+ const list=by('etcDailyProducts');list.replaceChildren();
+ for(const p of r.items.slice(0,15))list.append(row(p.name+' '+(p.code?'('+p.code+')':'')+' | '+money(p.qty),money(p.total)+' تومان'));
+ if(!r.items.length)list.append(node('p','برای این روز فروشی ثبت نشده است.','etc-empty'));
+}
+function archiveSearch(){archiveLimit=20;activeInvoiceKey=null;drawArchive();}
+for(const id of ['etcInvoiceSearch','etcInvoiceFilter','etcInvoiceDate'])by(id).addEventListener('input',archiveSearch);
+by('etcInvoiceMore').onclick=()=>{archiveLimit+=20;drawArchive();};
+by('etcReportDate').addEventListener('input',drawDaily);
+by('etcReportToday').onclick=()=>{set('etcReportDate',today());drawDaily();};
+by('etcReportInvoices').onclick=()=>{try{const d=C.cleanDate(val('etcReportDate'));set('etcInvoiceSearch','');set('etcInvoiceFilter','sale');set('etcInvoiceDate',d);archiveSearch();by('etcInvoiceArchive').scrollIntoView({block:'start',behavior:'smooth'});}catch(e){alert(e.message);}};
+by('etcHistoryJump').onclick=()=>{by('etcInvoiceArchive').scrollIntoView({block:'start',behavior:'smooth'});by('etcInvoiceSearch').focus({preventScroll:true});};
+by('etcDailyJump').onclick=()=>{by('etcDailyReport').scrollIntoView({block:'start',behavior:'smooth'});};
+window.openInvoiceSearch=q=>{set('etcInvoiceSearch',q||'');set('etcInvoiceFilter','');set('etcInvoiceDate','');archiveSearch();by('etcInvoiceArchive').scrollIntoView({block:'start',behavior:'smooth'});};
+
+function drawTrade(){if(!ready)return;let s=val('etcTradeSearch'),f=val('etcTradeFilter'),m=C.digits(val('etcTradeMonth'));if(/^\d{4}\/\d$/.test(m))m=m.slice(0,5)+'0'+m.slice(5);
+ filteredTrades=data.trades.filter(t=>(!f||t.type===f)&&(!m||t.date.startsWith(m))&&searchMatches(s,[t.productName,t.name,t.code,t.note,t.phone,t.date,t.id,InvoiceCore.number(t),t.type==='sale'?'فروش':'خرید'])).reverse();let live=filteredTrades.filter(t=>!t.voided),sales=live.filter(t=>t.type==='sale'),sum=(arr,key)=>arr.reduce((a,t)=>a+t[key],0);metrics('etcTradeMetrics',[['خرید',sum(live.filter(t=>t.type==='purchase'),'total')],['فروش پس از تخفیف',sum(sales,'total')],['تخفیف فروش',sales.reduce((a,t)=>a+(t.discount??0),0)],['تخفیف خرید',live.filter(t=>t.type==='purchase').reduce((a,t)=>a+(t.discount??0),0)],['سود ناخالص تقریبی',sum(sales,'profit')],['نقد دریافتی هنگام فروش',sum(sales,'paid')],['نسیه هنگام فروش',sum(sales,'total')-sum(sales,'paid')]]);
+ by('etcTradeCount').textContent=money(filteredTrades.length)+' معامله';by('etcTradeEmpty').textContent=s||f||m?'معامله‌ای مطابق جست‌وجو پیدا نشد.':'معامله‌ای ثبت نشده است.';if(!by('etcTradeHistory').open)return;by('etcTradeTable').replaceChildren();show(by('etcTradeEmpty'),!filteredTrades.length);for(const t of filteredTrades){let tr=node('tr');cell(tr,'تاریخ',t.date);cell(tr,'نوع',(t.type==='sale'?'فروش':'خرید')+(t.voided?' (باطل)':''));cell(tr,'کالا / طرف معامله',t.productName+' | '+(t.name||'—')+(t.note?' | '+t.note:''),true);cell(tr,'تعداد',money(t.qty));cell(tr,'قیمت واحد',money(t.unit));cell(tr,'قبل از تخفیف',money(t.gross??t.total));cell(tr,'تخفیف',money(t.discount??0)+(t.discountMode==='percent'?' ('+t.discountValue/100+'%)':''));cell(tr,'مبلغ نهایی',money(t.total));cell(tr,'نقد / نسیه',t.type==='sale'?money(t.paid)+' / '+money(t.total-t.paid):'—');cell(tr,'سود ناخالص',t.type==='sale'?money(t.profit):'—');let a=node('div',undefined,'etc-actions');a.append(btn('فاکتور',()=>openInvoice(InvoiceCore.key(t))));if(!t.voided){a.append(btn('ابطال فاکتور',()=>voidTrade(t)));if(t.debtId)a.append(btn('مشاهده بدهی',()=>{switchPage('debtPage');openDebt(data.debts.find(d=>d.id===t.debtId));}));}else a.append(node('span','باطل‌شده'));cell(tr,'عملیات',a);by('etcTradeTable').append(tr);}}
 for(const id of ['etcTradeSearch','etcTradeFilter','etcTradeMonth'])by(id).addEventListener('input',drawTrade);
-by('etcTradeCSV').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';let rows=[['تاریخ','نوع','کالا','طرف معامله','تعداد','قیمت واحد','قبل از تخفیف','تخفیف','مبلغ نهایی','دریافتی','سود ناخالص','وضعیت'],...filteredTrades.map(t=>[t.date,t.type==='sale'?'فروش':'خرید',t.productName,t.name,t.qty,t.unit,t.gross??t.total,t.discount??0,t.total,t.paid,t.profit,t.voided?'باطل':'ثبت‌شده'])];let url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+by('etcTradeHistory').addEventListener('toggle',drawTrade);
+by('etcTradeCSV').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';let rows=[['شماره فاکتور','تاریخ','نوع','کالا','طرف معامله','تعداد','قیمت واحد','قبل از تخفیف','تخفیف','مبلغ نهایی','دریافتی','سود ناخالص','وضعیت'],...filteredTrades.map(t=>[InvoiceCore.number(t),t.date,t.type==='sale'?'فروش':'خرید',t.productName,t.name,t.qty,t.unit,t.gross??t.total,t.discount??0,t.total,t.paid,t.profit,t.voided?'باطل':'ثبت‌شده'])];let url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 for(const id of ['debtPage','tradePage'])by(id).addEventListener('input',e=>{let el=e.target;if(el.matches('input[data-etc-money]')){const s=C.digits(el.value).replace(/[,٬\s]/g,'');if(/^\d*$/.test(s))el.value=s.replace(/\B(?=(\d{3})+(?!\d))/g,',');}},true);
-load();resetDebt();set('etcTDate',today());set('etcTDue',today());products();discountMode();preview();drawDebt();drawTrade();
-for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage')drawDebt();else{products();preview();drawTrade();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
+load();resetDebt();writeInvoiceFormatForm();resetTradeForm();set('etcReportDate',today());drawDebt();drawTrade();drawArchive();drawDaily();
+new MutationObserver(()=>{if(!by('settingsPage').classList.contains('hidden'))writeInvoiceFormatForm();}).observe(by('settingsPage'),{attributes:true,attributeFilter:['class']});
+for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage')drawDebt();else{products();drawCart();preview();drawTrade();drawArchive();drawDaily();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
 })();
 
 </script>
@@ -5616,5 +6079,6 @@ try{parent.EasyTechnoSession?.dashboardReady?.(document);}catch{}
 })();
 
 </script>
+
 </body>
 </html>
