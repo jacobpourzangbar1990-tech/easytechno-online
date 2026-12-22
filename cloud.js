@@ -32,12 +32,14 @@ async function digest(p){const a=await crypto.subtle.digest("SHA-256",enc.encode
 const metaKey=()=>prefix+"__meta";
 function readMeta(){try{return JSON.parse(localStorage.getItem(metaKey())||"null");}catch{return null;}}
 function setMeta(){localStorage.setItem(metaKey(),JSON.stringify({revision,digest:syncedDigest}));}
-async function apply(p){validate(p);const old=await snapshot(), incoming=p.documents.map(d=>({...d,blob:new Blob([unb64(d.data)],{type:d.type||"application/octet-stream"})}));incoming.forEach(d=>delete d.data);
+async function apply(p,previous=null){validate(p);const old=previous??await snapshot(), incoming=p.documents.map(d=>({...d,blob:new Blob([unb64(d.data)],{type:d.type||"application/octet-stream"})}));incoming.forEach(d=>delete d.data);
 try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(p.storage))storage.setItem(k,v);await replaceDocs(incoming);}catch(e){try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(old.storage))storage.setItem(k,v);}catch{}throw Error("بارگذاری روی این دستگاه ممکن نشد. نسخه سرور سالم است. "+e.message);}}
 async function raw(path,opts={},token){const res=await fetch(base+path,{...opts,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});if(!res.ok){const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;throw e;}return res.status===204?null:res.json();}
 async function auth(email,password){const r=await raw("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});if(!r.access_token||!r.user?.id)throw Error("ورود تأیید نشد");session=r;session.until=Date.now()+Number(r.expires_in||3600)*1000;return r;}
 async function api(path,opts){if(!session)throw Error("وارد حساب شوید");if(Date.now()>session.until-60000){const r=await raw("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});session={...session,...r,until:Date.now()+Number(r.expires_in||3600)*1000};}return raw(path,opts,session.access_token);}
-async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1");return r[0]||null;}
+async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1",{cache:"no-store"});return r[0]||null;}
+// A normal sync checks only the version, rather than downloading all records and documents.
+async function cloudRevision(){const r=await api("/rest/v1/easytechno_state?select=revision&id=eq.1",{cache:"no-store"});return r[0]||null;}
 async function commit(p,checkpoint=false){validate(p);const result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body:JSON.stringify({p_expected:revision,p_payload:p,p_checkpoint:checkpoint})});if(!result?.length)throw Error("ذخیره تأیید نشد");revision=Number(result[0].new_revision);syncedDigest=await digest(p);setMeta();msg("همگام‌سازی شد • نسخه "+revision,"good");}
 // Paint the authenticated shell using the same saved palette as the dashboard,
  // before making the workspace visible. No preferences or business data are modified.
@@ -85,6 +87,11 @@ const DARK={
  for(const [k,v] of Object.entries({bg:p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text}))root.style.setProperty("--et-ux-"+k,v);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",p.a);
 }
+function dashboardReady(doc){
+ const dashboard=$("dashboard");
+ if(!opened||dashboard.contentDocument!==doc||doc.body?.dataset.uxReady!=="true")return;
+ dashboard.style.visibility="visible";
+}
 function frame(open){
  const dashboard=$("dashboard");
  opened=open;
@@ -99,7 +106,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html";
+ dashboard.src="dashboard.html?v=fast1";
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");}
 async function refresh(force=false, duringRestore=false){
@@ -107,8 +114,8 @@ async function refresh(force=false, duringRestore=false){
  busy=true;
  try{
   msg("در حال بررسی اطلاعات مشترک…");
-  const p=await snapshot(),d=await digest(p),changed=d!==syncedDigest;
-  const remote=await cloud(),rr=Number(remote?.revision||0);
+  const [p,remote]=await Promise.all([snapshot(),cloudRevision()]);
+  const d=await digest(p),changed=d!==syncedDigest,rr=Number(remote?.revision||0);
   if(rr!==revision){
    showConflict(changed?"نسخه سرور و این دستگاه هر دو تغییر کرده‌اند. ابتدا تغییرات دستگاه را دانلود کنید؛ سپس آخرین نسخه سرور را باز کنید.":"نسخه جدیدتری در دستگاه دیگر ثبت شده است. برای جلوگیری از بازنویسی، آخرین نسخه سرور را بارگذاری کنید.");
    return false;
@@ -121,10 +128,34 @@ async function refresh(force=false, duringRestore=false){
   return false;
  }finally{busy=false;}
 }
-async function init(){const remote=await cloud();const local=await snapshot(),hash=await digest(local),meta=readMeta();revision=Number(remote?.revision||0);syncedDigest=remote?await digest(validate(remote.payload)):hash;
-if(meta&&meta.digest!==hash){if(meta.revision===revision){syncedDigest=meta.digest;frame(true);msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. پیش از بارگذاری نسخه ابری، پشتیبان رمزگذاری‌شده این تغییرات را دریافت کنید.");return;}
-if(remote){await apply(remote.payload);syncedDigest=await digest(remote.payload);}else{if(Object.keys(local.storage).length||local.documents.length){showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");return;}}
-setMeta();frame(true);msg(remote?"همگام • نسخه "+revision:"پایگاه داده آماده است؛ برای انتقال فایل قدیمی، بازیابی را انتخاب کنید.","good");}
+async function init(){
+ // Only reuse a local copy after authenticating, checking its cryptographic digest
+ // and verifying the server's monotonically increasing revision.
+ const meta=readMeta(),known=!!(meta&&Number.isSafeInteger(meta.revision)&&meta.revision>0&&/^[a-f0-9]{64}$/.test(meta.digest));
+ const [first,local]=await Promise.all([known?cloudRevision():cloud(),snapshot()]);
+ const hash=await digest(local);
+ if(known&&first&&Number(first.revision)===meta.revision){
+  revision=meta.revision;syncedDigest=meta.digest;
+  if(hash!==meta.digest){frame(true);msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
+  setMeta();frame(true);msg("همگام • نسخه "+revision,"good");return;
+ }
+ // A new device or a changed server revision still downloads and validates the full copy.
+ const remote=known?await cloud():first;
+ revision=Number(remote?.revision||0);
+ syncedDigest=remote?await digest(validate(remote.payload)):hash;
+ if(meta&&meta.digest!==hash){
+  if(meta.revision===revision){syncedDigest=meta.digest;frame(true);msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
+  showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. پیش از بارگذاری نسخه ابری، پشتیبان رمزگذاری‌شده این تغییرات را دریافت کنید.");return;
+ }
+ if(remote){
+  // The account lock is held and the dashboard is not open yet. Avoid rewriting
+  // identical data, and reuse the snapshot for rollback if an update is necessary.
+  if(hash!==syncedDigest)await apply(remote.payload,local);
+ }else if(Object.keys(local.storage).length||local.documents.length){
+  showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");return;
+ }
+ setMeta();frame(true);msg(remote?"همگام • نسخه "+revision:"پایگاه داده آماده است؛ برای انتقال فایل قدیمی، بازیابی را انتخاب کنید.","good");
+}
 function download(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 async function derive(pass,salt,usage){const k=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},k,{name:"AES-GCM",length:256},false,[usage]);}
 async function encrypt(payload,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt,"encrypt");const gz=await new Response(new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode("ETBK1")},key,gz);return new Blob([enc.encode("ETBK1"),salt,iv,ct]);}
@@ -196,7 +227,7 @@ async function restore(files){
   $("restoreFile").value="";
  }
 }
-$("login").addEventListener("submit",async e=>{e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}$("signIn").disabled=true;$("loginMessage").textContent="";try{const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";await acquireTab();window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>$("restoreFile").click()};$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();if(!opened)applyStartupTheme();$("gate").hidden=true;$("workspace").hidden=false;timer=setInterval(()=>refresh(),15000);}catch(e){if(releaseLock)releaseLock();session=null;delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent="ورود یا بارگذاری اطلاعات مشترک ممکن نشد. تنظیمات و حساب را بررسی کنید. "+e.message;}finally{$("signIn").disabled=false;$("signIn").textContent="ورود امن";}});
+$("login").addEventListener("submit",async e=>{e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}$("signIn").disabled=true;$("loginMessage").textContent="";try{const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";await acquireTab();window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>$("restoreFile").click(),dashboardReady};$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();if(!opened)applyStartupTheme();$("gate").hidden=true;$("workspace").hidden=false;timer=setInterval(()=>refresh(),15000);}catch(e){if(releaseLock)releaseLock();session=null;delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent="ورود یا بارگذاری اطلاعات مشترک ممکن نشد. تنظیمات و حساب را بررسی کنید. "+e.message;}finally{$("signIn").disabled=false;$("signIn").textContent="ورود امن";}});
 $("sync").onclick=()=>refresh(true);$("backup").onclick=backup;$("restore").onclick=()=>$("restoreFile").click();$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
 $("loadCloud").onclick=async()=>{if(busy||restoring||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شود. از تغییرات مهم قبلاً پشتیبان بگیرید. ادامه؟"))return;busy=true;try{const r=await cloud();frame(false);if(r){await apply(r.payload);revision=Number(r.revision);syncedDigest=await digest(r.payload);}else{const empty={format:"easytechno-cloud-v1",storage:{},documents:[]};await apply(empty);revision=0;syncedDigest=await digest(empty);}setMeta();conflicted=false;$("conflict").hidden=true;frame(true);msg("نسخه سرور بارگذاری شد.","good");}catch(e){msg(e.message,"error");}finally{busy=false;}};
 $("logout").onclick=async()=>{if(busy||restoring)return alert("لطفاً صبر کنید.");await refresh();if(conflicted||$("status").className==="error")return alert("ابتدا تغییرات ارسال‌نشده را ذخیره یا دانلود کنید.");clearInterval(timer);frame(false);
