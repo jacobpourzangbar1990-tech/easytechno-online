@@ -39,7 +39,68 @@ async function auth(email,password){const r=await raw("/auth/v1/token?grant_type
 async function api(path,opts){if(!session)throw Error("وارد حساب شوید");if(Date.now()>session.until-60000){const r=await raw("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});session={...session,...r,until:Date.now()+Number(r.expires_in||3600)*1000};}return raw(path,opts,session.access_token);}
 async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1");return r[0]||null;}
 async function commit(p,checkpoint=false){validate(p);const result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body:JSON.stringify({p_expected:revision,p_payload:p,p_checkpoint:checkpoint})});if(!result?.length)throw Error("ذخیره تأیید نشد");revision=Number(result[0].new_revision);syncedDigest=await digest(p);setMeta();msg("همگام‌سازی شد • نسخه "+revision,"good");}
-function frame(open){opened=open;$("dashboard").src=open?"dashboard.html":"about:blank";}
+// Paint the authenticated shell using the same saved palette as the dashboard,
+ // before making the workspace visible. No preferences or business data are modified.
+function applyStartupTheme(){
+ const PALETTES={
+ '01':{name:'01 قرمز و نارنجی',a:'#ff4543',b:'#ff8500',fg:'#27120e',bg:'#fff4ec',bg2:'#fff9f5',panel:'#fffdfb',soft:'#ffe9db',line:'#efd8c8',text:'#302a26',muted:'#755d53'},
+ '02':{name:'02 زرد عسلی و کرم',a:'#d49a23',b:'#f9c849',fg:'#2b1c08',bg:'#fff6df',bg2:'#fffaf0',panel:'#fffdf6',soft:'#fff0c8',line:'#eadbab',text:'#3a2c19',muted:'#796343'},
+ '03':{name:'03 فیروزه‌ای',a:'#006f72',b:'#008475',fg:'#ffffff',bg:'#e7f8f6',bg2:'#f2fcfa',panel:'#fcfffe',soft:'#d4f3ed',line:'#b8e3dc',text:'#183839',muted:'#466d69'},
+ '04':{name:'04 آبی و سرمه‌ای',a:'#174680',b:'#2069be',fg:'#ffffff',bg:'#edf5ff',bg2:'#f6faff',panel:'#ffffff',soft:'#dcecff',line:'#c7dbf1',text:'#1e314b',muted:'#536b89'},
+ '05':{name:'05 بنفش و یاسی',a:'#7139b8',b:'#8650d3',fg:'#ffffff',bg:'#f5effc',bg2:'#fbf7ff',panel:'#fefcff',soft:'#eadcfb',line:'#e0d0f3',text:'#342746',muted:'#78648a'},
+ '06':{name:'06 مشکی و طلایی',a:'#ee9e40',b:'#f7bf63',fg:'#23190e',bg:'#1c1e25',bg2:'#21242d',panel:'#292c36',soft:'#37313a',line:'#464652',text:'#f8f1e8',muted:'#cbbfb0'}
+};
+const DARK={
+ '01':{a:'#ff7961',b:'#ffab60',fg:'#281510',soft:'#41303a',line:'#5e4145'},
+ '02':{a:'#e5ac38',b:'#ffdb75',fg:'#2b1c08',soft:'#43382b',line:'#645440'},
+ '03':{a:'#23c9bd',b:'#7be4c2',fg:'#102e2a',soft:'#233e40',line:'#405e61'},
+ '04':{a:'#79b4ff',b:'#4f94f5',fg:'#11283d',soft:'#26384d',line:'#3e5370'},
+ '05':{a:'#b48df6',b:'#d0b5ff',fg:'#2b1642',soft:'#3c2d50',line:'#5c4a76'},
+ '06':{}
+};
+ const root=document.documentElement;
+ const read=(key)=>{try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}};
+ let dark=false;try{dark=storage.getItem("productsWindows11Theme")==="dark";}catch{}
+ const mode=dark?"dark":"light", raw=read("shopEasyTechnoDesignV2"), appearance=read("productsShopTheme14AppearanceV1");
+ const prefs=raw?.version===1?raw:null;
+ const key=dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05"].includes(prefs?.light)?prefs.light:"01");
+ let p=dark?{...PALETTES["06"],...DARK[key]}:{...PALETTES[key]};
+ const defaultPrimary=dark?"#ff7800":"#ff3434", oldPrimary=dark?"#ffd84d":"#1f5eff";
+ let primary=appearance?.[mode]?.primary;
+ if(!/^#[0-9a-f]{6}$/i.test(primary||"")||primary.toLowerCase()===oldPrimary)primary=defaultPrimary;
+ const manual=prefs?prefs.manual===true:(!raw&&primary.toLowerCase()!==defaultPrimary);
+ if(manual){
+  const rgb=[1,3,5].map(i=>parseInt(primary.slice(i,i+2),16)/255);
+  const brightness=rgb.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  p={...p,a:primary,b:primary,fg:(.2126*brightness[0]+.7152*brightness[1]+.0722*brightness[2])>=.179?"#000000":"#ffffff"};
+ }
+ let css=document.getElementById("easytechno-theme-bridge-v2");
+ if(!css){
+  css=document.createElement("style");css.id="easytechno-theme-bridge-v2";
+  css.textContent="html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}html[data-et-ux-theme] #workspace>.bar{background:var(--et-ux-gradient)!important;border-color:var(--et-ux-line)!important;color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar :is(strong,#status,#status.good,#status.error){color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar button{background:var(--et-ux-panel)!important;color:var(--et-ux-text)!important;border-color:var(--et-ux-line)!important}";
+  document.head.append(css);
+ }
+ root.classList.toggle("et-dashboard-dark",dark);
+ root.dataset.etUxTheme="true";
+ for(const [k,v] of Object.entries({bg:p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text}))root.style.setProperty("--et-ux-"+k,v);
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",p.a);
+}
+function frame(open){
+ const dashboard=$("dashboard");
+ opened=open;
+ // Never paint the partially parsed legacy dashboard while late theme scripts run.
+ dashboard.style.visibility="hidden";
+ dashboard.onload=null;
+ if(!open){dashboard.src="about:blank";return;}
+ applyStartupTheme();
+ dashboard.onload=()=>{
+  if(!opened)return;
+  try{if(dashboard.contentDocument?.URL==="about:blank")return;}catch{}
+  dashboard.style.visibility="visible";
+  dashboard.onload=null;
+ };
+ dashboard.src="dashboard.html";
+}
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");}
 async function refresh(force=false, duringRestore=false){
  if(busy||(!duringRestore&&restoring)||!session||conflicted||!opened)return false;
@@ -135,7 +196,7 @@ async function restore(files){
   $("restoreFile").value="";
  }
 }
-$("login").addEventListener("submit",async e=>{e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}$("signIn").disabled=true;$("loginMessage").textContent="";try{const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";await acquireTab();window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>$("restoreFile").click()};$("gate").hidden=true;$("workspace").hidden=false;await init();timer=setInterval(()=>refresh(),15000);}catch(e){if(releaseLock)releaseLock();session=null;delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent="ورود یا بارگذاری اطلاعات مشترک ممکن نشد. تنظیمات و حساب را بررسی کنید. "+e.message;}finally{$("signIn").disabled=false;}});
+$("login").addEventListener("submit",async e=>{e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}$("signIn").disabled=true;$("loginMessage").textContent="";try{const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";await acquireTab();window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>$("restoreFile").click()};$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();if(!opened)applyStartupTheme();$("gate").hidden=true;$("workspace").hidden=false;timer=setInterval(()=>refresh(),15000);}catch(e){if(releaseLock)releaseLock();session=null;delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent="ورود یا بارگذاری اطلاعات مشترک ممکن نشد. تنظیمات و حساب را بررسی کنید. "+e.message;}finally{$("signIn").disabled=false;$("signIn").textContent="ورود امن";}});
 $("sync").onclick=()=>refresh(true);$("backup").onclick=backup;$("restore").onclick=()=>$("restoreFile").click();$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
 $("loadCloud").onclick=async()=>{if(busy||restoring||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شود. از تغییرات مهم قبلاً پشتیبان بگیرید. ادامه؟"))return;busy=true;try{const r=await cloud();frame(false);if(r){await apply(r.payload);revision=Number(r.revision);syncedDigest=await digest(r.payload);}else{const empty={format:"easytechno-cloud-v1",storage:{},documents:[]};await apply(empty);revision=0;syncedDigest=await digest(empty);}setMeta();conflicted=false;$("conflict").hidden=true;frame(true);msg("نسخه سرور بارگذاری شد.","good");}catch(e){msg(e.message,"error");}finally{busy=false;}};
 $("logout").onclick=async()=>{if(busy||restoring)return alert("لطفاً صبر کنید.");await refresh();if(conflicted||$("status").className==="error")return alert("ابتدا تغییرات ارسال‌نشده را ذخیره یا دانلود کنید.");clearInterval(timer);frame(false);
