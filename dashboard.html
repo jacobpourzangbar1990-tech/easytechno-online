@@ -1706,6 +1706,42 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 }
 
 </style>
+<style id="et-money-navigation-v1">
+.et-section-link{appearance:none;display:inline;cursor:pointer;color:inherit;background:transparent;border:0;border-radius:4px;padding:0;text-align:inherit;font:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.et-section-link:hover,.et-section-link:focus-visible{text-decoration-color:currentColor}
+#uxMetrics .et-metric-link{appearance:none;width:100%;text-align:right;color:var(--text);font:inherit;cursor:pointer;align-content:start}
+#uxMetrics .et-metric-link:hover{border-color:var(--muted)}
+.et-section-link:focus-visible,#uxMetrics .et-metric-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.layout>.content>.page{scroll-margin-top:12px}
+@media(max-width:1080px){.layout>.content>.page{scroll-margin-top:64px!important}}
+#ledgerAmount,#reminderFinanceAmount,#reminderFinancePaid,#financeEditForm input[name=amount],#financeEditForm input[name=paid]{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<style id="office-completion-style">
+#expensesPage .office-range{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.office-list{display:grid;gap:9px;min-width:0}
+.office-record{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel-strong);color:var(--text);min-width:0;overflow-wrap:anywhere}
+.office-info{display:grid;gap:4px;min-width:0}
+.office-info small{color:var(--muted);font-size:12px}
+.office-record strong{font-variant-numeric:tabular-nums}
+.office-record .etc-actions{justify-content:flex-end;flex-wrap:wrap}
+.office-record .office-danger{color:var(--red)}
+#officeUpcoming{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel-strong)}
+#officeUpcoming .ux-head{margin:0 0 8px}
+#officeUpcomingList{display:grid;gap:6px}
+.office-upcoming-row{appearance:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:right;color:var(--text);border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px;cursor:pointer;font:inherit;min-width:0;overflow-wrap:anywhere}
+.office-upcoming-row:hover{border-color:var(--muted)}
+.office-upcoming-row small{color:var(--muted)}
+.office-due-date{font-variant-numeric:tabular-nums;text-align:center;direction:ltr}
+#officeUpcoming[hidden],body[data-ux-mask=true] #officeUpcoming{display:none!important}
+#officeAmount{text-align:right;font-variant-numeric:tabular-nums}
+#expensesPage #officeExpenseForm{scroll-margin-top:70px}
+#expensesPage .office-metrics .office-negative{color:var(--red)}
+#expensesPage .office-metrics .office-positive{color:var(--green)}
+#uxMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1080px){#uxMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.office-record{grid-template-columns:minmax(0,1fr)}.office-record .etc-actions{justify-content:flex-start}.office-upcoming-row{grid-template-columns:minmax(0,1fr) auto}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1732,6 +1768,8 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 <button class="nav-btn" type="button" data-page="privateDocsPage"><span class="right"><span class="icon">📁</span> مدارک شخصی</span><span>‹</span></button>
 <button class="nav-btn" type="button" data-page="capitalPage"><span class="right"><span class="icon">💰</span> مدیریت سرمایه</span><span>‹</span></button>
         <button class="nav-btn" type="button" data-page="vaultPage"><span class="right"><span class="icon">🔐</span> گاوصندوق دیجیتال</span><span>‹</span></button>
+        <button type="button" class="nav-btn" data-page="expensesPage"><span class="right"><span class="icon">💸</span> هزینه‌ها و سود خالص</span><span>‹</span></button>
+        <button type="button" class="nav-btn" data-page="trashPage"><span class="right"><span class="icon">🗑️</span> سطل بازیافت</span><span>‹</span></button>
         <button class="nav-btn" data-page="settingsPage"><span class="right"><span class="icon">⚙️</span> تنظیمات</span><span>‹</span></button>
         <button class="nav-btn" id="goSearchBtn"><span class="right"><span class="icon">🔎</span> جست‌وجو</span><span>‹</span></button>
       </div>
@@ -1772,9 +1810,10 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
   <button type="button" class="btn-soft" id="uxDebt">＋ ثبت بدهی</button>
   <button type="button" class="btn-soft" id="uxProduct">＋ افزودن محصول</button>
  </div>
+ <section id="officeUpcoming"><div class="ux-head"><h4>امروز و 7 روز آینده</h4><small id="officeUpcomingCount"></small></div><p class="hint" id="officeUpcomingRange"></p><div id="officeUpcomingList"></div><button type="button" class="btn-ghost hidden" id="officeUpcomingMore">نمایش همه</button></section>
  <div class="ux-head"><h4>دسترسی سریع</h4><button type="button" class="ux-plain" id="uxCustomize">شخصی‌سازی</button></div>
  <div id="uxTiles" class="ux-tiles"></div>
- <div class="ux-head"><h4>آخرین معاملات</h4><button type="button" class="ux-plain" id="uxHistoryLink">همه معاملات</button></div>
+ <div class="ux-head"><h4><button type="button" class="et-section-link" id="etRecentTitle">آخرین معاملات</button></h4><button type="button" class="ux-plain" id="uxHistoryLink">همه معاملات</button></div>
  <div id="uxHistory" class="ux-transactions"></div>
  <p id="uxNotice" class="ux-note" role="status"></p>
 </section>
@@ -1786,11 +1825,11 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
           <div class="dash-metric"><span class="dash-ico">💰</span><small>ارزش خرید موجودی (تومان)</small><strong id="dashPurchase">0</strong></div>
           <div class="dash-metric"><span class="dash-ico">💵</span><small>ارزش بالقوه فروش موجودی (تومان)</small><strong id="dashSale">0</strong></div>
         </div>
-        <div class="dash-grid"><section class="dash-box"><h4>💳 حساب اشخاص</h4><div class="dash-money"><div><small>طلب من از دیگران</small><strong class="dash-green" id="dashClaim">0</strong></div><div><small>بدهی من به دیگران</small><strong class="dash-red" id="dashDebt">0</strong></div></div><p class="hint">طلب و بدهی جداگانه محاسبه می‌شوند؛ تهاتر خودکار ندارند.</p><button class="btn-soft" type="button" data-dash-nav="accountsPage">مشاهده حساب اشخاص</button></section><section class="dash-box"><h4>⚠️ کالاهای کم‌موجودی</h4><div id="dashLowList"></div><button class="btn-soft" type="button" data-dash-nav="productsPage">مشاهده محصولات</button></section></div>
+        <div class="dash-grid"><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="accountsPage">💳 حساب اشخاص</button></h4><div class="dash-money"><div><small>طلب من از دیگران</small><strong class="dash-green" id="dashClaim">0</strong></div><div><small>بدهی من به دیگران</small><strong class="dash-red" id="dashDebt">0</strong></div></div><p class="hint">طلب و بدهی جداگانه محاسبه می‌شوند؛ تهاتر خودکار ندارند.</p><button class="btn-soft" type="button" data-dash-nav="accountsPage">مشاهده حساب اشخاص</button></section><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="restockPage">⚠️ کالاهای کم‌موجودی</button></h4><div id="dashLowList"></div><button class="btn-soft" type="button" data-dash-nav="productsPage">مشاهده محصولات</button></section></div>
 
-<section class="dash-box analytic-full" id="dashboardAnalytics"><div class="analytics-head"><div><h4>📈 تحلیل تصویری موجودی</h4><p class="hint">براساس اطلاعات واقعی کالاها و ثبت روزانه موجودی</p></div><button type="button" class="btn-soft" data-dash-nav="insightsPage">مشاهده تحلیل کامل</button></div><div class="analytic-grid"><div class="analytic-panel"><h4>ارزش خرید بر اساس دسته کالا</h4><div id="dashCategoryChart" class="chart-wrap"></div></div><div class="analytic-panel"><h4>موجودی پنج دسته اصلی</h4><div id="dashQuantityChart" class="chart-wrap"></div></div><div class="analytic-panel analytic-wide"><h4>روند تاریخی ارزش خرید موجودی</h4><div id="dashTrendChart" class="chart-wrap"></div></div></div></section>
+<section class="dash-box analytic-full" id="dashboardAnalytics"><div class="analytics-head"><div><h4><button class="et-section-link" type="button" data-dash-nav="insightsPage">📈 تحلیل تصویری موجودی</button></h4><p class="hint">براساس اطلاعات واقعی کالاها و ثبت روزانه موجودی</p></div><button type="button" class="btn-soft" data-dash-nav="insightsPage">مشاهده تحلیل کامل</button></div><div class="analytic-grid"><div class="analytic-panel"><h4>ارزش خرید بر اساس دسته کالا</h4><div id="dashCategoryChart" class="chart-wrap"></div></div><div class="analytic-panel"><h4>موجودی پنج دسته اصلی</h4><div id="dashQuantityChart" class="chart-wrap"></div></div><div class="analytic-panel analytic-wide"><h4>روند تاریخی ارزش خرید موجودی</h4><div id="dashTrendChart" class="chart-wrap"></div></div></div></section>
         <div id="dashRemindersSlot"></div>
-        <div class="dash-grid"><section class="dash-box"><h4>🕒 آخرین تغییرات کالاها</h4><div id="dashHistory"></div></section><section class="dash-box"><h4>📌 خلاصه کارهای روز</h4><div id="dashTasks"></div><button class="btn-soft" type="button" data-dash-nav="calendarPage">مدیریت یادآوری‌ها</button></section></div>
+        <div class="dash-grid"><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="productsPage">🕒 آخرین تغییرات کالاها</button></h4><div id="dashHistory"></div></section><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="calendarPage">📌 خلاصه کارهای روز</button></h4><div id="dashTasks"></div><button class="btn-soft" type="button" data-dash-nav="calendarPage">مدیریت یادآوری‌ها</button></section></div>
       </section>
       <section class="stats" id="legacyStats" style="display:none">
         <div class="stat-card glass"><div class="stat-icon">📦</div><div><div class="stat-label">کل محصولات</div><div class="stat-value" id="statCount">0</div></div></div>
@@ -1800,7 +1839,7 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
         <div class="stat-card glass"><div class="stat-icon">💵</div><div><div class="stat-label">ارزش فروش موجودی (تومان)</div><div class="stat-value" id="statSaleValue">0</div></div></div>
       </section>
 
-      <section class="today-next" id="todayNextOverview"><div class="day-preview"><h3>📌 یادآوری‌های امروز <span id="homeTodayDate"></span></h3><div id="homeTodayList"></div></div><div class="day-preview"><h3>🗓️ یادآوری‌های فردا <span id="homeTomorrowDate"></span></h3><div id="homeTomorrowList"></div></div></section>
+      <section class="today-next" id="todayNextOverview"><div class="day-preview"><h3><button type="button" class="et-section-link" data-et-reminder-day="0">📌 یادآوری‌های امروز <span id="homeTodayDate"></span></button></h3><div id="homeTodayList"></div></div><div class="day-preview"><h3><button type="button" class="et-section-link" data-et-reminder-day="1">🗓️ یادآوری‌های فردا <span id="homeTomorrowDate"></span></button></h3><div id="homeTomorrowList"></div></div></section>
       <section class="panel glass page" id="productsPage">
         <div class="panel-head">
           <div>
@@ -1914,7 +1953,7 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
           <form id="ledgerForm" class="account-form">
             <div class="field"><label for="ledgerPerson">انتخاب شخص *</label><select id="ledgerPerson" required></select></div>
             <div class="field"><label for="ledgerType">نوع عملیات *</label><select id="ledgerType"><option value="debt">بدهکارم — من به این شخص بدهکارم</option><option value="claim">طلبکارم — این شخص به من بدهکار است</option></select></div>
-            <div class="field"><label for="ledgerAmount">مبلغ (تومان) *</label><input id="ledgerAmount" inputmode="numeric" required placeholder="مثلاً 1,500,000"></div>
+            <div class="field"><label for="ledgerAmount">مبلغ (تومان) *</label><input id="ledgerAmount" inputmode="decimal" dir="ltr" required placeholder="مثلاً 1,500,000"></div>
             <div class="field"><label for="ledgerDate">تاریخ شمسی (سال/ماه/روز) *</label><input id="ledgerDate" required placeholder="1405/08/08" dir="ltr"></div>
             <div class="field"><label for="ledgerDue">تاریخ سررسید (اختیاری)</label><input id="ledgerDue" placeholder="1405/09/15" dir="ltr"></div><div class="field account-note"><label for="ledgerNote">شرح / یادداشت</label><textarea id="ledgerNote" rows="2" maxlength="1500" placeholder="علت بدهی یا پرداخت، جزئیات و توافق"></textarea></div>
             <button class="btn" id="ledgerSubmitBtn" type="submit">💾 ثبت در حساب شخص</button><button class="btn-ghost hidden" id="ledgerCancelEdit" type="button">انصراف از ویرایش</button>
@@ -1951,8 +1990,8 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
  <label for="reminderText">عنوان</label><input id="reminderText" required maxlength="1000" placeholder="مثلاً تماس با تأمین‌کننده یا چک ملت" />
  <div id="reminderFinanceFields" class="finance-rem-fields" hidden>
    <label>نوع حساب<select id="reminderFinanceType" class="extra-input"><option value="check-pay">چک پرداختنی</option><option value="check-get">چک دریافتنی</option><option value="debt">بدهی</option><option value="claim">طلب</option><option value="installment">قسط پرداختنی</option><option value="other-pay">سایر پرداختنی</option><option value="other-get">سایر دریافتنی</option></select></label>
-   <label>مبلغ اصلی (تومان)<input id="reminderFinanceAmount" class="extra-input" inputmode="decimal" placeholder="مثلاً 1000000" /></label>
-   <label>مبلغ تسویه‌شده (تومان)<input id="reminderFinancePaid" class="extra-input" inputmode="decimal" value="0" /></label>
+   <label>مبلغ اصلی (تومان)<input id="reminderFinanceAmount" class="extra-input" inputmode="numeric" dir="ltr" placeholder="مثلاً 1,000,000" /></label>
+   <label>مبلغ تسویه‌شده (تومان)<input id="reminderFinancePaid" class="extra-input" inputmode="numeric" dir="ltr" value="0" /></label>
    <label>طرف حساب یا بانک<input id="reminderFinancePerson" class="extra-input" maxlength="120" placeholder="مثلاً علی یا بانک ملت" /></label>
    <label>شماره چک / مرجع (اختیاری)<input id="reminderFinanceRef" class="extra-input" maxlength="100" placeholder="شماره سند" /></label>
    <label>وضعیت<select id="reminderFinanceStatus" class="extra-input"><option value="pending">در انتظار تسویه</option><option value="partial">تسویه جزئی</option><option value="paid">تسویه کامل</option></select></label>
@@ -2250,7 +2289,23 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
   </div>
 </section>
 
-      <section class="panel glass page hidden" id="settingsPage">
+      <section class="panel glass page hidden" id="expensesPage">
+ <div class="panel-head"><div><h3>هزینه‌ها و سود خالص</h3><p>ثبت هزینه‌های مغازه و مقایسه آن با سود ناخالص فروش</p></div><button type="button" class="btn" id="officeNewExpense">＋ ثبت هزینه</button></div>
+ <div class="etc-box"><div class="office-range"><button class="btn-soft" type="button" id="officeToday">امروز</button><button class="btn-soft" type="button" id="officeMonth">این ماه</button><button class="btn-ghost" type="button" id="officeAll">همه تاریخ‌ها</button></div>
+ <div class="etc-fields"><div class="field"><label for="officeFrom">از تاریخ شمسی</label><input id="officeFrom" dir="ltr" placeholder="1405/10/01"></div><div class="field"><label for="officeTo">تا تاریخ شمسی</label><input id="officeTo" dir="ltr" placeholder="1405/10/30"></div></div>
+ <p class="hint" id="officePeriod"></p><div class="etc-metrics office-metrics" id="officeTotals"></div>
+ <p class="hint">سود خالص تقریبی = سود ناخالص فروش (پس از تخفیف و بهای خرید کالا) − هزینه‌های ثبت‌شده. فروش نسیه نیز در سود لحاظ می‌شود؛ این گزارش جریان نقدی نیست. خرید کالا، برداشت سرمایه یا اقساط اصل بدهی را دوباره به عنوان هزینه ثبت نکنید.</p></div>
+ <form id="officeExpenseForm" class="etc-box hidden"><h4 id="officeFormTitle">ثبت هزینه جدید</h4>
+ <div class="etc-fields"><div class="field"><label for="officeTitle">عنوان هزینه *</label><input id="officeTitle" maxlength="120" required placeholder="مثلاً اجاره مغازه"></div><div class="field"><label for="officeCategory">دسته هزینه</label><select id="officeCategory"><option>اجاره</option><option>آب، برق، گاز و اینترنت</option><option>حقوق و دستمزد</option><option>حمل‌ونقل</option><option>بسته‌بندی</option><option>تبلیغات</option><option>تعمیرات و نگهداری</option><option>مالیات و عوارض</option><option>سایر</option></select></div><div class="field"><label for="officeAmount">مبلغ (تومان) *</label><input id="officeAmount" dir="ltr" inputmode="numeric" placeholder="1,000,000" required></div><div class="field"><label for="officeDate">تاریخ شمسی *</label><input id="officeDate" dir="ltr" required placeholder="1405/10/01"></div><div class="field etc-full"><label for="officeNote">توضیحات یا شماره رسید</label><textarea id="officeNote" maxlength="500" rows="2"></textarea></div></div>
+ <div class="etc-actions"><button type="submit" class="btn">ذخیره هزینه</button><button type="button" class="btn-ghost" id="officeCancelExpense">انصراف</button></div><p id="officeFormStatus" role="status" class="hint"></p></form>
+ <div class="etc-box"><div class="panel-head"><h4>فهرست هزینه‌ها</h4><button type="button" class="btn-ghost" id="officeExport">خروجی CSV</button></div><div class="etc-fields"><div class="field"><label for="officeSearch">جست‌وجو</label><input id="officeSearch" type="search" placeholder="عنوان، دسته یا توضیح"></div></div><p id="officeExpenseStatus" class="hint" role="status"></p><div class="office-list" id="officeExpenseList"></div></div>
+</section>
+<section class="panel glass page hidden" id="trashPage">
+ <div class="panel-head"><div><h3>سطل بازیافت</h3><p>موارد حذف‌شده را بازگردانید یا برای همیشه پاک کنید.</p></div></div>
+ <div class="etc-box"><div class="etc-fields"><div class="field"><label for="officeTrashSearch">جست‌وجو</label><input id="officeTrashSearch" type="search" placeholder="نام یا نوع مورد"></div><div class="field"><label for="officeTrashFilter">نوع مورد</label><select id="officeTrashFilter"><option value="">همه موارد</option></select></div></div><p class="hint">کالا، دسته‌بندی، اشخاص، یادداشت مالی، یادآوری، بدهی دستی و هزینه از زمان نصب این نسخه قابل بازیابی‌اند. اسناد رمزگذاری‌شده و فاکتورهای باطل‌شده تابع روش حذف و بایگانی اصلی خود هستند. دسته‌بندی بازیابی‌شده به‌طور خودکار به کالاها انتساب نمی‌یابد.</p><p id="officeTrashStatus" role="status" class="hint"></p><div id="officeTrashList" class="office-list"></div></div>
+</section>
+
+<section class="panel glass page hidden" id="settingsPage">
         <div class="panel-head">
           <div>
             <h3>تنظیمات</h3>
@@ -2398,6 +2453,119 @@ const $$ = s => [...document.querySelectorAll(s)];
 const fmt = n => Number(n || 0).toLocaleString('fa-IR-u-nu-latn');
 const fmtDateNumber = n => Number(n || 0).toLocaleString('fa-IR-u-nu-latn',{useGrouping:false});
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const OfficeCore=(()=>{
+ const types={product:'کالا',person:'شخص و گردش حساب',ledger:'یادداشت مالی',reminder:'یادآوری',debt:'بدهی دستی مشتری',expense:'هزینه',category:'دسته‌بندی'};
+ const copy=v=>JSON.parse(JSON.stringify(v));
+ const empty=()=>({version:1,expenses:[],trash:[]});
+ const canonical=d=>typeof d==='string'&&/^\d{4}\/\d{2}\/\d{2}$/.test(d);
+ const validExpense=e=>e&&typeof e.id==='string'&&e.id.length>0&&typeof e.title==='string'&&e.title.trim()&&e.title.length<=120&&typeof e.category==='string'&&e.category.length<=60&&canonical(e.date)&&Number.isSafeInteger(e.amount)&&e.amount>0&&e.amount<=1000000000000&&typeof e.note==='string'&&e.note.length<=500;
+ function read(raw){
+   if(raw==null)return empty();
+   if(raw.version!==1||!Array.isArray(raw.expenses)||!Array.isArray(raw.trash)||!raw.expenses.every(validExpense)||raw.trash.some(t=>!t||!Object.hasOwn(types,t.type)||typeof t.id!=='string'||typeof t.label!=='string'||typeof t.deletedAt!=='string'||!t.record||typeof t.record!=='object'))throw Error('اطلاعات هزینه‌ها یا سطل بازیافت معتبر نیست. ابتدا از داده‌ها پشتیبان بگیرید.');
+   if(new Set(raw.expenses.map(x=>x.id)).size!==raw.expenses.length||new Set(raw.trash.map(x=>x.id)).size!==raw.trash.length)throw Error('شناسه تکراری در اطلاعات هزینه‌ها یا سطل بازیافت وجود دارد.');
+   return raw;
+ }
+ function addTrash(raw,type,record,label,id,deletedAt){
+   const o=read(raw);if(!Object.hasOwn(types,type)||!record||o.trash.some(t=>t.id===id))throw Error('انتقال به سطل بازیافت ممکن نیست.');
+   return {...o,trash:[{id,type,label:String(label||types[type]).slice(0,200),deletedAt,record:copy(record)},...o.trash]};
+ }
+ function dropTrash(raw,id){
+   const o=read(raw);if(!o.trash.some(t=>t.id===id))throw Error('این مورد در سطل بازیافت یافت نشد.');
+   return {...o,trash:o.trash.filter(t=>t.id!==id)};
+ }
+ function sums(state,from,to){
+   const inRange=d=>canonical(d)&&(!from||d>=from)&&(!to||d<=to);
+   const sales=(state.etCommerce?.trades||[]).filter(t=>t&&!t.voided&&t.type==='sale'&&inRange(t.date));
+   const expenses=read(state.etOffice).expenses.filter(e=>inRange(e.date));
+   const sum=(arr,key)=>arr.reduce((n,x)=>n+(Number.isFinite(x[key])?x[key]:0),0);
+   const gross=sum(sales,'profit'),cost=sum(expenses,'amount');
+   return {sales:sum(sales,'total'),gross,cost,net:gross-cost,expenses};
+ }
+ function saveExpense(raw,e){
+   const o=read(raw);if(!validExpense(e))throw Error('عنوان، مبلغ و تاریخ معتبر وارد کنید.');
+   const previous=o.expenses.some(x=>x.id===e.id);
+   return {...o,expenses:previous?o.expenses.map(x=>x.id===e.id?copy(e):x):[copy(e),...o.expenses]};
+ }
+ function deleteExpense(raw,id,trashId,at){
+   const o=read(raw),e=o.expenses.find(x=>x.id===id);if(!e)throw Error('هزینه یافت نشد.');
+   return {...addTrash(o,'expense',e,e.title,trashId,at),expenses:o.expenses.filter(x=>x.id!==id)};
+ }
+ function restore(state,t){
+   const o=read(state.etOffice),r=copy(t.record),next=dropTrash(o,t.id);
+   const patch={etOffice:next};
+   const exists=(a,id)=>a.some(x=>x.id===id);
+   if(t.type==='product'){
+     if(!r.id||!r.name||exists(state.products,r.id)||r.code&&state.products.some(p=>String(p.code||'').trim().toLowerCase()===String(r.code).trim().toLowerCase()))throw Error('کالا یا کد آن اکنون در انبار وجود دارد. ابتدا تداخل را برطرف کنید.');
+     if(r.category&&!state.categories.includes(r.category))patch.categories=[...state.categories,r.category];
+     patch.products=[...state.products,r];
+   }else if(t.type==='category'){
+     if(typeof r.name!=='string'||!r.name.trim()||state.categories.includes(r.name))throw Error('دسته هم‌نام از قبل وجود دارد.');
+     patch.categories=[...state.categories,r.name];
+   }else if(t.type==='reminder'){
+     if(!r.id||exists(state.reminders,r.id))throw Error('این یادآوری از قبل وجود دارد.');
+     patch.reminders=[...state.reminders,r];
+   }else if(t.type==='ledger'){
+     if(!r.id||exists(state.ledger,r.id))throw Error('این یادداشت از قبل وجود دارد.');
+     if(!exists(state.people,r.personId))throw Error('ابتدا شخص مرتبط را از سطل بازیافت بازگردانید.');
+     patch.ledger=[...state.ledger,r];
+   }else if(t.type==='person'){
+     if(!r.person?.id||exists(state.people,r.person.id)||!Array.isArray(r.ledger)||r.ledger.some(x=>!x.id||x.personId!==r.person.id||exists(state.ledger,x.id))||new Set(r.ledger.map(x=>x.id)).size!==r.ledger.length)throw Error('شخص یا گردش حساب او با اطلاعات موجود تداخل دارد.');
+     patch.people=[...state.people,r.person];patch.ledger=[...state.ledger,...r.ledger];
+   }else if(t.type==='expense'){
+     if(!validExpense(r)||exists(o.expenses,r.id))throw Error('هزینه از قبل وجود دارد یا معتبر نیست.');
+     patch.etOffice={...next,expenses:[r,...o.expenses]};
+   }else if(t.type==='debt'){
+     if(!r.id||r.tradeId||exists(state.etCommerce?.debts||[],r.id))throw Error('این بدهی قابل بازیابی مستقل نیست.');
+     return {debt:r,office:next};
+   }else throw Error('نوع رکورد قابل بازیابی نیست.');
+   return {patch};
+ }
+ // Show each independent record separately. Balances are current, not a forecast.
+ function upcoming(state,from,to,debtAmount,ledgerAmount){
+   const rows=[],due=d=>canonical(d)&&d>=from&&d<=to;
+   for(const r of state.reminders||[]){
+     if(r.done||!due(r.date))continue;
+     const f=r.finance,financial=r.kind==='financial'&&f;
+     if(financial){const amount=Math.max(0,Number(f.amount||0)-Number(f.paid||0));if(!amount||f.status==='paid')continue;
+       rows.push({id:r.id,type:'reminder',date:r.date,label:r.text||'یادآوری مالی',kind:({'check-pay':'چک پرداختنی','check-get':'چک دریافتنی',debt:'بدهی',claim:'طلب',installment:'قسط پرداختنی','other-pay':'سایر پرداختنی','other-get':'سایر دریافتنی'})[f.type]||'یادآوری مالی',amount,detail:f.person||''});
+     }else rows.push({id:r.id,type:'reminder',date:r.date,label:r.text||'یادآوری',kind:'یادآوری',detail:''});
+   }
+   for(const d of state.etCommerce?.debts||[]){
+     if(!due(d.due))continue;try{const amount=debtAmount(d,from);if(amount>0)rows.push({id:d.id,type:'debt',date:d.due,label:d.name,kind:'طلب از مشتری'+(d.archived?' · بایگانی':''),amount,detail:d.reason||''});}catch{}
+   }
+   for(const l of state.ledger||[]){
+     if(!due(l.dueDate))continue;try{const amount=ledgerAmount(l);if(amount>0)rows.push({id:l.id,personId:l.personId,type:'ledger',date:l.dueDate,label:state.people?.find(p=>p.id===l.personId)?.name||'حساب شخص',kind:l.type==='claim'?'طلب از شخص':'بدهی به شخص',amount,detail:l.note||''});}catch{}
+   }
+   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
+ }
+ return {types,read,addTrash,dropTrash,sums,saveExpense,deleteExpense,restore,upcoming};
+})();
+// Persist only the changed account/reminder keys plus the canonical state. Do not remove
+// data from memory until the storage writes are confirmed. The existing session sync and
+// encrypted full backup already include these keys.
+function officeCommitPatch(patch){
+ const next={...state,...patch},storage=JSON.stringify({...next,people:undefined,ledger:undefined});
+ const old=ETStorage.getItem(storageKey),prev=old?JSON.parse(old):null;
+ if(prev&&(JSON.stringify(prev.etOffice??null)!==JSON.stringify(state.etOffice??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)||JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)))throw Error('اطلاعات در جای دیگری تغییر کرده‌اند؛ برنامه را بازخوانی کنید.');
+ const writes=[[storageKey,storage]];
+ if(Object.hasOwn(patch,'people')||Object.hasOwn(patch,'ledger'))writes.push([accountsStorageKey,JSON.stringify({people:next.people,ledger:next.ledger})]);
+ if(Object.hasOwn(patch,'reminders'))writes.push([remindersStorageKey,JSON.stringify(next.reminders)]);
+ const snapshots=writes.map(([k])=>[k,ETStorage.getItem(k)]);
+ try{
+   for(const [k,v] of writes){ETStorage.setItem(k,v);if(ETStorage.getItem(k)!==v)throw Error('ذخیره اطلاعات تأیید نشد.');}
+ }catch(e){
+   let rolledBack=true;for(const [k,v] of snapshots)try{if(v===null)ETStorage.removeItem(k);else ETStorage.setItem(k,v);if(ETStorage.getItem(k)!==v)rolledBack=false;}catch{rolledBack=false;}
+   throw Error(rolledBack?'ذخیره انجام نشد؛ اطلاعات قبلی محفوظ است.':'ذخیره ناقص است؛ دیگر تغییر ندهید و پشتیبان را بررسی کنید.');
+ }
+ Object.assign(state,patch);
+}
+function officeMove(type,record,label,patch){
+ try{
+   const next=OfficeCore.addTrash(state.etOffice,type,record,label,uid(),new Date().toISOString());
+   officeCommitPatch({...patch,etOffice:next});return true;
+ }catch(e){alert(e.message);return false;}
+}
+
 const saveState = () => { try { ETStorage.setItem(remindersStorageKey,JSON.stringify(state.reminders||[])); ETStorage.setItem(accountsStorageKey, JSON.stringify({people:state.people,ledger:state.ledger})); ETStorage.setItem(storageKey, JSON.stringify({...state,people:undefined,ledger:undefined})); } catch(e){ alert('فضای ذخیره‌سازی مرورگر پر شده است. از پشتیبان JSON استفاده کنید و عکس‌های بزرگ را کوچک‌تر کنید.'); } };
 function logChange(p, action, detail){ state.history.unshift({id:uid(),at:new Date().toISOString(),jalali:new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date()),code:p.code||'',name:p.name||'',action,detail}); }
 function productChanges(oldP,newP){ const changes=[]; for(const [key,label] of [['qty','موجودی'],['buyPrice','قیمت خرید'],['manualPrice','قیمت فروش دستی'],['profit','درصد سود'],['category','دسته'],['name','نام کالا']]){ if(String(oldP[key]??'') !== String(newP[key]??'')) changes.push(label+': '+String(oldP[key]??'-')+' ← '+String(newP[key]??'-')); } return changes.join(' | ') || 'ویرایش مشخصات'; }
@@ -2436,6 +2604,39 @@ function toEnglishDigits(s=''){
   const map = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٬':'',',':''};
   return String(s).replace(/[۰-۹٬,]/g, m => map[m] ?? m);
 }
+// Format only money inputs, keeping the value as text until submit.
+const EtMoneyInput=(()=>{
+ const digits=v=>String(v??'').replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=0x6f0?0x6f0:0x660)));
+ const clean=v=>digits(v).replace(/[٬،,\s\u00a0]/g,'').replace(/٫/g,'.');
+ function format(value,decimal=false){
+   const raw=clean(value);
+   if(!(decimal?/^\d*(?:\.\d*)?$/:/^\d*$/).test(raw))return digits(value);
+   const [whole,fraction]=raw.split('.');
+   return whole.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fraction===undefined?'':'.'+fraction);
+ }
+ function apply(input,decimal=false){
+   const old=input.value,start=input.selectionStart,end=input.selectionEnd,next=format(old,decimal);
+   if(old===next)return;
+   input.value=next;
+   if(start===null||end===null)return;
+   function pos(index){const count=clean(old.slice(0,index)).length;if(!count)return 0;let seen=0;for(let i=0;i<next.length;i++){if(next[i]!==',')seen++;if(seen===count)return i+1;}return next.length;}
+   try{input.setSelectionRange(pos(start),pos(end));}catch{}
+ }
+ function bind(input,decimal=false){
+   input.addEventListener('input',e=>{if(!e.isComposing)apply(input,decimal);});
+   input.addEventListener('compositionend',()=>apply(input,decimal));
+   apply(input,decimal);
+ }
+ function parseDecimal(value){
+   const raw=clean(value);if(!/^\d+(?:\.\d*)?$/.test(raw)&&!/^\.\d+$/.test(raw))return NaN;
+   const n=Number(raw);return Number.isFinite(n)?n:NaN;
+ }
+ function parseInteger(value){
+   const raw=clean(value);if(!/^\d*$/.test(raw))return null;
+   const n=Number(raw);return Number.isSafeInteger(n)&&n>=0?n:null;
+ }
+ return {format,apply,bind,clean,parseDecimal,parseInteger};
+})();
 function parseNum(v){ const n = Number(toEnglishDigits(v).replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?n:0; }
 function formatThousandsInput(el){ const n = parseNum(el.value); el.value = fmt(n); }
 
@@ -2612,11 +2813,11 @@ function renderAll(){ fillCategoryInputs(); renderProductViews(); renderHomeRemi
 function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); if(id==='productsPage')renderProductViews(); $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
 
 window.editProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; editingId=id; currentImageData = p.imageData || ''; $('#pCode').value = p.code || ''; $('#pName').value = p.name || ''; $('#pCategory').value = p.category || ''; $('#pLookupLink').value = p.lookupLink || ''; $('#pLookupLink2').value=p.lookupLink2||''; $('#pLookupLink3').value=p.lookupLink3||''; $('#pLastQuote').value=fmt(p.lastQuote||0); $('#pQty').value = p.qty || 0; $('#pBuyPrice').value = fmt(p.buyPrice || 0); $('#pProfit').value = p.profit || 25; $('#pManualPrice').value = fmt(p.manualPrice || 0); $('#pDesc').value = p.desc || ''; $('#modalTitle').textContent='ویرایش محصول'; $('#saveBtn').textContent='✏️ ذخیره تغییرات'; fillJalaliSelects(); if(p.jalaliDate){ const parts=p.jalaliDate.split('/'); if(parts.length===3){ $('#pJYear').value=Number(parts[0]); $('#pJMonth').value=Number(parts[1]); $('#pJMonth').dispatchEvent(new Event('change')); $('#pJDay').value=Number(parts[2]); } } updateAutoPrice(); openModal(); }
-window.deleteProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`محصول «${p.name}» حذف شود؟`)) return; logChange(p,'حذف محصول','موجودی هنگام حذف: '+fmt(p.qty)); state.products = state.products.filter(x=>x.id!==id); if(state.products.length&&!filteredProducts().length){$('#searchInput').value='';$('#categoryFilter').value='';$('#stockFilter').value='';} saveState(); renderAll(); }
+window.deleteProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`محصول «${p.name}» به سطل بازیافت منتقل شود؟`))return; if(!officeMove('product',p,p.name,{products:state.products.filter(x=>x.id!==id),history:[{id:uid(),at:new Date().toISOString(),jalali:calTodayKey(),name:p.name,code:p.code||'',action:'حذف محصول',detail:'انتقال به سطل بازیافت؛ موجودی هنگام حذف: '+fmt(p.qty)},...state.history]}))return; if(state.products.length&&!filteredProducts().length){$('#searchInput').value='';$('#categoryFilter').value='';$('#stockFilter').value='';} saveState(); renderAll(); }
 window.increaseStock = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; const amount = prompt(`چه تعداد به «${p.name}» اضافه شود؟`,'1'); if(amount===null) return; const n=Number(toEnglishDigits(amount)); if(Number.isNaN(n)||n<=0){ alert('تعداد معتبر وارد کنید.'); return; } const before=p.qty; p.qty = Number(p.qty||0) + n; logChange(p,'افزایش موجودی',fmt(before)+' ← '+fmt(p.qty)); renderAll(); }
 window.openLookup = function(id){const p=state.products.find(x=>x.id===id); if(!p)return; const links=urlsFor(p); if(!links.length){alert('برای این محصول لینک معتبر ثبت نشده است.');return;} $('#lookupProductTitle').textContent='استعلام «'+p.name+'»'; const list=$('#lookupLinkList'); list.replaceChildren(); links.forEach((url,i)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='lookup-card';a.textContent='🔗 باز کردن سایت استعلام '+(i+1);list.appendChild(a);}); $('#lookupQuoteInfo').textContent=p.lastQuote?'آخرین قیمت استعلامی ثبت‌شده: '+fmt(p.lastQuote)+' تومان':'قیمت استعلامی هنوز ثبت نشده است.';$('#lookupBackdrop').classList.add('show'); };
 window.renameCategory = function(encoded){ const oldCat = decodeURIComponent(encoded); const newCat = prompt('نام جدید دسته‌بندی را وارد کنید:', oldCat); if(newCat===null) return; const trimmed=newCat.trim(); if(!trimmed) return alert('نام دسته‌بندی نمی‌تواند خالی باشد.'); state.categories = state.categories.map(c=>c===oldCat?trimmed:c); state.products.forEach(p=>{ if((p.category||'')===oldCat) p.category=trimmed; }); renderAll(); }
-window.deleteCategory = function(encoded){ const cat = decodeURIComponent(encoded); if(!confirm(`دسته «${cat}» حذف شود؟ محصولات موجود فقط از این دسته خارج می‌شوند.`)) return; state.categories = state.categories.filter(c=>c!==cat); state.products.forEach(p=>{ if((p.category||'')===cat) p.category=''; }); renderAll(); }
+window.deleteCategory = function(encoded){ const cat = decodeURIComponent(encoded); if(!confirm(`دسته «${cat}» به سطل بازیافت منتقل شود؟ محصولات موجود فقط از این دسته خارج می‌شوند.`)) return; if(!officeMove('category',{name:cat},cat,{categories:state.categories.filter(c=>c!==cat),products:state.products.map(p=>(p.category||'')===cat?{...p,category:''}:p)}))return; renderAll(); }
 
 $('#productForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -2799,7 +3000,7 @@ $('#restoreInput').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;try{const payload=JSON.parse(await f.text());const data=payload.format==='products-full-backup'?payload.data:payload;
   if(!data||!Array.isArray(data.products)||data.products.some(p=>!p||typeof p.name!=='string'))throw Error('ساختار فایل معتبر نیست');
   if(!confirm(`آیا اطلاعات فعلی با ${data.products.length} کالا، ${Array.isArray(data.people)?data.people.length:0} شخص و ${Array.isArray(data.ledger)?data.ledger.length:0} یادداشت مالی موجود در پشتیبان جایگزین شوند؟ این کار اطلاعات فعلی را بازنویسی می‌کند؛ ابتدا پشتیبان بگیرید.`))return;
-  state.products=data.products;state.categories=Array.isArray(data.categories)?data.categories:[];state.settings=data.settings&&typeof data.settings==='object'?data.settings:state.settings;state.history=Array.isArray(data.history)?data.history:[];state.people=Array.isArray(data.people)?data.people:[];state.ledger=Array.isArray(data.ledger)?data.ledger:[];state.reminders=Array.isArray(data.reminders)?data.reminders:[];if(payload.preferences && ['dark','light'].includes(payload.preferences.theme))applyTheme(payload.preferences.theme);selectedPersonId=null;clearForm();renderAll();renderCalendar();alert('بازیابی کامل انجام شد؛ کالاها، اشخاص، یادداشت‌ها و تنظیمات موجود در فایل بازیابی شدند.');
+  state.etOffice=OfficeCore.read(data.etOffice);state.products=data.products;state.categories=Array.isArray(data.categories)?data.categories:[];state.settings=data.settings&&typeof data.settings==='object'?data.settings:state.settings;state.history=Array.isArray(data.history)?data.history:[];state.people=Array.isArray(data.people)?data.people:[];state.ledger=Array.isArray(data.ledger)?data.ledger:[];state.reminders=Array.isArray(data.reminders)?data.reminders:[];if(payload.preferences && ['dark','light'].includes(payload.preferences.theme))applyTheme(payload.preferences.theme);selectedPersonId=null;clearForm();renderAll();renderCalendar();alert('بازیابی کامل انجام شد؛ کالاها، اشخاص، یادداشت‌ها و تنظیمات موجود در فایل بازیابی شدند.');
   }catch(err){alert('بازیابی ممکن نیست: '+err.message);}finally{e.target.value='';}
 });
 
@@ -2957,7 +3158,7 @@ $('#personForm').addEventListener('submit',async e=>{
 });
 $('#ledgerForm').addEventListener('submit',e=>{
  e.preventDefault();
- const personId=$('#ledgerPerson').value,type=$('#ledgerType').value,amount=parseNum($('#ledgerAmount').value),date=validPersianDate($('#ledgerDate').value),dueRaw=$('#ledgerDue').value.trim(),dueDate=dueRaw?validPersianDate(dueRaw):'',note=$('#ledgerNote').value.trim();
+ const personId=$('#ledgerPerson').value,type=$('#ledgerType').value,amount=EtMoneyInput.parseDecimal($('#ledgerAmount').value),date=validPersianDate($('#ledgerDate').value),dueRaw=$('#ledgerDue').value.trim(),dueDate=dueRaw?validPersianDate(dueRaw):'',note=$('#ledgerNote').value.trim();
  if(!state.people.some(p=>p.id===personId))return alert('شخص موردنظر را انتخاب کنید.');
  if(!['claim','debt'].includes(type)||!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر و بیشتر از صفر وارد کنید.');
  if(!date)return alert('تاریخ شمسی معتبر وارد کنید؛ مانند 1405/08/08');
@@ -2991,9 +3192,8 @@ $('#accountDetail').addEventListener('click',e=>{
     $('#personForm').scrollIntoView({behavior:'smooth',block:'center'});
     $('#personName').focus();return;
   }else{
-    if(!confirm('این شخص و تمام یادداشت‌ها و تراکنش‌های مالی او برای همیشه حذف شوند؟'))return;
-    state.people=state.people.filter(p=>p.id!==person.id);
-    state.ledger=state.ledger.filter(t=>t.personId!==person.id);
+    if(!confirm('این شخص و یادداشت‌ها و تراکنش‌های مالی او به سطل بازیافت منتقل شوند؟'))return;
+    if(!officeMove('person',{person,ledger:state.ledger.filter(t=>t.personId===person.id)},person.name,{people:state.people.filter(p=>p.id!==person.id),ledger:state.ledger.filter(t=>t.personId!==person.id)}))return;
     if(editingPersonId===person.id)resetPersonEdit();
     if(editingLedgerId&& !state.ledger.some(t=>t.id===editingLedgerId))resetLedgerEdit();
     selectedPersonId=null;
@@ -3001,13 +3201,13 @@ $('#accountDetail').addEventListener('click',e=>{
   renderAccounts();saveState();return;
  }
  const id=edit?.dataset.entryEdit||del?.dataset.entryDelete||settle?.dataset.entrySettle,t=state.ledger.find(x=>x.id===id);if(!t)return;
- if(settle){const remaining=remainingAmount(t);if(!remaining)return;const raw=prompt('مبلغ تسویه (تا '+fmt(remaining)+' تومان):',String(remaining));if(raw===null)return;const amount=parseNum(raw);if(amount<=0||amount>remaining)return alert('مبلغ باید بیشتر از صفر و حداکثر برابر باقی‌مانده باشد.');const dateRaw=prompt('تاریخ تسویه شمسی:',accountDateDefault());if(dateRaw===null)return;const date=validPersianDate(dateRaw);if(!date)return alert('تاریخ معتبر نیست.');const note=prompt('توضیح تسویه (اختیاری):','');if(note===null)return;t.settlements=Array.isArray(t.settlements)?t.settlements:[];t.settlements.push({id:uid(),amount,date,note:note.trim()});renderAccounts();saveState();return;}
- if(del){if(!confirm('این ثبت مالی حذف شود؟'))return;state.ledger=state.ledger.filter(x=>x.id!==id);if(editingLedgerId===id)resetLedgerEdit();}
+ if(settle){openLedgerSettlement(t);return;}
+ if(del){if(!confirm('این ثبت مالی به سطل بازیافت منتقل شود؟'))return;if(!officeMove('ledger',t,(state.people.find(p=>p.id===t.personId)?.name||'شخص')+' — '+(t.note||fmt(t.amount)+' تومان'),{ledger:state.ledger.filter(x=>x.id!==id)}))return;if(editingLedgerId===id)resetLedgerEdit();}
  else if(edit){
    editingLedgerId=t.id;
    $('#ledgerPerson').value=t.personId;
    $('#ledgerType').value=['claim','debt'].includes(t.type)?t.type:'claim';
-   $('#ledgerAmount').value=fmt(t.amount);
+   $('#ledgerAmount').value=EtMoneyInput.format(t.amount,true);
    $('#ledgerDate').value=t.date||accountDateDefault();
    $('#ledgerDue').value=t.dueDate||'';
    $('#ledgerNote').value=t.note||'';
@@ -3019,7 +3219,27 @@ $('#accountDetail').addEventListener('click',e=>{
  }
  renderAccounts();saveState();
 });
-$('#ledgerAmount').addEventListener('blur',e=>{if(e.target.value)e.target.value=fmt(parseNum(e.target.value));});
+EtMoneyInput.bind($('#ledgerAmount'),true);
+function openLedgerSettlement(t){
+ const remaining=remainingAmount(t);if(!remaining)return;
+ const overlay=document.createElement('div');overlay.className='finance-edit-overlay';
+ overlay.innerHTML='<form class="finance-edit-card" aria-label="ثبت تسویه" role="dialog" aria-modal="true"><h3>ثبت تسویه</h3><p class="hint" id="etLedgerRemaining"></p><label>مبلغ تسویه (تومان)<input name="amount" dir="ltr" inputmode="decimal" required></label><label>تاریخ تسویه شمسی<input name="date" dir="ltr" required></label><label>توضیح تسویه (اختیاری)<input name="note" maxlength="1500"></label><p class="hint" aria-live="polite" id="etLedgerSettleError"></p><div class="finance-edit-actions"><button type="button" class="btn-soft">انصراف</button><button type="submit" class="btn">ثبت تسویه</button></div></form>';
+ const form=overlay.querySelector('form'),fields=form.elements,previousFocus=document.activeElement;
+ overlay.querySelector('#etLedgerRemaining').textContent='مانده: '+fmt(remaining)+' تومان';
+ fields.amount.value=EtMoneyInput.format(remaining,true);fields.date.value=accountDateDefault();EtMoneyInput.bind(fields.amount,true);
+ const close=()=>{overlay.remove();previousFocus?.focus?.({preventScroll:true});};
+ overlay.querySelector('button[type=button]').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const items=[...form.querySelectorAll('input,button')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}}});
+ form.addEventListener('submit',e=>{
+   e.preventDefault();const current=state.ledger.find(x=>x.id===t.id),amount=EtMoneyInput.parseDecimal(fields.amount.value),date=validPersianDate(fields.date.value),error=overlay.querySelector('#etLedgerSettleError');
+   if(!current){error.textContent='یادداشت موردنظر پیدا نشد.';return;}
+   if(!Number.isFinite(amount)||amount<=0||amount>remainingAmount(current)){error.textContent='مبلغ باید بیشتر از صفر و حداکثر برابر باقی‌مانده باشد.';return;}
+   if(!date){error.textContent='تاریخ معتبر نیست.';return;}
+   current.settlements=Array.isArray(current.settlements)?current.settlements:[];current.settlements.push({id:uid(),amount,date,note:fields.note.value.trim()});close();renderAccounts();saveState();
+ });
+ document.body.append(overlay);fields.amount.focus();fields.amount.select();
+}
 $('#ledgerDate').value=accountDateDefault();
 
 
@@ -3050,7 +3270,7 @@ $('#calPrev').addEventListener('click',()=>calMove(-1));$('#calNext').addEventLi
 $('#reminderForm').addEventListener('submit',e=>{e.preventDefault();const text=$('#reminderText').value.trim();if(!text)return;
  const financial=$('#reminderMode').value==='financial';let finance=null;
  if(financial){
-   const parseAmount=v=>{const n=Number(toEnglishDigits(String(v||'').replace(/[٬،, \s]/g,'')));return Number.isSafeInteger(n)&&n>=0?n:null;};
+   const parseAmount=EtMoneyInput.parseInteger;
    const amount=parseAmount($('#reminderFinanceAmount').value),paid=parseAmount($('#reminderFinancePaid').value);
    if(amount===null||amount<=0||paid===null||paid>amount){alert('مبلغ اصلی و مبلغ تسویه‌شده باید عدد صحیح و معتبر به تومان باشند؛ مبلغ تسویه‌شده نباید بیشتر از مبلغ اصلی باشد.');return;}
    let status=$('#reminderFinanceStatus').value;
@@ -3063,7 +3283,7 @@ $('#reminderForm').addEventListener('submit',e=>{e.preventDefault();const text=$
  $('#reminderText').value='';if(financial){$('#reminderFinanceAmount').value='';$('#reminderFinancePaid').value='0';$('#reminderFinancePerson').value='';$('#reminderFinanceRef').value='';$('#reminderFinanceStatus').value='pending';}
  saveState();renderCalendar();renderHomeReminders();});
 $('#selectedReminderList').addEventListener('change',e=>{if(e.target.matches('[data-rem-check]'))updateReminderDone(e.target.dataset.remCheck,e.target.checked);});
-$('#selectedReminderList').addEventListener('click',e=>{const edit=e.target.closest('[data-rem-edit]'),del=e.target.closest('[data-rem-delete]');const r=state.reminders.find(x=>x.id===(edit?.dataset.remEdit||del?.dataset.remDelete));if(!r)return;if(edit){const value=prompt('متن یادآوری را ویرایش کنید:',r.text);if(value===null)return;if(!value.trim())return alert('متن نمی‌تواند خالی باشد.');r.text=value.trim();}else{if(!confirm('این یادآوری حذف شود؟'))return;state.reminders=state.reminders.filter(x=>x.id!==r.id);}saveState();renderCalendar();renderHomeReminders();});
+$('#selectedReminderList').addEventListener('click',e=>{const edit=e.target.closest('[data-rem-edit]'),del=e.target.closest('[data-rem-delete]');const r=state.reminders.find(x=>x.id===(edit?.dataset.remEdit||del?.dataset.remDelete));if(!r)return;if(edit){const value=prompt('متن یادآوری را ویرایش کنید:',r.text);if(value===null)return;if(!value.trim())return alert('متن نمی‌تواند خالی باشد.');r.text=value.trim();}else{if(!confirm('این یادآوری به سطل بازیافت منتقل شود؟'))return;if(!officeMove('reminder',r,r.text,{reminders:state.reminders.filter(x=>x.id!==r.id)}))return;}saveState();renderCalendar();renderHomeReminders();});
 $('#todayNextOverview').addEventListener('change',e=>{if(e.target.matches('[data-home-rem]'))updateReminderDone(e.target.dataset.homeRem,e.target.checked);});
 function assistantAnswer(q){
  const t=toEnglishDigits(q).trim().toLowerCase().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/\u200c/g,' ').replace(/[؟?،,.!]/g,' ').replace(/\s+/g,' ');
@@ -3301,7 +3521,7 @@ X('extraEncryptedBackup')?.addEventListener('click',async()=>{if(!crypto?.subtle
 function validate(payload){const d=payload?.format==='products-full-backup'?payload.data:payload;if(!d||!Array.isArray(d.products)||!d.products.every(p=>p&&typeof p.name==='string'))throw Error('لیست محصولات معتبر نیست');for(const field of ['people','ledger','reminders','history','categories'])if(d[field]!=null&&!Array.isArray(d[field]))throw Error('ساختار '+field+' معتبر نیست');return {data:d,counts:{products:d.products.length,people:d.people?.length||0,ledger:d.ledger?.length||0,reminders:d.reminders?.length||0,images:d.products.filter(p=>p.imageData).length+(d.people||[]).filter(p=>p.imageData).length}};}
 X('extraCheckBtn')?.addEventListener('click',async()=>{try{const f=X('extraCheckFile').files[0];if(!f)return alert('فایل پشتیبان را انتخاب کنید');const payload=JSON.parse(await f.text());if(payload.format==='shop-aes-gcm-v1')return X('extraBackupCheck').textContent='این فایل رمزگذاری‌شده است و بدون رمز قابل بررسی نیست.';const res=validate(payload);X('extraBackupCheck').textContent=`ساختار اصلی معتبر است؛ ${res.counts.products} کالا، ${res.counts.people} شخص، ${res.counts.ledger} ثبت مالی، ${res.counts.reminders} یادآوری و ${res.counts.images} عکس. هیچ داده‌ای بازیابی یا تغییر داده نشد.`;}catch(err){X('extraBackupCheck').textContent='فایل معتبر نیست: '+err.message;}});
 function restorePayload(payload){const r=validate(payload),d=r.data;if(!confirm('بازیابی '+r.counts.products+' کالا، '+r.counts.people+' شخص و '+r.counts.reminders+' یادآوری؟ اطلاعات موجود جایگزین می‌شوند. ابتدا پشتیبان بگیرید.'))return;
-state.products=d.products;state.people=d.people||[];state.ledger=d.ledger||[];state.reminders=d.reminders||[];state.categories=d.categories||[];state.history=d.history||[];state.settings=d.settings||state.settings;
+state.etOffice=OfficeCore.read(d.etOffice);state.products=d.products;state.people=d.people||[];state.ledger=d.ledger||[];state.reminders=d.reminders||[];state.categories=d.categories||[];state.history=d.history||[];state.settings=d.settings||state.settings;
 if(payload.extras){extra.orders=payload.extras.orders||[];extra.snapshots=payload.extras.snapshots||[];extra.recurring=payload.extras.recurring||[];/* never overwrite current local lock */persist();}
 if(payload.preferences?.theme)applyTheme(payload.preferences.theme);selectedPersonId=null;accountExpanded=false;clearForm();saveState();renderAll();renderCalendar();renderAccounts();alert('اطلاعات کامل بازیابی شدند.');}
 X('extraImportEncrypted')?.addEventListener('click',()=>X('extraEncryptedFile').click());
@@ -3588,7 +3808,7 @@ newRestore.addEventListener('change',async function(e){
    // Import attachment records first. ID conflicts are replaced; unrelated existing files are kept.
    var db=await new Promise(function(resolve,reject){var req=indexedDB.open((ETDBPrefix+'shop_original_documents_v1'),1);req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('documents'))req.result.createObjectStore('documents',{keyPath:'id'});};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});
    await new Promise(function(resolve,reject){var tx=db.transaction('documents','readwrite'),store=tx.objectStore('documents');for(var n=0;n<payload.documents.length;n++){var item=payload.documents[n];store.put({id:item.id,owner:item.owner,name:item.name,type:item.type,created:item.created,blob:b64Blob(item.data,item.type)});}tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};tx.onabort=function(){reject(tx.error);};});db.close();
-   state.products=d.products;state.people=d.people;state.ledger=d.ledger;state.reminders=d.reminders;state.categories=d.categories||[];state.history=d.history||[];state.settings=d.settings||state.settings;
+   state.etOffice=OfficeCore.read(d.etOffice);state.products=d.products;state.people=d.people;state.ledger=d.ledger;state.reminders=d.reminders;state.categories=d.categories||[];state.history=d.history||[];state.settings=d.settings||state.settings;
    // Preferences only. Never restore stale copies of reminder/account/core-state keys over the selected snapshot.
    var skipKeys={};skipKeys[storageKey]=true;skipKeys[remindersStorageKey]=true;skipKeys[accountsStorageKey]=true;
    Object.keys(payload.localSettings||{}).forEach(function(k){
@@ -3919,19 +4139,19 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
  var form=$('reminderForm'),mode=$('reminderMode'),fields=$('reminderFinanceFields');
  if(!form||!mode||!fields)return;
  function english(s){return String(s||'').replace(/[۰-۹٠-٩]/g,function(c){var a='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);return a>=0?String(a):String('٠١٢٣٤٥٦٧٨٩'.indexOf(c));});}
- function parseAmount(v){var n=Number(english(v).replace(/[٬،,\s\u00a0]/g,''));return Number.isSafeInteger(n)&&n>=0?n:null;}
+ function parseAmount(v){return EtMoneyInput.parseInteger(v);}
  function format(n){return Number(n||0).toLocaleString('fa-IR-u-nu-latn')+' تومان';}
  function balance(){var amount=parseAmount($('reminderFinanceAmount').value),paid=parseAmount($('reminderFinancePaid').value);$('reminderFinanceBalance').textContent=(amount!==null&&paid!==null&&paid<=amount)?'مانده: '+format(amount-paid):'مبلغ یا میزان تسویه نامعتبر است.';}
  mode.addEventListener('change',function(){fields.hidden=mode.value!=='financial';$('reminderText').placeholder=mode.value==='financial'?'مثلاً چک بانک ملت یا بدهی علی':'مثلاً تماس با تأمین‌کننده';var recurrence=$('repeatFrequency');if(recurrence){if(mode.value==='financial')recurrence.value='none';recurrence.disabled=mode.value==='financial';}});
- ['reminderFinanceAmount','reminderFinancePaid'].forEach(function(id){$(id).addEventListener('input',balance);});
- $('reminderFinanceStatus').addEventListener('change',function(){var s=this.value,a=parseAmount($('reminderFinanceAmount').value);if(s==='paid'&&a!==null){$('reminderFinancePaid').value=String(a);}else if(s==='pending'){$('reminderFinancePaid').value='0';}balance();});
+ ['reminderFinanceAmount','reminderFinancePaid'].forEach(function(id){EtMoneyInput.bind($(id));$(id).addEventListener('input',balance);$(id).addEventListener('compositionend',balance);});
+ $('reminderFinanceStatus').addEventListener('change',function(){var s=this.value,a=parseAmount($('reminderFinanceAmount').value);if(s==='paid'&&a!==null){$('reminderFinancePaid').value=EtMoneyInput.format(a);}else if(s==='pending'){$('reminderFinancePaid').value='0';}balance();});
  balance();
  var overlay=document.createElement('div');overlay.className='finance-edit-overlay';overlay.hidden=true;
  overlay.innerHTML='<form class="finance-edit-card" id="financeEditForm"><h3 style="margin:0">ویرایش یادآوری مالی</h3>'+
  '<label>عنوان<input name="title" required maxlength="1000"></label>'+
  '<label>نوع<select name="type"><option value="check-pay">چک پرداختنی</option><option value="check-get">چک دریافتنی</option><option value="debt">بدهی</option><option value="claim">طلب</option><option value="installment">قسط پرداختنی</option><option value="other-pay">سایر پرداختنی</option><option value="other-get">سایر دریافتنی</option></select></label>'+
- '<label>مبلغ اصلی (تومان)<input name="amount" inputmode="numeric" required></label>'+
- '<label>مبلغ تسویه‌شده (تومان)<input name="paid" inputmode="numeric" required></label>'+
+ '<label>مبلغ اصلی (تومان)<input name="amount" inputmode="numeric" dir="ltr" required></label>'+
+ '<label>مبلغ تسویه‌شده (تومان)<input name="paid" inputmode="numeric" dir="ltr" required></label>'+
  '<label>نام شخص یا بانک<input name="person" maxlength="120"></label>'+
  '<label>شماره چک یا مرجع<input name="ref" maxlength="100"></label>'+
  '<label>وضعیت<select name="status"><option value="pending">در انتظار</option><option value="partial">تسویه جزئی</option><option value="paid">تسویه کامل</option></select></label>'+
@@ -3939,10 +4159,11 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
  '<div class="finance-edit-actions"><button type="button" id="financeEditCancel" class="btn-soft">انصراف</button><button type="submit" class="btn">ذخیره تغییرات</button></div></form>';
  document.body.appendChild(overlay);
  var editForm=$('financeEditForm'),editing=null;
+ EtMoneyInput.bind(editForm.elements.amount);EtMoneyInput.bind(editForm.elements.paid);
  function close(){overlay.hidden=true;editing=null;}
  $('financeEditCancel').addEventListener('click',close);
  overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
- function open(r){editing=r;var f=r.finance||{};editForm.elements.title.value=r.text||'';editForm.elements.type.value=f.type||'debt';editForm.elements.amount.value=f.amount||0;editForm.elements.paid.value=f.paid||0;editForm.elements.person.value=f.person||'';editForm.elements.ref.value=f.ref||'';editForm.elements.status.value=f.status||'pending';overlay.hidden=false;editForm.elements.title.focus();}
+ function open(r){editing=r;var f=r.finance||{};editForm.elements.title.value=r.text||'';editForm.elements.type.value=f.type||'debt';editForm.elements.amount.value=EtMoneyInput.format(f.amount||0);editForm.elements.paid.value=EtMoneyInput.format(f.paid||0);editForm.elements.person.value=f.person||'';editForm.elements.ref.value=f.ref||'';editForm.elements.status.value=f.status||'pending';overlay.hidden=false;editForm.elements.title.focus();}
  $('selectedReminderList').addEventListener('click',function(e){var target=e.target.closest('[data-rem-edit]');if(!target)return;var r=state.reminders.find(function(x){return String(x.id)===target.dataset.remEdit;});if(r&&r.kind==='financial'&&r.finance){e.preventDefault();e.stopImmediatePropagation();open(r);}},true);
  editForm.addEventListener('submit',function(e){e.preventDefault();if(!editing)return;
  var f=editForm.elements,a=parseAmount(f.amount.value),p=parseAmount(f.paid.value),t=f.title.value.trim(),status=f.status.value;
@@ -4764,17 +4985,11 @@ html body:not(.dark) #capitalPage .etcap-box,html body:not(.dark) #vaultPage .et
   function updateName(id){if(label)label.textContent=sectionName(id);}
   function scrollHere(target){if(!target)return;target.scrollIntoView({block:'start',inline:'nearest',behavior:behavior()});}
   const previousSwitch=switchPage;
-  let navRevision=0;
   switchPage=function(id){
     previousSwitch.apply(this,arguments);
     updateName(id);
-    const revision=++navRevision;
-    if(mobile())requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(revision!==navRevision)return;const target=by(id);
-      if(target&&!target.classList.contains('hidden'))scrollHere(target);
-    }));
   };
-  if(menuBtn)menuBtn.addEventListener('click',()=>{navRevision++;scrollHere(sidebar);});
+  if(menuBtn)menuBtn.addEventListener('click',()=>scrollHere(sidebar));
   const active=document.querySelector('.nav-btn.active[data-page]');if(active)updateName(active.dataset.page);
   if(topbar&&tools){
     for(const id of ['exportCsvBtn','backupBtn','excelBackupBtn']){const item=by(id);if(item)item.setAttribute('data-et-mobile-extra','');}
@@ -5167,15 +5382,15 @@ const cell=(tr,label,v,wide=false)=>{let td=node('td');td.dataset.label=label;if
 const msg=(section,t='',error=false)=>{let e=by('etc'+section+'Status');e.textContent=t;e.dataset.error=String(error);};
 let data=K.seed(),active=null,editing=null,view='cards',ready=false,filteredTrades=[];
 function load(){try{data=K.validate(state.etCommerce??K.seed(),today());ready=true;set('etcDefaultRate',data.defaultRate/100);}catch(e){ready=false;msg('Debt',e.message,true);msg('Trade',e.message,true);}for(const f of ['etcDebtForm','etcDebtEventForm','etcTradeForm'])for(const el of by(f).querySelectorAll('input,select,textarea,button'))el.disabled=!ready;}
-function commit(next,products=state.products,history=state.history){
+function commit(next,products=state.products,history=state.history,office=state.etOffice){
  if(!ready)throw Error('اطلاعات قابل ذخیره نیست. ابتدا مشکل ذخیره‌سازی را برطرف کنید.');
  K.validate(next,today());
  const raw=ETStorage.getItem(storageKey),prev=raw?JSON.parse(raw):null;
- if(prev&&(JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)))throw Error('اطلاعات در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
- const serial=JSON.stringify({...state,products,history,etCommerce:next,people:undefined,ledger:undefined});
+ if(prev&&(JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)||JSON.stringify(prev.etOffice??null)!==JSON.stringify(state.etOffice??null)))throw Error('اطلاعات در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
+ const serial=JSON.stringify({...state,products,history,etCommerce:next,etOffice:office,people:undefined,ledger:undefined});
  ETStorage.setItem(storageKey,serial);
  if(ETStorage.getItem(storageKey)!==serial)throw Error('ذخیره اطلاعات تأیید نشد.');
- state.etCommerce=data=next;state.products=products;state.history=history;
+ state.etCommerce=data=next;state.products=products;state.history=history;state.etOffice=office;
 }
 function rateCheck(rate){return !rate||confirm('نرخ توافقی روزانه '+rate/100+'% است. نرخ بالا می‌تواند بدهی را سریع افزایش دهد. فقط در صورت توافق معتبر تأیید کنید.');}
 function debtFeedback(t='',error=false,target='list'){
@@ -5232,14 +5447,20 @@ function removeDebt(input){
  const d=currentDebt(input);if(!d||!ready)return;
  if(d.tradeId){debtFeedback('این بدهی به فاکتور متصل است. برای حذف از فهرست آن را بایگانی کنید؛ برای ابطال اصل معامله از بایگانی فاکتورها اقدام کنید.',true);return;}
  const a=K.debt(d,today());
- const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق نیز برای همیشه حذف می‌شوند. فقط خلاصه رویداد حذف در تاریخچه فعالیت‌ها باقی می‌ماند. اگر فقط قصد پنهان‌کردن آن را دارید، ابتدا انصراف دهید و گزینه بایگانی را انتخاب کنید.':'';
- if(!confirm('بدهی دستی «'+d.name+'» با مانده '+money(a.total)+' تومان برای همیشه حذف شود؟'+warning))return;
+ const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق در سطل بازیافت قابل بازگردانی هستند. اگر فقط قصد پنهان‌کردن پرونده را دارید، گزینه بایگانی را انتخاب کنید.':'';
+ if(!confirm('بدهی دستی «'+d.name+'» با مانده '+money(a.total)+' تومان به سطل بازیافت منتقل شود؟'+warning))return;
  try{
-  commit({...data,debts:data.debts.filter(x=>x.id!==d.id)},state.products,debtHistory(d,'حذف بدهی دستی','مانده هنگام حذف '+money(a.total)+' تومان؛ پرونده و سوابق آن حذف شدند.'));
+  const office=OfficeCore.addTrash(state.etOffice,'debt',d,d.name,makeRecordId(),new Date().toISOString());commit({...data,debts:data.debts.filter(x=>x.id!==d.id)},state.products,debtHistory(d,'حذف بدهی دستی','مانده هنگام حذف '+money(a.total)+' تومان؛ پرونده و سوابق به سطل بازیافت منتقل شدند.'),office);
   if(active===d.id)active=null;if(editing===d.id)closeDebtForm();
-  drawDebt();debtFeedback('بدهی «'+d.name+'» و فقط سوابق همین پرونده حذف شد.');
+  drawDebt();debtFeedback('بدهی «'+d.name+'» و سوابق آن به سطل بازیافت منتقل شد.');
  }catch(e){debtFeedback(e.message,true);}
 }
+window.etRestoreManualDebt=(d,office)=>{
+ load();if(!ready||d.tradeId||currentDebt(d.id))throw Error('بدهی قابل بازگردانی نیست.');
+ commit({...data,debts:[...data.debts,d]},state.products,debtHistory(d,'بازگردانی بدهی','بازگردانی پرونده و سوابق از سطل بازیافت'),office);
+ drawDebt();
+};
+window.etOpenOfficeDebt=id=>{load();const d=currentDebt(id);if(d)openDebt(d);};
 function archiveDebt(input){
  const d=currentDebt(input);if(!d||!ready)return;const next=!d.archived;
  const question=next?'پرونده «'+d.name+'» از فهرست عادی به بایگانی منتقل شود؟ مانده بدهی و سوابق مالی باقی می‌ماند.':'پرونده «'+d.name+'» به فهرست عادی بازگردد؟';
@@ -6025,11 +6246,11 @@ const META={
  reportsPage:{name:'گزارش‌ها',emoji:'📊',art:4},accountsPage:{name:'حساب‌های مالی',emoji:'📒',art:2},
  calendarPage:{name:'تقویم و یادآوری‌ها',emoji:'🗓️'},assistantPage:{name:'دستیار',emoji:'💬'},debtPage:{name:'مشتریان بدهکار',emoji:'🧾',art:2},
  tradePage:{name:'خرید و فروش',emoji:'🛒',art:1},privateDocsPage:{name:'مدارک شخصی',emoji:'📁',art:3},capitalPage:{name:'مدیریت سرمایه',emoji:'💰',art:4},vaultPage:{name:'گاوصندوق دیجیتال',emoji:'🔐'},
- settingsPage:{name:'تنظیمات',emoji:'⚙️',art:5},restockPage:{name:'سفارش مجدد',emoji:'🛍️',art:1},insightsPage:{name:'تحلیل ماهانه',emoji:'📈',art:4},search:{name:'جست‌وجو',emoji:'🔎'},menu:{name:'منو',emoji:'☰'}
+ expensesPage:{name:'هزینه‌ها و سود خالص',emoji:'💸'},trashPage:{name:'سطل بازیافت',emoji:'🗑️'},settingsPage:{name:'تنظیمات',emoji:'⚙️',art:5},restockPage:{name:'سفارش مجدد',emoji:'🛍️',art:1},insightsPage:{name:'تحلیل ماهانه',emoji:'📈',art:4},search:{name:'جست‌وجو',emoji:'🔎'},menu:{name:'منو',emoji:'☰'}
 };
 const navButtons=[...sidebar.querySelectorAll('.nav-btn[data-page]')];
 const pages=navButtons.map(b=>b.dataset.page).filter(id=>META[id]&&by(id));
-const available=new Set(pages),defaultOrder=['dashboardPage','productsPage','tradePage','debtPage','privateDocsPage','capitalPage','vaultPage','accountsPage','reportsPage','calendarPage','restockPage','insightsPage','categoriesPage','assistantPage','settingsPage'].filter(x=>available.has(x));
+const available=new Set(pages),defaultOrder=['dashboardPage','productsPage','tradePage','debtPage','privateDocsPage','capitalPage','vaultPage','accountsPage','expensesPage','reportsPage','calendarPage','restockPage','insightsPage','categoriesPage','assistantPage','trashPage','settingsPage'].filter(x=>available.has(x));
 const defaultFavorite=['productsPage','tradePage','debtPage','privateDocsPage','capitalPage','vaultPage'].filter(x=>available.has(x));
 const storeKey='shopEasyTechnoDesignV2';
 const basePrefs=()=>({version:1,light:'01',dark:'06',icon:'auto',order:[...defaultOrder,...pages.filter(x=>!defaultOrder.includes(x))],favorites:[...defaultFavorite],mask:false,manual:false});
@@ -6109,9 +6330,10 @@ function finance(){
  return {date,sales:sum(sales,'total'),profit:sum(sales,'profit'),trades:live.slice().reverse().slice(0,4)};
 }
 function renderHome(){
- let f=finance(),c=counts();by('uxDate').textContent=f.date+' | ایزی تکنو';
- let entries=[['فروش امروز',f.sales,true],['سود ناخالص امروز',f.profit,true],['مشتریان بدهکار',c.debt,false],['کالاهای کم‌موجودی',c.low,false]];
- by('uxMetrics').replaceChildren(...entries.map(([label,n,money])=>{let e=node('div',undefined,'ux-metric'),v=node('strong',money&&prefs.mask?'••••••':format(n));if(money&&!prefs.mask&&label.includes('سود'))v.classList.add(n<0?'ux-negative':'ux-positive');e.append(node('small',label),v,node('span',money?'تومان':label.includes('مشتریان')?'مورد باز':'کالا','ux-unit'));return e;}));
+ let f=finance(),c=counts(),office=null;try{office=OfficeCore.sums(state,f.date,f.date);}catch{}by('uxDate').textContent=f.date+' | ایزی تکنو';
+ let entries=[['فروش امروز',f.sales,true,()=>{go('tradePage');by('etcReportToday').click();jumpTo('etcDailyReport');}],['سود ناخالص امروز',f.profit,true,()=>{go('tradePage');by('etcReportToday').click();jumpTo('etcDailyReport');}],['مشتریان بدهکار',c.debt,false,()=>{go('debtPage');by('etcDebtSearch').value='';by('etcDebtFilter').value='open';by('etcDebtFilter').dispatchEvent(new Event('input',{bubbles:true}));jumpTo('etcDebtListBox');}],['کالاهای کم‌موجودی',c.low,false,()=>go('restockPage')]];
+ if(office)entries.splice(2,0,['هزینه‌های امروز',office.cost,true,()=>{go('expensesPage');by('officeToday').click();}],['سود خالص امروز',office.net,true,()=>{go('expensesPage');by('officeToday').click();}]);
+ by('uxMetrics').replaceChildren(...entries.map(([label,n,money,action])=>{let e=makeBtn('',action,'ux-metric et-metric-link'),v=node('strong',money&&prefs.mask?'••••••':format(n));if(money&&!prefs.mask&&label.includes('سود'))v.classList.add(n<0?'ux-negative':'ux-positive');e.append(node('small',label),v,node('span',money?'تومان':label.includes('مشتریان')?'مورد باز':'کالا','ux-unit'));return e;}));
  let chosen=prefs.order.filter(id=>prefs.favorites.includes(id)),tiles=by('uxTiles');tiles.replaceChildren();
  if(!chosen.length)tiles.append(node('p','از شخصی‌سازی، بخش‌های موردعلاقه را انتخاب کنید.','ux-note'));
  for(const id of chosen){
@@ -6127,6 +6349,7 @@ function renderHome(){
  e.append(icon('tradePage'),detail,amount);hist.append(e);}
  by('uxMask').textContent=prefs.mask?'👁 نمایش مبالغ':'👁 پنهان کردن مبالغ';by('uxMask').setAttribute('aria-pressed',String(prefs.mask));
  by('uxNotice').textContent=prefs.mask?'مبالغ و جزئیات مالی داشبورد پنهان هستند. این ویژگی فقط نمایش را تغییر می‌دهد.':'';
+ window.etRenderOffice?.();
 }
 function renderOrder(){
  const el=by('uxOrder');el.replaceChildren();
@@ -6145,6 +6368,7 @@ const setMenu=v=>{body.dataset.uxMenu=String(v);by('etMobileMenu')?.setAttribute
 const setTools=v=>{body.dataset.uxTools=String(v);by('uxMobileToolsBtn')?.setAttribute('aria-expanded',String(v));};
 function syncBottom(id){body.dataset.uxActive=id;for(const b of by('uxBottom').querySelectorAll('button')){if(b.dataset.uxTarget===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 function go(id){if(available.has(id))switchPage(id);}
+function jumpTo(id){by(id)?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
 function toggleMenu(){if(!mobile())return;let on=body.dataset.uxMenu!=='true';setMenu(on);setTools(false);if(on)document.querySelector('.layout>.sidebar').scrollIntoView({block:'start',behavior:'smooth'});else by(activePage())?.scrollIntoView({block:'start',behavior:'smooth'});}
 function openSearch(){if(mobile()){setMenu(false);setTools(true);}const input=by('globalSearch');if(input){input.scrollIntoView({block:'center',behavior:'smooth'});input.focus({preventScroll:true});}}
 let bottom=node('nav',undefined,'ux-bottom');bottom.id='uxBottom';bottom.setAttribute('aria-label','ناوبری سریع موبایل');
@@ -6157,14 +6381,32 @@ by('etMobileMenu')?.addEventListener('click',e=>{if(mobile()){e.preventDefault()
 by('goSearchBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openSearch();},true);
 function refreshBottomIcons(){for(const b of bottom.querySelectorAll('button'))b.querySelector('.ux-icon')?.replaceWith(icon(b.dataset.uxTarget));}
 const prevSwitch=switchPage;
-switchPage=function(id){if(mobile()){setMenu(false);setTools(false);}prevSwitch.apply(this,arguments);syncBottom(id);if(id==='dashboardPage')renderHome();if(id==='settingsPage'){renderOrder();applyPalette();}};
+switchPage=function(id){
+ if(!available.has(id))return;
+ if(mobile()){setMenu(false);setTools(false);}
+ prevSwitch.apply(this,arguments);
+ syncBottom(id);
+ if(id==='dashboardPage')renderHome();
+ if(id==='settingsPage'){renderOrder();applyPalette();}
+ // Immediate page jump after layout is updated; deliberate jumps to forms or results can follow.
+ const section=by(id);
+ if(section&&!section.classList.contains('hidden'))section.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+};
 const appearance=by('appearanceConfig');
 if(appearance){let advanced=node('details',undefined,'ux-details');advanced.id='uxAdvancedAppearance';advanced.append(node('summary','تنظیمات پیشرفته رنگ و تراکم'));appearance.parentNode.insertBefore(advanced,appearance);advanced.append(appearance);}
 const dash=by('dashboardPage'),legacy=node('details',undefined,'ux-details');legacy.id='uxLegacyDetails';
 legacy.append(node('summary','نمای کامل گزارش و موجودی'));for(const child of [...dash.children])if(child!==home)legacy.append(child);dash.append(legacy);
 by('uxMask').onclick=()=>{prefs.mask=!prefs.mask;body.dataset.uxMask=String(prefs.mask);savePrefs();renderHome();};
 by('uxCustomize').onclick=()=>{go('settingsPage');requestAnimationFrame(()=>by('uxSettings').scrollIntoView({block:'start',behavior:'smooth'}));};
-by('uxHistoryLink').onclick=()=>go('tradePage');
+by('uxHistoryLink').onclick=()=>{go('tradePage');jumpTo('etcInvoiceArchive');};
+by('etRecentTitle').onclick=by('uxHistoryLink').onclick;
+for(const button of document.querySelectorAll('[data-et-reminder-day]'))button.onclick=()=>{
+ const d=new Date();d.setDate(d.getDate()+Number(button.dataset.etReminderDay));
+ const date=dateKey(d);
+ selectedCalKey=date;calMonthYear=+date.slice(0,4);calMonthNum=+date.slice(5,7);
+ go('calendarPage');
+ document.querySelector('#calendarPage .calendar-reminders-panel')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+};
 for(const [id,type] of [['uxSale','sale'],['uxBuy','purchase']])by(id).onclick=()=>{go('tradePage');let select=by('etcTType');select.value=type;select.dispatchEvent(new Event('change',{bubbles:true}));requestAnimationFrame(()=>by('etcTradeForm').scrollIntoView({block:'start',behavior:'smooth'}));};
 by('uxDebt').onclick=()=>{go('debtPage');if(by('etcDebtForm').classList.contains('hidden'))by('etcDebtToggle').click();requestAnimationFrame(()=>by('etcDebtForm').scrollIntoView({block:'start',behavior:'smooth'}));};
 by('uxProduct').onclick=()=>{go('productsPage');by('openAddModalBtn').click();};
@@ -6312,5 +6554,143 @@ const SmartAssistant=(()=>{
 })();
 </script>
 
+
+<script id="office-completion-ui">
+(()=>{
+ const by=id=>document.getElementById(id),today=()=>calTodayKey(),money=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2})+' تومان';
+ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;};
+ const btn=(text,action,cls='btn-ghost')=>{const e=node('button',text,cls);e.type='button';e.onclick=action;return e;};
+ const set=(id,v)=>{by(id).value=v;},val=id=>by(id).value.trim();
+ const status=(id,t,error=false)=>{const e=by(id);e.textContent=t;e.style.color=error?'var(--red)':'';};
+ let editId=null,filtered=[];
+ const scroll=id=>by(id)?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ function period(p){
+   const d=today();set('officeFrom',p==='today'?d:p==='month'?d.slice(0,7)+'/01':'');set('officeTo',p==='all'?'':d);drawExpenses();
+ }
+ function filters(){
+   const from=val('officeFrom')?CapitalCore.cleanDate(val('officeFrom')):'',to=val('officeTo')?CapitalCore.cleanDate(val('officeTo')):'';
+   if(from&&to&&to<from)throw Error('تاریخ پایان نباید قبل از شروع باشد.');
+   return {from,to};
+ }
+ function drawExpenses(){
+   const list=by('officeExpenseList'),totals=by('officeTotals');list.replaceChildren();totals.replaceChildren();filtered=[];
+   try{
+     const {from,to}=filters(),r=OfficeCore.sums(state,from,to);
+     by('officePeriod').textContent=(from||'ابتدا')+' تا '+(to||'همه تاریخ‌ها');
+     for(const [label,n] of [['فروش خالص',r.sales],['سود ناخالص',r.gross],['جمع هزینه‌ها',r.cost],['سود خالص تقریبی',r.net]]){
+       const box=node('div',undefined,'etc-metric'),v=node('strong',money(n));if(label==='سود خالص تقریبی')v.className=n<0?'office-negative':'office-positive';box.append(node('small',label),v);totals.append(box);
+     }
+     const q=val('officeSearch').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک');
+     filtered=r.expenses.filter(e=>[e.title,e.category,e.note,e.date].some(v=>String(v).toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+     status('officeExpenseStatus',filtered.length+' هزینه در بازه انتخابی');
+     if(!filtered.length){list.append(node('p','هزینه‌ای در این بازه ثبت نشده است.','hint'));return;}
+     for(const e of filtered){
+       const card=node('article',undefined,'office-record'),info=node('div',undefined,'office-info'),actions=node('div',undefined,'etc-actions');
+       info.append(node('strong',e.title),node('small',e.date+' · '+e.category),node('strong',money(e.amount)));
+       if(e.note)info.append(node('small',e.note));
+       actions.append(btn('ویرایش',()=>openExpense(e)),btn('حذف',()=>removeExpense(e),'btn-ghost office-danger'));card.append(info,actions);list.append(card);
+     }
+   }catch(e){status('officeExpenseStatus',e.message,true);by('officePeriod').textContent='';}
+ }
+ function openExpense(e=null){
+   editId=e?.id||null;by('officeExpenseForm').classList.remove('hidden');by('officeFormTitle').textContent=e?'ویرایش هزینه':'ثبت هزینه جدید';
+   set('officeTitle',e?.title||'');set('officeCategory',e?.category||'سایر');set('officeAmount',e?EtMoneyInput.format(e.amount):'');set('officeDate',e?.date||today());set('officeNote',e?.note||'');status('officeFormStatus','');
+   scroll('officeExpenseForm');by('officeTitle').focus({preventScroll:true});
+ }
+ function closeExpense(){editId=null;by('officeExpenseForm').classList.add('hidden');by('officeExpenseForm').reset();}
+ function refreshAfter(){drawExpenses();drawTrash();drawUpcoming();try{renderDashboard();}catch{}}
+ function removeExpense(e){
+   if(!confirm('هزینه «'+e.title+'» به سطل بازیافت منتقل شود؟'))return;
+   try{officeCommitPatch({etOffice:OfficeCore.deleteExpense(state.etOffice,e.id,uid(),new Date().toISOString())});if(editId===e.id)closeExpense();refreshAfter();status('officeExpenseStatus','هزینه به سطل بازیافت منتقل شد.');}catch(err){status('officeExpenseStatus',err.message,true);}
+ }
+ by('officeExpenseForm').onsubmit=e=>{
+   e.preventDefault();try{
+     if(editId&&!OfficeCore.read(state.etOffice).expenses.some(x=>x.id===editId))throw Error('هزینه موردنظر دیگر وجود ندارد.');
+     const date=CapitalCore.cleanDate(val('officeDate')),amount=EtMoneyInput.parseInteger(val('officeAmount'));
+     if(date>today())throw Error('هزینه ثبت‌شده نمی‌تواند مربوط به تاریخ بعد از امروز باشد.');
+     if(!amount||amount>1000000000000)throw Error('مبلغ صحیح و بیشتر از صفر وارد کنید.');
+     const old=editId?OfficeCore.read(state.etOffice).expenses.find(x=>x.id===editId):null;
+     const item={id:editId||uid(),title:val('officeTitle'),category:val('officeCategory'),amount,date,note:val('officeNote'),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+     const next=OfficeCore.saveExpense(state.etOffice,item);officeCommitPatch({etOffice:next});closeExpense();
+     // Make the saved entry visible even when the previous date filter excluded it.
+     const from=val('officeFrom'),to=val('officeTo');if((from&&date<from)||(to&&date>to)){set('officeFrom',date);set('officeTo',date);}
+     set('officeSearch','');refreshAfter();status('officeExpenseStatus','هزینه ذخیره شد.');
+   }catch(err){status('officeFormStatus',err.message,true);}
+ };
+ EtMoneyInput.bind(by('officeAmount'));
+ by('officeNewExpense').onclick=()=>openExpense();by('officeCancelExpense').onclick=closeExpense;
+ by('officeToday').onclick=()=>period('today');by('officeMonth').onclick=()=>period('month');by('officeAll').onclick=()=>period('all');
+ for(const id of ['officeSearch','officeFrom','officeTo'])by(id).addEventListener('input',drawExpenses);
+ by('officeExport').onclick=()=>{
+   if(!filtered.length){status('officeExpenseStatus','هزینه‌ای برای خروجی وجود ندارد.');return;}
+   const q=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';
+   const csv='\uFEFF'+[['تاریخ','عنوان','دسته هزینه','مبلغ تومان','توضیحات'],...filtered.map(e=>[e.date,e.title,e.category,e.amount,e.note])].map(r=>r.map(q).join(',')).join('\r\n');
+   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-expenses.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ function restoreItem(t){
+   if(!confirm('«'+t.label+'» بازگردانده شود؟'+(t.type==='debt'?'\nمانده بدهی طبق شرایط اصلی و تا تاریخ امروز دوباره محاسبه خواهد شد.':'')))return;
+   try{
+     const plan=OfficeCore.restore(state,t);
+     if(plan.debt){if(!window.etRestoreManualDebt)throw Error('بخش بدهکاران آماده نیست.');window.etRestoreManualDebt(plan.debt,plan.office);}
+     else officeCommitPatch(plan.patch);
+     if(plan.patch?.products)renderAll();
+     if(plan.patch?.categories&&!plan.patch?.products)renderAll();
+     if(plan.patch?.people||plan.patch?.ledger)renderAccounts();
+     if(plan.patch?.reminders){renderCalendar();renderHomeReminders();}
+     refreshAfter();status('officeTrashStatus','مورد با موفقیت بازگردانده شد.');
+   }catch(e){status('officeTrashStatus',e.message,true);}
+ }
+ function purgeItem(t){
+   if(!confirm('«'+t.label+'» برای همیشه از سطل بازیافت پاک شود؟ این کار از داخل برنامه قابل برگشت نیست.'))return;
+   try{officeCommitPatch({etOffice:OfficeCore.dropTrash(state.etOffice,t.id)});drawTrash();status('officeTrashStatus','مورد برای همیشه از سطل بازیافت حذف شد.');}catch(e){status('officeTrashStatus',e.message,true);}
+ }
+ function drawTrash(){
+   const list=by('officeTrashList');list.replaceChildren();
+   try{
+     const items=OfficeCore.read(state.etOffice).trash,filter=val('officeTrashFilter'),q=val('officeTrashSearch').toLowerCase(),rows=items.filter(t=>(!filter||t.type===filter)&&[t.label,OfficeCore.types[t.type]].some(s=>s.toLowerCase().includes(q)));
+     status('officeTrashStatus',rows.length+' مورد قابل بازیابی');
+     if(!rows.length){list.append(node('p','موردی در سطل بازیافت پیدا نشد.','hint'));return;}
+     for(const t of rows){
+       const card=node('article',undefined,'office-record'),info=node('div',undefined,'office-info'),actions=node('div',undefined,'etc-actions');
+       let deleted=new Date(t.deletedAt),when=Number.isFinite(deleted.getTime())?deleted.toLocaleString('fa-IR-u-nu-latn'):'نامشخص';
+       info.append(node('strong',t.label),node('small',OfficeCore.types[t.type]+' · حذف: '+when));
+       if(t.type==='product')info.append(node('small','موجودی هنگام حذف: '+fmt(t.record.qty)));
+       if(t.type==='person')info.append(node('small',(t.record.ledger?.length||0)+' یادداشت مالی مرتبط'));
+       if(t.type==='debt')info.append(node('small',(t.record.events?.length||0)+' سابقه پرداخت و تغییر نرخ'));
+       actions.append(btn('بازگردانی',()=>restoreItem(t),'btn-soft'),btn('حذف دائمی',()=>purgeItem(t),'btn-ghost office-danger'));card.append(info,actions);list.append(card);
+     }
+   }catch(e){status('officeTrashStatus',e.message,true);}
+ }
+ for(const [value,name] of Object.entries(OfficeCore.types))by('officeTrashFilter').append(new Option(name,value));
+ for(const id of ['officeTrashSearch','officeTrashFilter'])by(id).addEventListener('input',drawTrash);
+ function routeDue(r){
+   if(r.type==='reminder'){
+     selectedCalKey=r.date;calMonthYear=+r.date.slice(0,4);calMonthNum=+r.date.slice(5,7);switchPage('calendarPage');document.querySelector('#calendarPage .calendar-reminders-panel')?.scrollIntoView({block:'start',behavior:'instant'});
+   }else if(r.type==='ledger'){
+     switchPage('accountsPage');for(const id of ['accountSearch','accountTypeFilter','accountStatusFilter','accountFromDate','accountToDate','accountNoteSearch'])set(id,'');selectedPersonId=r.personId;accountExpanded=true;renderAccounts();scroll('accountDetail');
+   }else if(r.type==='debt'){switchPage('debtPage');window.etOpenOfficeDebt?.(r.id);}
+ }
+ function drawUpcoming(){
+   const list=by('officeUpcomingList'),end=new Date();end.setDate(end.getDate()+7);const until=dateKey(end),start=today();
+   const rows=OfficeCore.upcoming(state,start,until,(d,day)=>CommerceCore.debt(d,day).total,remainingAmount);
+   by('officeUpcomingCount').textContent=rows.length+' مورد';by('officeUpcomingRange').textContent=start+' تا '+until;
+   const expanded=by('officeUpcomingMore').dataset.expanded==='true';list.replaceChildren();
+   if(!rows.length)list.append(node('p','سررسید یا یادآوری انجام‌نشده‌ای در این بازه ندارید.','hint'));
+   for(const r of rows.slice(0,expanded?rows.length:5)){
+     const row=btn('',()=>routeDue(r),'office-upcoming-row'),info=node('div',undefined,'office-info');
+     info.append(node('strong',r.label),node('small',r.kind+(r.detail?' · '+r.detail:'')));if(Number.isFinite(r.amount))info.append(node('strong',money(r.amount)));
+     row.append(info,node('span',r.date===start?'امروز':r.date,'office-due-date'));list.append(row);
+   }
+   by('officeUpcomingMore').classList.toggle('hidden',rows.length<=5);by('officeUpcomingMore').textContent=expanded?'نمایش کمتر':'نمایش همه '+rows.length+' مورد';
+ }
+ by('officeUpcomingMore').onclick=()=>{const el=by('officeUpcomingMore');el.dataset.expanded=String(el.dataset.expanded!=='true');drawUpcoming();};
+ // Redraw without changing data when switching sections or after marking a reminder complete.
+ const previous=switchPage;switchPage=function(id){previous.apply(this,arguments);if(id==='expensesPage')drawExpenses();if(id==='trashPage')drawTrash();if(id==='dashboardPage')drawUpcoming();};
+ const oldReminder=renderHomeReminders;renderHomeReminders=function(){oldReminder.apply(this,arguments);drawUpcoming();};
+ window.etRenderOffice=()=>drawUpcoming();
+ period('month');drawTrash();drawUpcoming();
+})();
+
+</script>
 </body>
 </html>
