@@ -1654,6 +1654,58 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 #assistantPage .assistant-bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
 </style>
 
+<style id="calendar-design-one">
+/* Selected calendar concept 1: a full-width, photo-first hero, compact month directly underneath. */
+#calendarPage .reference-overview{display:block!important;margin-bottom:12px!important}
+#calendarPage .reference-overview .reference-banner.cal-hero-one,
+#calendarPage .reference-overview .reference-banner.cal-hero-one.cal-custom{
+ display:block!important;position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:1px solid var(--line)!important;border-radius:20px!important;
+ overflow:hidden!important;background:#222630!important;box-shadow:none!important;isolation:isolate
+}
+#calendarPage .cal-hero-one .cal-gallery-box{position:relative;display:block;width:100%;margin:0}
+#calendarPage .cal-hero-one .cal-photo-open{display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:#222630!important;box-shadow:none!important;height:var(--cal-photo-height,clamp(220px,70vw,410px));min-height:0;max-height:450px;touch-action:pan-y}
+#calendarPage .cal-hero-one .cal-photo-open img{display:block;width:100%;height:100%;object-position:center}
+#calendarPage .cal-hero-date{position:absolute;inset-block-start:13px;inset-inline-start:13px;z-index:4;display:grid;gap:4px;padding:9px 13px;border-radius:12px;background:rgba(15,17,22,.80);color:#fff;text-align:right;pointer-events:none;max-width:70%}
+#calendarPage .reference-banner.cal-hero-one .cal-hero-date span{color:white;font-size:12px;font-weight:700}
+#calendarPage .reference-banner.cal-hero-one .cal-hero-date strong{font-size:15px!important;color:white!important;margin:0!important;line-height:1.55;text-shadow:none!important;white-space:nowrap}
+#calendarPage .cal-hero-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center;gap:2px;max-width:76%;overflow-x:auto;background:rgba(0,0,0,.26);padding:2px 6px;border-radius:30px}
+#calendarPage .cal-hero-dots button{width:24px;height:26px;min-width:24px;min-height:26px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:grid;place-items:center}
+#calendarPage .cal-hero-dots button:after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0008}
+#calendarPage .cal-hero-dots button[aria-current=true]:after{background:var(--ux-accent,#f1c34f);width:10px;height:10px}
+#calendarPage .cal-hero-arrow,#calendarPage .cal-hero-tools button{border:1px solid #ffffff3d!important;background:#11141b99!important;color:#fff!important;box-shadow:none!important;display:grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0!important}
+#calendarPage .cal-hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;font-size:27px;font-weight:600;opacity:.8}
+#calendarPage .cal-hero-prev{left:10px}#calendarPage .cal-hero-next{right:10px}
+#calendarPage .cal-hero-tools{display:flex;gap:6px;position:absolute;top:12px;left:12px;z-index:5;direction:ltr}
+#calendarPage .cal-hero-tools button{font-size:17px}
+#calendarPage .cal-hero-one [hidden]{display:none!important}
+.cal-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#calendarPage .calendar-toolbar.cal-hero-toolbar{display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:13px;margin:0 0 12px!important;background:var(--panel)}
+#calendarPage .cal-hero-toolbar .calendar-month-heading{justify-content:center;text-align:center}
+#calendarPage .cal-hero-toolbar #calMonthTitle{font-size:clamp(17px,3vw,23px)!important;color:var(--text)!important;white-space:nowrap}
+#calendarPage .cal-hero-toolbar button{min-height:38px;min-width:38px;padding:3px!important;font-size:19px;color:var(--ux-accent,var(--primary))!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#calendarPage .cal-hero-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#calendarPage .cal-hero-shortcuts button{min-height:43px;white-space:nowrap}
+#calendarPage .cal-hero-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+#calendarPage .cal-hero-kpis .reference-kpi{height:auto!important;min-height:84px!important;max-height:none!important;padding:9px 6px!important;display:flex!important;flex-direction:column!important;gap:6px;justify-content:center!important;align-items:center!important;text-align:center;min-width:0}
+#calendarPage .cal-hero-kpis .reference-kpi>div:last-child{text-align:center!important;display:grid;justify-items:center;gap:4px}
+#calendarPage .cal-hero-kpis .reference-kpi-icon{width:29px;height:29px;font-size:16px;border-radius:8px}
+#calendarPage .cal-hero-kpis .reference-kpi b{font-size:20px!important}
+#calendarPage .cal-hero-kpis .reference-kpi strong{font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere}
+#calendarPage .cal-hero-kpis .reference-kpi small{display:none!important}
+#calendarPage .calendar-reminders-panel{scroll-margin-top:80px}
+@media(max-width:650px){
+ #calendarPage .reference-overview .reference-banner.cal-hero-one{border-radius:15px!important}
+ #calendarPage .calendar-month-panel{padding:10px!important}
+ #calendarPage .calendar-grid{gap:4px!important;border:0!important;background:transparent!important}
+ #calendarPage .calendar-weekday{min-height:31px!important;height:31px!important;background:transparent!important;border:0!important;font-size:10px!important}
+ html body #calendarPage .calendar-day{min-height:39px!important;height:43px!important;padding:4px 2px!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;gap:3px}
+ #calendarPage .calendar-day .cal-num{font-size:14px!important}
+ #calendarPage .calendar-day .cal-count{font-size:9px!important;margin:0!important;min-height:0!important;white-space:nowrap;overflow:hidden}
+ #calendarPage .calendar-guide{font-size:10px!important;gap:5px!important}
+}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -1878,16 +1930,16 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 
       <section class="panel glass page hidden" id="calendarPage">
         <div class="reference-overview">
-          <div class="reference-banner"><div class="reference-banner-label">برنامه‌ریزی امروز</div><strong id="referenceBannerDate">تقویم شمسی</strong><p>هر برنامه کوچک، گامی به سوی اهداف شماست.</p></div>
-          <div class="reference-kpi" data-tone="blue"><div class="reference-kpi-icon">▦</div><div><b id="referenceTodayCount">0</b><strong>یادآوری‌های امروز</strong><small>برنامه‌های امروز</small></div></div>
-          <div class="reference-kpi" data-tone="green"><div class="reference-kpi-icon">✓</div><div><b id="referenceDoneCount">0</b><strong>کارهای انجام‌شده</strong><small>از یادآوری‌های امروز</small></div></div>
-          <div class="reference-kpi" data-tone="red"><div class="reference-kpi-icon">!</div><div><b id="referenceOverdueCount">0</b><strong>کارهای عقب‌افتاده</strong><small>نیاز به رسیدگی</small></div></div>
+          <div class="reference-banner cal-hero-one"><div class="cal-hero-date"><span>امروز</span><strong id="referenceBannerDate">تقویم شمسی</strong></div></div>
         </div>
         <div class="calendar-redesign-grid">
           <div class="calendar-month-panel">
-            <div class="calendar-toolbar"><div class="calendar-month-heading"><span class="calendar-heading-icon">▦</span><strong id="calMonthTitle"></strong></div><div class="calendar-navigation"><button class="btn-soft" type="button" id="calPrev" aria-label="ماه قبل">❯</button><button class="btn-soft" type="button" id="calNext" aria-label="ماه بعد">❮</button><button class="btn-ghost" type="button" id="calToday">امروز</button></div></div>
+            <div class="calendar-toolbar cal-hero-toolbar"><button class="btn-soft" type="button" id="calPrev" aria-label="ماه قبل">❯</button><div class="calendar-month-heading"><strong id="calMonthTitle"></strong></div><button class="btn-soft" type="button" id="calNext" aria-label="ماه بعد">❮</button></div>
             <div id="calendarGrid" class="calendar-grid"></div>
-            <div class="calendar-guide"><span><i class="calendar-guide-dot"></i>روز دارای یادآوری</span><span><i class="calendar-guide-dot done"></i>همه انجام‌شده</span><span><i class="calendar-guide-dot today"></i>امروز</span></div>
+            <div class="calendar-guide"><span><i class="calendar-guide-dot"></i>روز دارای یادآوری</span><span><i class="calendar-guide-dot done"></i>همه انجام‌شده</span><span><i class="calendar-guide-dot today"></i>امروز</span></div><div class="cal-hero-shortcuts"><button class="btn" type="button" id="calToday">امروز</button><button class="btn-ghost" type="button" id="calJumpReminders">یادآوری‌ها</button></div><div class="cal-hero-kpis">          <div class="reference-kpi" data-tone="blue"><div class="reference-kpi-icon">▦</div><div><b id="referenceTodayCount">0</b><strong>یادآوری‌های امروز</strong><small>برنامه‌های امروز</small></div></div>
+          <div class="reference-kpi" data-tone="green"><div class="reference-kpi-icon">✓</div><div><b id="referenceDoneCount">0</b><strong>کارهای انجام‌شده</strong><small>از یادآوری‌های امروز</small></div></div>
+          <div class="reference-kpi" data-tone="red"><div class="reference-kpi-icon">!</div><div><b id="referenceOverdueCount">0</b><strong>کارهای عقب‌افتاده</strong><small>نیاز به رسیدگی</small></div></div>
+</div>
           </div>
           <div class="calendar-reminders-panel">
             <div class="calendar-task-heading"><div><h4 id="selectedDayTitle">یادآوری‌های روز انتخابی</h4><p>کارهای روز انتخاب‌شده را مدیریت کن</p></div><span class="calendar-task-icon">☑</span></div>
@@ -3569,19 +3621,20 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
  if(!banner||!settings||!page)return;
  const valid=x=>typeof x==='string'&&/^data:image\/(?:png|jpe?g|webp|gif|bmp);base64,[a-z0-9+/=\s]+$/i.test(x);
  const clamp=(n,min,max,f)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):f;
- const defaults=()=>({fit:'contain',height:0,x:50,y:50,dark:0});
- const cleanLayout=(l={})=>({fit:l.fit==='cover'?'cover':'contain',height:Number(l.height)===0?0:clamp(l.height,100,400,0),x:clamp(l.x,0,100,50),y:clamp(l.y,0,100,50),dark:clamp(l.dark,0,60,0)});
+ const defaultPhoto='./easytechno-calendar-banner.jpg';
+ const defaults=()=>({fit:'cover',height:0,x:50,y:50,dark:0,heroOne:true});
+ const cleanLayout=(l={})=>({fit:l.fit==='contain'?'contain':'cover',height:Number(l.height)===0?0:clamp(l.height,100,400,0),x:clamp(l.x,0,100,50),y:clamp(l.y,0,100,50),dark:clamp(l.dark,0,60,0),heroOne:true});
  const read=(k,f)=>{try{return JSON.parse(ETStorage.getItem(k)||'null')??f;}catch{return f;}};
  let gallery=[],layouts=[],current=0,timer=null,busy=false;
  const raw=read(key,null),oldLayouts=read(layoutKey,[]);
- if(Array.isArray(raw)){raw.forEach((s,i)=>{if(valid(s)){gallery.push(s);const prior=Array.isArray(oldLayouts)?oldLayouts[i]||{}:{};layouts.push(cleanLayout({...prior,height:Number(prior.height)===155?0:prior.height}));}});}
+ if(Array.isArray(raw)){raw.forEach((s,i)=>{if(valid(s)){gallery.push(s);const prior=Array.isArray(oldLayouts)?oldLayouts[i]||{}:{};const h=Number(prior.height)===155?0:prior.height,untouched=!prior.heroOne&&(!h||Number(h)===0)&&(prior.x??50)===50&&(prior.y??50)===50&&!(prior.dark||0);layouts.push(cleanLayout({...prior,fit:untouched?'cover':prior.fit,height:h}));}});}
  else{const old=ETStorage.getItem(legacy);if(valid(old)){gallery=[old];layouts=[defaults()];}}
  const saved=read(prefsKey,{}),prefs={interval:[3,5,8,12,20].includes(saved.interval)?saved.interval:5,auto:typeof saved.auto==='boolean'?saved.auto:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
  const section=document.createElement('section');section.className='mini-card cal-gallery-settings';section.id='calGallerySettings';
  section.innerHTML='<h3>تصاویر تقویم</h3><div class="cal-controls"><label class="btn" for="customCalBannerFiles">افزودن عکس</label><input id="customCalBannerFiles" class="cal-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple><button id="customCalBannerPrev" class="btn-ghost" type="button">قبلی</button><button id="customCalBannerNext" class="btn-ghost" type="button">بعدی</button><button id="calRemoveOne" class="btn-ghost" type="button">حذف عکس فعلی</button><button id="customCalBannerRemoveAll" class="btn-ghost" type="button">حذف همه</button></div><div class="cal-stage cal-preview" id="customCalBannerPreview"><img id="calPreviewImage" alt="پیش‌نمایش تصویر تقویم"><div class="cal-shade" id="calPreviewShade"></div></div><div id="customCalBannerThumbs" class="cal-thumbs"></div><div class="form-grid cal-gallery-options"><label class="field">حالت نمایش<select id="calPhotoFit"><option value="contain">عکس کامل</option><option value="cover">پرکردن کادر</option></select></label><label class="field">ارتفاع تصویر: <span id="calPhotoHeightValue"></span><input id="calPhotoHeight" type="range" min="0" max="400" step="5"></label><label class="field">موقعیت افقی (%)<input id="calPhotoX" type="range" min="0" max="100"></label><label class="field">موقعیت عمودی (%)<input id="calPhotoY" type="range" min="0" max="100"></label><label class="field">تیرگی عکس (%)<input id="calPhotoDark" type="range" min="0" max="60" step="5"></label><label class="field">زمان تعویض تصویر<select id="calPhotoInterval"><option value="3">3 ثانیه</option><option value="5">5 ثانیه</option><option value="8">8 ثانیه</option><option value="12">12 ثانیه</option><option value="20">20 ثانیه</option></select></label></div><div class="cal-controls"><label><input type="checkbox" id="calPhotoAuto"> پخش خودکار</label><button id="calPhotoReset" class="btn-ghost" type="button">بازنشانی تنظیم عکس</button></div><p id="customCalBannerStatus" class="extra-note" role="status"></p>';
  settings.append(section);
  const galleryBox=document.createElement('div');galleryBox.id='calGalleryBox';galleryBox.className='cal-gallery-box';galleryBox.hidden=true;
- galleryBox.innerHTML='<button class="cal-stage cal-photo-open" id="calPhotoOpen" type="button" aria-label="نمایش عکس در ابعاد کامل"><img id="calDisplayImage" alt="عکس انتخاب‌شده تقویم"><span class="cal-shade" id="calDisplayShade"></span><span class="cal-expand">نمایش کامل</span></button><div class="cal-controls cal-nav"><button id="calGalleryPrev" class="btn-ghost" type="button">قبلی</button><span id="calGalleryCount"></span><button id="calGalleryNext" class="btn-ghost" type="button">بعدی</button><button id="calGalleryPause" class="btn-ghost" type="button"></button><button id="calGalleryConfig" class="btn-ghost" type="button">تنظیمات عکس</button></div>';
+ galleryBox.innerHTML='<button class="cal-stage cal-photo-open" id="calPhotoOpen" type="button" aria-label="نمایش عکس در ابعاد کامل"><img id="calDisplayImage" alt="عکس تقویم"><span class="cal-shade" id="calDisplayShade"></span></button><div id="calGalleryDots" class="cal-hero-dots" aria-label="انتخاب عکس"></div><button id="calGalleryPrev" class="cal-hero-arrow cal-hero-prev" type="button" aria-label="عکس قبلی">‹</button><button id="calGalleryNext" class="cal-hero-arrow cal-hero-next" type="button" aria-label="عکس بعدی">›</button><div class="cal-hero-tools"><button id="calGalleryConfig" type="button" aria-label="تنظیمات عکس" title="تنظیمات عکس">⚙</button><button id="calGalleryPause" type="button" aria-label="توقف یا پخش تصاویر" title="توقف یا پخش تصاویر"></button></div><span id="calGalleryCount" class="cal-sr-only"></span>';
  banner.append(galleryBox);
  const dlg=document.createElement('dialog');dlg.id='calGalleryDialog';dlg.className='cal-gallery-dialog';dlg.innerHTML='<div class="cal-dialog-bar"><button id="calFullPrev" type="button">قبلی</button><span id="calFullCount"></span><button id="calFullNext" type="button">بعدی</button><button id="calFullClose" type="button">بستن ✕</button></div><img id="calFullImage" alt="تصویر کامل تقویم">';document.body.append(dlg);
  const $=id=>document.getElementById(id),status=t=>{$('customCalBannerStatus').textContent=t;};
@@ -3597,7 +3650,7 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
   const img=$(imgId),stage=$(stageId),shade=$(shadeId);
   if(src){if(img.getAttribute('src')!==src)img.src=src;}else img.removeAttribute('src');
   img.style.objectFit=l.fit;img.style.objectPosition=l.x+'% '+l.y+'%';shade.style.opacity=String(l.dark/100);
-  stage.style.setProperty('--cal-photo-height',l.height>0?Math.max(100,l.height)+'px':'clamp(190px,32vw,350px)');
+  stage.style.setProperty('--cal-photo-height',l.height>0?Math.max(100,l.height)+'px':'clamp(220px,70vw,410px)');
  }
  function renderThumbs(){
   const target=$('customCalBannerThumbs');target.replaceChildren();
@@ -3606,13 +3659,18 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
  function apply(){
   if(!gallery.length)current=0;else current=(current%gallery.length+gallery.length)%gallery.length;
   const has=!!gallery.length,l=getLayout(),src=gallery[current]||null;
-  banner.classList.toggle('cal-custom',has);galleryBox.hidden=!has;
+  banner.classList.toggle('cal-custom',has);galleryBox.hidden=false;
+  renderPhoto('calDisplayImage','calPhotoOpen','calDisplayShade',src||defaultPhoto,l);
   $('customCalBannerPreview').hidden=!has;
-  if(has){renderPhoto('calDisplayImage','calPhotoOpen','calDisplayShade',src,l);renderPhoto('calPreviewImage','customCalBannerPreview','calPreviewShade',src,l);}
-  else{$('calDisplayImage').removeAttribute('src');$('calPreviewImage').removeAttribute('src');}
-  $('calGalleryCount').textContent=(current+1)+' / '+gallery.length;$('calFullCount').textContent=$('calGalleryCount').textContent;
+  if(has){renderPhoto('calPreviewImage','customCalBannerPreview','calPreviewShade',src,l);}
+  else $('calPreviewImage').removeAttribute('src');
+  $('calGalleryCount').textContent=has?(current+1)+' / '+gallery.length:'تصویر پیش‌فرض';$('calFullCount').textContent=$('calGalleryCount').textContent;
   if(dlg.open&&src&&$('calFullImage').getAttribute('src')!==src)$('calFullImage').src=src;
-  $('calGalleryPause').textContent=prefs.auto?'توقف پخش':'پخش خودکار';$('calGalleryPause').setAttribute('aria-pressed',String(!prefs.auto));
+  $('calGalleryPause').textContent=prefs.auto?'Ⅱ':'▶';$('calGalleryPause').setAttribute('aria-pressed',String(!prefs.auto));$('calGalleryPause').setAttribute('aria-label',prefs.auto?'توقف پخش':'پخش خودکار');$('calGalleryPause').hidden=gallery.length<2;
+  $('calGalleryPrev').hidden=gallery.length<2;$('calGalleryNext').hidden=gallery.length<2;
+  const dots=$('calGalleryDots');dots.hidden=gallery.length<2;
+  if(dots.children.length!==gallery.length){dots.replaceChildren();gallery.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','عکس '+(i+1));b.dataset.index=String(i);b.onclick=()=>{current=i;apply();restart();};dots.append(b);});}
+  for(const b of dots.children)b.setAttribute('aria-current',Number(b.dataset.index)===current?'true':'false');
   for(const id of ['customCalBannerPrev','customCalBannerNext','calGalleryPrev','calGalleryNext','calFullPrev','calFullNext'])$(id).disabled=gallery.length<2;
   for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=!has||busy;
   $('calPhotoFit').value=l.fit;$('calPhotoHeight').value=l.height;$('calPhotoHeightValue').textContent=l.height?l.height+' px':'خودکار';$('calPhotoX').value=l.x;$('calPhotoY').value=l.y;$('calPhotoDark').value=l.dark;$('calPhotoInterval').value=prefs.interval;$('calPhotoAuto').checked=prefs.auto;
@@ -3632,10 +3690,16 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
  for(const [id,k] of [['calPhotoHeight','height'],['calPhotoX','x'],['calPhotoY','y'],['calPhotoDark','dark']])$(id).onchange=()=>updateLayout(k,Number($(id).value));
  $('calPhotoHeight').oninput=()=>{$('calPhotoHeightValue').textContent=Number($('calPhotoHeight').value)?$('calPhotoHeight').value+' px':'خودکار';};
  $('calPhotoReset').onclick=()=>{if(!gallery.length)return;const a=layouts.slice();a[current]=defaults();try{store(layoutKey,a);layouts=a;apply();}catch(e){status('تنظیمات ذخیره نشد.');}};
- $('calPhotoOpen').onclick=()=>{if(!gallery.length)return;stop();$('calFullImage').src=gallery[current];if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');};
+ let swipe=null,ignoreClickUntil=0;
+ const stage=$('calPhotoOpen');
+ stage.addEventListener('touchstart',e=>{const t=e.changedTouches[0];swipe={x:t.clientX,y:t.clientY};},{passive:true});
+ stage.addEventListener('touchend',e=>{if(!swipe)return;const t=e.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;swipe=null;if(gallery.length>1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){ignoreClickUntil=Date.now()+450;move(dx<0?1:-1);}},{passive:true});
+ stage.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
+ stage.onclick=()=>{if(Date.now()<ignoreClickUntil)return;stop();$('calFullImage').src=gallery[current]||defaultPhoto;if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');};
  $('calFullClose').onclick=()=>{if(typeof dlg.close==='function')dlg.close();else{dlg.removeAttribute('open');restart();}};
  dlg.addEventListener('close',restart);dlg.addEventListener('cancel',()=>setTimeout(restart,0));dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(1);if(e.key==='ArrowRight')move(-1);});
  $('calGalleryConfig').onclick=()=>{switchPage('settingsPage');requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'smooth'}));};
+ $('calJumpReminders').onclick=()=>page.querySelector('.calendar-reminders-panel')?.scrollIntoView({block:'start',behavior:'smooth'});
  function compress(file){return new Promise((resolve,reject)=>{if(!/^image\//.test(file.type))return reject(Error('نوع فایل'));const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{try{const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.88));}catch(e){reject(e);}};img.src=reader.result;};reader.readAsDataURL(file);});}
  $('customCalBannerFiles').onchange=async()=>{if(busy)return;const files=[...$('customCalBannerFiles').files];if(!files.length)return;busy=true;$('customCalBannerFiles').disabled=true;stop();for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=true;status('در حال آماده‌سازی تصاویر...');const next=gallery.slice(),l=layouts.slice();let added=0;
   try{for(const file of files){try{const s=await compress(file);if(valid(s)){next.push(s);l.push(defaults());added++;}}catch{}}if(!added)throw Error('هیچ تصویر قابل خواندنی انتخاب نشد.');saveGallery(next,l);current=next.length-added;renderThumbs();apply();status(added+' عکس ذخیره شد.'+(added<files.length?' برخی تصاویر قابل خواندن نبودند.':''));}catch(e){status('ذخیره ناموفق بود. '+(added?'ممکن است فضای ذخیره‌سازی پر باشد.':e.message));}finally{busy=false;$('customCalBannerFiles').disabled=false;$('customCalBannerFiles').value='';for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=!gallery.length;restart();}
