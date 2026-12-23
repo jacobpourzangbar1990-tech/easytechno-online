@@ -1610,6 +1610,50 @@ body.dark #debtPage .debt-delete{color:#ffb0b7!important}
 @media(max-width:600px){#debtPage .etc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#debtPage .debt-list-toolbar{grid-template-columns:1fr}#debtPage .debt-card{padding:12px}#debtPage .debt-actions button{font-size:12px}#debtPage .etc-head>.etc-view{display:flex;gap:5px}}
 </style>
 
+
+<style id="easytechno-smart-ui">
+/* Price labels and numeric values stay on a single row; adapt card count to actual available width. */
+#productsPage .product-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important}
+#productsPage .product-card-price{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:center;flex-wrap:nowrap!important}
+#productsPage .product-card-price>span{white-space:nowrap;min-width:0;font-size:12px}
+#productsPage .product-card-price b{white-space:nowrap!important;font-size:clamp(12px,2.4vw,16px);text-align:left;direction:ltr}
+#productsPage .product-card-price.sale-price b,#productsPage td.et-sale-price{color:#137852;font-weight:900}
+body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage td.et-sale-price{color:#a7e9bc}
+#productsPage .product-card-price .price-unit{font-size:10px;font-weight:500;color:var(--muted)}
+@media(max-width:780px){#productsPage td.et-buy-price,#productsPage td.et-sale-price{grid-column:1/-1!important;white-space:nowrap!important;overflow-wrap:normal!important;gap:5px}}
+@media(max-width:550px){#productsPage .product-card-grid{grid-template-columns:1fr!important}#productsPage .product-card-price b{font-size:15px}}
+/* Dedicated responsive image area rather than fixed-height background: image is never stretched. */
+#calendarPage .reference-overview .reference-banner.cal-custom{grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:none!important;background:var(--panel-strong)!important;border:1px solid var(--line);padding:12px!important;display:flex!important;gap:8px;align-items:stretch}
+#calendarPage .reference-banner.cal-custom .reference-banner-label,#calendarPage .reference-banner.cal-custom strong{color:var(--text)!important;text-shadow:none!important;text-align:right}
+#calendarPage .reference-banner.cal-custom p{display:none!important}
+#calendarPage .reference-banner.cal-custom:before,#calendarPage .reference-banner.cal-custom:after{display:none!important}
+.cal-gallery-box[hidden],.cal-stage[hidden]{display:none!important}
+.cal-stage{position:relative;display:block;width:100%;height:var(--cal-photo-height,clamp(190px,32vw,350px));overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#1f242d;padding:0!important;box-shadow:none!important}
+.cal-stage img{width:100%;height:100%;display:block;object-fit:contain;object-position:center}
+.cal-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.cal-expand{position:absolute;left:8px;bottom:8px;padding:5px 9px;border-radius:8px;background:#000b;color:white;font-size:11px}
+.cal-controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+.cal-controls button,.cal-controls label.btn{flex:1 1 auto;min-height:38px;white-space:normal}
+.cal-nav>span{color:var(--muted);font-size:12px;min-width:42px;text-align:center;direction:ltr}
+.cal-gallery-settings{margin-top:16px;scroll-margin-top:70px}
+.cal-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.cal-preview{margin-top:10px}
+.cal-thumbs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.cal-thumbs button{width:64px;height:56px;padding:0;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.cal-thumbs button[aria-pressed=true]{border-color:var(--primary);outline:2px solid var(--primary)}
+.cal-thumbs img{width:100%;height:100%;object-fit:cover}
+.cal-gallery-options{margin:12px 0;gap:12px}
+.cal-gallery-options input[type=range]{width:100%;accent-color:var(--primary)}
+.cal-gallery-dialog{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:12px;background:#11141b;color:#fff;z-index:99999}
+.cal-gallery-dialog[open]{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.cal-gallery-dialog::backdrop{background:#000d}
+.cal-gallery-dialog>img{width:100%;min-height:0;flex:1;object-fit:contain}
+.cal-dialog-bar{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;flex-wrap:wrap}
+.cal-dialog-bar button{background:#303644;color:#fff;border:1px solid #636a7c;border-radius:8px;padding:9px 14px}
+.cal-gallery-dialog #calFullCount{direction:ltr}
+#assistantPage .assistant-bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -2411,8 +2455,8 @@ function renderProductsTable(){ const rows = filteredProducts(); const tbody = $
     <td class="name-cell" title="${esc(p.name)}">${esc(p.name)}</td>
     <td>${esc(p.code)}</td>
     <td class="category-cell" title="${esc(p.category || '-')}">${esc(p.category || '-')}</td>
-    <td>${fmt(p.buyPrice)}</td>
-    <td>${fmt(salePrice(p))}</td>
+    <td class="et-buy-price">${fmt(p.buyPrice)}</td>
+    <td class="et-sale-price">${fmt(salePrice(p))}</td>
     <td><span class="pill qty-pill">${fmt(p.qty)}</span></td>
     <td><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
     <td>${esc(p.jalaliDate || '-')}</td>
@@ -2441,7 +2485,7 @@ function renderProductCards(){
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
  const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy">`:'<span class="product-card-no-image">📦</span>';
- return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>قیمت خرید</span><b>${fmt(p.buyPrice)} <small>تومان</small></b></div><div class="product-card-price"><span>قیمت فروش</span><b>${fmt(salePrice(p))} <small>تومان</small></b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
+ return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>خرید <small class="price-unit">(تومان)</small></span><b>${fmt(p.buyPrice)}</b></div><div class="product-card-price sale-price"><span>فروش <small class="price-unit">(تومان)</small></span><b>${fmt(salePrice(p))}</b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
 function renderProductViews(){renderProductsTable();renderProductCards();}
@@ -3518,262 +3562,91 @@ var oldNote=document.querySelector('#docsExport');if(oldNote){var p=document.cre
 </script>
 
 <script id="custom-calendar-banner-v2">
-(function(){
-  'use strict';
-  var key='shopCalendarCustomBannerGallery_v2';
-  var legacySingle='shopCalendarCustomBanner_v1';
-  var banner=document.querySelector('.reference-banner');
-  var settings=document.getElementById('settingsPage');
-  if(!banner||!settings)return;
-
-  var layoutKey='shopCalendarBannerLayout_v1';
-  var layouts=[];
-  var gallery=[];
-  var current=0;
-  var timer=null;
-
-  var section=document.createElement('section');
-  section.className='mini-card';
-  section.style.marginTop='18px';
-  section.innerHTML=''
-    + '<h3 style="margin:0 0 10px">🖼️ تصاویر دلخواه تقویم</h3>'
-    + '<p class="extra-note">می‌توانی چند عکس انتخاب کنی تا در بنر تقویم به‌صورت چرخشی نمایش داده شوند. تصاویر برای استفاده آفلاین در همین مرورگر ذخیره می‌شوند.</p>'
-    + '<div class="extra-line" style="align-items:center;flex-wrap:wrap;gap:8px">'
-    +   '<label for="customCalBannerFiles" class="btn" style="display:inline-flex;align-items:center;cursor:pointer">افزودن عکس‌ها</label>'
-    +   '<input id="customCalBannerFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" />'
-    +   '<button id="customCalBannerPrev" type="button" class="btn-soft">⟵ قبلی</button>'
-    +   '<button id="customCalBannerNext" type="button" class="btn-soft">بعدی ⟶</button>'
-    +   '<button id="customCalBannerRemoveAll" type="button" class="btn-soft">بازگشت به تصویر پیش‌فرض</button>'
-    + '</div>'
-    + '<div id="customCalBannerPreview" style="width:100%;max-width:480px;min-height:130px;border-radius:15px;background:#edf2ff center/contain no-repeat;border:1px solid var(--line);margin-top:10px"></div>'
-    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px">'
-    + '<label style="display:grid;gap:6px">حالت نمایش عکس<select id="calPhotoFit" class="extra-input"><option value="contain">نمایش کامل (بدون برش)</option><option value="cover">پرکردن کادر</option></select></label>'
-    + '<label style="display:grid;gap:6px">ارتفاع بنر: <span id="calPhotoHeightValue">155</span> پیکسل<input id="calPhotoHeight" type="range" min="100" max="400" step="5" value="155" style="width:100%;accent-color:var(--primary)"></label>'
-    + '<label style="display:grid;gap:6px">جابه‌جایی افقی: <span id="calPhotoXValue">50</span>٪<input id="calPhotoX" type="range" min="0" max="100" value="50" style="width:100%;accent-color:var(--primary)"></label>'
-    + '<label style="display:grid;gap:6px">جابه‌جایی عمودی: <span id="calPhotoYValue">50</span>٪<input id="calPhotoY" type="range" min="0" max="100" value="50" style="width:100%;accent-color:var(--primary)"></label>'
-    + '<button type="button" id="calPhotoReset" class="btn-soft">بازنشانی تنظیمات عکس فعلی</button>'
-    + '</div>'
-    + '<p class="extra-note">تنظیمات هر عکس جداگانه نگهداری می‌شوند؛ با تغییر عکس از تصاویر کوچک، تنظیمات همان عکس نشان داده خواهد شد.</p>'
-    + '<div id="customCalBannerThumbs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>'
-    + '<p id="customCalBannerStatus" class="extra-note" role="status" style="margin-top:8px"></p>';
-  settings.appendChild(section);
-
-  var input=section.querySelector('#customCalBannerFiles');
-  var preview=section.querySelector('#customCalBannerPreview');
-  var status=section.querySelector('#customCalBannerStatus');
-  var removeAll=section.querySelector('#customCalBannerRemoveAll');
-  var prevBtn=section.querySelector('#customCalBannerPrev');
-  var nextBtn=section.querySelector('#customCalBannerNext');
-  var thumbs=section.querySelector('#customCalBannerThumbs');
-  var fitInput=section.querySelector('#calPhotoFit');
-  var heightInput=section.querySelector('#calPhotoHeight');
-  var xInput=section.querySelector('#calPhotoX');
-  var yInput=section.querySelector('#calPhotoY');
-  var resetBtn=section.querySelector('#calPhotoReset');
-  function defaults(){ return {fit:'contain',height:155,x:50,y:50}; }
-  function getLayout(){return layouts[current]||defaults();}
-  function storeLayouts(){try{ETStorage.setItem(layoutKey,JSON.stringify(layouts));}catch(e){status.textContent='ذخیره تنظیمات عکس ممکن نشد.';}}
-  function refreshControls(){
-    var l=getLayout();
-    fitInput.value=l.fit==='cover'?'cover':'contain';
-    heightInput.value=l.height;
-    xInput.value=l.x;
-    yInput.value=l.y;
-    section.querySelector('#calPhotoHeightValue').textContent=l.height;
-    section.querySelector('#calPhotoXValue').textContent=l.x;
-    section.querySelector('#calPhotoYValue').textContent=l.y;
-  }
-  function setLayoutProperty(name,val){
-    if(!gallery.length)return;
-    var l=layouts[current]||defaults();
-    l[name]=val;
-    layouts[current]=l;
-    storeLayouts();
-    setBanner(gallery[current]);
-    refreshControls();
-  }
-  fitInput.addEventListener('change',function(){setLayoutProperty('fit',fitInput.value);});
-  heightInput.addEventListener('input',function(){setLayoutProperty('height',Number(heightInput.value));});
-  xInput.addEventListener('input',function(){setLayoutProperty('x',Number(xInput.value));});
-  yInput.addEventListener('input',function(){setLayoutProperty('y',Number(yInput.value));});
-  resetBtn.addEventListener('click',function(){if(!gallery.length)return;layouts[current]=defaults();storeLayouts();applyCurrent();});
-
-  function setBanner(data){
-    if(data){
-      var l=getLayout();
-      var fit=l.fit==='cover'?'cover':'contain';
-      var position=l.x+'% '+l.y+'%';
-      // Keep the original data untouched: only the visible CSS changes.
-      var bg='linear-gradient(90deg,rgba(5,25,49,.50),rgba(5,25,49,.08)),url("'+data+'") '+position+' / '+fit+' no-repeat,linear-gradient(155deg,#3f8bd1,#98c7da 48%,#f4b6c7)';
-      banner.style.setProperty('background',bg,'important');
-      banner.style.setProperty('height',l.height+'px','important');
-      banner.style.setProperty('min-height',l.height+'px','important');
-      banner.style.setProperty('max-height',l.height+'px','important');
-      preview.style.backgroundImage='url("'+data+'")';
-      preview.style.backgroundSize=fit;
-      preview.style.backgroundPosition=position;
-      preview.style.height=Math.max(130,Math.min(l.height,400))+'px';
-    }else{
-      banner.style.removeProperty('background');
-      banner.style.removeProperty('height');
-      banner.style.removeProperty('min-height');
-      banner.style.removeProperty('max-height');
-      preview.style.backgroundImage='none';
-    }
-  }
-
-  function save(){
-    try{ ETStorage.setItem(key, JSON.stringify(gallery)); }
-    catch(e){ status.textContent='ذخیره تصاویر ممکن نشد؛ احتمالاً حافظه مرورگر پر است.'; }
-  }
-
-  function renderThumbs(){
-    thumbs.innerHTML='';
-    if(!gallery.length)return;
-    gallery.forEach(function(src,idx){
-      var btn=document.createElement('button');
-      btn.type='button';
-      btn.title='نمایش عکس '+(idx+1);
-      btn.setAttribute('aria-label','نمایش عکس '+(idx+1));
-      btn.style.cssText='width:62px;height:62px;border-radius:12px;border:2px solid '+(idx===current?'var(--primary)':'var(--line)')+';background:url("'+src+'") center/cover no-repeat;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.06)';
-      btn.addEventListener('click',function(){ current=idx; applyCurrent(); restartTimer(); });
-      thumbs.appendChild(btn);
-    });
-  }
-
-  function applyCurrent(){
-    if(!gallery.length){
-      setBanner(null);
-      status.textContent='اکنون تصویر پیش‌فرض نمایش داده می‌شود.';
-      prevBtn.disabled=true; nextBtn.disabled=true;
-      renderThumbs();
-      refreshControls();
-      return;
-    }
-    if(current>=gallery.length)current=0;
-    if(current<0)current=gallery.length-1;
-    setBanner(gallery[current]);
-    refreshControls();
-    status.textContent='نمایش عکس '+(current+1)+' از '+gallery.length+' — بنر به‌صورت خودکار چرخشی نمایش داده می‌شود.';
-    prevBtn.disabled=false; nextBtn.disabled=false;
-    renderThumbs();
-  }
-
-  function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
-  function startTimer(){
-    stopTimer();
-    if(gallery.length<=1)return;
-    timer=setInterval(function(){
-      current=(current+1)%gallery.length;
-      applyCurrent();
-    }, 5000);
-  }
-  function restartTimer(){ startTimer(); }
-
-  function compressFile(file){
-    return new Promise(function(resolve,reject){
-      if(!/^image\//.test(file.type)){ reject(new Error('not-image')); return; }
-      var reader=new FileReader();
-      reader.onerror=function(){ reject(new Error('read-failed')); };
-      reader.onload=function(){
-        var im=new Image();
-        im.onerror=function(){ reject(new Error('image-invalid')); };
-        im.onload=function(){
-          try{
-            var maxWidth=1800,maxHeight=900,scale=Math.min(1,maxWidth/im.width,maxHeight/im.height);
-            var canvas=document.createElement('canvas');
-            canvas.width=Math.max(1,Math.round(im.width*scale));
-            canvas.height=Math.max(1,Math.round(im.height*scale));
-            var ctx=canvas.getContext('2d'); if(!ctx) throw new Error('canvas-unavailable');
-            ctx.drawImage(im,0,0,canvas.width,canvas.height);
-            resolve(canvas.toDataURL('image/jpeg',0.89));
-          }catch(err){ reject(err); }
-        };
-        im.src=reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function addFiles(files){
-    if(!files.length)return;
-    status.textContent='در حال آماده‌سازی '+files.length+' تصویر…';
-    var added=0;
-    for(var i=0;i<files.length;i++){
-      var file=files[i];
-      if(!/^image\//.test(file.type)) continue;
-      try{
-        var data=await compressFile(file);
-        gallery.push(data);
-        layouts.push(defaults());
-        added++;
-      }catch(e){ /* ignore individual failures */ }
-    }
-    if(added){
-      save();
-      storeLayouts();
-      current=Math.max(0,gallery.length-added);
-      applyCurrent();
-      startTimer();
-      status.textContent=added+' عکس ذخیره شد و به‌صورت چرخشی نمایش داده می‌شود.';
-    }else{
-      status.textContent='هیچ تصویر معتبری انتخاب نشد.';
-    }
-  }
-
-  function loadGallery(){
-    try{
-      var savedLayouts=JSON.parse(ETStorage.getItem(layoutKey)||'[]');
-      if(Array.isArray(savedLayouts)) layouts=savedLayouts;
-      var raw=ETStorage.getItem(key);
-      if(raw){
-        var arr=JSON.parse(raw);
-        if(Array.isArray(arr)) gallery=arr.filter(function(x){ return typeof x==='string' && x.indexOf('data:image/')===0; });
-      }else{
-        var old=ETStorage.getItem(legacySingle);
-        if(old && typeof old==='string' && old.indexOf('data:image/')===0){
-          gallery=[old];
-          ETStorage.setItem(key, JSON.stringify(gallery));
-        }
-      }
-      while(layouts.length<gallery.length)layouts.push(defaults());
-    }catch(e){ status.textContent='خواندن تصاویر ذخیره‌شده ممکن نشد.'; }
-  }
-
-  input.addEventListener('change',function(){
-    var files=[].slice.call(input.files||[]);
-    addFiles(files).finally(function(){ input.value=''; });
-  });
-
-  prevBtn.addEventListener('click',function(){
-    if(!gallery.length)return;
-    current=(current-1+gallery.length)%gallery.length;
-    applyCurrent();
-    restartTimer();
-  });
-
-  nextBtn.addEventListener('click',function(){
-    if(!gallery.length)return;
-    current=(current+1)%gallery.length;
-    applyCurrent();
-    restartTimer();
-  });
-
-  removeAll.addEventListener('click',function(){
-    try{
-      gallery=[]; layouts=[]; current=0; stopTimer();
-      ETStorage.removeItem(key);
-      ETStorage.removeItem(layoutKey);
-      ETStorage.removeItem(legacySingle);
-      applyCurrent();
-    }catch(e){ status.textContent='حذف تصاویر ذخیره‌شده ممکن نشد.'; }
-  });
-
-  loadGallery();
-  applyCurrent();
-  startTimer();
+(()=>{
+ 'use strict';
+ const key='shopCalendarCustomBannerGallery_v2',legacy='shopCalendarCustomBanner_v1',layoutKey='shopCalendarBannerLayout_v1',prefsKey='shopCalendarGalleryPrefs_v3';
+ const banner=document.querySelector('.reference-banner'),settings=document.getElementById('settingsPage'),page=document.getElementById('calendarPage');
+ if(!banner||!settings||!page)return;
+ const valid=x=>typeof x==='string'&&/^data:image\/(?:png|jpe?g|webp|gif|bmp);base64,[a-z0-9+/=\s]+$/i.test(x);
+ const clamp=(n,min,max,f)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):f;
+ const defaults=()=>({fit:'contain',height:0,x:50,y:50,dark:0});
+ const cleanLayout=(l={})=>({fit:l.fit==='cover'?'cover':'contain',height:Number(l.height)===0?0:clamp(l.height,100,400,0),x:clamp(l.x,0,100,50),y:clamp(l.y,0,100,50),dark:clamp(l.dark,0,60,0)});
+ const read=(k,f)=>{try{return JSON.parse(ETStorage.getItem(k)||'null')??f;}catch{return f;}};
+ let gallery=[],layouts=[],current=0,timer=null,busy=false;
+ const raw=read(key,null),oldLayouts=read(layoutKey,[]);
+ if(Array.isArray(raw)){raw.forEach((s,i)=>{if(valid(s)){gallery.push(s);const prior=Array.isArray(oldLayouts)?oldLayouts[i]||{}:{};layouts.push(cleanLayout({...prior,height:Number(prior.height)===155?0:prior.height}));}});}
+ else{const old=ETStorage.getItem(legacy);if(valid(old)){gallery=[old];layouts=[defaults()];}}
+ const saved=read(prefsKey,{}),prefs={interval:[3,5,8,12,20].includes(saved.interval)?saved.interval:5,auto:typeof saved.auto==='boolean'?saved.auto:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+ const section=document.createElement('section');section.className='mini-card cal-gallery-settings';section.id='calGallerySettings';
+ section.innerHTML='<h3>تصاویر تقویم</h3><div class="cal-controls"><label class="btn" for="customCalBannerFiles">افزودن عکس</label><input id="customCalBannerFiles" class="cal-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple><button id="customCalBannerPrev" class="btn-ghost" type="button">قبلی</button><button id="customCalBannerNext" class="btn-ghost" type="button">بعدی</button><button id="calRemoveOne" class="btn-ghost" type="button">حذف عکس فعلی</button><button id="customCalBannerRemoveAll" class="btn-ghost" type="button">حذف همه</button></div><div class="cal-stage cal-preview" id="customCalBannerPreview"><img id="calPreviewImage" alt="پیش‌نمایش تصویر تقویم"><div class="cal-shade" id="calPreviewShade"></div></div><div id="customCalBannerThumbs" class="cal-thumbs"></div><div class="form-grid cal-gallery-options"><label class="field">حالت نمایش<select id="calPhotoFit"><option value="contain">عکس کامل</option><option value="cover">پرکردن کادر</option></select></label><label class="field">ارتفاع تصویر: <span id="calPhotoHeightValue"></span><input id="calPhotoHeight" type="range" min="0" max="400" step="5"></label><label class="field">موقعیت افقی (%)<input id="calPhotoX" type="range" min="0" max="100"></label><label class="field">موقعیت عمودی (%)<input id="calPhotoY" type="range" min="0" max="100"></label><label class="field">تیرگی عکس (%)<input id="calPhotoDark" type="range" min="0" max="60" step="5"></label><label class="field">زمان تعویض تصویر<select id="calPhotoInterval"><option value="3">3 ثانیه</option><option value="5">5 ثانیه</option><option value="8">8 ثانیه</option><option value="12">12 ثانیه</option><option value="20">20 ثانیه</option></select></label></div><div class="cal-controls"><label><input type="checkbox" id="calPhotoAuto"> پخش خودکار</label><button id="calPhotoReset" class="btn-ghost" type="button">بازنشانی تنظیم عکس</button></div><p id="customCalBannerStatus" class="extra-note" role="status"></p>';
+ settings.append(section);
+ const galleryBox=document.createElement('div');galleryBox.id='calGalleryBox';galleryBox.className='cal-gallery-box';galleryBox.hidden=true;
+ galleryBox.innerHTML='<button class="cal-stage cal-photo-open" id="calPhotoOpen" type="button" aria-label="نمایش عکس در ابعاد کامل"><img id="calDisplayImage" alt="عکس انتخاب‌شده تقویم"><span class="cal-shade" id="calDisplayShade"></span><span class="cal-expand">نمایش کامل</span></button><div class="cal-controls cal-nav"><button id="calGalleryPrev" class="btn-ghost" type="button">قبلی</button><span id="calGalleryCount"></span><button id="calGalleryNext" class="btn-ghost" type="button">بعدی</button><button id="calGalleryPause" class="btn-ghost" type="button"></button><button id="calGalleryConfig" class="btn-ghost" type="button">تنظیمات عکس</button></div>';
+ banner.append(galleryBox);
+ const dlg=document.createElement('dialog');dlg.id='calGalleryDialog';dlg.className='cal-gallery-dialog';dlg.innerHTML='<div class="cal-dialog-bar"><button id="calFullPrev" type="button">قبلی</button><span id="calFullCount"></span><button id="calFullNext" type="button">بعدی</button><button id="calFullClose" type="button">بستن ✕</button></div><img id="calFullImage" alt="تصویر کامل تقویم">';document.body.append(dlg);
+ const $=id=>document.getElementById(id),status=t=>{$('customCalBannerStatus').textContent=t;};
+ function store(k,v){const s=JSON.stringify(v);ETStorage.setItem(k,s);if(ETStorage.getItem(k)!==s)throw Error('ذخیره تنظیمات تأیید نشد.');}
+ function saveGallery(nextG,nextL){
+  const beforeG=ETStorage.getItem(key),beforeL=ETStorage.getItem(layoutKey);
+  try{store(key,nextG);store(layoutKey,nextL);}catch(e){try{beforeG===null?ETStorage.removeItem(key):ETStorage.setItem(key,beforeG);beforeL===null?ETStorage.removeItem(layoutKey):ETStorage.setItem(layoutKey,beforeL);}catch{}throw e;}
+  gallery=nextG;layouts=nextL;
+ }
+ function savePrefs(){try{store(prefsKey,prefs);}catch(e){status('ذخیره تنظیمات پخش ممکن نشد.');}}
+ const getLayout=()=>layouts[current]||defaults();
+ function renderPhoto(imgId,stageId,shadeId,src,l){
+  const img=$(imgId),stage=$(stageId),shade=$(shadeId);
+  if(src){if(img.getAttribute('src')!==src)img.src=src;}else img.removeAttribute('src');
+  img.style.objectFit=l.fit;img.style.objectPosition=l.x+'% '+l.y+'%';shade.style.opacity=String(l.dark/100);
+  stage.style.setProperty('--cal-photo-height',l.height>0?Math.max(100,l.height)+'px':'clamp(190px,32vw,350px)');
+ }
+ function renderThumbs(){
+  const target=$('customCalBannerThumbs');target.replaceChildren();
+  gallery.forEach((src,i)=>{const b=document.createElement('button'),img=document.createElement('img');b.type='button';b.setAttribute('aria-label','عکس '+(i+1));b.dataset.index=String(i);img.src=src;img.alt='';img.loading='lazy';b.append(img);b.onclick=()=>{current=i;apply();restart();};target.append(b);});
+ }
+ function apply(){
+  if(!gallery.length)current=0;else current=(current%gallery.length+gallery.length)%gallery.length;
+  const has=!!gallery.length,l=getLayout(),src=gallery[current]||null;
+  banner.classList.toggle('cal-custom',has);galleryBox.hidden=!has;
+  $('customCalBannerPreview').hidden=!has;
+  if(has){renderPhoto('calDisplayImage','calPhotoOpen','calDisplayShade',src,l);renderPhoto('calPreviewImage','customCalBannerPreview','calPreviewShade',src,l);}
+  else{$('calDisplayImage').removeAttribute('src');$('calPreviewImage').removeAttribute('src');}
+  $('calGalleryCount').textContent=(current+1)+' / '+gallery.length;$('calFullCount').textContent=$('calGalleryCount').textContent;
+  if(dlg.open&&src&&$('calFullImage').getAttribute('src')!==src)$('calFullImage').src=src;
+  $('calGalleryPause').textContent=prefs.auto?'توقف پخش':'پخش خودکار';$('calGalleryPause').setAttribute('aria-pressed',String(!prefs.auto));
+  for(const id of ['customCalBannerPrev','customCalBannerNext','calGalleryPrev','calGalleryNext','calFullPrev','calFullNext'])$(id).disabled=gallery.length<2;
+  for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=!has||busy;
+  $('calPhotoFit').value=l.fit;$('calPhotoHeight').value=l.height;$('calPhotoHeightValue').textContent=l.height?l.height+' px':'خودکار';$('calPhotoX').value=l.x;$('calPhotoY').value=l.y;$('calPhotoDark').value=l.dark;$('calPhotoInterval').value=prefs.interval;$('calPhotoAuto').checked=prefs.auto;
+  for(const b of $('customCalBannerThumbs').children)b.setAttribute('aria-pressed',String(Number(b.dataset.index)===current));
+  status(has?'تصویر '+(current+1)+' از '+gallery.length+'؛ تنظیمات هر تصویر جدا نگهداری می‌شود.':'تصویر پیش‌فرض تقویم نمایش داده می‌شود.');
+ }
+ function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
+ function restart(){stop();if(prefs.auto&&gallery.length>1&&!document.hidden&&!page.classList.contains('hidden')&&!dlg.open){timer=setInterval(()=>{current++;apply();},prefs.interval*1000);}}
+ function move(n){if(gallery.length){current+=n;apply();restart();}}
+ for(const id of ['customCalBannerPrev','calGalleryPrev','calFullPrev'])$(id).onclick=()=>move(-1);
+ for(const id of ['customCalBannerNext','calGalleryNext','calFullNext'])$(id).onclick=()=>move(1);
+ $('calGalleryPause').onclick=()=>{prefs.auto=!prefs.auto;apply();savePrefs();restart();};
+ $('calPhotoAuto').onchange=()=>{prefs.auto=$('calPhotoAuto').checked;apply();savePrefs();restart();};
+ $('calPhotoInterval').onchange=()=>{prefs.interval=Number($('calPhotoInterval').value);savePrefs();restart();};
+ function updateLayout(k,v){if(!gallery.length||busy)return;const next=layouts.slice();next[current]=cleanLayout({...getLayout(),[k]:v});try{store(layoutKey,next);layouts=next;apply();}catch(e){status('تنظیم تصویر ذخیره نشد.');}}
+ $('calPhotoFit').onchange=()=>updateLayout('fit',$('calPhotoFit').value);
+ for(const [id,k] of [['calPhotoHeight','height'],['calPhotoX','x'],['calPhotoY','y'],['calPhotoDark','dark']])$(id).onchange=()=>updateLayout(k,Number($(id).value));
+ $('calPhotoHeight').oninput=()=>{$('calPhotoHeightValue').textContent=Number($('calPhotoHeight').value)?$('calPhotoHeight').value+' px':'خودکار';};
+ $('calPhotoReset').onclick=()=>{if(!gallery.length)return;const a=layouts.slice();a[current]=defaults();try{store(layoutKey,a);layouts=a;apply();}catch(e){status('تنظیمات ذخیره نشد.');}};
+ $('calPhotoOpen').onclick=()=>{if(!gallery.length)return;stop();$('calFullImage').src=gallery[current];if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');};
+ $('calFullClose').onclick=()=>{if(typeof dlg.close==='function')dlg.close();else{dlg.removeAttribute('open');restart();}};
+ dlg.addEventListener('close',restart);dlg.addEventListener('cancel',()=>setTimeout(restart,0));dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(1);if(e.key==='ArrowRight')move(-1);});
+ $('calGalleryConfig').onclick=()=>{switchPage('settingsPage');requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'smooth'}));};
+ function compress(file){return new Promise((resolve,reject)=>{if(!/^image\//.test(file.type))return reject(Error('نوع فایل'));const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{try{const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.88));}catch(e){reject(e);}};img.src=reader.result;};reader.readAsDataURL(file);});}
+ $('customCalBannerFiles').onchange=async()=>{if(busy)return;const files=[...$('customCalBannerFiles').files];if(!files.length)return;busy=true;$('customCalBannerFiles').disabled=true;stop();for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=true;status('در حال آماده‌سازی تصاویر...');const next=gallery.slice(),l=layouts.slice();let added=0;
+  try{for(const file of files){try{const s=await compress(file);if(valid(s)){next.push(s);l.push(defaults());added++;}}catch{}}if(!added)throw Error('هیچ تصویر قابل خواندنی انتخاب نشد.');saveGallery(next,l);current=next.length-added;renderThumbs();apply();status(added+' عکس ذخیره شد.'+(added<files.length?' برخی تصاویر قابل خواندن نبودند.':''));}catch(e){status('ذخیره ناموفق بود. '+(added?'ممکن است فضای ذخیره‌سازی پر باشد.':e.message));}finally{busy=false;$('customCalBannerFiles').disabled=false;$('customCalBannerFiles').value='';for(const id of ['calRemoveOne','customCalBannerRemoveAll','calPhotoReset','calPhotoFit','calPhotoHeight','calPhotoX','calPhotoY','calPhotoDark'])$(id).disabled=!gallery.length;restart();}
+ };
+ $('calRemoveOne').onclick=()=>{if(!gallery.length||busy||!confirm('فقط تصویر فعلی حذف شود؟'))return;try{saveGallery(gallery.filter((_,i)=>i!==current),layouts.filter((_,i)=>i!==current));current=Math.min(current,Math.max(0,gallery.length-1));renderThumbs();apply();restart();}catch(e){status('حذف تصویر ذخیره نشد.');}};
+ $('customCalBannerRemoveAll').onclick=()=>{if(!gallery.length||busy||!confirm('همه تصاویر انتخاب‌شده تقویم حذف شوند؟'))return;try{saveGallery([],[]);current=0;renderThumbs();apply();restart();}catch(e){status('حذف تصاویر ذخیره نشد.');}};
+ new MutationObserver(restart).observe(page,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',restart);
+ renderThumbs();apply();restart();
 })();
 </script>
+
 <script id="quick-lock-and-accordion">
 (function(){
   'use strict';
@@ -5102,6 +4975,7 @@ const CommerceCore=(()=>{
   for(const t of v.trades){
    if(!t||!text(t.id,80,true)||tradeIds.has(t.id)||!['sale','purchase'].includes(t.type)||!text(t.productId,150,true)||!text(t.productName,300,true)||!text(t.code,100)||!text(t.name,120)||!text(t.phone,60)||!text(t.note,500)||!canonical(t.date)||!Number.isFinite(t.qty)||t.qty<=0||!isMoney(t.unit)||!isMoney(t.total)||!isMoney(t.paid)||t.paid>t.total||!Number.isSafeInteger(t.profit)||!Number.isFinite(t.beforeQty)||!Number.isFinite(t.afterQty)||!Number.isFinite(t.beforeCost)||!Number.isFinite(t.afterCost)||typeof t.voided!=='boolean'||!(t.debtId===null||text(t.debtId,80,true)))throw Error('ساختار یک معامله نامعتبر است.');
    if(t.invoiceId!==undefined&&!text(t.invoiceId,80,true))throw Error('شماره فاکتور نامعتبر است.');
+   if(t.voidedAt!==undefined&&(!t.voided||!text(t.voidedAt,40,true)||!Number.isFinite(Date.parse(t.voidedAt))||!canonical(t.voidedDate)))throw Error('تاریخ ابطال فاکتور نامعتبر است.');
    if(t.invoiceCreditTerms!==undefined){const c=t.invoiceCreditTerms;if(!c||!t.invoiceId||t.type!=='sale'||!t.debtId||!Number.isInteger(c.rate)||c.rate<0||c.rate>10000||!canonical(c.due)||c.due<t.date)throw Error('شرایط نسیه فاکتور نامعتبر است.');}
    if(t.discount!==undefined||t.gross!==undefined||t.discountMode!==undefined||t.discountValue!==undefined){
     if(!['amount','percent'].includes(t.discountMode)||!Number.isSafeInteger(t.discountValue))throw Error('نوع تخفیف معامله نامعتبر است.');
@@ -5246,6 +5120,7 @@ function debtFeedback(t='',error=false,target='list'){
  }
 }
 function currentDebt(d){return data.debts.find(x=>x.id===(typeof d==='string'?d:d?.id));}
+function debtHistory(d,action,detail){return [{id:makeRecordId(),at:new Date().toISOString(),jalali:today(),code:'',name:d.name,action,detail},...state.history];}
 function debtEditFields(on){
  for(const id of ['etcDPrincipal','etcDDate','etcDDue','etcDRate','etcDMethod'])by(id).disabled=!ready||on;
 }
@@ -5278,11 +5153,11 @@ by('etcDebtForm').onsubmit=e=>{
   const wasEditing=editing;let id=editing;
   if(wasEditing){
    if(!currentDebt(id))throw Error('این بدهی دیگر وجود ندارد.');
-   commit({...data,debts:data.debts.map(d=>d.id===id?{...d,...common}:d)});
+   commit({...data,debts:data.debts.map(d=>d.id===id?{...d,...common}:d)},state.products,debtHistory({...currentDebt(id),...common},'ویرایش بدهی','ویرایش مشخصات پرونده'));
   }else{
    const date=C.cleanDate(val('etcDDate')),due=C.cleanDate(val('etcDDue')),rate=C.bp(val('etcDRate')),principal=C.amount(val('etcDPrincipal'));
    if(date>today()||due<date)throw Error('تاریخ بدهی یا سررسید صحیح نیست.');if(!rateCheck(rate))return;
-   id=makeRecordId();commit({...data,debts:[...data.debts,{...common,id,date,due,principal,rate,method:val('etcDMethod'),events:[],tradeId:null}]});
+   id=makeRecordId();commit({...data,debts:[...data.debts,{...common,id,date,due,principal,rate,method:val('etcDMethod'),events:[],tradeId:null}]},state.products,debtHistory(common,'ثبت بدهی','اصل بدهی '+money(principal)+' تومان'));
   }
   const d=currentDebt(id);closeDebtForm();set('etcDebtSearch','');set('etcDebtFilter',d.archived?'archived':K.debt(d,today()).total>0?'open':'settled');
   drawDebt();debtFeedback(wasEditing?'مشخصات «'+d.name+'» ذخیره شد.':'بدهی «'+d.name+'» ثبت شد.');
@@ -5293,10 +5168,10 @@ function removeDebt(input){
  const d=currentDebt(input);if(!d||!ready)return;
  if(d.tradeId){debtFeedback('این بدهی به فاکتور متصل است. برای حذف از فهرست آن را بایگانی کنید؛ برای ابطال اصل معامله از بایگانی فاکتورها اقدام کنید.',true);return;}
  const a=K.debt(d,today());
- const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق نیز برای همیشه حذف می‌شوند. اگر فقط قصد پنهان‌کردن آن را دارید، ابتدا انصراف دهید و گزینه بایگانی را انتخاب کنید.':'';
+ const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق نیز برای همیشه حذف می‌شوند. فقط خلاصه رویداد حذف در تاریخچه فعالیت‌ها باقی می‌ماند. اگر فقط قصد پنهان‌کردن آن را دارید، ابتدا انصراف دهید و گزینه بایگانی را انتخاب کنید.':'';
  if(!confirm('بدهی دستی «'+d.name+'» با مانده '+money(a.total)+' تومان برای همیشه حذف شود؟'+warning))return;
  try{
-  commit({...data,debts:data.debts.filter(x=>x.id!==d.id)});
+  commit({...data,debts:data.debts.filter(x=>x.id!==d.id)},state.products,debtHistory(d,'حذف بدهی دستی','مانده هنگام حذف '+money(a.total)+' تومان؛ پرونده و سوابق آن حذف شدند.'));
   if(active===d.id)active=null;if(editing===d.id)closeDebtForm();
   drawDebt();debtFeedback('بدهی «'+d.name+'» و فقط سوابق همین پرونده حذف شد.');
  }catch(e){debtFeedback(e.message,true);}
@@ -5306,7 +5181,7 @@ function archiveDebt(input){
  const question=next?'پرونده «'+d.name+'» از فهرست عادی به بایگانی منتقل شود؟ مانده بدهی و سوابق مالی باقی می‌ماند.':'پرونده «'+d.name+'» به فهرست عادی بازگردد؟';
  if(!confirm(question))return;
  try{
-  commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,archived:next}:x)});
+  commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,archived:next}:x)},state.products,debtHistory(d,next?'بایگانی بدهی':'بازگردانی بدهی','تغییر وضعیت بایگانی'));
   if(active===d.id)active=null;if(editing===d.id)closeDebtForm();
   drawDebt();debtFeedback(next?'پرونده «'+d.name+'» بایگانی شد؛ از فیلتر «بایگانی» قابل مشاهده است.':'پرونده «'+d.name+'» بازگردانده شد.');
  }catch(e){debtFeedback(e.message,true);}
@@ -5327,7 +5202,7 @@ by('etcDebtEventForm').onsubmit=e=>{
   const d=currentDebt(active);if(!d)throw Error('بدهی یافت نشد.');
   const type=val('etcEventType'),date=type==='rate'?today():C.cleanDate(val('etcEventDate')),amount=type==='rate'?C.bp(val('etcEventAmount')):C.amount(val('etcEventAmount'));
   if(date<d.date||date>today())throw Error('تاریخ باید از ایجاد بدهی تا امروز باشد.');if(type==='rate'&&!rateCheck(amount))return;
-  const event={id:makeRecordId(),type,date,amount,note:val('etcEventNote')};commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,events:[...x.events,event]}:x)});
+  const event={id:makeRecordId(),type,date,amount,note:val('etcEventNote')};commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,events:[...x.events,event]}:x)},state.products,debtHistory(d,type==='payment'?'پرداخت بدهی':type==='waive'?'بخشودگی کارمزد':'تغییر نرخ بدهی',type==='rate'?money(amount/100)+'%':money(amount)+' تومان'));
   set('etcEventAmount','');set('etcEventNote','');drawDebt();debtFeedback('سابقه '+(type==='payment'?'پرداخت':type==='waive'?'بخشودگی':'تغییر نرخ')+' ذخیره شد.',false,'detail');
  }catch(e){debtFeedback(e.message,true,'detail');}
 };
@@ -5624,7 +5499,8 @@ function voidInvoice(k){
  try{
   const v=InvoiceCore.cancelPlan(data.trades,state.products,data.debts,k);
   if(!confirm('تمام ردیف‌های فاکتور '+v.group.number+' باطل و موجودی برگردانده شود؟'+(v.debtCount?' بدهی مرتبط نیز حذف می‌شود.':'')))return;
-  commit({...data,trades:v.trades,debts:v.debts},v.products,historyRows(v.group.lines,'ابطال فاکتور',v.group.number,today()));
+  const stamp=new Date().toISOString(),voidDate=today(),ids=new Set(v.group.lines.map(t=>t.id));
+  commit({...data,trades:v.trades.map(t=>ids.has(t.id)?{...t,voidedAt:stamp,voidedDate:voidDate}:t),debts:v.debts},v.products,historyRows(v.group.lines,'ابطال فاکتور',v.group.number,voidDate));
   products();preview();drawTrade();drawDebt();drawArchive();drawDaily();msg('Trade','فاکتور باطل شد؛ سابقه آن در بایگانی باقی ماند.');
   try{renderAll();}catch(e){console.warn(e);}
  }catch(e){msg('Trade',e.message,true);alert(e.message);}
@@ -6256,6 +6132,120 @@ setMenu(false);setTools(false);reorderSidebar();refreshDesign();syncBottom(activ
 try{parent.EasyTechnoSession?.dashboardReady?.(document);}catch{}
 })();
 
+</script>
+
+<script id="easytechno-smart-assistant">
+const SmartAssistant=(()=>{
+ const norm=v=>CapitalCore.digits(String(v??'')).normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ـ\u064b-\u065f]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/فکتور|فاکتورر/g,'فاکتور').replace(/حدف/g,'حذف').replace(/[؟?!،؛,.():]/g,' ').replace(/\s+/g,' ').trim();
+ const cash=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2})+' تومان',num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3});
+ const unique=a=>[...new Set(a)];
+ const todayDate=(today,offset)=>{const f=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}),p=Object.fromEntries(f.formatToParts(new Date((CommerceCore.day(today)+offset)*86400000)).map(x=>[x.type,x.value]));return p.year+'/'+p.month.padStart(2,'0')+'/'+p.day.padStart(2,'0');};
+ function month(today,delta){let [y,m]=today.split('/').map(Number);m+=delta;if(m===0){m=12;y--;}if(m===13){m=1;y++;}return y+'/'+String(m).padStart(2,'0');}
+ function period(q,today,defaultMode='all'){
+  const dates=[...q.matchAll(/\b(\d{4})[/-](\d{1,2})[/-](\d{1,2})\b/g)].map(m=>{try{return CapitalCore.cleanDate(m[1]+'/'+m[2]+'/'+m[3]);}catch{return null;}});
+  if(dates.some(d=>!d))return {error:'تاریخ شمسی واردشده معتبر نیست.'};
+  if(dates.length>1){let [a,b]=dates;if(a>b)[a,b]=[b,a];return {label:a+' تا '+b,has:d=>!!d&&d>=a&&d<=b,explicit:true};}
+  if(dates.length===1)return {label:dates[0],has:d=>d===dates[0],explicit:true};
+  let a=null,m=null;
+  if(/پریروز/.test(q))a=todayDate(today,-2);else if(/دیروز/.test(q))a=todayDate(today,-1);else if(/امروز/.test(q))a=today;else if(/فردا/.test(q))a=todayDate(today,1);
+  else if(/این ماه|ماه جاری/.test(q))m=month(today,0);else if(/ماه قبل|ماه گذشته/.test(q))m=month(today,-1);else if(/ماه بعد|ماه آینده/.test(q))m=month(today,1);
+  else if(/این هفته|هفته جاری/.test(q)){const wd=new Date(CommerceCore.day(today)*86400000).getUTCDay(),start=todayDate(today,-((wd+1)%7)),end=todayDate(start,6);return {label:start+' تا '+end,has:d=>!!d&&d>=start&&d<=end,explicit:true};}
+  else {const x=q.match(/\b(\d{4})\/(\d{1,2})\b/);if(x&&+x[2]>=1&&+x[2]<=12)m=x[1]+'/'+x[2].padStart(2,'0');}
+  if(a)return {label:a,has:d=>d===a,explicit:true};if(m)return {label:m,has:d=>!!d&&d.startsWith(m+'/'),explicit:true};
+  if(defaultMode==='today')return {label:today,has:d=>d===today,explicit:false};
+  return {label:'تمام سوابق',has:()=>true,explicit:false};
+ }
+ const stop=new Set('فاکتور فاکتورها فاکتورهای فاکتورهایی فروش فروخته خرید خریده کالا کالاها محصول محصولات مشتری مشتریان آخرین اولین جدید قدیمی حذف باطل شده لغو کن کدام کد شماره موبایل تلفن بابت مربوط به در از تا برای با این آن هم من رو را اونو اونش چیه چه چیست چقدر چقد مبلغ جمع مجموع کل تعداد امروز دیروز پریروز فردا ماه هفته جاری قبل گذشته بعد آینده بود بوده هست است دارم دارن دارد بدهی بدهکار بدهکاران طلب طلبکار پرداخت پرداختی پرداختش کرده کردم کرد دریافت دریافتی سود ناخالص خالص قیمت واحد موجودی سابقه سوابق تاریخ تاریخچه بشه بگو بده نشان نشون نمایش لیست گزارش پیدا کن چی چطور شده اند های اش ش چند نفر بیشترین پرفروش ترین پرفروشترین تغییرات کارمزد مانده تسویه شده ثبت ثبتش کردم ابطال ابطال‌شده دادم انجام مقدار تمامی آخر جدیدترین قدیمیترین جدیدترین میخوام میخواهم بهم برام لطفا لطفاً بودش میشه هستش رویداد'.split(' '));
+ function tokens(q){return q.split(' ').filter(x=>x.length>1&&!stop.has(x)&&!/^\d{4}[-/]\d/.test(x));}
+ function fieldMatch(q,rows,fields){
+  // Exact reference, customer's full name, phone or product code take precedence over fuzzy fragments.
+  const full=(rows.map(r=>({r,score:Math.max(0,...fields(r).map(x=>{x=norm(x);return x.length>=2&&(' '+q+' ').includes(' '+x+' ')?x.length:0;}))}))).filter(x=>x.score>0);
+  if(full.length){const max=Math.max(...full.map(x=>x.score));return {rows:full.filter(x=>x.score===max).map(x=>x.r),targeted:true};}
+  const tok=tokens(q);if(!tok.length)return {rows,targeted:false};
+  const found=rows.filter(r=>{const h=norm(fields(r).join(' '));return tok.every(t=>h.includes(t));});
+  return {rows:found,targeted:true};
+ }
+ function invoiceFields(g){return [g.number,g.name,g.phone,g.note,...g.lines.flatMap(t=>[t.productName,t.code,t.id])];}
+ function voidInfo(g,history){
+  let at='',date='';
+  for(const t of g.lines){if(t.voidedAt&&t.voidedAt>at){at=t.voidedAt;date=t.voidedDate||'';}}
+  if(!at){const h=history.find(h=>h.action==='ابطال فاکتور'&&String(h.detail||'').includes('فاکتور '+g.number+' |'));if(h){at=h.at||'';date=h.jalali||'';}}
+  return {at,date};
+ }
+ const label=g=>g.status==='voided'?'باطل‌شده':g.status==='partial'?'بخشی باطل‌شده':'ثبت‌شده';
+ function invoiceSummary(g,history){
+  const v=voidInfo(g,history);
+  return 'فاکتور '+g.number+' | '+(g.type==='sale'?'فروش':'خرید')+' | '+label(g)+'\nتاریخ ثبت: '+g.date+(v.date?' | تاریخ ابطال: '+v.date:'')+'\nطرف معامله: '+(g.name||'بدون نام')+(g.phone?' | '+g.phone:'')+'\n'+g.lines.map(t=>'• '+t.productName+' × '+num(t.qty)+' | '+cash(t.total)+(t.voided?' (باطل)':'')).join('\n')+'\nمبلغ اولیه فاکتور: '+cash(g.original.total)+' | تخفیف: '+cash(g.original.discount)+(g.type==='sale'?'\nدریافتی هنگام ثبت: '+cash(g.original.paid)+' | نسیه هنگام ثبت: '+cash(g.original.credit):'')+(g.status!=='active'?'\nمبلغ فعال: '+cash(g.totals.total)+'؛ ردیف‌های باطل در فروش و سود محاسبه نمی‌شوند.':'')+(g.note?'\nمرجع / توضیحات: '+g.note:'');
+ }
+ function answer(raw,state,today,ctx={}){
+  const q=norm(raw),d=state.etCommerce||{},trades=Array.isArray(d.trades)?d.trades:[],debts=Array.isArray(d.debts)?d.debts:[],history=state.history||[],groups=InvoiceCore.groups(trades);
+  const recent=groups.slice().reverse(),explicitPeriod=period(q,today);
+  const invoiceWord=/فاکتور|صورتحساب|صورت حساب|invoice/.test(q),voidWord=/حذف|باطل|ابطال|لغو/.test(q);
+  const ref=groups.find(g=>norm(g.number)&&q.includes(norm(g.number)));
+  const followup=ctx.invoiceKey&&/^(?:و )?(?:مبلغش|مبلغ آن|مبلغ این فاکتور|قیمتش|کی حذف شد|کی باطل شد|تاریخش|کالاهاش|چه کالاهایی|چی گرفته|چقدر پرداخت|چقدر بود|مانده اش|این فاکتور|اون فاکتور|همین فاکتور)/.test(q);
+  if(followup&&!ref&&!/آخرین|اولین|جدید|دیروز|امروز|این ماه/.test(q)){const g=groups.find(x=>x.key===ctx.invoiceKey);if(g)return {text:invoiceSummary(g,history),invoiceKey:g.key};}
+  if(/(?:تغییرات|تاریخچه فعالیت|سوابق فعالیت|چه تغییر|چه کار(?:ی)? انجام)/.test(q)&&!invoiceWord&&!/یادآور/.test(q)){
+   const p=period(q,today,'today');if(p.error)return {text:p.error};
+   const rows=history.filter(h=>{let date=norm(h.jalali).match(/\d{4}\/\d{1,2}\/\d{1,2}/)?.[0];if(date){try{date=CapitalCore.cleanDate(date);}catch{date=null;}}if(!date&&h.at){try{const f=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}),z=Object.fromEntries(f.formatToParts(new Date(h.at)).map(x=>[x.type,x.value]));date=z.year+'/'+z.month+'/'+z.day;}catch{}}return p.has(date);});
+   return {text:'تاریخچه ثبت‌شده ('+p.label+') — '+num(rows.length)+' رویداد\n'+(rows.length?rows.slice(0,20).map(h=>'• '+h.action+' | '+h.name+' | '+h.detail).join('\n'):'رویدادی پیدا نشد.')+(rows.length>20?'\n20 مورد اول نمایش داده شد.':'')+'\nفقط رویدادهایی که برنامه ذخیره کرده است قابل بازیابی هستند.'};
+  }
+  if(/پرفروش|بیشترین فروش|محبوب ترین|محبوبترین/.test(q)){
+   const p=period(q,today);if(p.error)return {text:p.error};const lines=trades.filter(t=>!t.voided&&t.type==='sale'&&p.has(t.date)),m=new Map();
+   for(const t of lines){const x=m.get(t.productId)||{name:t.productName,qty:0,total:0};x.qty+=t.qty;x.total+=t.total;m.set(t.productId,x);}
+   const byValue=/مبلغ|درآمد|ارزش/.test(q),rows=[...m.values()].sort((a,b)=>byValue?b.total-a.total:b.qty-a.qty);
+   return {text:'پرفروش‌ترین کالاها ('+p.label+'؛ بر اساس '+(byValue?'مبلغ خالص فروش':'تعداد')+')\n'+(rows.length?rows.slice(0,8).map((x,i)=>(i+1)+'. '+x.name+' | '+num(x.qty)+' واحد | '+cash(x.total)).join('\n'):'فروش فعالی ثبت نشده است.')};
+  }
+  if(/سود|فروش امروز|فروش دیروز|جمع فروش|مجموع فروش|فروش این ماه|گزارش فروش|فروش.*چقدر/.test(q)&&!invoiceWord&&!/موجودی|قیمت|ارزش موجودی/.test(q)){
+   const p=period(q,today,/امروز|دیروز/.test(q)?'today':'all');if(p.error)return {text:p.error};
+   const lines=trades.filter(t=>!t.voided&&t.type==='sale'&&p.has(t.date)),t=InvoiceCore.totals(lines);
+   return {text:'گزارش فروش ('+p.label+')\nتعداد فاکتور: '+num(new Set(lines.map(InvoiceCore.key)).size)+'\nفروش خالص: '+cash(t.total)+'\nتخفیف: '+cash(t.discount)+'\nدریافتی هنگام فروش: '+cash(t.paid)+'\nنسیه هنگام فروش: '+cash(t.credit)+'\nسود ناخالص تقریبی: '+cash(t.profit)+'\nهزینه‌های جانبی و دریافت‌های بعدی بدهی در این سود لحاظ نشده‌اند.'};
+  }
+  if(/آخرین قیمت خرید|آخرین خرید|قیمت خرید قبلی/.test(q)&&!invoiceWord){
+   const lines=trades.filter(t=>!t.voided&&t.type==='purchase'&&explicitPeriod.has(t.date)),m=fieldMatch(q,lines,t=>[t.productName,t.code]);
+   const rows=m.rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||trades.indexOf(b)-trades.indexOf(a));
+   if(rows.length){const t=rows[0];return {text:'آخرین خرید ثبت‌شده: '+t.productName+'\nتاریخ: '+t.date+'\nقیمت واحد: '+cash(t.unit)+' | تعداد: '+num(t.qty)+'\nتخفیف کل: '+cash(t.discount||0)+' | مبلغ نهایی: '+cash(t.total)+'\nفاکتور: '+InvoiceCore.number(t),invoiceKey:InvoiceCore.key(t)};}
+   const products=fieldMatch(q,state.products||[],p=>[p.name,p.code]).rows;if(products.length===1)return {text:'سابقه خرید ثبت‌شده برای '+products[0].name+' پیدا نشد. قیمت خرید فعلی انبار: '+cash(products[0].buyPrice)+'؛ این مبلغ الزاماً قیمت آخرین معامله نیست.'};return {text:'سابقه خرید مطابق پرسش پیدا نشد.'};
+  }
+  const namedInvoice=!invoiceWord&&!ref&&!/قیمت|موجودی|بدهی|بدهکار|یادآور|حساب/.test(q)&&groups.some(g=>g.name&&norm(g.name)===q);
+  if(invoiceWord||ref||namedInvoice||(voidWord&&/آخرین|سابقه|قبلی/.test(q)&&!/مشتری|بدهی|محصول|کالا|یادآور/.test(q))){
+   if(explicitPeriod.error)return {text:explicitPeriod.error};
+   let rows=ref?[ref]:recent.slice();
+   if(voidWord)rows=rows.filter(g=>g.status!=='active');
+   if(/فروش/.test(q)&&!/خرید/.test(q))rows=rows.filter(g=>g.type==='sale');
+   if(/خرید/.test(q)&&!/فروش/.test(q))rows=rows.filter(g=>g.type==='purchase');
+   if(explicitPeriod.explicit)rows=rows.filter(g=>explicitPeriod.has(voidWord?voidInfo(g,history).date:g.date));
+   const matched=ref?{rows,targeted:true}:fieldMatch(q,rows,invoiceFields);rows=matched.rows;
+   if(voidWord)rows.sort((a,b)=>(voidInfo(b,history).at||'').localeCompare(voidInfo(a,history).at||''));
+   else rows.sort((a,b)=>b.date.localeCompare(a.date));
+   if(!rows.length)return {text:'فاکتور مطابق پرسش پیدا نشد. فاکتورهای ابطال‌شده‌ای که در بایگانی یا تاریخچه باقی مانده‌اند قابل جست‌وجو هستند؛ اطلاعاتی که واقعاً برای همیشه حذف شده باشد قابل بازسازی نیست.'};
+   if(ref||rows.length===1||/آخرین|جدیدترین/.test(q)){const g=rows[0];return {text:invoiceSummary(g,history)+(voidWord&&!voidInfo(g,history).at?'\nزمان ابطال در سوابق موجود نیست؛ ترتیب زمانی ابطال قطعی نیست.':''),invoiceKey:g.key};}
+   return {text:num(rows.length)+' فاکتور مطابق پرسش\n'+rows.slice(0,8).map(g=>'• '+g.number+' | '+(g.name||'بدون نام')+' | '+g.date+' | '+label(g)+' | '+cash(g.original.total)).join('\n')+'\nبرای دیدن جزئیات، شماره فاکتور را وارد کن.'};
+  }
+  if(/بدهی|بدهکار|طلب مشتری|مانده مشتری/.test(q)&&!/چک|یادآور|پرداختنی|بدهی من|من.*بدهکار|حساب اشخاص/.test(q)){
+   const m=fieldMatch(q,debts,x=>[x.name,x.phone,x.reason,x.note]);
+   if(m.rows.length){
+    const rows=m.rows.map(x=>({d:x,a:CommerceCore.debt(x,today)})),live=rows.filter(x=>x.a.total>0||m.targeted),sum=k=>live.reduce((s,x)=>s+x.a[k],0);
+    return {text:'بدهی مشتریان ('+num(live.length)+' پرونده)\n'+live.slice(0,12).map(({d,a})=>'• '+d.name+(d.archived?' (بایگانی)':'')+' | اصل '+cash(a.principal)+' | کارمزد '+cash(a.fee)+' | مانده '+cash(a.total)).join('\n')+'\nاصل مانده کل: '+cash(sum('principal'))+'\nکارمزد کل: '+cash(sum('fee'))+'\nکل مانده: '+cash(sum('total'))+'\nپرونده‌های بایگانی‌شده نیز در مطالبات لحاظ شده‌اند.'};
+   }
+   if(m.targeted)return null; // Existing account assistant can still search its independent ledger.
+  }
+  return null;
+ }
+ return {answer,norm,period,fieldMatch,voidInfo};
+})();
+(()=>{
+ const previous=assistantAnswer;let context={};
+ assistantAnswer=function(raw){
+  try{const a=SmartAssistant.answer(raw,state,calTodayKey(),context);if(a){context={invoiceKey:a.invoiceKey||null};return a.text;}}catch(e){console.warn('Smart assistant query',e);return 'بررسی این پرسش ممکن نشد. تاریخ و شماره فاکتور را دقیق‌تر وارد کن؛ هیچ داده‌ای تغییر نکرد.';}
+  context={};return previous(raw);
+ };
+ const input=document.getElementById('assistantQuestion'),samples=document.querySelector('.assistant-samples');
+ if(input)input.placeholder='مثلاً آخرین فاکتور حذف‌شده، سود امروز، بدهی علی...';
+ const note=document.querySelector('#assistantPage .panel-head p');if(note)note.textContent='جست‌وجوی محصولات، فاکتورها، سوابق ابطال، بدهکاران و گزارش فروش؛ آفلاین';
+ const hint=document.querySelector('#assistantPage > .hint');if(hint)hint.textContent='پاسخ‌ها از داده‌های واقعی همین برنامه محاسبه می‌شوند؛ هیچ اطلاعاتی به بیرون ارسال نمی‌شود. اطلاعاتی که واقعاً پاک شده‌اند قابل بازیابی نیستند.';
+ if(samples){for(const q of ['آخرین فاکتور حذف‌شده','سود امروز','پرفروش‌ترین محصول این ماه','دیروز چه تغییراتی انجام دادم؟','بدهی مشتریان چقدر است؟'].reverse()){const b=document.createElement('button');b.type='button';b.className='btn-soft';b.textContent=q;b.onclick=()=>{input.value=q;document.getElementById('assistantForm').requestSubmit();};samples.prepend(b);}}
+ const chat=document.getElementById('assistantChat');if(chat?.firstElementChild)chat.firstElementChild.textContent='سلام! درباره کالاها، فاکتورهای ثبت‌شده یا باطل‌شده، بدهی مشتریان و گزارش فروش سؤال کن. شماره فاکتور یا نام مشتری را هم می‌توانی وارد کنی.';
+})();
 </script>
 
 </body>
