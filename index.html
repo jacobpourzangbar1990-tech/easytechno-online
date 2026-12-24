@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EasyTechno</title>
-<link rel="prefetch" href="./dashboard.html?v=calc3" as="document">
+<link rel="prefetch" href="./dashboard.html?v=header4" as="document">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3fb;font-family:Tahoma,Arial,sans-serif;color:#142940}button,input{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;cursor:pointer;background:#e5edfc;color:#20468b;font-weight:bold}button.primary{color:white;background:#225fd6}button:disabled{opacity:.5;cursor:wait}input{width:100%;border:1px solid #d5deeb;border-radius:10px;padding:12px;background:white}label{display:block;font-size:13px;font-weight:bold}.gate{min-height:100dvh;display:grid;place-items:center;padding:24px}.card{width:min(450px,100%);background:#fff;border-radius:24px;box-shadow:0 12px 40px #223a6f18;padding:32px}.card h1{font-size:27px;margin:6px 0}.card p{color:#5d7087;line-height:1.9;font-size:14px}.card form{display:grid;gap:14px}.brand{color:#225fd6;font-size:13px;font-weight:bold}.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #dbe5f1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 14px}.bar strong{font-size:14px}.bar #status{font-size:12px;flex:1;min-width:160px;color:#50657d}.bar #status.error{color:#b42336}.bar #status.good{color:#137d53}iframe{display:block;border:0;width:100%;height:calc(100dvh - 64px);background:#eef3fb}.notice{padding:10px 14px;color:#8a5014;background:#fff2da;font-size:13px;line-height:1.8}.notice button{margin:4px} [hidden]{display:none!important}.err{color:#b42336!important;white-space:pre-wrap}.small{font-size:12px;color:#68809b}
 @media(max-width:600px){.bar button{padding:8px;font-size:11px}.bar strong{font-size:12px}iframe{height:calc(100dvh - 112px)}.card{padding:22px}}
@@ -176,12 +176,89 @@ html.et-dashboard-dark #workspace>iframe{background:#211c24}
 .et-device-dialog::backdrop{background:#0007}.et-device-dialog h2{margin:0 0 7px;font-size:19px}.et-device-dialog p{font-size:12px;line-height:1.8}.et-device-dialog input{background:var(--et-ux-panel,#fff);color:var(--et-ux-text,#183839);margin-bottom:7px}.et-device-dialog button{background:var(--et-ux-panel,#fff);color:var(--et-ux-text,#183839);border:1px solid var(--et-ux-line,#c6d6d7)}.et-device-dialog .primary{background:var(--et-ux-gradient,#008475);color:var(--et-ux-fg,#fff)}
 .et-device-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media(max-width:600px){#workspace>.bar .et-offline-summary{grid-column:1/-1;gap:4px 9px}#workspace>.bar .et-offline-summary strong{grid-column:auto;font-size:10px!important}#workspace>.bar .et-offline-summary span{font-size:9px}}
-</style><style>.et-private-tools{min-width:0;max-width:100%;font-size:12px}.et-private-tools summary{cursor:pointer;padding:9px 5px;font-weight:bold}.et-private-tools[open]{flex-basis:100%}.et-private-tools span{display:block;overflow-wrap:anywhere}</style></head>
+</style><style>.et-private-tools{min-width:0;max-width:100%;font-size:12px}.et-private-tools summary{cursor:pointer;padding:9px 5px;font-weight:bold}.et-private-tools[open]{flex-basis:100%}.et-private-tools span{display:block;overflow-wrap:anywhere}</style><style id="et-header-polish">
+/* Authenticated shell: compact identity, visible connection state, and a native details menu. */
+html{--et-head-surface:var(--et-ux-panel,#fffaf5);--et-head-ink:var(--et-ux-text,#362a25);--et-head-faint:var(--et-ux-soft,#ffebdc);--et-head-line:var(--et-ux-line,#efd4c1);--et-head-accent:var(--et-ux-accent,#ec593b);--et-head-grad:var(--et-ux-gradient,linear-gradient(110deg,#ff4543,#ff8500));--et-head-contrast:var(--et-ux-fg,#27120e);--et-head-muted:var(--et-ux-muted,#766258)}
+#workspace>.et-shell-head{position:relative!important;z-index:25;flex:0 0 auto;min-width:0;display:grid!important;grid-template-columns:minmax(200px,1fr) minmax(0,auto);align-items:center;gap:7px 18px;padding:9px 16px 6px!important;background:var(--et-head-surface)!important;color:var(--et-head-ink)!important;border-bottom:1px solid var(--et-head-line)!important;box-shadow:0 3px 16px #0000000d}
+#workspace>.et-shell-head:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--et-head-grad);pointer-events:none}
+#workspace>.et-shell-head .et-head-main{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.et-head-brand{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.et-head-logo{display:grid;place-items:center;position:relative;isolation:isolate;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:var(--et-head-grad);border:1px solid var(--et-head-line);box-shadow:0 2px 7px #0002;overflow:hidden;color:var(--et-head-contrast);font-weight:900;direction:ltr}
+.et-head-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#workspace>.et-shell-head .et-head-brand strong{font-family:Arial,sans-serif!important;font-size:19px!important;letter-spacing:-.5px;line-height:1.15;white-space:nowrap;color:var(--et-head-ink)!important;font-weight:800}
+.et-head-status{display:flex;align-items:center;min-width:0;justify-content:flex-end;flex:1}
+#workspace>.et-shell-head #status{display:block;flex:none;max-width:100%;min-width:0!important;font-size:11px!important;line-height:1.45;text-align:right;font-weight:700;color:var(--et-head-ink)!important;background:var(--et-head-faint);border:1px solid var(--et-head-line);border-radius:12px;padding:6px 9px;overflow-wrap:anywhere}
+#workspace>.et-shell-head #status.good:before,#workspace>.et-shell-head #status.error:before{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:100%;background:#21a46d;vertical-align:1px}
+#workspace>.et-shell-head #status.error:before{background:#e26358}
+.et-head-actions{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:6px;min-width:0;align-items:stretch}
+#workspace>.et-shell-head .et-head-action{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;min-height:40px;padding:6px 11px!important;border:1px solid var(--et-head-line)!important;background:var(--et-head-faint)!important;color:var(--et-head-ink)!important;border-radius:10px;cursor:pointer;line-height:1.45;font-size:11px!important;font-weight:800;white-space:nowrap;list-style:none;box-shadow:0 1px 1px #00000008}
+#workspace>.et-shell-head .et-head-primary{background:var(--et-head-grad)!important;color:var(--et-head-contrast)!important;border-color:var(--et-head-accent)!important}
+.et-head-symbol{display:inline-flex!important;align-items:center;justify-content:center;font:700 19px/1 Arial,sans-serif!important;flex:none;min-width:19px}
+#workspace>.et-shell-head .et-head-action:active{transform:translateY(1px)}
+.et-head-more{position:relative;min-width:0}.et-head-more>summary::-webkit-details-marker,.et-private-tools>summary::-webkit-details-marker{display:none}
+.et-head-more[open]>summary{outline:2px solid var(--et-head-accent);outline-offset:-2px}
+.et-head-menu{position:absolute;left:0;top:calc(100% + 7px);z-index:50;display:grid;gap:7px;width:min(315px,calc(100vw - 20px));max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:9px;border:1px solid var(--et-head-line);border-radius:16px;background:var(--et-head-surface);color:var(--et-head-ink);box-shadow:0 14px 36px #0004}
+#workspace>.et-shell-head .et-head-menu button,#workspace>.et-shell-head .et-head-menu .et-private-tools>summary{display:flex;align-items:center;justify-content:space-between;min-width:0;width:100%;min-height:39px;border:1px solid var(--et-head-line)!important;border-radius:9px;background:var(--et-head-faint)!important;color:var(--et-head-ink)!important;text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:12px!important;font-weight:700;padding:8px 10px!important;cursor:pointer;list-style:none}
+#workspace>.et-shell-head .et-head-menu .et-private-tools{margin:0;min-width:0;max-width:100%}
+.et-head-menu-inner{display:grid;gap:6px;padding:7px 2px 0}.et-head-menu-inner .small{font-size:11px!important;color:var(--et-head-muted);overflow-wrap:anywhere;line-height:1.65}
+.et-head-sync-time{font-size:10px;line-height:1.6;color:var(--et-head-muted);padding:4px}
+#workspace>.et-shell-head .et-head-logout{background:transparent!important;color:var(--et-head-ink)!important;border-color:var(--et-head-line)!important}
+#workspace>.et-shell-head .et-head-state{grid-column:1/-1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:10px;line-height:1.5;padding:4px 0 0;border-top:1px solid var(--et-head-line);color:var(--et-head-muted)}
+#workspace>.et-shell-head .et-head-state strong{font-size:10px!important;color:var(--et-head-ink)!important;line-height:1.5;font-weight:800;min-width:0!important;overflow-wrap:anywhere}
+#workspace>.et-shell-head .et-head-state span{min-width:0;overflow-wrap:anywhere;font-size:10px!important}
+@media(max-width:720px){
+ #workspace>.et-shell-head{grid-template-columns:minmax(0,1fr);gap:6px;padding:7px 9px 5px!important}
+ #workspace>.et-shell-head .et-head-main{gap:7px}
+ .et-head-logo{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+ #workspace>.et-shell-head .et-head-brand strong{font-size:17px!important}
+ #workspace>.et-shell-head #status{font-size:10px!important;padding:5px 7px}
+ .et-head-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #workspace>.et-shell-head .et-head-action{min-height:35px;font-size:10px!important;padding:5px 3px!important;gap:3px}
+ .et-head-symbol{font-size:16px!important;min-width:16px}
+ .et-head-menu{max-height:calc(100dvh - 155px)}
+ #workspace>.et-shell-head .et-head-state{gap:4px 8px;padding-top:3px}
+ #workspace>.et-shell-head .et-head-state strong,#workspace>.et-shell-head .et-head-state span{font-size:9px!important}
+}
+@media(max-width:340px){.et-head-brand{gap:5px}#workspace>.et-shell-head .et-head-brand strong{font-size:15px!important}.et-head-logo{width:29px;height:29px;flex-basis:29px}#workspace>.et-shell-head .et-head-action{font-size:9px!important;padding:4px 2px!important;gap:2px}.et-head-symbol{font-size:14px!important;min-width:14px}}
+
+</style></head>
 <body>
 <section id="gate" class="gate"><div class="card"><div class="brand">ایزی تکنو</div><h1>ورود به فروشگاه</h1><p>با حساب شخصی خود وارد شوید. اطلاعات در همه دستگاه‌ها از یک فضای مشترک بارگذاری می‌شوند.</p>
 <form id="login"><label>ایمیل<input type="email" id="email" autocomplete="username" required></label><label>رمز عبور برنامه<input type="password" id="password" autocomplete="current-password" required></label><button class="primary" id="signIn" type="submit">ورود امن</button></form>
 <form id="offlineLoginForm" hidden><div class="et-device-divider">ورود آفلاین روی این دستگاه</div><label>رمز محلی مستقل<input id="offlinePass" type="password" autocomplete="off" required></label><button type="submit" id="offlineSignIn">باز کردن نسخه محلی</button><p class="small">در صورت قطع اینترنت، با نسخه‌ای که قبلاً روی این دستگاه آماده کرده‌اید کار کنید.</p></form><button id="etInstallGate" type="button" hidden>نصب EasyTechno</button><p id="loginMessage" class="err" role="status"></p><p class="small">رمز Gmail را اینجا وارد نکنید. این رمز حساب برنامه است.</p></div></section>
-<main id="workspace" hidden><div class="bar"><strong>ایزی تکنو آنلاین</strong><span id="status" role="status" aria-live="polite">در حال اتصال...</span><button id="sync">همگام‌سازی</button><button id="backup">پشتیبان کامل رمزگذاری‌شده</button><details class="et-private-tools"><summary>پشتیبان خصوصی ابری</summary><button type="button" id="privateBackupPublish">فعال‌سازی / به‌روزرسانی</button><button type="button" id="privateBackupRestore">بازیابی بخش خصوصی</button><span id="privateBackupStatus" class="small" role="status"></span></details><button id="restore">بازیابی / انتقال اطلاعات</button><button id="logout">خروج</button><button type="button" id="offlineManage">فعال‌سازی آفلاین</button><button type="button" id="offlineLock" hidden>قفل دستگاه</button><button type="button" id="offlineReauth" hidden>ورود آنلاین مجدد</button><button id="etInstallWorkspace" type="button" hidden>نصب EasyTechno روی دستگاه</button><div class="et-offline-summary" role="status" aria-live="polite"><strong id="offlineModeText">اتصال آنلاین</strong><span id="offlinePendingText">وضعیت تغییرات: در حال بررسی</span><span id="offlineSyncTime">آخرین تأیید: —</span></div></div><div id="conflict" class="notice" hidden><span id="conflictText"></span><button id="saveConflict">دریافت تغییرات محلی</button><button id="loadCloud">بارگذاری آخرین نسخه سرور</button></div><iframe id="dashboard" title="داشبورد مدیریت فروشگاه" src="about:blank"></iframe></main>
+<main id="workspace" hidden>
+<header class="bar et-shell-head" aria-label="نوار ابزار ایزی تکنو">
+  <div class="et-head-main">
+    <div class="et-head-brand"><div class="et-head-logo"><span>ET</span><img src="./easytechno-06-192.png" alt="" width="39" height="39" onerror="this.hidden=true"></div><strong dir="ltr">EasyTechno</strong></div>
+    <div class="et-head-status"><span id="status" role="status" aria-live="polite">در حال اتصال...</span></div>
+  </div>
+  <div class="et-head-actions" aria-label="دسترسی سریع">
+    <button id="sync" type="button" class="et-head-action et-head-primary" title="همگام‌سازی"><span class="et-head-symbol" aria-hidden="true">↻</span><span>همگام‌سازی</span></button>
+    <button id="backup" type="button" class="et-head-action" title="پشتیبان کامل رمزگذاری‌شده"><span class="et-head-symbol" aria-hidden="true">⇩</span><span>پشتیبان</span></button>
+    <button id="restore" type="button" class="et-head-action" title="بازیابی / انتقال اطلاعات"><span class="et-head-symbol" aria-hidden="true">⇧</span><span>بازیابی</span></button>
+    <details id="etHeaderMore" class="et-head-more">
+      <summary class="et-head-action" aria-label="ابزارهای بیشتر"><span class="et-head-symbol" aria-hidden="true">⋯</span><span>بیشتر</span></summary>
+      <div class="et-head-menu">
+        <details class="et-private-tools">
+          <summary>پشتیبان خصوصی ابری<span aria-hidden="true">⌄</span></summary>
+          <div class="et-head-menu-inner">
+            <button type="button" id="privateBackupPublish">فعال‌سازی / به‌روزرسانی</button>
+            <button type="button" id="privateBackupRestore">بازیابی بخش خصوصی</button>
+            <span id="privateBackupStatus" class="small" role="status"></span>
+          </div>
+        </details>
+        <button id="offlineManage" type="button">فعال‌سازی آفلاین</button>
+        <button id="offlineLock" type="button" hidden>قفل دستگاه</button>
+        <button id="offlineReauth" type="button" hidden>ورود آنلاین مجدد</button>
+        <button id="etInstallWorkspace" type="button" hidden>نصب EasyTechno روی دستگاه</button>
+        <div id="offlineSyncTime" class="et-head-sync-time">آخرین تأیید: —</div>
+        <button id="logout" type="button" class="et-head-logout">خروج از حساب</button>
+      </div>
+    </details>
+  </div>
+  <div class="et-offline-summary et-head-state" role="status" aria-live="polite"><strong id="offlineModeText">اتصال آنلاین</strong><span id="offlinePendingText">وضعیت تغییرات: در حال بررسی</span></div>
+</header>
+<div id="conflict" class="notice" hidden><span id="conflictText"></span><button id="saveConflict">دریافت تغییرات محلی</button><button id="loadCloud">بارگذاری آخرین نسخه سرور</button></div><iframe id="dashboard" title="داشبورد مدیریت فروشگاه" src="about:blank"></iframe></main>
 <input type="file" id="restoreFile" accept=".json,.etbackup,.part01,.part02,.part03,.part04,.part05,.part06,.part07,.part08,.part09,.part10" multiple hidden>
 <dialog id="deviceDialog" class="et-device-dialog"><h2 id="deviceDialogTitle">فعال‌سازی حالت آفلاین</h2><p>برای این دستگاه رمز محلی مستقل (حداقل 12 نویسه) تعیین کنید. اولین فعال‌سازی باید آنلاین باشد. رمز ورود سرور یا Gmail را اینجا استفاده نکنید.</p><p class="small">رمز محلی از رمز دسترسی آفلاین و توکن ورود محافظت می‌کند؛ کل اطلاعات عادی مرورگر را رمزگذاری نمی‌کند. فقط روی دستگاه شخصی فعال کنید، از قفل دستگاه و پشتیبان استفاده کنید. پاک کردن داده‌های مرورگر، نسخه محلی را حذف می‌کند.</p><form id="deviceForm"><label>رمز آفلاین<input id="devicePassword" type="password" minlength="12" autocomplete="new-password" required></label><label>تکرار رمز آفلاین<input id="deviceRepeat" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary" type="submit" id="deviceEnable">فعال‌سازی / به‌روزرسانی</button></form><p id="deviceStatus" role="status" class="err"></p><div class="et-device-actions"><button type="button" id="deviceDisable" hidden>غیرفعال‌سازی آفلاین</button><button type="button" id="deviceClose">بستن</button></div></dialog>
 <dialog id="reauthDialog" class="et-device-dialog"><h2>ورود آنلاین مجدد</h2><p>برای ارسال تغییرات فقط با همان حساب قبلی وارد شوید. هیچ داده محلی جایگزین نمی‌شود.</p><form id="reauthForm"><label>ایمیل حساب<input id="reauthEmail" type="email" autocomplete="username" required></label><label>رمز حساب برنامه<input id="reauthPassword" type="password" autocomplete="current-password" required></label><button type="submit" class="primary" id="reauthSubmit">تأیید ورود و همگام‌سازی</button></form><p id="reauthStatus" class="err" role="status"></p><button type="button" id="reauthClose">بستن</button></dialog>
@@ -206,4 +283,18 @@ for(const b of buttons)if(b)b.addEventListener('click',async()=>{
 showInstall(false);
 })();
 </script>
-<script src="config.js"></script><script src="cloud.js?v=calc3"></script></body></html>
+<script id="et-header-runtime">
+(()=>{'use strict';
+const menu=document.getElementById('etHeaderMore'),frame=document.getElementById('dashboard'),workspace=document.getElementById('workspace');
+if(!menu||!frame||!workspace)return;
+const close=()=>{menu.open=false;};
+document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))close();},true);
+document.addEventListener('keydown',e=>{if(menu.open&&e.key==='Escape'){close();menu.querySelector('summary')?.focus({preventScroll:true});}});
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('.et-private-tools'))close();});
+const attach=()=>{try{frame.contentDocument?.addEventListener('click',close,true);}catch{}};
+frame.addEventListener('load',attach);
+new MutationObserver(()=>{if(workspace.hidden)close();}).observe(workspace,{attributes:true,attributeFilter:['hidden']});
+})();
+
+</script>
+<script src="config.js"></script><script src="cloud.js?v=header4"></script></body></html>

@@ -1794,6 +1794,39 @@ body[data-ux-manual=true]{--et-calc-accent:var(--custom-primary,var(--primary));
 #etCalc.et-calc-mini .et-calc-body{display:none}.et-calc-nav{margin:8px}
 @media(max-height:560px){#etCalc header{padding:5px 9px}#etCalc .et-calc-body{padding:5px 8px 7px}#etCalc .et-calc-lcd{height:61px;margin-bottom:6px;padding:4px 8px;gap:1px}#etCalcKeys{gap:3px}#etCalcKeys button{height:34px}#etCalc .et-calc-foot{margin-top:5px}#etCalc .et-calc-foot button{min-height:26px;padding:4px 2px!important}#etCalcStatus{margin-top:3px}}
 
+/* A compact beveled calculator motif follows the independently selected menu icon style. */
+body{--et-icon-hot:var(--et-calc-accent,#246df1);--et-icon-light:#dbeafe;--et-icon-deep:#173f72;--et-icon-ink:var(--et-calc-on-accent,#fff);--et-icon-bezel:#203044}
+body[data-ux-icon-style="01"]{--et-icon-hot:#f04d32;--et-icon-light:#ffb36b;--et-icon-deep:#a92b16;--et-icon-ink:#35120b;--et-icon-bezel:#703229}
+body[data-ux-icon-style="02"]{--et-icon-hot:#dda52a;--et-icon-light:#ffdf86;--et-icon-deep:#90611a;--et-icon-ink:#332204;--et-icon-bezel:#775521}
+body[data-ux-icon-style="03"]{--et-icon-hot:#079e98;--et-icon-light:#7be4d1;--et-icon-deep:#006368;--et-icon-ink:#092e2b;--et-icon-bezel:#174c4c}
+body[data-ux-icon-style="04"]{--et-icon-hot:#4086e0;--et-icon-light:#a8d0ff;--et-icon-deep:#1c468f;--et-icon-ink:#142c4e;--et-icon-bezel:#203f66}
+body[data-ux-icon-style="05"]{--et-icon-hot:#9263d4;--et-icon-light:#d7baff;--et-icon-deep:#5930a2;--et-icon-ink:#2d164c;--et-icon-bezel:#483169}
+body[data-ux-icon-style="06"]{--et-icon-hot:#e3a23d;--et-icon-light:#ffe2a0;--et-icon-deep:#976022;--et-icon-ink:#24190e;--et-icon-bezel:#24252c}
+.et-calc-glyph{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,var(--et-icon-light),var(--et-icon-hot) 52%,var(--et-icon-deep));box-shadow:inset 0 1px 1px #ffffff9e,inset 0 -2px 3px #00000036,0 3px 6px #00000024;position:relative;overflow:hidden}
+.et-calc-glyph-face{width:63%;height:80%;background:linear-gradient(145deg,#42474d,var(--et-icon-bezel) 65%,#131519);border:1px solid #ffffff47;border-radius:5px;padding:3px;box-shadow:1px 2px 3px #0008,inset 0 1px 1px #ffffff2b;display:grid;grid-template-rows:28% 1fr;gap:3px}
+.et-calc-glyph-screen{background:linear-gradient(155deg,#f1f5d2,#a9c5ad);border:1px solid #28372b;border-radius:2px;box-shadow:inset 0 1px 2px #0004}
+.et-calc-glyph-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px}
+.et-calc-glyph-keys i{display:block;background:linear-gradient(145deg,#f2f4f3,#a9aeb1);border-radius:1px;box-shadow:0 1px 1px #0005}.et-calc-glyph-keys i:nth-child(3n){background:linear-gradient(145deg,var(--et-icon-light),var(--et-icon-hot))}
+#etCalcLaunch{width:49px;height:49px;border:1px solid var(--et-icon-hot);background:var(--ux-panel,var(--panel,#fff));border-radius:15px;box-shadow:0 5px 15px #0003}
+#etCalcLaunch .et-calc-glyph{width:41px;height:41px}
+.et-calc-nav{display:flex;align-items:center;justify-content:center;gap:8px}.et-calc-nav .et-calc-glyph{width:31px;height:31px}
+#etCalc .et-calc-panel{border-color:var(--et-icon-hot);box-shadow:inset 0 1px 0 #ffffff35}
+#etCalc header{background:linear-gradient(135deg,var(--et-icon-light),var(--et-icon-hot));color:var(--et-icon-ink);box-shadow:inset 0 1px 1px #ffffff6b,inset 0 -1px 1px #0003}
+#etCalc header .et-calc-glyph{width:27px;height:27px;border-radius:7px;box-shadow:inset 0 1px 1px #fff8,0 2px 5px #0003}
+#etCalc header .et-calc-glyph-face{padding:2px;gap:2px;border-radius:4px}
+#etCalc header strong{font-size:15px;letter-spacing:-.25px}
+#etCalc .et-calc-lcd{border:2px solid var(--et-icon-bezel);box-shadow:inset 0 2px 6px #0003,0 1px 0 #ffffff38}
+#etCalcKeys button{background:linear-gradient(155deg,var(--ux-panel,var(--panel,#fff)),var(--ux-soft,var(--bg2,#eee)));box-shadow:inset 0 1px 1px #ffffff3b,0 1px 1px #00000018;border-radius:7px}
+#etCalcKeys button.et-calc-op{background:linear-gradient(145deg,var(--et-icon-light),var(--et-icon-hot));color:var(--et-icon-ink);border-color:var(--et-icon-deep);box-shadow:inset 0 1px 0 #ffffff8a,0 1px 1px #0002}
+#etCalcKeys button[data-calc-key="="]{box-shadow:inset 0 1px 1px #ffffffb3,0 1px 2px #0003}
+body[data-ux-icon-style="06"] #etCalc header{background:linear-gradient(145deg,#41434b,#1c1e25);color:#ffe0a2;border-bottom:1px solid #b9853e}
+body[data-ux-icon-style="simple"] .et-calc-glyph{background:var(--et-calc-accent-bg);box-shadow:none}
+body[data-ux-icon-style="simple"] .et-calc-glyph-face{background:var(--ux-text,#222);box-shadow:none}
+body[data-ux-icon-style="simple"] #etCalc header{background:var(--et-calc-accent-bg);color:var(--et-calc-on-accent);box-shadow:none}
+body[data-ux-icon-style="simple"] #etCalcKeys button{background:var(--ux-soft);box-shadow:none}
+body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(--et-calc-accent-bg);color:var(--et-calc-on-accent);border-color:var(--et-calc-accent);box-shadow:none}
+@media(max-height:560px){#etCalc header .et-calc-glyph{width:25px;height:25px}}
+
 #etQuoteForm{margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--ux-line,#aaa)}#etQuoteForm .et-quote-check{display:flex;gap:8px;align-items:center;margin:10px 0}#etQuoteForm input[type=checkbox]{width:20px;min-width:20px;height:20px;accent-color:#0795a3}#etQuoteHistory p{margin:4px 0;font-size:12px}
 
 </style>
@@ -6359,9 +6392,9 @@ function parentTheme(p){
  try{
   if(parent===window)return;
   let root=parent.document.documentElement,head=parent.document.head,css=parent.document.getElementById('easytechno-theme-bridge-v2');
-  if(!css){css=parent.document.createElement('style');css.id='easytechno-theme-bridge-v2';css.textContent='html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}html[data-et-ux-theme] #workspace>.bar{background:var(--et-ux-gradient)!important;border-color:var(--et-ux-line)!important;color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar :is(strong,#status,#status.good,#status.error){color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar button{background:var(--et-ux-panel)!important;color:var(--et-ux-text)!important;border-color:var(--et-ux-line)!important}';head.append(css);}
+  if(!css){css=parent.document.createElement('style');css.id='easytechno-theme-bridge-v2';css.textContent='html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}';head.append(css);}
   root.dataset.etUxTheme='true';
-  for(const [key,v] of Object.entries({bg:p.bg,gradient:'linear-gradient(110deg,'+p.a+','+p.b+')',line:p.line,fg:p.fg,panel:p.panel,text:p.text}))root.style.setProperty('--et-ux-'+key,v);
+  for(const [key,v] of Object.entries({bg:p.bg,gradient:'linear-gradient(110deg,'+p.a+','+p.b+')',line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty('--et-ux-'+key,v);
   parent.document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
  }catch(e){console.warn('Theme bridge unavailable');}
 }
@@ -6370,7 +6403,7 @@ function applyPalette(){
  const p=palette(),gradient='linear-gradient(110deg,'+p.a+','+p.b+')';
  const vars={bg:p.bg,bg2:p.bg2,panel:p.panel,soft:p.soft,line:p.line,text:p.text,muted:p.muted,accent:p.a,accent2:p.b,gradient,foreground:p.fg};
  for(const [k,v] of Object.entries(vars))body.style.setProperty('--ux-'+k,v);
- body.dataset.uxReady='true';body.dataset.uxManual=String(prefs.manual);body.dataset.uxMask=String(prefs.mask);
+ body.dataset.uxReady='true';body.dataset.uxManual=String(prefs.manual);body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
  const manual=prefs.manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
  parentTheme(manual&&/^#[0-9a-f]{6}$/i.test(manual)?{...p,a:manual,b:manual,fg:mfg||p.fg}:p);
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
@@ -6976,7 +7009,7 @@ const ETCalcKeyboard=(()=>{
 })();
 (()=>{
  const by=id=>document.getElementById(id),root=document.createElement('section');root.id='etCalc';root.hidden=true;root.dir='ltr';root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','ماشین حساب EasyTechno');
- root.innerHTML='<div class="et-calc-panel"><header id="etCalcHandle"><strong>EasyTechno</strong><span>12 DIGITS</span><button type="button" id="etCalcMin" aria-label="کوچک کردن" aria-expanded="true">—</button><button type="button" id="etCalcClose" aria-label="بستن">✕</button></header><div class="et-calc-body"><div class="et-calc-lcd"><small id="etCalcInfo"></small><output id="etCalcDisplay" aria-live="polite">0</output></div><div id="etCalcKeys"></div><div class="et-calc-foot" dir="rtl"><button type="button" id="etCalcCopy">کپی نتیجه</button><button type="button" id="etCalcApply">درج در کادر مبلغ</button></div><small dir="rtl" id="etCalcStatus">MU: مبلغ، سپس MU و درصد و =</small></div></div>';
+ root.innerHTML='<div class="et-calc-panel"><header id="etCalcHandle"><span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span><strong>EasyTechno</strong><span>12 DIGITS</span><button type="button" id="etCalcMin" aria-label="کوچک کردن" aria-expanded="true">—</button><button type="button" id="etCalcClose" aria-label="بستن">✕</button></header><div class="et-calc-body"><div class="et-calc-lcd"><small id="etCalcInfo"></small><output id="etCalcDisplay" aria-live="polite">0</output></div><div id="etCalcKeys"></div><div class="et-calc-foot" dir="rtl"><button type="button" id="etCalcCopy">کپی نتیجه</button><button type="button" id="etCalcApply">درج در کادر مبلغ</button></div><small dir="rtl" id="etCalcStatus">MU: مبلغ، سپس MU و درصد و =</small></div></div>';
  document.body.append(root);
  const panel=root.querySelector('.et-calc-panel'),out=by('etCalcDisplay'),info=by('etCalcInfo'),status=by('etCalcStatus'),keys=['MC','MR','M−','M+','OFF','⌫','MU','GT','%','÷','√','7','8','9','×','±','4','5','6','−','AC','1','2','3','+','C/CE','0','00','.','='],buttons=new Map();
  let s=ETCalcCore.initial(),target=null,drag=null,previousFocus=null,position=null,fitFrame=0;
@@ -7010,13 +7043,17 @@ const ETCalcKeyboard=(()=>{
  function queueFit(){if(root.hidden||fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;fit();});}
  const grouping=v=>{if(v==='Error'||/e/i.test(v))return v;let [a,b]=v.split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b===undefined?'':'.'+b);};
  const display=()=>{out.textContent=grouping(s.entry);info.textContent=(s.memory?'M  ':'')+(s.op?(s.acc??'')+' '+s.op:'');fitDisplay();queueFit();};
- function close(){if(root.hidden)return;root.hidden=true;launch.setAttribute('aria-expanded','false');if(fitFrame){cancelAnimationFrame(fitFrame);fitFrame=0;}const old=previousFocus;previousFocus=null;if(root.contains(document.activeElement)&&old?.isConnected&&!root.contains(old)){try{old.focus({preventScroll:true});}catch{}}}
+ function close(restoreFocus=true){if(root.hidden)return;root.hidden=true;launch.setAttribute('aria-expanded','false');nav.setAttribute('aria-expanded','false');if(fitFrame){cancelAnimationFrame(fitFrame);fitFrame=0;}const old=previousFocus;previousFocus=null;if(restoreFocus&&root.contains(document.activeElement)&&old?.isConnected&&!root.contains(old)){try{old.focus({preventScroll:true});}catch{}}}
  function hit(k){if(k==='OFF'){close();return;}s=ETCalcCore.press(s,k);status.textContent=hint;display();}
  for(const k of keys){const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.calcKey=k;if(['+','−','×','÷','='].includes(k))b.className='et-calc-op';b.onclick=()=>hit(k);by('etCalcKeys').append(b);buttons.set(k,b);}
- function open(){if(root.hidden)previousFocus=document.activeElement;root.hidden=false;root.classList.remove('et-calc-mini');by('etCalcMin').setAttribute('aria-expanded','true');by('etCalcMin').textContent='—';launch.setAttribute('aria-expanded','true');display();fit();root.focus({preventScroll:true});}
- const launch=document.createElement('button');launch.type='button';launch.id='etCalcLaunch';launch.textContent='▦';launch.title='ماشین حساب';launch.setAttribute('aria-label','ماشین حساب شناور');launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','etCalc');launch.onclick=open;document.body.append(launch);
- const nav=document.createElement('button');nav.type='button';nav.className='btn-soft et-calc-nav';nav.textContent='▦ ماشین حساب';nav.onclick=open;document.querySelector('.sidebar')?.append(nav);
- by('etCalcClose').onclick=close;by('etCalcMin').onclick=()=>{const mini=root.classList.toggle('et-calc-mini');by('etCalcMin').textContent=mini?'□':'—';by('etCalcMin').setAttribute('aria-label',mini?'بزرگ کردن':'کوچک کردن');by('etCalcMin').setAttribute('aria-expanded',String(!mini));fit();root.focus({preventScroll:true});};
+ function open(){if(root.hidden)previousFocus=document.activeElement;root.hidden=false;root.classList.remove('et-calc-mini');by('etCalcMin').setAttribute('aria-expanded','true');by('etCalcMin').setAttribute('aria-label','کوچک کردن');by('etCalcMin').textContent='—';launch.setAttribute('aria-expanded','true');nav.setAttribute('aria-expanded','true');display();fit();root.focus({preventScroll:true});}
+ const launch=document.createElement('button');launch.type='button';launch.id='etCalcLaunch';launch.innerHTML='<span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>';launch.title='ماشین حساب';launch.setAttribute('aria-label','ماشین حساب شناور');launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','etCalc');launch.onclick=()=>root.hidden?open():close();document.body.append(launch);
+ const nav=document.createElement('button');nav.type='button';nav.className='btn-soft et-calc-nav';nav.innerHTML='<span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span><span>ماشین حساب</span>';nav.setAttribute('aria-expanded','false');nav.setAttribute('aria-controls','etCalc');nav.onclick=()=>root.hidden?open():close();document.querySelector('.sidebar')?.append(nav);
+ // Outside clicks dismiss the floating window without stealing focus or cancelling the user's next action.
+ const dismissOutside=e=>{if(!root.hidden&&!root.contains(e.target)&&!launch.contains(e.target)&&!nav.contains(e.target))close(false);};
+ document.addEventListener('click',dismissOutside,true);
+ try{if(parent!==window){const parentDoc=parent.document,closeFromParent=()=>{if(!root.hidden)close(false);};parentDoc.addEventListener('click',closeFromParent,true);window.addEventListener('pagehide',()=>parentDoc.removeEventListener('click',closeFromParent,true),{once:true});}}catch{}
+ by('etCalcClose').onclick=()=>close();by('etCalcMin').onclick=()=>{const mini=root.classList.toggle('et-calc-mini');by('etCalcMin').textContent=mini?'□':'—';by('etCalcMin').setAttribute('aria-label',mini?'بزرگ کردن':'کوچک کردن');by('etCalcMin').setAttribute('aria-expanded',String(!mini));fit();root.focus({preventScroll:true});};
  document.addEventListener('focusin',e=>{const t=e.target;if(root.contains(t)||!(t instanceof HTMLInputElement)||t.readOnly||t.disabled)return;if((t.inputMode==='numeric'&&/amount|price|quote|income|cost|capital|paid|principal|discount/i.test(t.id))||/amount|price/i.test(t.name))target=t;else target=null;});
  by('etCalcCopy').onclick=async()=>{try{if(s.entry==='Error')throw Error();await navigator.clipboard.writeText(s.entry);status.textContent='نتیجه کپی شد.';}catch{status.textContent='کپی ممکن نشد.';}queueFit();};
  by('etCalcApply').onclick=()=>{if(!target?.isConnected||!Number.isFinite(Number(s.entry)))status.textContent='ابتدا یک کادر مبلغ انتخاب کنید.';else if(confirm('نتیجه '+s.entry+' در کادر مبلغ وارد شود؟')){target.value=s.entry;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));target.focus({preventScroll:true});status.textContent='نتیجه در کادر وارد شد؛ برای ثبت، فرم را ذخیره کنید.';}queueFit();};

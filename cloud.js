@@ -104,12 +104,12 @@ const DARK={
  let css=document.getElementById("easytechno-theme-bridge-v2");
  if(!css){
   css=document.createElement("style");css.id="easytechno-theme-bridge-v2";
-  css.textContent="html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}html[data-et-ux-theme] #workspace>.bar{background:var(--et-ux-gradient)!important;border-color:var(--et-ux-line)!important;color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar :is(strong,#status,#status.good,#status.error){color:var(--et-ux-fg)!important}html[data-et-ux-theme] #workspace>.bar button{background:var(--et-ux-panel)!important;color:var(--et-ux-text)!important;border-color:var(--et-ux-line)!important}";
+  css.textContent="html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}";
   document.head.append(css);
  }
  root.classList.toggle("et-dashboard-dark",dark);
  root.dataset.etUxTheme="true";
- for(const [k,v] of Object.entries({bg:p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text}))root.style.setProperty("--et-ux-"+k,v);
+ for(const [k,v] of Object.entries({bg:p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty("--et-ux-"+k,v);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",p.a);
 }
 function dashboardReady(doc){
@@ -131,7 +131,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=calc3";showMirrorStatus();
+ dashboard.src="dashboard.html?v=header4";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 async function refresh(force=false,duringRestore=false){
