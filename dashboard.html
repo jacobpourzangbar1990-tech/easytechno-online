@@ -1953,6 +1953,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
           <button type="button" class="btn-soft" id="importOpenBtn">📥 ورود گروهی Excel / CSV</button>
           <button type="button" class="btn-ghost" id="templateBtn">⬇ دریافت الگوی ورود محصولات</button>
         </div>
+        <p id="etQuoteListStatus" class="subtle-note hidden" role="status" aria-live="polite"></p>
         <div class="table-wrap" id="productTableWrap">
           <table>
             <thead>
@@ -7071,7 +7072,7 @@ const ETCalcKeyboard=(()=>{
 (()=>{
  const by=id=>document.getElementById(id),form=by('etQuoteForm');if(!form)return;let id=null,waiting=false,left=false;
  function show(){const p=state.products.find(x=>x.id===id);if(!p)return;form.classList.remove('hidden');by('etQuoteAmount').value=p.lastQuote?fmt(p.lastQuote):'';by('etQuoteMargin').value=p.profit??25;by('etQuoteAuto').checked=true;by('etQuoteClearManual').checked=false;by('etQuoteClearManual').disabled=!p.manualPrice;by('etQuoteStatus').textContent='';preview();history(p);$('#lookupBackdrop').classList.add('show');}
- function history(p){const list=by('etQuoteHistory');list.replaceChildren();for(const h of (p.quoteHistory||[]).slice(0,10)){const row=document.createElement('p');row.textContent=new Date(h.at).toLocaleDateString('fa-IR-u-ca-persian-nu-latn')+' · '+fmt(h.price)+' تومان';list.append(row);}}
+ function history(p){const list=by('etQuoteHistory');list.replaceChildren();for(const h of (Array.isArray(p.quoteHistory)?p.quoteHistory:[]).slice(0,10)){const row=document.createElement('p');row.textContent=new Date(h.at).toLocaleDateString('fa-IR-u-ca-persian-nu-latn')+' · '+fmt(h.price)+' تومان';list.append(row);}}
  function preview(){const a=EtMoneyInput.parseInteger(by('etQuoteAmount').value),m=Number(by('etQuoteMargin').value);by('etQuotePreview').textContent=a!==null&&Number.isFinite(m)&&m>=0?fmt(Math.round(a*(1+m/100)))+' تومان':'—';}
  window.etQuoteProduct=productId=>{id=productId;waiting=false;left=false;form.classList.add('hidden');};
  by('lookupLinkList').addEventListener('click',e=>{if(e.target.closest('a')){waiting=true;left=false;}});
@@ -7079,7 +7080,61 @@ const ETCalcKeyboard=(()=>{
  function returned(){if(waiting&&left&&!document.hidden){waiting=false;show();}}window.addEventListener('focus',returned);try{parent.addEventListener('focus',returned);parent.document.addEventListener('visibilitychange',()=>{if(parent.document.hidden&&waiting)left=true;else returned();});}catch{}
  by('etQuoteOpen').onclick=()=>{waiting=false;show();};by('etQuoteSkip').onclick=()=>{waiting=false;form.classList.add('hidden');};
  EtMoneyInput.bind(by('etQuoteAmount'));by('etQuoteAmount').addEventListener('input',preview);by('etQuoteMargin').addEventListener('input',preview);
- form.onsubmit=e=>{e.preventDefault();try{const p=state.products.find(x=>x.id===id);if(!p)throw Error('محصول پیدا نشد.');const price=EtMoneyInput.parseInteger(by('etQuoteAmount').value),profit=Number(by('etQuoteMargin').value),auto=by('etQuoteAuto').checked,clear=by('etQuoteClearManual').checked;if(!Number.isSafeInteger(price)||price<=0||price>1e12||!Number.isFinite(profit)||profit<0||profit>10000||!Number.isSafeInteger(Math.round(price*(1+profit/100))))throw Error('مبلغ و درصد معتبر وارد کنید.');const at=new Date().toISOString(),record={price,at,source:'lookup',profit};const next={...p,lastQuote:price,lastQuoteAt:at,quoteHistory:[record,...(p.quoteHistory||[])].slice(0,100),profit:auto?profit:p.profit,quotePricing:auto,manualPrice:auto&&clear?0:p.manualPrice};const entry={id:uid(),at,jalali:calTodayKey(),code:p.code||'',name:p.name,action:'ثبت قیمت استعلامی',detail:'استعلام: '+fmt(price)+' | فروش پیشنهادی: '+fmt(Math.round(price*(1+profit/100)))};officeCommitPatch({products:state.products.map(x=>x.id===id?next:x),history:[entry,...state.history]});renderAll();by('lookupQuoteInfo').textContent='آخرین قیمت استعلامی: '+fmt(price)+' تومان؛ قیمت خرید تغییر نکرد.';by('etQuoteStatus').textContent='ذخیره شد. قیمت فروش فعلی: '+fmt(salePrice(next))+' تومان'+(next.manualPrice>0?' (قیمت دستی مقدم است).':'');history(next);waiting=false;}catch(err){by('etQuoteStatus').textContent=err.message;}};
+ // Price registration updates precisely one existing inventory record.
+ function commitQuote(productId,price,profit,auto,clear){
+   if(!Array.isArray(state.products)||!Array.isArray(state.history))throw Error('اطلاعات کالاها معتبر نیست؛ هیچ تغییری ثبت نشد.');
+   const matches=state.products.filter(x=>x.id===productId);
+   if(matches.length!==1)throw Error('محصول به‌صورت یکتا پیدا نشد؛ هیچ تغییری ثبت نشد.');
+   if(!Number.isSafeInteger(price)||price<=0||price>1e12||!Number.isFinite(profit)||profit<0||profit>10000||!Number.isSafeInteger(Math.round(price*(1+profit/100))))throw Error('مبلغ و درصد معتبر وارد کنید.');
+   const p=matches[0],at=new Date().toISOString(),record={price,at,source:'lookup',profit};
+   const previousQuotes=Array.isArray(p.quoteHistory)?p.quoteHistory:[];
+   const next={...p,lastQuote:price,lastQuoteAt:at,quoteHistory:[record,...previousQuotes].slice(0,100),profit:auto?profit:p.profit,quotePricing:auto,manualPrice:auto&&clear?0:p.manualPrice};
+   const products=state.products.map(x=>x===p?next:x);
+   const entry={id:uid(),at,jalali:calTodayKey(),code:p.code||'',name:p.name,action:'ثبت قیمت استعلامی',detail:'استعلام: '+fmt(price)+' | فروش پیشنهادی: '+fmt(Math.round(price*(1+profit/100)))};
+   officeCommitPatch({products,history:[entry,...state.history]});
+   return next;
+ }
+ function returnToProducts(next){
+   const status=by('etQuoteListStatus');
+   status.textContent='قیمت استعلامی «'+next.name+'» ذخیره شد. قیمت فروش: '+fmt(salePrice(next))+' تومان · تعداد کل کالاها: '+fmt(state.products.length);
+   status.classList.remove('hidden');
+   // The quote modal must not keep covering the inventory; reset the filters
+   // so that the complete product list is visible, rather than a leftover search.
+   waiting=false;left=false;id=null;
+   form.classList.add('hidden');
+   by('lookupBackdrop').classList.remove('show');
+   for(const filter of ['searchInput','categoryFilter','stockFilter'])by(filter).value='';
+   if(by('productsPage').classList.contains('hidden'))switchPage('productsPage');
+   else renderProductViews();
+   // Keep the selected table/card view and refresh non-inventory panels independently.
+   // The canonical state was saved exactly once by officeCommitPatch; no renderAll/saveState.
+   by('productTableWrap').classList.toggle('hidden',productDisplayMode==='cards');
+   by('productCardGrid').classList.toggle('hidden',productDisplayMode!=='cards');
+   for(const refresh of [renderStats,renderReports,renderValueReports,window.renderDashboard,renderHistory]){
+     if(typeof refresh==='function')try{refresh();}catch(err){console.warn('Price display refresh:',err);}
+   }
+ }
+ by('closeLookupBtn').addEventListener('click',()=>{waiting=false;left=false;id=null;form.classList.add('hidden');});
+ form.onsubmit=e=>{
+   e.preventDefault();
+   const button=form.querySelector('button[type="submit"]');
+   if(button.disabled)return;
+   button.disabled=true;
+   let next;
+   try{
+     next=commitQuote(id,EtMoneyInput.parseInteger(by('etQuoteAmount').value),Number(by('etQuoteMargin').value),by('etQuoteAuto').checked,by('etQuoteClearManual').checked);
+   }catch(err){
+     by('etQuoteStatus').textContent=err.message;
+     return;
+   }finally{button.disabled=false;}
+   try{returnToProducts(next);}
+   catch(err){
+     console.warn('Price saved; display refresh failed:',err);
+     const status=by('etQuoteListStatus');status.textContent='قیمت ذخیره شد. برای نمایش تازه کالاها، صفحه را بازخوانی کنید. اطلاعات ثبت‌شده محفوظ است.';status.classList.remove('hidden');
+     by('lookupBackdrop').classList.remove('show');waiting=false;left=false;id=null;
+   }
+ };
+
 })();
 
 </script>
