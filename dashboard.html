@@ -1742,6 +1742,24 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 @media(max-width:660px){.office-record{grid-template-columns:minmax(0,1fr)}.office-record .etc-actions{justify-content:flex-start}.office-upcoming-row{grid-template-columns:minmax(0,1fr) auto}}
 </style>
 
+<style id="et-chat-layout-v1">
+.et-chat-shell{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);gap:12px;min-width:0;margin-top:12px;align-items:start}
+.et-chat-main,.et-chat-history{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);padding:11px}
+.et-chat-history{display:grid;gap:8px;max-height:72vh;overflow:auto;align-content:start}
+.et-chat-history-head{display:grid;gap:6px}.et-chat-history-head h4{margin:0}
+.et-chat-history input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit}
+.et-chat-tabs,.et-chat-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.et-chat-top strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.et-chat-tabs button[aria-pressed=true]{border:2px solid var(--primary)!important}.et-chat-list{display:grid;gap:7px;min-width:0}
+.et-chat-row{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:8px;display:grid;gap:4px;min-width:0}
+.et-chat-row small{color:var(--muted);font-size:11px}.et-chat-open{display:block;width:100%;text-align:right;background:none;color:var(--text);padding:5px;border:1px solid transparent;border-radius:8px;font:inherit;font-weight:800;cursor:pointer;overflow-wrap:anywhere}
+.et-chat-open[aria-current=true]{background:var(--ux-soft);border-color:var(--line)}
+.et-chat-actions summary,.et-chat-help summary{cursor:pointer;color:var(--muted);font-size:12px}.et-chat-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.et-chat-options button{font-size:11px;padding:5px}
+.et-chat-main .assistant-chat{margin-top:8px;min-height:180px;max-height:52vh}.et-chat-main .assistant-input{margin-top:9px}
+.et-chat-help{margin-top:10px}.et-chat-status{font-size:11px;min-height:0;margin:5px 0}.et-chat-status:empty{display:none}
+.et-chat-toggle{display:none!important}
+@media(max-width:1080px){.et-chat-shell{grid-template-columns:minmax(0,1fr)}.et-chat-history{display:none;max-height:48vh}.et-chat-show-history .et-chat-history{display:grid}.et-chat-toggle{display:inline-flex!important}.et-chat-main{padding:8px}.et-chat-main .assistant-chat{max-height:48vh}.et-chat-main .assistant-bubble{max-width:95%}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -3319,7 +3337,7 @@ function assistantAnswer(q){
  if(personMatch){const hits=state.people.filter(p=>(p.name||'').toLowerCase().includes(personMatch[1].trim())).slice(0,8);if(hits.length)return hits.map(p=>p.name+' | طلب '+money(personClaimTotal(p.id))+' | بدهی '+money(personDebtTotal(p.id))).join('\n');}
  return 'این دستیار فعلاً فقط اطلاعات ثبت‌شده برنامه را به‌صورت آفلاین جست‌وجو و خلاصه می‌کند و توانایی پاسخ آزاد به هر سؤال را ندارد. برای نمونه بنویسید: «امروز چه کارهایی دارم؟» یا «حساب علی» یا «ارزش موجودی چقدر است؟». برای نمونه‌های بیشتر «راهنما» را بنویسید.';
 }
-$('#assistantForm').addEventListener('submit',e=>{e.preventDefault();const input=$('#assistantQuestion'),q=input.value.trim();if(!q)return;const chat=$('#assistantChat');for(const [cls,msg] of [['user',q],['bot',assistantAnswer(q)]]){const el=document.createElement('div');el.className='assistant-bubble '+cls;el.textContent=msg;chat.appendChild(el);}input.value='';chat.scrollTop=chat.scrollHeight;});
+$('#assistantForm').addEventListener('submit',e=>{e.preventDefault();const input=$('#assistantQuestion'),q=input.value.trim();if(!q)return;const chat=$('#assistantChat'),answer=assistantAnswer(q);if(window.etChatRecord){window.etChatRecord(q,answer);input.value='';return;}for(const [cls,msg] of [['user',q],['bot',answer]]){const el=document.createElement('div');el.className='assistant-bubble '+cls;el.textContent=msg;chat.appendChild(el);}input.value='';chat.scrollTop=chat.scrollHeight;});
 
 migrateOld();
 fillJalaliSelects();
@@ -3502,7 +3520,7 @@ sampleRow.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if
 // Confirmation-first assistant: local commands only
 const assistantForm=X('assistantForm');const question=X('assistantQuestion');
 if(assistantForm)assistantForm.addEventListener('submit',e=>{const q=question.value.trim(),normalized=toEnglishDigits(q).replace(/ي/g,'ی').replace(/ك/g,'ک');if(!/یادآور|یادم بنداز|یادم باشه|یادآوری کن/.test(normalized)||!/فردا|امروز/.test(normalized))return;
-e.preventDefault();e.stopImmediatePropagation();const d=/فردا/.test(normalized)?tomorrow():today();const text=normalized.replace(/^(لطفا|لطفاً)\s*/,'').replace(/(برای|در)?\s*(فردا|امروز)/g,'').replace(/(یک|یه)?\s*(یادآوری کن|یادم بنداز|یادم باشه|یادآور)/g,'').trim();const clean=text||normalized;if(!confirm('ثبت یادآوری برای '+d+'؟\n'+clean))return;state.reminders.push({id:uid(),date:d,text:clean,done:false,createdAt:new Date().toISOString()});saveState();renderCalendar();renderHomeReminders();renderNotices();const chat=X('assistantChat');insert(chat,`<div class="assistant-bubble user">${note(q)}</div><div class="assistant-bubble bot">✅ یادآوری برای ${note(d)} ثبت شد.</div>`);question.value='';chat.scrollTop=chat.scrollHeight;},true);
+e.preventDefault();e.stopImmediatePropagation();const d=/فردا/.test(normalized)?tomorrow():today();const text=normalized.replace(/^(لطفا|لطفاً)\s*/,'').replace(/(برای|در)?\s*(فردا|امروز)/g,'').replace(/(یک|یه)?\s*(یادآوری کن|یادم بنداز|یادم باشه|یادآور)/g,'').trim();const clean=text||normalized;if(!confirm('ثبت یادآوری برای '+d+'؟\n'+clean))return;state.reminders.push({id:uid(),date:d,text:clean,done:false,createdAt:new Date().toISOString()});saveState();renderCalendar();renderHomeReminders();renderNotices();const chat=X('assistantChat');if(window.etChatRecord){window.etAssistantSetContext?.({});window.etChatRecord(q,'✅ یادآوری برای '+d+' ثبت شد.');question.value='';return;}insert(chat,`<div class="assistant-bubble user">${note(q)}</div><div class="assistant-bubble bot">✅ یادآوری برای ${note(d)} ثبت شد.</div>`);question.value='';chat.scrollTop=chat.scrollHeight;},true);
 // Backup validator, encrypted backup and recovery. WebCrypto required.
 const settings=X('settingsPage');if(settings)insert(settings,`<section class="mini-card" style="margin-top:16px"><h4>🔐 امنیت و پشتیبان پیشرفته</h4><p class="extra-note">قفل نمایش برای جلوگیری از دسترسی اتفاقی است و اطلاعات ذخیره‌شده در مرورگر را رمزگذاری نمی‌کند. برای نگهداری امن فایل پشتیبان، از گزینه رمزگذاری AES-GCM استفاده کنید.</p><div class="extra-line"><input id="extraPassword" class="extra-input" type="password" placeholder="رمز قفل برنامه (حداقل 6 نویسه)" style="flex:1"><button class="btn-soft" id="extraSetLock" type="button">تنظیم قفل</button><button class="btn-ghost" id="extraClearLock" type="button">حذف قفل</button></div><div class="extra-line"><button class="btn" id="extraEncryptedBackup" type="button">پشتیبان رمزگذاری‌شده</button><button class="btn-soft" id="extraImportEncrypted" type="button">بازیابی پشتیبان رمزگذاری‌شده</button><input type="file" class="hidden" id="extraEncryptedFile" accept=".json"></div><div class="extra-line"><input type="file" id="extraCheckFile" accept=".json" class="extra-input" style="flex:1"><button type="button" class="btn-soft" id="extraCheckBtn">بررسی سلامت بدون بازیابی</button></div><div id="extraBackupCheck" class="extra-note"></div></section>`);
 insert(document.body,`<div class="extra-lock hidden" id="extraLockScreen"><div class="extra-lock-card"><h3>🔒 برنامه قفل است</h3><p class="extra-note">رمز را وارد کنید تا به برنامه دسترسی داشته باشید.</p><input class="extra-input" type="password" id="extraUnlockInput"><button class="btn" id="extraUnlockButton" type="button">بازکردن برنامه</button><div class="extra-note" id="extraLockMessage"></div></div></div>`);
@@ -6541,6 +6559,7 @@ const SmartAssistant=(()=>{
 })();
 (()=>{
  const previous=assistantAnswer;let context={};
+ window.etAssistantGetContext=()=>({...context});window.etAssistantSetContext=v=>{context={invoiceKey:typeof v?.invoiceKey==='string'?v.invoiceKey:null};};
  assistantAnswer=function(raw){
   try{const a=SmartAssistant.answer(raw,state,calTodayKey(),context);if(a){context={invoiceKey:a.invoiceKey||null};return a.text;}}catch(e){console.warn('Smart assistant query',e);return 'بررسی این پرسش ممکن نشد. تاریخ و شماره فاکتور را دقیق‌تر وارد کن؛ هیچ داده‌ای تغییر نکرد.';}
   context={};return previous(raw);
@@ -6689,6 +6708,104 @@ const SmartAssistant=(()=>{
  const oldReminder=renderHomeReminders;renderHomeReminders=function(){oldReminder.apply(this,arguments);drawUpcoming();};
  window.etRenderOffice=()=>drawUpcoming();
  period('month');drawTrash();drawUpcoming();
+})();
+
+</script>
+
+<script id="et-conversation-runtime">
+const AssistantChatCore=(()=>{
+ const key='shopAssistantConversations_v1',MAX=1400000;
+ const empty=()=>({version:1,chats:[]});
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ function read(raw){
+   if(raw==null)return empty();
+   if(raw.version!==1||!Array.isArray(raw.chats)||raw.chats.some(c=>!c||typeof c.id!=='string'||typeof c.title!=='string'||typeof c.updated!=='string'||typeof c.created!=='string'||typeof c.pinned!=='boolean'||typeof c.deleted!=='boolean'||!Array.isArray(c.messages)||c.messages.some(m=>!m||!['user','bot'].includes(m.role)||typeof m.text!=='string'||typeof m.at!=='string')||!(c.invoiceKey==null||typeof c.invoiceKey==='string'))||new Set(raw.chats.map(c=>c.id)).size!==raw.chats.length)throw Error('ساختار گفتگوهای قبلی نامعتبر است؛ چیزی بازنویسی نشد.');
+   return raw;
+ }
+ function serialized(raw){const result=JSON.stringify(read(raw));if(new TextEncoder().encode(result).length>MAX)throw Error('فضای گفتگوها پر شده است؛ چند گفتگوی غیرضروری را از سطل گفتگوها حذف دائمی کنید.');return result;}
+ function create(id,at){return {id,title:'گفتگوی جدید',created:at,updated:at,pinned:false,deleted:false,messages:[],invoiceKey:null};}
+ function append(data,id,q,a,at,invoiceKey){
+   const d=read(data),prev=d.chats.find(c=>c.id===id);if(prev?.deleted)throw Error('این گفتگو حذف شده است.');
+   const c=prev||create(id,at),next={...c,title:c.messages.length?c.title:q.replace(/\s+/g,' ').slice(0,65)||'گفتگوی جدید',updated:at,invoiceKey:typeof invoiceKey==='string'?invoiceKey:null,messages:[...c.messages,{role:'user',text:q,at},{role:'bot',text:a,at}]};
+   return {...d,chats:prev?d.chats.map(c=>c.id===id?next:c):[next,...d.chats]};
+ }
+ function update(data,id,action,value){
+   const d=read(data),c=d.chats.find(x=>x.id===id);if(!c)throw Error('گفتگو یافت نشد.');
+   if(action==='purge'){if(!c.deleted)throw Error('ابتدا گفتگو را حذف کنید.');return {...d,chats:d.chats.filter(x=>x.id!==id)};}
+   if(!['rename','pin','delete','restore'].includes(action))throw Error('عملیات نامعتبر است.');
+   const title=action==='rename'?String(value||'').trim().slice(0,100):c.title;if(!title)throw Error('عنوان نباید خالی باشد.');
+   const next={...c,title,pinned:action==='pin'?!c.pinned:c.pinned,deleted:action==='delete'?true:action==='restore'?false:c.deleted};
+   return {...d,chats:d.chats.map(x=>x.id===id?next:x)};
+ }
+ const norm=s=>String(s||'').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').trim();
+ function list(data,query,deleted=false){const q=norm(query);return read(data).chats.filter(c=>c.deleted===deleted&&(!q||norm(c.title).includes(q)||c.messages.some(m=>norm(m.text).includes(q)))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated.localeCompare(a.updated));}
+ return {key,read,serialized,append,update,list};
+})();
+(()=>{
+ const by=id=>document.getElementById(id),page=by('assistantPage'),chat=by('assistantChat'),form=by('assistantForm'),input=by('assistantQuestion');
+ if(!page||!chat||!form)return;
+ const C=AssistantChatCore,activeKey='shopAccordionStateAssistantActive',welcome=chat.firstElementChild?.textContent||'سلام! در مورد اطلاعات فروشگاه سؤال کن.';
+ const createId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():uid();
+ const node=(t,txt,cls)=>{let e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+ const button=(t,fn,cls='btn-ghost')=>{let b=node('button',t,cls);b.type='button';b.onclick=fn;return b;};
+ let data=C.read(null),active=null,deleted=false,blocked=false,visibleCount=30,initialError='';
+ try{data=C.read(JSON.parse(ETStorage.getItem(C.key)||'null'));active=ETStorage.getItem(activeKey);if(!data.chats.some(c=>c.id===active&&!c.deleted))active=null;}catch(e){blocked=true;initialError=e.message;}
+ const shell=node('div',undefined,'et-chat-shell'),panel=node('aside',undefined,'et-chat-history'),main=node('div',undefined,'et-chat-main');
+ const head=node('div',undefined,'et-chat-history-head'),search=node('input');search.type='search';search.placeholder='جست‌وجوی عنوان یا متن گفتگو';search.setAttribute('aria-label','جست‌وجوی گفتگوها');
+ const history=node('div',undefined,'et-chat-list'),listHeading=node('h4','گفتگوها'),tabs=node('div',undefined,'et-chat-tabs'),normal=button('گفتگوها',()=>{deleted=false;visibleCount=30;drawList();},'btn-soft'),trash=button('حذف‌شده‌ها',()=>{deleted=true;visibleCount=30;drawList();},'btn-ghost');
+ tabs.append(normal,trash);head.append(listHeading,button('＋ گفتگوی جدید',()=>newChat(true),'btn'));panel.append(head,search,tabs,history);
+ const top=node('div',undefined,'et-chat-top'),title=node('strong','گفتگوی جدید'),show=button('☰ گفتگوها',()=>{shell.classList.toggle('et-chat-show-history');show.setAttribute('aria-expanded',String(shell.classList.contains('et-chat-show-history')));},'btn-soft');
+ show.classList.add('et-chat-toggle');show.setAttribute('aria-expanded','false');
+ top.append(title,show,button('＋ جدید',()=>newChat(true),'btn-soft'));
+ const stateLine=node('p','', 'et-chat-status');stateLine.setAttribute('role','status');
+ const help=node('details',undefined,'et-chat-help');help.append(node('summary','نمونه سؤال‌ها و راهنمای دستیار'));
+ const samples=[...page.querySelectorAll('.assistant-samples,.finance-suite-controls')];for(const s of samples)help.append(s);
+ main.append(top,stateLine,chat,form,help);shell.append(panel,main);page.append(shell);
+ search.addEventListener('input',()=>{visibleCount=30;drawList();});
+ function status(t,error=false){stateLine.textContent=t;stateLine.style.color=error?'var(--red)':'var(--muted)';}
+ function remember(){try{if(active)ETStorage.setItem(activeKey,active);else ETStorage.removeItem(activeKey);}catch{}}
+ function commit(next){
+   if(blocked)throw Error('تاریخچه گفتگوها قابل نوشتن نیست؛ ابتدا پشتیبان بگیرید.');
+   const raw=C.serialized(next);ETStorage.setItem(C.key,raw);if(ETStorage.getItem(C.key)!==raw)throw Error('ذخیره گفتگو تأیید نشد.');data=next;
+ }
+ const current=()=>data.chats.find(c=>c.id===active&&!c.deleted)||null;
+ function bubble(role,text){const el=node('div',String(text??''),'assistant-bubble '+role);chat.append(el);}
+ function drawChat(){
+   const c=current();title.textContent=c?.title||'گفتگوی جدید';chat.replaceChildren();if(!c?.messages.length)bubble('bot',welcome);
+   else for(const m of c.messages)bubble(m.role,m.text);
+   window.etAssistantSetContext?.({invoiceKey:c?.invoiceKey||null});chat.scrollTop=chat.scrollHeight;remember();
+ }
+ function newChat(focus=false){input.value='';active=null;deleted=false;visibleCount=30;search.value='';shell.classList.remove('et-chat-show-history');show.setAttribute('aria-expanded','false');drawChat();drawList();status('');if(focus)input.focus({preventScroll:true});}
+ function openChat(id){const c=data.chats.find(c=>c.id===id&&!c.deleted);if(!c)return;input.value='';active=id;shell.classList.remove('et-chat-show-history');show.setAttribute('aria-expanded','false');drawChat();drawList();status('');}
+ function change(id,op,value){
+   try{commit(C.update(data,id,op,value));if(op==='delete'&&active===id)newChat();else{title.textContent=current()?.title||'گفتگوی جدید';drawList();}
+     status(op==='delete'?'گفتگو به حذف‌شده‌ها منتقل شد.':op==='restore'?'گفتگو بازگردانده شد.':op==='purge'?'گفتگو برای همیشه حذف شد.':'تغییر ذخیره شد.');
+   }catch(e){status(e.message,true);}
+ }
+ function drawList(){
+   const rows=C.list(data,search.value,deleted);history.replaceChildren();normal.setAttribute('aria-pressed',String(!deleted));trash.setAttribute('aria-pressed',String(deleted));
+   if(!rows.length)history.append(node('p',deleted?'گفتگوی حذف‌شده‌ای نیست.':'گفتگویی پیدا نشد.','hint'));
+   for(const c of rows.slice(0,visibleCount)){
+     const row=node('article',undefined,'et-chat-row'),open=button((c.pinned?'★ ':'')+c.title,()=>openChat(c.id),'et-chat-open');
+     open.title=c.title;open.disabled=deleted;if(c.id===active&&!deleted)open.setAttribute('aria-current','true');
+     const date=new Date(c.updated);const dt=Number.isFinite(date.getTime())?date.toLocaleDateString('fa-IR-u-ca-persian-nu-latn'):'';
+     const meta=node('small',dt+' · '+Math.floor(c.messages.length/2)+' پرسش');
+     const actions=node('details',undefined,'et-chat-actions');actions.append(node('summary','گزینه‌ها'));
+     const choices=node('div',undefined,'et-chat-options');
+     if(deleted){choices.append(button('بازگردانی',()=>change(c.id,'restore')),button('حذف دائمی',()=>{if(confirm('گفتگو «'+c.title+'» برای همیشه حذف شود؟'))change(c.id,'purge');}));}
+     else{choices.append(button(c.pinned?'برداشتن سنجاق':'سنجاق',()=>change(c.id,'pin')),button('تغییر نام',()=>{const name=prompt('نام گفتگو:',c.title);if(name!==null)change(c.id,'rename',name);}),button('حذف',()=>{if(confirm('گفتگو حذف شود؟ بعداً از حذف‌شده‌ها قابل بازگردانی است.'))change(c.id,'delete');}));}
+     actions.append(choices);row.append(open,meta,actions);history.append(row);
+   }
+   if(rows.length>visibleCount)history.append(button('نمایش بیشتر',()=>{visibleCount+=30;drawList();},'btn-soft'));
+ }
+ // Both ordinary answers and the existing confirmed reminder command use this handler.
+ window.etChatRecord=(q,a)=>{
+   const answer=String(a??'');const id=active||createId(),ctx=window.etAssistantGetContext?.()||{};
+   try{commit(C.append(data,id,String(q),answer,new Date().toISOString(),ctx.invoiceKey));active=id;drawChat();drawList();status('');}
+   catch(e){bubble('user',q);bubble('bot',answer);chat.scrollTop=chat.scrollHeight;status('پاسخ نمایش داده شد، اما در تاریخچه ذخیره نشد: '+e.message,true);}
+ };
+ input.maxLength=2000;
+ drawChat();drawList();if(initialError)status(initialError,true);
 })();
 
 </script>

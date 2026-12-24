@@ -12,8 +12,8 @@ async function acquireTab(){
 }
 function keys(){return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort();}
 const storage=new Proxy({},{
- get(_,p){if(p==="length")return keys().length;if(p==="key")return i=>keys()[i]??null;if(p==="getItem")return k=>localStorage.getItem(prefix+String(k));if(p==="setItem")return (k,v)=>localStorage.setItem(prefix+String(k),String(v));if(p==="removeItem")return k=>localStorage.removeItem(prefix+String(k));if(p==="clear")return ()=>keys().forEach(k=>localStorage.removeItem(prefix+k));if(typeof p==="string")return localStorage.getItem(prefix+p);},
- set(_,p,v){localStorage.setItem(prefix+String(p),String(v));return true;},ownKeys(){return keys();},getOwnPropertyDescriptor(){return {configurable:true,enumerable:true};}
+ get(_,p){if(p==="length")return keys().length;if(p==="key")return i=>keys()[i]??null;if(p==="getItem")return k=>localStorage.getItem(prefix+String(k));if(p==="setItem")return (k,v)=>{k=String(k);v=String(v);const before=localStorage.getItem(prefix+k);localStorage.setItem(prefix+k,v);if(before!==v&&canSync(k))schedulePending();};if(p==="removeItem")return k=>{k=String(k);const before=localStorage.getItem(prefix+k);localStorage.removeItem(prefix+k);if(before!==null&&canSync(k))schedulePending();};if(p==="clear")return ()=>keys().forEach(k=>localStorage.removeItem(prefix+k));if(typeof p==="string")return localStorage.getItem(prefix+p);},
+ set(_,p,v){storage.setItem(String(p),v);return true;},ownKeys(){return keys();},getOwnPropertyDescriptor(){return {configurable:true,enumerable:true};}
 });
 const canSync=k=>/^(shop|products|reminder|account)/i.test(k)&&!/^shop(?:AutoBackupConfig|FinanceArchiveLast|AccordionState)/.test(k);
 const dbName=()=>prefix+"shop_original_documents_v1";
@@ -31,16 +31,41 @@ function normalize(p){const local={};for(const k of Object.keys(p.storage).sort(
 async function digest(p){const a=await crypto.subtle.digest("SHA-256",enc.encode(JSON.stringify(normalize(p))));return Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,"0")).join("");}
 const metaKey=()=>prefix+"__meta";
 function readMeta(){try{return JSON.parse(localStorage.getItem(metaKey())||"null");}catch{return null;}}
-function setMeta(){localStorage.setItem(metaKey(),JSON.stringify({revision,digest:syncedDigest}));}
+function setMeta(){const raw=JSON.stringify({revision,digest:syncedDigest,lastSyncAt,fingerprints:baseline});localStorage.setItem(metaKey(),raw);if(localStorage.getItem(metaKey())!==raw)throw Error("ثبت نسخه همگام‌شده تأیید نشد.");}
 async function apply(p,previous=null){validate(p);const old=previous??await snapshot(), incoming=p.documents.map(d=>({...d,blob:new Blob([unb64(d.data)],{type:d.type||"application/octet-stream"})}));incoming.forEach(d=>delete d.data);
 try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(p.storage))storage.setItem(k,v);await replaceDocs(incoming);}catch(e){try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(old.storage))storage.setItem(k,v);}catch{}throw Error("بارگذاری روی این دستگاه ممکن نشد. نسخه سرور سالم است. "+e.message);}}
-async function raw(path,opts={},token){const res=await fetch(base+path,{...opts,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});if(!res.ok){const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;throw e;}return res.status===204?null:res.json();}
+async function raw(path,opts={},token){
+ if(navigator.onLine===false)throw offlineError();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),opts.method==='POST'?90000:25000);
+ try{
+ const res=await fetch(base+path,{...opts,cache:'no-store',signal:controller.signal,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});
+ if(!res.ok){const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;throw e;}return res.status===204?null:await res.json();
+ }finally{clearTimeout(timeout);}
+}
 async function auth(email,password){const r=await raw("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});if(!r.access_token||!r.user?.id)throw Error("ورود تأیید نشد");session=r;session.until=Date.now()+Number(r.expires_in||3600)*1000;return r;}
-async function api(path,opts){if(!session)throw Error("وارد حساب شوید");if(Date.now()>session.until-60000){const r=await raw("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});session={...session,...r,until:Date.now()+Number(r.expires_in||3600)*1000};}return raw(path,opts,session.access_token);}
+async function api(path,opts){
+ if(!session)throw Error("وارد حساب شوید");if(navigator.onLine===false)throw offlineError();
+ if(needsAuth)throw Error("برای ارسال تغییرات دوباره آنلاین وارد شوید.");
+ if(!session.access_token||Date.now()>session.until-60000){
+  if(!session.refresh_token){needsAuth=true;updateOfflineUi();throw Error("برای همگام‌سازی دوباره آنلاین وارد شوید.");}
+  try{
+   const expected=session.user.id,r=await raw("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});
+   if(!r.access_token||r.user?.id!==expected){needsAuth=true;throw Error("حساب نشست آنلاین تأیید نشد.");}
+   session={...session,...r,until:Date.now()+Number(r.expires_in||3600)*1000};await updateOfflineCredential();
+  }catch(e){if([400,401,403].includes(e.status))needsAuth=true;updateOfflineUi();throw e;}
+ }
+ try{return await raw(path,opts,session.access_token);}catch(e){if([401,403].includes(e.status)){needsAuth=true;updateOfflineUi();}throw e;}
+}
 async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1",{cache:"no-store"});return r[0]||null;}
 // A normal sync checks only the version, rather than downloading all records and documents.
 async function cloudRevision(){const r=await api("/rest/v1/easytechno_state?select=revision&id=eq.1",{cache:"no-store"});return r[0]||null;}
-async function commit(p,checkpoint=false){validate(p);const result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body:JSON.stringify({p_expected:revision,p_payload:p,p_checkpoint:checkpoint})});if(!result?.length)throw Error("ذخیره تأیید نشد");revision=Number(result[0].new_revision);syncedDigest=await digest(p);setMeta();msg("همگام‌سازی شد • نسخه "+revision,"good");}
+async function commit(p,checkpoint=false){
+ validate(p);const d=await digest(p),expected=revision;
+ writePending({expected,digest:d,kind:checkpoint?'restore':'sync',at:new Date().toISOString()});
+ const result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body:JSON.stringify({p_expected:expected,p_payload:p,p_checkpoint:checkpoint})});
+ const rr=Number(result?.[0]?.new_revision);if(!Number.isSafeInteger(rr)||rr!==expected+1)throw Error("ذخیره تأیید نشد.");
+ await acknowledge(p,rr,d);msg("همگام‌سازی شد • نسخه "+revision,"good");
+}
 // Paint the authenticated shell using the same saved palette as the dashboard,
  // before making the workspace visible. No preferences or business data are modified.
 function applyStartupTheme(){
@@ -106,55 +131,70 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=fast1";
+ dashboard.src="dashboard.html?v=offline1";
 }
-function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");}
-async function refresh(force=false, duringRestore=false){
- if(busy||(!duringRestore&&restoring)||!session||conflicted||!opened)return false;
- busy=true;
+function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
+async function refresh(force=false,duringRestore=false){
+ if(busy||(!duringRestore&&restoring)||!session||!opened)return false;
+ if(conflicted||needsAuth||navigator.onLine===false){
+  if(navigator.onLine===false){knownOffline=true;if(!conflicted)msg("آفلاین؛ تغییرات محلی محفوظ‌اند.");}
+  await inspectPending();return false;
+ }
+ busy=true;updateOfflineUi();
  try{
   msg("در حال بررسی اطلاعات مشترک…");
-  const [p,remote]=await Promise.all([snapshot(),cloudRevision()]);
-  const d=await digest(p),changed=d!==syncedDigest,rr=Number(remote?.revision||0);
+  const writeStart=writeGeneration;const [p,remote]=await Promise.all([snapshot(),cloudRevision()]);
+  let resnapshot=false,d=await digest(p),rr=Number(remote?.revision||0);knownOffline=false;
   if(rr!==revision){
-   showConflict(changed?"نسخه سرور و این دستگاه هر دو تغییر کرده‌اند. ابتدا تغییرات دستگاه را دانلود کنید؛ سپس آخرین نسخه سرور را باز کنید.":"نسخه جدیدتری در دستگاه دیگر ثبت شده است. برای جلوگیری از بازنویسی، آخرین نسخه سرور را بارگذاری کنید.");
-   return false;
+   const full=await cloud();
+   // An exact snapshot or the immediately acknowledged attempt may be confirmed safely.
+   if(!(await reconcileRemote(p,d,full))){
+    showConflict(d!==syncedDigest?"این دستگاه و سرور هر دو تغییر کرده‌اند. تغییرات دستگاه محفوظ است؛ پیش از انتخاب نسخه دیگر، پشتیبان رمزگذاری‌شده بگیرید.":"نسخه جدیدتری در دستگاه دیگر ثبت شده است. بدون تأیید شما جایگزین نمی‌شود.");
+    await inspectPending(p,d);return false;
+   }
+   // The user may have edited again since the earlier commit attempt. Take a fresh snapshot.
+   const latest=await snapshot(),latestHash=await digest(latest);
+   if(latestHash!==syncedDigest){await commit(latest);resnapshot=true;}else msg("همگام • نسخه "+revision,"good");
+  }else if(d!==syncedDigest||force&&revision===0){await commit(p);resnapshot=true;}
+  else{
+   const pending=readPending(); // same server revision confirms no earlier write happened.
+   if(pending&&pending.expected===rr)clearPending();
+   if(!baseline)await acknowledge(p,revision,d);else{lastSyncAt=new Date().toISOString();setMeta();dirtyCount=0;}msg("همگام • نسخه "+revision,"good");
   }
-  if(changed||force&&revision===0)await commit(p);
-  else msg("همگام • نسخه "+revision,"good");
-  return true;
+  if(resnapshot||writeStart!==writeGeneration)await inspectPending();else updateOfflineUi();return true;
  }catch(e){
-  msg("همگام‌سازی انجام نشد؛ تغییرات محلی هنوز ارسال نشده‌اند. "+e.message,"error");
-  return false;
- }finally{busy=false;}
+  knownOffline=networkError(e);
+  if(needsAuth)msg("ارتباط حساب منقضی شده است؛ تغییرات محلی محفوظ‌اند. دوباره آنلاین وارد شوید.","error");
+  else if(knownOffline)msg("آفلاین؛ تغییرات روی دستگاه ذخیره می‌شوند.");
+  else msg("همگام‌سازی تأیید نشد؛ تغییرات محلی محفوظ‌اند. "+e.message,"error");
+  await inspectPending();return false;
+ }finally{busy=false;updateOfflineUi();}
 }
 async function init(){
- // Only reuse a local copy after authenticating, checking its cryptographic digest
- // and verifying the server's monotonically increasing revision.
- const meta=readMeta(),known=!!(meta&&Number.isSafeInteger(meta.revision)&&meta.revision>0&&/^[a-f0-9]{64}$/.test(meta.digest));
- const [first,local]=await Promise.all([known?cloudRevision():cloud(),snapshot()]);
- const hash=await digest(local);
- if(known&&first&&Number(first.revision)===meta.revision){
-  revision=meta.revision;syncedDigest=meta.digest;
-  if(hash!==meta.digest){frame(true);msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
-  setMeta();frame(true);msg("همگام • نسخه "+revision,"good");return;
+ const meta=readMeta(),known=!!(meta&&Number.isSafeInteger(meta.revision)&&meta.revision>=0&&/^[a-f0-9]{64}$/.test(meta.digest));
+ const [first,local]=await Promise.all([known?cloudRevision():cloud(),snapshot()]);const hash=await digest(local);
+ if(known){revision=meta.revision;syncedDigest=meta.digest;baseline=meta.fingerprints||null;lastSyncAt=meta.lastSyncAt||null;
+  if(Number(first?.revision||0)===meta.revision){
+   frame(true);
+   if(hash!==meta.digest){msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
+   await acknowledge(local,revision,hash);msg("همگام • نسخه "+revision,"good");return;
+  }
  }
- // A new device or a changed server revision still downloads and validates the full copy.
  const remote=known?await cloud():first;
- revision=Number(remote?.revision||0);
- syncedDigest=remote?await digest(validate(remote.payload)):hash;
- if(meta&&meta.digest!==hash){
-  if(meta.revision===revision){syncedDigest=meta.digest;frame(true);msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
-  showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. پیش از بارگذاری نسخه ابری، پشتیبان رمزگذاری‌شده این تغییرات را دریافت کنید.");return;
+ if(known&&remote&&await reconcileRemote(local,hash,remote)){
+  frame(true);if(hash!==syncedDigest){msg("در حال ارسال تغییرات بعدی دستگاه…");await refresh();}else msg("همگام • نسخه "+revision,"good");return;
+ }
+ if(known&&hash!==meta.digest){
+  frame(true);showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. اطلاعات محلی محفوظ است؛ پیش از بارگذاری نسخه ابری پشتیبان بگیرید.");return;
  }
  if(remote){
-  // The account lock is held and the dashboard is not open yet. Avoid rewriting
-  // identical data, and reuse the snapshot for rollback if an update is necessary.
-  if(hash!==syncedDigest)await apply(remote.payload,local);
+  const payload=validate(remote.payload),remoteHash=await digest(payload);
+  if(hash!==remoteHash)await apply(payload,local);
+  await acknowledge(payload,Number(remote.revision),remoteHash);
  }else if(Object.keys(local.storage).length||local.documents.length){
-  showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");return;
- }
- setMeta();frame(true);msg(remote?"همگام • نسخه "+revision:"پایگاه داده آماده است؛ برای انتقال فایل قدیمی، بازیابی را انتخاب کنید.","good");
+  frame(true);showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");return;
+ }else await acknowledge(local,0,hash);
+ frame(true);msg(remote?"همگام • نسخه "+revision:"پایگاه داده آماده است؛ برای انتقال فایل قدیمی، بازیابی را انتخاب کنید.","good");
 }
 function download(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 async function derive(pass,salt,usage){const k=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},k,{name:"AES-GCM",length:256},false,[usage]);}
@@ -166,6 +206,7 @@ async function restore(files){
  $("restoreFile").value="";
  if(!files.length||restoring)return;
  if(!session)return alert("ابتدا وارد حساب شوید.");
+ if(navigator.onLine===false||knownOffline||needsAuth)return alert("بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد. پشتیبان‌گیری در آفلاین ممکن است.");
  if(conflicted)return alert("ابتدا اختلاف نسخه را برطرف کنید.");
  restoring=true;
  const controls=["sync","backup","restore","logout","loadCloud","saveConflict"].map($);
@@ -227,12 +268,181 @@ async function restore(files){
   $("restoreFile").value="";
  }
 }
-$("login").addEventListener("submit",async e=>{e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}$("signIn").disabled=true;$("loginMessage").textContent="";try{const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";await acquireTab();window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>$("restoreFile").click(),dashboardReady};$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();if(!opened)applyStartupTheme();$("gate").hidden=true;$("workspace").hidden=false;timer=setInterval(()=>refresh(),15000);}catch(e){if(releaseLock)releaseLock();session=null;delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent="ورود یا بارگذاری اطلاعات مشترک ممکن نشد. تنظیمات و حساب را بررسی کنید. "+e.message;}finally{$("signIn").disabled=false;$("signIn").textContent="ورود امن";}});
-$("sync").onclick=()=>refresh(true);$("backup").onclick=backup;$("restore").onclick=()=>$("restoreFile").click();$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
-$("loadCloud").onclick=async()=>{if(busy||restoring||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شود. از تغییرات مهم قبلاً پشتیبان بگیرید. ادامه؟"))return;busy=true;try{const r=await cloud();frame(false);if(r){await apply(r.payload);revision=Number(r.revision);syncedDigest=await digest(r.payload);}else{const empty={format:"easytechno-cloud-v1",storage:{},documents:[]};await apply(empty);revision=0;syncedDigest=await digest(empty);}setMeta();conflicted=false;$("conflict").hidden=true;frame(true);msg("نسخه سرور بارگذاری شد.","good");}catch(e){msg(e.message,"error");}finally{busy=false;}};
-$("logout").onclick=async()=>{if(busy||restoring)return alert("لطفاً صبر کنید.");await refresh();if(conflicted||$("status").className==="error")return alert("ابتدا تغییرات ارسال‌نشده را ذخیره یا دانلود کنید.");clearInterval(timer);frame(false);
-try{await replaceDocs([]);for(const k of keys())storage.removeItem(k);}catch(e){alert("خروج انجام می‌شود اما حافظه محلی کامل پاک نشده است.");}
-if(releaseLock)releaseLock();delete window.EasyTechnoSession;session=null;location.reload();};
-window.addEventListener("beforeunload",e=>{if(session&&opened){e.preventDefault();e.returnValue="";}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+// The local passphrase protects the saved refresh credential, not ordinary localStorage.
+// Only an authenticated user can enable offline access; never sync this device profile.
+const OFFLINE_KEY='easytechno-device-offline-v1';
+let offlineKey=null,offlineProfile=null,needsAuth=false,knownOffline=false,localMode=false,lastSyncAt=null,baseline=null,dirtyTimer=null,dirtyGeneration=0,writeGeneration=0,dirtyCount=null;
+const pendingKey=()=>prefix+'__pendingCommit';
+function readPending(){try{return JSON.parse(localStorage.getItem(pendingKey())||'null');}catch{return null;}}
+function clearPending(){try{localStorage.removeItem(pendingKey());}catch{}}
+function writePending(entry){const raw=JSON.stringify(entry);localStorage.setItem(pendingKey(),raw);if(localStorage.getItem(pendingKey())!==raw)throw Error('ثبت وضعیت ارسال ممکن نشد.');}
+function networkError(err){return navigator.onLine===false||err?.name==='TypeError'||err?.name==='AbortError'||err?.code==='ET_OFFLINE';}
+function offlineError(){const e=Error('اتصال اینترنت در دسترس نیست.');e.code='ET_OFFLINE';return e;}
+function getProfile(){
+ try{const p=JSON.parse(localStorage.getItem(OFFLINE_KEY)||'null');if(p?.version===1&&typeof p.userId==='string'&&p.userId.length>0&&typeof p.salt==='string'&&typeof p.iv==='string'&&typeof p.cipher==='string')return p;}catch{}
+ return null;
+}
+const bytes64=a=>{let s='';for(const b of new Uint8Array(a))s+=String.fromCharCode(b);return btoa(s);};
+async function deviceKey(pass,salt){const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+const aad=id=>enc.encode('EasyTechno offline v1|'+location.origin+'|'+id);
+async function sealProfile(userId,salt,key,token){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),plain=enc.encode(JSON.stringify({version:1,userId,refreshToken:token||''}));
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(userId)},key,plain);
+ return {version:1,userId,salt:bytes64(salt),iv:bytes64(iv),cipher:bytes64(cipher)};
+}
+async function openProfile(p,pass){
+ const salt=unb64(p.salt),iv=unb64(p.iv);if(salt.length!==16||iv.length!==12)throw Error('اطلاعات ورود آفلاین نامعتبر است.');
+ const key=await deviceKey(pass,salt);
+ let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(p.userId)},key,unb64(p.cipher));}catch{throw Error('رمز آفلاین اشتباه است یا اطلاعات دستگاه آسیب دیده است.');}
+ const r=JSON.parse(dec.decode(plain));if(r.version!==1||r.userId!==p.userId||typeof r.refreshToken!=='string')throw Error('حساب آفلاین معتبر نیست.');return {key,refreshToken:r.refreshToken};
+}
+function storeProfile(p){const v=JSON.stringify(p);localStorage.setItem(OFFLINE_KEY,v);if(localStorage.getItem(OFFLINE_KEY)!==v)throw Error('ذخیره تنظیم ورود آفلاین تأیید نشد.');offlineProfile=p;}
+async function updateOfflineCredential(){
+ if(!offlineKey||!offlineProfile||!session?.refresh_token||session.user?.id!==offlineProfile.userId)return;
+ try{storeProfile(await sealProfile(offlineProfile.userId,unb64(offlineProfile.salt),offlineKey,session.refresh_token));}
+ catch{msg('نشست آنلاین تازه شد؛ تنظیم ورود آفلاین نیاز به فعال‌سازی مجدد دارد.','error');}
+}
+async function hashText(t){const a=await crypto.subtle.digest('SHA-256',enc.encode(t));return Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join('');}
+async function fingerprint(p){
+ const entries=[...Object.entries(p.storage).map(([k,v])=>['key:'+k,v]),...p.documents.map(d=>['doc:'+d.id,JSON.stringify({id:d.id,owner:d.owner,name:d.name,type:d.type,created:d.created,data:d.data})])];
+ const out={};for(const [k,v] of entries)out[k]=await hashText(v);return out;
+}
+function baselineDifference(a,b){if(!a)return null;return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]).length;}
+function updateOfflineUi(){
+ const profile=getProfile(),enabled=!!(session&&profile?.userId===session.user?.id);
+ $('offlineLoginForm').hidden=!profile;
+ $('offlineManage').textContent=enabled?'تنظیم آفلاین':'فعال‌سازی آفلاین';
+ $('offlineLock').hidden=!enabled;
+ $('offlineReauth').hidden=!needsAuth;
+ $('offlineModeText').textContent=conflicted?'اختلاف نسخه':needsAuth?'ورود آنلاین لازم است':knownOffline||navigator.onLine===false?'آفلاین · ذخیره روی دستگاه':busy?'در حال بررسی':'اتصال آنلاین';
+ $('offlinePendingText').textContent=dirtyCount===null?'وضعیت تغییرات: در حال بررسی':dirtyCount===0?'تغییر ارسال‌نشده: ندارد':dirtyCount<0?'تغییرات محلی در انتظار ارسال':dirtyCount+' بخش تغییرکرده در انتظار ارسال';
+ $('offlineSyncTime').textContent=lastSyncAt?'آخرین تأیید: '+new Date(lastSyncAt).toLocaleString('fa-IR-u-ca-persian-nu-latn'):'آخرین تأیید: —';
+ $('restore').disabled=knownOffline||navigator.onLine===false||needsAuth;
+}
+async function inspectPending(p=null,d=null){
+ if(!opened||!prefix)return;
+ const generation=++dirtyGeneration,account=prefix;
+ try{p=p||await snapshot();d=d||await digest(p);let count=d===syncedDigest?0:baselineDifference(baseline,await fingerprint(p));if(count===null)count=-1;if(generation!==dirtyGeneration||!opened||account!==prefix)return;dirtyCount=count;updateOfflineUi();}
+ catch{if(generation===dirtyGeneration){dirtyCount=-1;updateOfflineUi();}}
+}
+function schedulePending(){
+ if(!opened)return;writeGeneration++;dirtyGeneration++;dirtyCount=-1;updateOfflineUi();clearTimeout(dirtyTimer);
+ dirtyTimer=setTimeout(()=>{if(opened&&!restoring)inspectPending();},800);
+}
+async function acknowledge(p,rr,d){
+ const hash=d||await digest(p),fp=await fingerprint(p);
+ revision=rr;syncedDigest=hash;baseline=fp;lastSyncAt=new Date().toISOString();
+ setMeta();clearPending();knownOffline=false;needsAuth=false;dirtyCount=0;updateOfflineUi();
+}
+// A failed response can mean the server already committed the snapshot. Compare exact
+// content and the preceding revision before acknowledging it; don't replay any invoice.
+async function reconcileRemote(local,localDigest,remote){
+ if(!remote?.payload||!Number.isSafeInteger(Number(remote.revision)))return false;
+ const validated=validate(remote.payload),rr=Number(remote.revision),serverDigest=await digest(validated),pending=readPending();
+ if(rr<revision)return false;
+ const exact=serverDigest===localDigest;
+ const acknowledgedAttempt=pending?.kind==='sync'&&pending.expected+1===rr&&pending.digest===serverDigest;
+ if(!exact&&!acknowledgedAttempt)return false;
+ await acknowledge(validated,rr,serverDigest);
+ return true;
+}
+async function checkShell(){
+ if(!('serviceWorker' in navigator)||!window.isSecureContext)throw Error('مرورگر یا اتصال HTTPS از حالت آفلاین پشتیبانی نمی‌کند.');
+ await Promise.race([navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}),new Promise((_,reject)=>setTimeout(()=>reject(Error('آماده‌سازی فایل‌های آفلاین زمان‌بر شد؛ دوباره امتحان کنید.')),15000))]);
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('دانلود فایل‌های برنامه کامل نشد. اینترنت را بررسی کنید.')),18000))]);
+ const worker=reg.active;if(!worker)throw Error('فایل‌های آفلاین هنوز آماده نیستند.');
+ const ok=await new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('پاسخ آماده بودن فایل‌ها دریافت نشد.'));},5000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.ok===true);};worker.postMessage({type:'ET_SHELL_READY'},[channel.port2]);});
+ if(!ok)throw Error('فایل‌های اصلی برنامه برای آفلاین دانلود نشده‌اند.');
+}
+function attachSession(){
+ window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+}
+function exposeWorkspace(){
+ if(!opened)applyStartupTheme();
+ $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);timer=setInterval(()=>refresh(),15000);
+ updateOfflineUi();if(opened)inspectPending();
+}
+async function beginOffline(pass){
+ const p=getProfile();if(!p)throw Error('ابتدا در حالت آنلاین قابلیت آفلاین را فعال کنید.');
+ const unlocked=await openProfile(p,pass);
+ prefix='et-online:'+p.userId+':';const meta=readMeta();
+ if(!meta||!Number.isSafeInteger(meta.revision)||meta.revision<0||!/^[a-f0-9]{64}$/.test(meta.digest)||!storage.getItem('productsWindows11RTL_v1'))throw Error('نسخه محلی معتبر یافت نشد؛ ابتدا با اینترنت وارد شوید.');
+ await acquireTab();offlineProfile=p;offlineKey=unlocked.key;
+ session={user:{id:p.userId},refresh_token:unlocked.refreshToken,access_token:null,until:0};
+ revision=meta.revision;syncedDigest=meta.digest;baseline=meta.fingerprints||null;lastSyncAt=meta.lastSyncAt||null;
+ localMode=true;knownOffline=navigator.onLine===false;needsAuth=!session.refresh_token;attachSession();frame(true);exposeWorkspace();
+ msg('نسخه محلی باز شد؛ تغییرات روی دستگاه ذخیره می‌شوند.');if(!knownOffline&&!needsAuth)void refresh();
+}
+function resetSession(){
+ clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
+ $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
+}
+function openDeviceDialog(){const p=getProfile(),enabled=p?.userId===session?.user?.id;
+ $('deviceDialogTitle').textContent=enabled?'تنظیم ورود آفلاین':'فعال‌سازی حالت آفلاین';
+ $('devicePassword').value='';$('deviceRepeat').value='';$('deviceStatus').textContent='';
+ $('deviceDisable').hidden=!enabled;$('deviceForm').hidden=false;$('deviceDialog').showModal();
+}
+async function enableDevice(pass){
+ if(pass.length<12)throw Error('رمز محلی مستقل باید حداقل 12 نویسه داشته باشد.');
+ if(!session?.user?.id||navigator.onLine===false||knownOffline||needsAuth||conflicted)throw Error('فعال‌سازی اولیه به ورود آنلاین و همگام‌سازی موفق نیاز دارد.');
+ const prior=getProfile();if(prior&&prior.userId!==session.user.id&&!confirm('ورود آفلاین دستگاه برای حساب قبلی غیرفعال و با حساب فعلی جایگزین شود؟'))throw Error('عملیات لغو شد.');
+ await checkShell();
+ if(!(await refresh(true)))throw Error('ابتدا همگام‌سازی موفق را انجام دهید.');
+ if(!session.refresh_token)throw Error('نشست آنلاین تأیید نشد؛ یک بار با اینترنت وارد شوید.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deviceKey(pass,salt);
+ storeProfile(await sealProfile(session.user.id,salt,key,session.refresh_token));offlineKey=key;
+ try{await navigator.storage?.persist?.();}catch{}
+ updateOfflineUi();
+}
+async function reauthenticate(email,password){
+ if(!session?.user?.id||navigator.onLine===false)throw Error('برای ورود مجدد به اینترنت وصل شوید.');
+ const id=session.user.id,r=await raw('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+ if(!r.access_token||r.user?.id!==id)throw Error('برای حفظ اطلاعات محلی، فقط همان حساب قبلی مجاز است.');
+ session={...r,until:Date.now()+Number(r.expires_in||3600)*1000};needsAuth=false;knownOffline=false;
+ await updateOfflineCredential();updateOfflineUi();await refresh(true);
+}
+function initDeviceUi(){
+ $('offlineManage').onclick=openDeviceDialog;
+ $('deviceClose').onclick=()=>$('deviceDialog').close();
+ $('deviceDisable').onclick=()=>{if(confirm('ورود آفلاین غیرفعال شود؟ اطلاعات محلی حذف نمی‌شوند؛ برای ورود دوباره اینترنت لازم است.')){localStorage.removeItem(OFFLINE_KEY);offlineProfile=null;offlineKey=null;$('deviceDialog').close();updateOfflineUi();}};
+ $('deviceForm').onsubmit=async e=>{e.preventDefault();const p=$('devicePassword').value,q=$('deviceRepeat').value;if(p!==q){$('deviceStatus').textContent='تکرار رمز یکسان نیست.';return;}$('deviceEnable').disabled=true;$('deviceStatus').textContent='در حال آماده‌سازی نسخه آفلاین…';try{await enableDevice(p);$('deviceDialog').close();alert('حالت آفلاین روی این دستگاه فعال شد. رمز محلی را به خاطر بسپارید.');}catch(err){$('deviceStatus').textContent=err.message;}finally{$('deviceEnable').disabled=false;$('devicePassword').value='';$('deviceRepeat').value='';}};
+ $('offlineLoginForm').onsubmit=async e=>{e.preventDefault();if(session)return;const pass=$('offlinePass').value;$('offlineSignIn').disabled=true;$('signIn').disabled=true;$('loginMessage').textContent='';try{await beginOffline(pass);}catch(err){if(!opened){if(releaseLock){releaseLock();releaseLock=null;}session=null;offlineKey=null;offlineProfile=null;prefix='';delete window.EasyTechnoSession;}$('loginMessage').textContent=err.message;}finally{$('offlinePass').value='';$('offlineSignIn').disabled=false;$('signIn').disabled=false;}};
+ $('offlineLock').onclick=()=>{if(busy||restoring)return alert('صبر کنید تا عملیات فعلی پایان یابد.');if(!getProfile())return;if(confirm('برنامه قفل شود؟ اطلاعات و تغییرات محلی روی این دستگاه باقی می‌مانند.'))resetSession();};
+ $('offlineReauth').onclick=()=>{$('reauthEmail').value='';$('reauthPassword').value='';$('reauthStatus').textContent='';$('reauthDialog').showModal();};
+ $('reauthClose').onclick=()=>$('reauthDialog').close();
+ $('reauthForm').onsubmit=async e=>{e.preventDefault();$('reauthSubmit').disabled=true;try{await reauthenticate($('reauthEmail').value.trim(),$('reauthPassword').value);$('reauthDialog').close();}catch(err){$('reauthStatus').textContent=err.message;}finally{$('reauthSubmit').disabled=false;$('reauthPassword').value='';}};
+ window.addEventListener('offline',()=>{knownOffline=true;if(opened){msg('آفلاین؛ تغییرات روی این دستگاه ذخیره می‌شوند.');inspectPending();}updateOfflineUi();});
+ window.addEventListener('online',()=>{knownOffline=false;updateOfflineUi();if(opened)void refresh(true);});
+ updateOfflineUi();
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+}
 
+$("login").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ready()){$("loginMessage").textContent="ابتدا پیکربندی Supabase را مطابق راهنما انجام دهید.";return;}
+ if(session)return;$("signIn").disabled=true;$("offlineSignIn").disabled=true;$("loginMessage").textContent="";
+ try{
+  const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";
+  await acquireTab();attachSession();$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();exposeWorkspace();
+ }catch(e){if(opened)frame(false);if(releaseLock){releaseLock();releaseLock=null;}session=null;prefix="";delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent=(networkError(e)?"ارتباط اینترنت برقرار نشد. اگر آفلاین فعال است از ورود محلی استفاده کنید. ":"ورود یا بارگذاری اطلاعات مشترک ممکن نشد. ")+e.message;updateOfflineUi();}
+ finally{$("password").value="";$("signIn").disabled=false;$("offlineSignIn").disabled=false;$("signIn").textContent="ورود امن";}
+});
+$("sync").onclick=()=>refresh(true);$("backup").onclick=backup;$("restore").onclick=()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert("بازیابی به اینترنت نیاز دارد.");$("restoreFile").click();};$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
+$("loadCloud").onclick=async()=>{
+ if(busy||restoring||needsAuth||navigator.onLine===false||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شوند. ابتدا از تغییرات مهم پشتیبان رمزگذاری‌شده بگیرید. ادامه؟"))return;
+ busy=true;const wasOpen=opened;$("dashboard").inert=true;
+ try{const r=await cloud();frame(false);if(r){const p=validate(r.payload);await apply(p);await acknowledge(p,Number(r.revision));}else{const p={format:"easytechno-cloud-v1",storage:{},documents:[]};await apply(p);await acknowledge(p,0);}conflicted=false;$("conflict").hidden=true;frame(true);msg("نسخه سرور بارگذاری شد.","good");}
+ catch(e){if(wasOpen&&!opened)frame(true);msg(e.message,"error");}finally{busy=false;$("dashboard").inert=false;updateOfflineUi();}
+};
+$("logout").onclick=async()=>{
+ if(busy||restoring)return alert("لطفاً صبر کنید.");$("dashboard").inert=true;
+ try{
+  if(!(await refresh())||conflicted||await digest(await snapshot())!==syncedDigest)return alert("تغییرات محلی هنوز تأیید نشده‌اند. برای خروج موقت از «قفل دستگاه» استفاده کنید.");
+  if(!confirm("خروج و پاکسازی نسخه محلی این حساب؟ اطلاعات تأییدشده در سرور باقی می‌ماند؛ برای آفلاین باید دوباره فعال‌سازی کنید."))return;
+  const profile=getProfile();clearInterval(timer);frame(false);
+  try{await replaceDocs([]);for(const k of keys())storage.removeItem(k);if(profile?.userId===session.user.id)localStorage.removeItem(OFFLINE_KEY);}catch(e){alert("خروج انجام می‌شود اما حافظه محلی کامل پاک نشده است.");}
+  resetSession();
+ }catch(e){alert(e.message);}finally{$("dashboard").inert=false;}
+};
+window.addEventListener("beforeunload",e=>{if(session&&opened&&(restoring||!getProfile()&&dirtyCount!==0)){e.preventDefault();e.returnValue="";}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&opened)refresh();});
+initDeviceUi();
