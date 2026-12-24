@@ -2390,15 +2390,15 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
  <div id="efBalances" class="ef-metrics"></div>
  <form id="efOpening" class="ef-grid"><div class="field"><label>حساب</label><select id="efOpenAccount"></select></div><div class="field"><label>تاریخ مانده اول روز</label><input id="efOpenDate" required></div><div class="field"><label>مانده اول روز (تومان)</label><input id="efOpenAmount" inputmode="numeric" required></div><button class="btn" type="submit">ذخیره مانده اولیه</button></form>
  </div>
- <form id="efForm" class="etc-box hidden"><h4 id="efFormTitle">ثبت گردش</h4><div class="ef-grid">
- <div class="field"><label>نوع</label><select id="efType"><option value="service">درآمد خدمات مغازه</option><option value="business">سایر درآمد مغازه</option><option value="personal">درآمد شخصی</option><option value="shopExpense">هزینه مغازه</option><option value="personalExpense">هزینه شخصی</option><option value="transfer">انتقال بین حساب‌ها</option></select></div>
- <div class="field"><label>عنوان</label><input id="efTitle" maxlength="120" required></div>
- <div class="field"><label>مبلغ (تومان)</label><input id="efAmount" inputmode="numeric" required></div>
- <div class="field"><label>تاریخ شمسی</label><input id="efDate" required></div>
- <div class="field"><label>حساب / مبدأ</label><select id="efAccount"></select></div>
- <div class="field hidden" id="efDestField"><label>حساب مقصد</label><select id="efDestination"></select></div>
- <div class="field"><label>توضیحات</label><input id="efNote" maxlength="500"></div></div>
- <div class="actions"><button type="submit" class="btn">ذخیره گردش</button><button type="button" class="btn-ghost" id="efCancel">انصراف</button></div></form>
+ <form id="efForm" class="etc-box ef-entry-box hidden" aria-labelledby="efFormTitle"><div class="ef-entry-head"><h4 id="efFormTitle">ثبت گردش</h4></div><div class="ef-grid ef-entry-fields">
+ <div class="field"><label for="efType">نوع</label><select id="efType"><option value="service">درآمد خدمات مغازه</option><option value="business">سایر درآمد مغازه</option><option value="personal">درآمد شخصی</option><option value="shopExpense">هزینه مغازه</option><option value="personalExpense">هزینه شخصی</option><option value="transfer">انتقال بین حساب‌ها</option></select></div>
+ <div class="field"><label for="efTitle">عنوان</label><input id="efTitle" placeholder="مثلاً درآمد خدمات یا هزینه مغازه" maxlength="120" required></div>
+ <div class="field"><label for="efAmount">مبلغ (تومان)</label><input id="efAmount" placeholder="0" inputmode="numeric" dir="ltr" required></div>
+ <div class="field"><label for="efDate">تاریخ شمسی</label><input id="efDate" placeholder="1405/10/01" dir="ltr" required></div>
+ <div class="field"><label for="efAccount">حساب / مبدأ</label><select id="efAccount"></select></div>
+ <div class="field hidden" id="efDestField"><label for="efDestination">حساب مقصد</label><select id="efDestination"></select></div>
+ <div class="field ef-entry-note"><label for="efNote">توضیحات</label><input id="efNote" placeholder="اختیاری" maxlength="500"></div></div>
+ <div class="actions ef-entry-actions"><button type="submit" class="btn">ذخیره گردش</button><button type="button" class="btn-ghost" id="efCancel">انصراف</button></div></form>
  <div class="etc-box"><div class="panel-head"><h4>گردش‌ها و معاملات</h4><button type="button" class="btn-soft" id="efExport">خروجی CSV</button></div>
  <div class="ef-grid"><div class="field"><label>جست‌وجو</label><input id="efSearch" placeholder="عنوان، فاکتور، مبلغ..."></div><div class="field"><label>حساب</label><select id="efFilter"><option value="">همه حساب‌ها</option></select></div><div class="field"><label>نمایش</label><select id="efView"><option value="active">فعال</option><option value="trash">حذف‌شده (قابل بازیابی)</option></select></div></div>
  <p class="subtle-note">پرداخت بدهی مشتری و انتقال وجه، فروش مجدد محسوب نمی‌شوند. خرید کالا فقط خروج وجه است؛ بهای کالا هنگام فروش در سود کسر شده است.</p><div id="efRows"></div></div><p id="efStatus" role="status" aria-live="polite"></p>
@@ -7138,5 +7138,72 @@ const ETCalcKeyboard=(()=>{
 })();
 
 </script>
+
+<style id="etFinanceFrameStyles">
+/* Only the finance hub: its shared .etc-box was not covered by the original box styles. */
+#financeHubPage{
+ --ef-accent:var(--ux-accent,var(--primary,#2563eb));
+ --ef-panel:var(--ux-panel,var(--panel-strong,#fff));
+ --ef-soft:var(--ux-soft,var(--bg2,#f4f6fb));
+ --ef-line:var(--ux-line,var(--line,#b9c9dc));
+ --ef-text:var(--ux-text,var(--text,#18283b));
+ --ef-muted:var(--ux-muted,var(--muted,#52667f));
+}
+body[data-ux-manual=true] #financeHubPage{--ef-accent:var(--custom-primary,var(--primary,#2563eb))}
+#financeHubPage>.etc-box{
+ box-sizing:border-box;min-width:0;max-width:100%;
+ padding:clamp(14px,2.1vw,22px)!important;margin:16px 0;
+ border:1px solid var(--ef-line)!important;border-radius:20px;
+ background:var(--ef-panel)!important;color:var(--ef-text);
+}
+#financeHubPage #efForm{
+ padding:0!important;overflow:hidden;
+ border:1px solid var(--ef-accent)!important;
+ border-radius:20px;scroll-margin-top:16px;
+ box-shadow:0 6px 18px rgba(0,0,0,.07)!important;
+}
+#financeHubPage .ef-entry-head{
+ background:var(--ef-soft);border-block-end:1px solid var(--ef-line);
+ border-inline-start:5px solid var(--ef-accent);padding:16px 19px;
+}
+#financeHubPage #efFormTitle{margin:0;color:var(--ef-text);font-size:clamp(17px,2.1vw,20px);line-height:1.55;font-weight:800}
+#financeHubPage .ef-entry-fields{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;margin:0;padding:20px;
+}
+#financeHubPage .ef-entry-fields>.field{min-width:0;gap:7px;align-self:start}
+#financeHubPage .ef-entry-note{grid-column:1/-1}
+#financeHubPage .ef-entry-fields .field label{
+ font-size:13px;font-weight:800;color:var(--ef-text);line-height:1.55;
+}
+#financeHubPage #efForm :is(input,select){
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;
+ padding:11px 12px!important;font-size:14px;line-height:1.5;
+ border:1px solid var(--ef-muted)!important;
+ border-color:color-mix(in srgb,var(--ef-muted) 50%,var(--ef-line))!important;
+ border-radius:11px;background:var(--ef-panel)!important;
+ color:var(--ef-text)!important;
+}
+#financeHubPage #efForm :is(input,select):focus{
+ border-color:var(--ef-accent)!important;
+ outline:2px solid var(--ef-accent)!important;outline-offset:1px;
+}
+#financeHubPage #efForm input::placeholder{color:var(--ef-muted);opacity:.85}
+#financeHubPage #efAmount{font-variant-numeric:tabular-nums;text-align:right}
+#financeHubPage .ef-entry-actions{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ flex-wrap:wrap;padding:16px 20px;margin:0;
+ background:var(--ef-soft);border-block-start:1px solid var(--ef-line);
+}
+#financeHubPage .ef-entry-actions button{min-height:44px;min-width:118px}
+@media(max-width:600px){
+ #financeHubPage #efForm{border-radius:16px;}
+ #financeHubPage .ef-entry-head{padding:13px 15px}
+ #financeHubPage .ef-entry-fields{grid-template-columns:minmax(0,1fr);gap:13px;padding:14px}
+ #financeHubPage .ef-entry-actions{padding:13px 14px;gap:8px}
+ #financeHubPage .ef-entry-actions button{flex:1;min-width:0}
+}
+</style>
+
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* EasyTechno offline app shell. Only public, explicitly listed same-origin static files.
    No API, authenticated requests, business records, or user documents enter CacheStorage. */
-const CACHE='easytechno-shell-offline-v5';
+const CACHE='easytechno-shell-offline-v6';
 const scope=new URL(self.registration.scope);
 const core=['index.html','dashboard.html','cloud.js','config.js'];
 const optional=['easytechno.webmanifest','easytechno-vazir-regular.woff2','easytechno-vazir-bold.woff2','easytechno-icons-atlas.webp','easytechno-calendar-banner.jpg','easytechno-06-192.png','easytechno-06-512.png','easytechno-06-maskable.png','easytechno-06-apple.png','easytechno-06.ico'];
