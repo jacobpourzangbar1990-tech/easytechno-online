@@ -2381,15 +2381,15 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 
       <section class="panel glass page hidden" id="financeHubPage">
  <div class="panel-head"><div><h3>مدیریت مالی مغازه و شخصی</h3><p>گردش پول، سود و مانده حساب‌ها · تومان</p></div><button class="btn" type="button" id="efNew">+ ثبت درآمد / هزینه / انتقال</button></div>
- <div class="ef-grid">
- <div class="field"><label>از تاریخ شمسی</label><input id="efFrom" placeholder="1405/09/01" inputmode="numeric"></div><div class="field"><label>تا تاریخ شمسی</label><input id="efTo" placeholder="1405/09/30" inputmode="numeric"></div>
+ <section class="etc-box ef-period-box"><h4>دوره گزارش</h4><div class="ef-grid">
+ <div class="field"><label for="efFrom">از تاریخ شمسی</label><input id="efFrom" placeholder="1405/09/01" inputmode="numeric"></div><div class="field"><label for="efTo">تا تاریخ شمسی</label><input id="efTo" placeholder="1405/09/30" inputmode="numeric"></div>
  <button type="button" class="btn-soft" id="efMonth">ماه جاری</button><button type="button" class="btn-soft" id="efAll">همه تاریخ‌ها</button>
- </div>
- <div class="ef-metrics" id="efMetrics"></div>
- <div class="etc-box"><h4>مانده حساب‌ها</h4><p class="subtle-note">مانده اول روز را ثبت کنید. دریافت‌ها و پرداخت‌های همان روز به بعد تا تاریخ پایان گزارش محاسبه می‌شوند. معاملات قبلی بدون حساب مشخص، پیش‌فرض صندوق مغازه هستند؛ حساب هر گردش را می‌توانید تغییر دهید.</p>
+ </div></section>
+ <div id="efMetrics" class="ef-summary-groups" aria-label="خلاصه مالی"></div>
+ <section class="etc-box ef-balance-box"><h4>مانده حساب‌ها</h4><p class="subtle-note">مانده اول روز را ثبت کنید. دریافت‌ها و پرداخت‌های همان روز به بعد تا تاریخ پایان گزارش محاسبه می‌شوند. معاملات قبلی بدون حساب مشخص، پیش‌فرض صندوق مغازه هستند؛ حساب هر گردش را می‌توانید تغییر دهید.</p>
  <div id="efBalances" class="ef-metrics"></div>
- <form id="efOpening" class="ef-grid"><div class="field"><label>حساب</label><select id="efOpenAccount"></select></div><div class="field"><label>تاریخ مانده اول روز</label><input id="efOpenDate" required></div><div class="field"><label>مانده اول روز (تومان)</label><input id="efOpenAmount" inputmode="numeric" required></div><button class="btn" type="submit">ذخیره مانده اولیه</button></form>
- </div>
+ <form id="efOpening" class="ef-grid"><div class="field"><label for="efOpenAccount">حساب</label><select id="efOpenAccount"></select></div><div class="field"><label for="efOpenDate">تاریخ مانده اول روز</label><input id="efOpenDate" required></div><div class="field"><label for="efOpenAmount">مانده اول روز (تومان)</label><input id="efOpenAmount" inputmode="numeric" required></div><button class="btn" type="submit">ذخیره مانده اولیه</button></form>
+ </section>
  <form id="efForm" class="etc-box ef-entry-box hidden" aria-labelledby="efFormTitle"><div class="ef-entry-head"><h4 id="efFormTitle">ثبت گردش</h4></div><div class="ef-grid ef-entry-fields">
  <div class="field"><label for="efType">نوع</label><select id="efType"><option value="service">درآمد خدمات مغازه</option><option value="business">سایر درآمد مغازه</option><option value="personal">درآمد شخصی</option><option value="shopExpense">هزینه مغازه</option><option value="personalExpense">هزینه شخصی</option><option value="transfer">انتقال بین حساب‌ها</option></select></div>
  <div class="field"><label for="efTitle">عنوان</label><input id="efTitle" placeholder="مثلاً درآمد خدمات یا هزینه مغازه" maxlength="120" required></div>
@@ -2399,9 +2399,12 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
  <div class="field hidden" id="efDestField"><label for="efDestination">حساب مقصد</label><select id="efDestination"></select></div>
  <div class="field ef-entry-note"><label for="efNote">توضیحات</label><input id="efNote" placeholder="اختیاری" maxlength="500"></div></div>
  <div class="actions ef-entry-actions"><button type="submit" class="btn">ذخیره گردش</button><button type="button" class="btn-ghost" id="efCancel">انصراف</button></div></form>
- <div class="etc-box"><div class="panel-head"><h4>گردش‌ها و معاملات</h4><button type="button" class="btn-soft" id="efExport">خروجی CSV</button></div>
- <div class="ef-grid"><div class="field"><label>جست‌وجو</label><input id="efSearch" placeholder="عنوان، فاکتور، مبلغ..."></div><div class="field"><label>حساب</label><select id="efFilter"><option value="">همه حساب‌ها</option></select></div><div class="field"><label>نمایش</label><select id="efView"><option value="active">فعال</option><option value="trash">حذف‌شده (قابل بازیابی)</option></select></div></div>
- <p class="subtle-note">پرداخت بدهی مشتری و انتقال وجه، فروش مجدد محسوب نمی‌شوند. خرید کالا فقط خروج وجه است؛ بهای کالا هنگام فروش در سود کسر شده است.</p><div id="efRows"></div></div><p id="efStatus" role="status" aria-live="polite"></p>
+ <section class="etc-box ef-transactions"><div class="ef-section-head"><h4>گردش‌ها و معاملات</h4><div class="ef-view" role="group" aria-label="نوع نمایش گردش‌ها"><button class="btn-soft" type="button" id="efCardsBtn" aria-pressed="true">▦ کارتی</button><button class="btn-soft" type="button" id="efTableBtn" aria-pressed="false">☷ جدولی</button></div></div>
+ <div class="ef-grid"><div class="field"><label for="efSearch">جست‌وجو</label><input id="efSearch" placeholder="عنوان، فاکتور، مبلغ..."></div><div class="field"><label for="efFilter">حساب</label><select id="efFilter"><option value="">همه حساب‌ها</option></select></div><div class="field"><label for="efView">نمایش</label><select id="efView"><option value="active">فعال</option><option value="trash">حذف‌شده (قابل بازیابی)</option></select></div></div>
+ <p class="subtle-note">پرداخت بدهی مشتری و انتقال وجه، فروش مجدد محسوب نمی‌شوند. خرید کالا فقط خروج وجه است؛ بهای کالا هنگام فروش در سود کسر شده است.</p>
+ <div id="efRows" class="ef-transaction-cards"></div>
+ <div id="efTableWrap" class="ef-table-wrap hidden" tabindex="0" role="region" aria-label="جدول گردش‌های مالی؛ قابل پیمایش افقی"><table class="ef-table"><thead><tr><th scope="col">عنوان</th><th scope="col">تاریخ</th><th scope="col">نوع گردش</th><th scope="col">حساب</th><th scope="col">مبلغ (تومان)</th><th scope="col">گردش وجه (تومان)</th><th scope="col">توضیحات</th><th scope="col">عملیات</th></tr></thead><tbody id="efTable"></tbody></table></div>
+ <p id="efRowsMessage" class="subtle-note hidden" role="status"></p><div class="ef-export-row"><button type="button" class="btn-soft" id="efExport">خروجی CSV</button></div></section><p id="efStatus" role="status" aria-live="polite"></p>
 </section>
 
 <section class="panel glass page hidden" id="expensesPage">
@@ -6938,28 +6941,76 @@ const ETFinanceCore=(()=>{
  const C=ETFinanceCore,by=id=>document.getElementById(id),page=by('financeHubPage');if(!page)return;
  const node=(tag,t,cl)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cl)n.className=cl;return n;}, btn=(t,fn)=>{const b=node('button',t,'btn-soft');b.type='button';b.onclick=fn;return b;},fmtN=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
  const date=()=>calTodayKey(),clean=v=>v.trim()?CapitalCore.cleanDate(v):'',value=id=>by(id).value;
- let editing=null,visibleRows=[];
+ let editing=null,visibleRows=[],layoutMode='cards',currentTrash=false;
  function status(t,error=false){by('efStatus').textContent=t;by('efStatus').style.color=error?'#d85c50':'';}
  function save(f){officeCommitPatch({etFinance:f});draw();window.etRenderOffice?.();}
  function selectOptions(s){for(const [v,t] of Object.entries(C.accounts))s.append(new Option(t,v));}
  ['efAccount','efDestination','efOpenAccount','efFilter'].forEach(id=>selectOptions(by(id)));
  ['efAmount','efOpenAmount'].forEach(id=>EtMoneyInput.bind(by(id)));
  function setPeriod(){by('efFrom').value=date().slice(0,7)+'/01';by('efTo').value=date();draw();}
- function card(t,n,host){const box=node('div',undefined,'ef-card');box.append(node('small',t),node('strong',n===null?'ثبت نشده':fmtN(n)));host.append(box);}
+ function card(t,n,host,tone='neutral'){
+   const box=node('article',undefined,'ef-card'),amount=node('strong',n===null?'ثبت نشده':fmtN(n));box.dataset.tone=tone;
+   if(n!==null&&n<0)amount.classList.add('ef-negative');
+   box.append(node('small',t),amount);if(n!==null)box.append(node('small','تومان','ef-unit'));host.append(box);
+ }
+ function summaryGroup(host,title,values){
+   const section=node('section',undefined,'etc-box ef-summary-box'),grid=node('div',undefined,'ef-metrics');
+   section.append(node('h4',title),grid);for(const [t,n,tone] of values)card(t,n,grid,tone);host.append(section);
+ }
+ const direction=r=>r.deleted?'deleted':r.type==='transfer'?'transfer':['shopExpense','personalExpense','purchase'].includes(r.type)?'out':'in';
+ function signed(n){return (n>0?'+':'')+fmtN(n);}
+ function typeLabel(r){return (C.labels[r.type]||r.type)+(r.type==='transfer'&&!r.deleted?' · '+(r.transferIn?'ورود':'خروج'):'');}
+ function accountName(r){return C.accounts[r.account]||'—';}
+ function actionsFor(r,trash){
+   const actions=node('div',undefined,'ef-row-actions');
+   if(trash)actions.append(btn('بازگردانی',()=>change(r.id,false)));
+   else if(r.auto){
+     const label=node('label','تغییر حساب','ef-action-label'),sel=node('select');selectOptions(sel);sel.value=r.account;
+     sel.setAttribute('aria-label','تعیین حساب گردش '+r.title);
+     sel.onchange=()=>{try{const current=C.read(state.etFinance);save({...current,assignment:{...current.assignment,[r.key]:sel.value}});status('حساب گردش ذخیره شد.');}catch(e){status(e.message,true);}};
+     label.append(sel);actions.append(label);
+   }else if(!r.transferIn)actions.append(btn('ویرایش',()=>open(r)),btn('حذف',()=>{if(confirm('گردش به بخش حذف‌شده منتقل شود؟'))change(r.id,true);}));
+   return actions;
+ }
+ function statRow(label,content,numeric=false){
+   const row=node('div',undefined,'ef-stat-row'),name=node('span',label),val=node('strong',content,numeric?'ef-number':'');
+   row.append(name,val);return row;
+ }
+ function transactionCard(r,trash){
+   const item=node('article',undefined,'ef-transaction-card'),head=node('div',undefined,'ef-card-head'),amount=node('div',undefined,'ef-card-amount');
+   item.dataset.tone=direction(r);amount.append(node('strong',fmtN(r.amount),'ef-number'),node('small','تومان'));
+   head.append(node('h4',r.title),amount);item.append(head,statRow('تاریخ',r.date,true),statRow('نوع گردش',typeLabel(r)),statRow('حساب',accountName(r)));
+   if(!trash)item.append(statRow('گردش وجه',signed(r.flow)+' تومان',true));
+   if(r.note)item.append(statRow('توضیحات',r.note));
+   const actions=actionsFor(r,trash);if(actions.childElementCount)item.append(actions);
+   return item;
+ }
+ function transactionTableRow(r,trash){
+   const tr=node('tr');tr.dataset.tone=direction(r);
+   const fields=[node('strong',r.title),node('span',r.date,'ef-number'),node('span',typeLabel(r)),node('span',accountName(r)),node('strong',fmtN(r.amount),'ef-number ef-table-amount'),node('span',trash?'—':signed(r.flow),'ef-number'),node('span',r.note||'—'),actionsFor(r,trash)];
+   for(const v of fields){const td=node('td');td.append(v);tr.append(td);}
+   return tr;
+ }
+ function renderTransactions(){
+   const cards=by('efRows'),table=by('efTable'),wrap=by('efTableWrap'),message=by('efRowsMessage'),isCards=layoutMode==='cards';
+   cards.replaceChildren();table.replaceChildren();cards.classList.toggle('hidden',!isCards);wrap.classList.toggle('hidden',isCards);
+   by('efCardsBtn').setAttribute('aria-pressed',String(isCards));by('efTableBtn').setAttribute('aria-pressed',String(!isCards));
+   for(const r of visibleRows.slice(0,250)){if(isCards)cards.append(transactionCard(r,currentTrash));else table.append(transactionTableRow(r,currentTrash));}
+   if(!visibleRows.length){message.textContent='گردشی برای نمایش وجود ندارد.';message.classList.remove('hidden');if(!isCards)wrap.classList.add('hidden');}
+   else if(visibleRows.length>250){message.textContent='250 مورد آخر نمایش داده شده‌اند؛ با جست‌وجو محدود کنید. خروجی CSV شامل همه نتایج است.';message.classList.remove('hidden');}
+   else{message.textContent='';message.classList.add('hidden');}
+ }
+ by('efCardsBtn').onclick=()=>{layoutMode='cards';renderTransactions();};
+ by('efTableBtn').onclick=()=>{layoutMode='table';renderTransactions();};
  function draw(){try{
    const f=C.read(state.etFinance),from=clean(value('efFrom')),to=clean(value('efTo'));if(from&&to&&from>to)throw Error('تاریخ شروع بعد از پایان است.');
    const rows=C.build(state),s=C.summary(rows,from,to),metrics=by('efMetrics');metrics.replaceChildren();
-   for(const [t,n] of [['فروش کالا',s.shopSales],['درآمد خدمات',s.service],['سایر درآمد مغازه',s.other],['سود ناخالص کالا',s.gross],['هزینه مغازه',s.shopExpense],['سود خالص مغازه',s.net],['درآمد شخصی',s.personal],['هزینه شخصی',s.personalExpense],['خرید کالا',s.purchases],['وصول بدهی',s.collections],['کل ورود وجه',s.cashIn],['کل خروج وجه',s.cashOut]])card(t,n,metrics);
-   const b=by('efBalances');b.replaceChildren();let total=0,all=true;for(const [id,t] of Object.entries(C.accounts)){const bal=C.balance(f,rows,id,to);card(t,bal,b);if(bal===null)all=false;else total+=bal;}card('مجموع مانده حساب‌ها',all?total:null,b);
+   summaryGroup(metrics,'مغازه',[['فروش کالا',s.shopSales,'in'],['درآمد خدمات',s.service,'in'],['سایر درآمد مغازه',s.other,'in'],['سود ناخالص کالا',s.gross,'neutral'],['هزینه مغازه',s.shopExpense,'out'],['سود خالص مغازه',s.net,'total']]);
+   summaryGroup(metrics,'حساب شخصی',[['درآمد شخصی',s.personal,'in'],['هزینه شخصی',s.personalExpense,'out']]);
+   summaryGroup(metrics,'ورود و خروج وجه',[['خرید کالا',s.purchases,'out'],['وصول بدهی',s.collections,'in'],['کل ورود وجه',s.cashIn,'in'],['کل خروج وجه',s.cashOut,'out']]);
+   const b=by('efBalances');b.replaceChildren();let total=0,all=true,i=0;for(const [id,t] of Object.entries(C.accounts)){const bal=C.balance(f,rows,id,to);card(t,bal,b,['account1','account2','account3','account4'][i++]);if(bal===null)all=false;else total+=bal;}card('مجموع مانده حساب‌ها',all?total:null,b,'total');
    const q=value('efSearch').trim().toLowerCase(),a=value('efFilter'),trash=value('efView')==='trash';
-   visibleRows=(trash?f.records.filter(r=>r.deleted).map(r=>({...r,flow:0})):rows.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to))).filter(r=>(!a||r.account===a)&&(!q||[r.title,r.note,r.amount,r.date,C.labels[r.type]].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));const host=by('efRows');host.replaceChildren();
-   if(!visibleRows.length)host.append(node('p','گردشی برای نمایش وجود ندارد.','subtle-note'));
-   for(const r of visibleRows.slice(0,250)){const item=node('article',undefined,'ef-row'),info=node('div');info.append(node('strong',r.title),node('small',r.date+' · '+C.labels[r.type]+' · '+C.accounts[r.account]+(r.type==='transfer'?' · '+(r.transferIn?'ورود':'خروج'):'')));const amounts=node('div',undefined,'ef-row-amount');amounts.append(node('strong',fmtN(r.amount)),node('small',r.auto?'گردش وجه: '+fmtN(r.flow):r.note||''));const actions=node('div',undefined,'ef-row-actions');
-     if(trash)actions.append(btn('بازگردانی',()=>change(r.id,false)));
-     else if(r.auto){const sel=node('select');selectOptions(sel);sel.value=r.account;sel.setAttribute('aria-label','تعیین حساب گردش');sel.onchange=()=>{try{const current=C.read(state.etFinance);save({...current,assignment:{...current.assignment,[r.key]:sel.value}});status('حساب گردش ذخیره شد.');}catch(e){status(e.message,true);}};actions.append(sel);}
-     else if(!r.transferIn)actions.append(btn('ویرایش',()=>open(r)),btn('حذف',()=>{if(confirm('گردش به بخش حذف‌شده منتقل شود؟'))change(r.id,true);}));
-     item.append(info,amounts,actions);host.append(item);
-   }if(visibleRows.length>250)host.append(node('p','250 مورد آخر نمایش داده شده‌اند؛ با جست‌وجو محدود کنید. خروجی CSV شامل همه نتایج است.','subtle-note'));status('');
+   visibleRows=(trash?f.records.filter(r=>r.deleted).map(r=>({...r,flow:0})):rows.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to))).filter(r=>(!a||r.account===a)&&(!q||[r.title,r.note,r.amount,r.date,C.labels[r.type]].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));currentTrash=trash;renderTransactions();status('');
  }catch(e){status(e.message,true);}}
  function change(id,deleted){try{const f=C.read(state.etFinance);save({...f,records:f.records.map(r=>r.id===id?{...r,deleted}:r)});status(deleted?'انتقال به موارد حذف‌شده انجام شد.':'گردش بازیابی شد.');}catch(e){status(e.message,true);}}
  function typeChange(){by('efDestField').classList.toggle('hidden',value('efType')!=='transfer');}
@@ -7202,6 +7253,79 @@ body[data-ux-manual=true] #financeHubPage{--ef-accent:var(--custom-primary,var(-
  #financeHubPage .ef-entry-fields{grid-template-columns:minmax(0,1fr);gap:13px;padding:14px}
  #financeHubPage .ef-entry-actions{padding:13px 14px;gap:8px}
  #financeHubPage .ef-entry-actions button{flex:1;min-width:0}
+}
+</style>
+
+
+<style id="etFinanceCapitalStyle">
+/* Finance panels share the geometry, dividers and individual coloured cards of Capital. */
+#financeHubPage .ef-summary-groups{display:grid;gap:12px;margin:12px 0;min-width:0}
+#financeHubPage .ef-summary-box{border:1px solid var(--ef-line)!important;border-radius:20px;padding:16px;background:var(--ef-panel)!important;min-width:0}
+#financeHubPage .ef-summary-box h4,#financeHubPage .ef-section-head h4{margin:0;font-size:16px;font-weight:850}
+#financeHubPage .ef-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:14px 0 0}
+#financeHubPage .ef-card,#financeHubPage .ef-transaction-card{
+ --ef-tone:var(--ef-accent);background:var(--ef-panel)!important;
+ border:1px solid var(--ef-line)!important;border-top:4px solid var(--ef-tone)!important;
+ border-radius:17px;padding:15px;min-width:0;color:var(--ef-text);
+}
+#financeHubPage [data-tone=in]{--ef-tone:#15967f;--ef-tonetext:#10775f}
+#financeHubPage [data-tone=out]{--ef-tone:#dc6269;--ef-tonetext:#b42c3a}
+#financeHubPage [data-tone=transfer]{--ef-tone:#2563eb;--ef-tonetext:#225bb4}
+#financeHubPage [data-tone=deleted]{--ef-tone:#8391a1;--ef-tonetext:var(--ef-muted)}
+#financeHubPage [data-tone=neutral]{--ef-tone:#64748b;--ef-tonetext:var(--ef-text)}
+#financeHubPage [data-tone=total]{--ef-tone:var(--ef-accent);--ef-tonetext:var(--ef-text)}
+#financeHubPage [data-tone=account1]{--ef-tone:#2563eb}
+#financeHubPage [data-tone=account2]{--ef-tone:#0e9f88}
+#financeHubPage [data-tone=account3]{--ef-tone:#e7a127}
+#financeHubPage [data-tone=account4]{--ef-tone:#8658c8}
+body.dark #financeHubPage [data-tone=in]{--ef-tonetext:#8ee9cd}
+body.dark #financeHubPage [data-tone=out]{--ef-tonetext:#ffb4bc}
+body.dark #financeHubPage [data-tone=transfer]{--ef-tonetext:#9fc8ff}
+#financeHubPage .ef-card{display:grid;gap:5px;align-content:start}
+#financeHubPage .ef-card small{font-size:12px;color:var(--ef-muted);opacity:1;line-height:1.55}
+#financeHubPage .ef-card strong{font-size:clamp(16px,2.1vw,22px);line-height:1.5;color:var(--ef-tonetext,var(--ef-text));overflow-wrap:anywhere;direction:ltr;text-align:right}
+#financeHubPage .ef-card .ef-unit{font-size:11px}
+#financeHubPage .ef-card .ef-negative{color:#b42c3a!important}
+body.dark #financeHubPage .ef-card .ef-negative{color:#ffb4bc!important}
+#financeHubPage .ef-section-head,#financeHubPage .ef-view{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#financeHubPage .ef-section-head{justify-content:space-between;margin-bottom:12px}
+#financeHubPage .ef-view button{min-height:44px;font-weight:800;border-radius:14px}
+#financeHubPage .ef-view button[aria-pressed=true]{background:var(--ux-gradient,var(--ef-accent))!important;color:var(--ux-foreground,#fff)!important;border-color:var(--ef-accent)!important}
+body[data-ux-manual=true] #financeHubPage .ef-view button[aria-pressed=true]{background:var(--custom-primary,var(--ef-accent))!important;color:var(--custom-primary-foreground,#fff)!important}
+#financeHubPage .ef-transaction-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:14px 0}
+#financeHubPage .ef-transaction-card{display:grid;gap:6px;align-content:start}
+#financeHubPage .ef-card-head{display:flex;justify-content:space-between;align-items:start;gap:12px;min-width:0;margin:0 0 4px}
+#financeHubPage .ef-card-head h4{margin:0;min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+#financeHubPage .ef-card-amount{text-align:left;min-width:0;flex:0 1 54%}
+#financeHubPage .ef-card-amount strong{display:block;color:var(--ef-tonetext,var(--ef-text));font-size:clamp(16px,2.4vw,22px)}
+#financeHubPage .ef-card-amount small{font-size:11px;color:var(--ef-muted)}
+#financeHubPage .ef-number{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;overflow-wrap:anywhere}
+#financeHubPage .ef-stat-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--ef-line);padding:9px 0;font-size:13px;line-height:1.65;min-width:0}
+#financeHubPage .ef-stat-row>span{color:var(--ef-muted);flex:0 0 auto}
+#financeHubPage .ef-stat-row>strong{font-weight:750;min-width:0;max-width:70%;text-align:left;overflow-wrap:anywhere}
+#financeHubPage .ef-row-actions{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;min-width:0}
+#financeHubPage .ef-row-actions button{min-height:42px}
+#financeHubPage .ef-action-label{display:grid;gap:5px;min-width:0;width:100%;font-size:12px;color:var(--ef-muted)}
+#financeHubPage .ef-action-label select{min-height:42px;width:100%;max-width:100%;border:1px solid var(--ef-line);border-radius:11px;padding:8px;background:var(--ef-panel);color:var(--ef-text);font:inherit}
+#financeHubPage .ef-table-wrap{overflow-x:auto;border:1px solid var(--ef-line);border-radius:13px;margin:14px 0;max-width:100%;min-width:0}
+#financeHubPage .ef-table{width:100%;min-width:950px;border-collapse:collapse;table-layout:auto;background:var(--ef-panel)}
+#financeHubPage .ef-table th,#financeHubPage .ef-table td{border-bottom:1px solid var(--ef-line);padding:10px;text-align:start;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;font-size:12px;max-width:250px}
+#financeHubPage .ef-table-amount{color:var(--ef-tonetext,var(--ef-text));white-space:nowrap}
+#financeHubPage .ef-table tr td:first-child{border-inline-start:4px solid var(--ef-tone,var(--ef-line))}
+#financeHubPage .ef-table .ef-row-actions{min-width:130px;margin:0}
+#financeHubPage .ef-export-row{display:flex;justify-content:flex-end;margin-top:10px}
+#financeHubPage #efRowsMessage{text-align:center;padding:12px;margin:4px 0}
+#financeHubPage #efStatus:empty{display:none}
+@media(max-width:600px){
+ #financeHubPage .ef-summary-box{padding:12px;border-radius:16px;}
+ #financeHubPage .ef-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+ #financeHubPage .ef-card{padding:11px;min-width:0;}
+ #financeHubPage .ef-transaction-cards{grid-template-columns:minmax(0,1fr);}
+ #financeHubPage .ef-transaction-card{padding:13px;}
+ #financeHubPage .ef-card-head{gap:8px}
+ #financeHubPage .ef-card-amount strong{font-size:17px}
+ #financeHubPage .ef-view button{padding-inline:11px}
+ #financeHubPage .ef-section-head{gap:9px}
 }
 </style>
 
