@@ -131,7 +131,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=weighted-stock1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=assistant-pro1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 async function refresh(force=false,duringRestore=false){
@@ -603,8 +603,17 @@ async function checkShell(){
  const ok=await new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('پاسخ آماده بودن فایل‌ها دریافت نشد.'));},5000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.ok===true);};worker.postMessage({type:'ET_SHELL_READY'},[channel.port2]);});
  if(!ok)throw Error('فایل‌های اصلی برنامه برای آفلاین دانلود نشده‌اند.');
 }
+async function interpretAssistant(text){
+ if(cfg.assistantOnline!==true)throw Error('سرویس آنلاین تنظیم نشده است.');
+ if(!session||!opened||localMode||needsAuth||navigator.onLine===false)throw Error('ورود آنلاین به حساب لازم است.');
+ if(typeof text!=='string'||!text.trim()||text.length>2000)throw Error('متن فرمان نامعتبر است.');
+ // This request contains only the text explicitly approved by the user, never a business snapshot.
+ const result=await api('/functions/v1/easytechno-assistant',{method:'POST',body:JSON.stringify({text:text.trim()})});
+ if(!result||!['command','answer','clarify'].includes(result.kind)||typeof result.text!=='string'||!result.text.trim()||result.text.length>4000)throw Error('پاسخ سرویس آنلاین نامعتبر است.');
+ return {kind:result.kind,text:result.text};
+}
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();

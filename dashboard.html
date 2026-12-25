@@ -2108,7 +2108,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
         <div class="panel-head"><div><h3>دستیار داخلی برنامه</h3><p>جست‌وجو و پاسخ‌گویی ساده براساس اطلاعات ثبت‌شده؛ کاملاً آفلاین</p></div></div>
         <p class="hint">این دستیار یک ابزار محلی با فرمان‌های مشخص است، نه مدل هوش مصنوعی گفت‌وگوی آزاد. هیچ داده‌ای به سرویس خارجی ارسال نمی‌شود.</p>
         <div id="assistantChat" class="assistant-chat" role="log" aria-live="polite"><div class="assistant-bubble bot">سلام! این دستیار داخلی آفلاین است. به زبان معمولی بپرسید: «امروز چه کارهایی دارم؟»، «حساب علی چقدر است؟»، «چند کالا دارم؟» یا «راهنما».</div></div>
-        <form class="assistant-input" id="assistantForm"><input id="assistantQuestion" required placeholder="سؤال خود را وارد کنید..."><button class="btn" type="submit">ارسال</button></form>
+        <form class="assistant-input" id="assistantForm"><textarea id="assistantQuestion" required rows="2" autocomplete="off" placeholder="سؤال یا فرمان را وارد کنید..."></textarea><button class="btn" type="submit">ارسال</button></form>
       </section>
 <section class="panel glass page hidden" id="debtPage">
   <div class="panel-head"><div><h3>مشتریان بدهکار</h3><p>اصل بدهی، کارمزد توافقی و پرداخت‌های مرحله‌ای</p></div></div>
@@ -7725,6 +7725,397 @@ const ETServiceCore=(()=>{
  for(const id of ids){const el=document.getElementById(id);if(!el)continue;el.type='search';el.name='et-query-'+id;el.setAttribute('autocomplete','off');el.autocapitalize='off';el.spellcheck=false;el.addEventListener('animationstart',e=>{if(e.animationName==='etSearchAutofill')clean(el);});el.addEventListener('focus',()=>clean(el));clean(el);}
  window.addEventListener('pageshow',()=>ids.forEach(id=>{const el=document.getElementById(id);if(el)clean(el);}));
 })();
+</script>
+<style id="et-assistant-pro-css">
+#assistantPage .et-pro-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#assistantPage .et-pro-indicator{font-size:12px;font-weight:800;color:var(--muted);flex:1 1 160px}
+#assistantPage .et-pro-toolbar button{min-height:42px}
+#assistantPage .et-pro-examples{border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0}
+#assistantPage .et-pro-examples summary{font-weight:800;cursor:pointer}
+#assistantPage .et-pro-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#assistantPage .et-pro-chip-list button{font-size:12px;min-height:38px}
+#assistantPage .et-pro-panel{border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;margin-top:12px;min-width:0;background:var(--panel-strong,var(--panel))}
+#assistantPage .et-pro-panel.hidden{display:none!important}
+#assistantPage .et-pro-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#assistantPage .et-pro-draft,#assistantPage .et-pro-result{border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0;display:grid;gap:8px}
+#assistantPage .et-pro-draft h4,#assistantPage .et-pro-result h4{margin:0}
+#assistantPage .et-pro-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#assistantPage .et-pro-field{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:750}
+#assistantPage .et-pro-field :is(input,textarea,select){width:100%;min-width:0;max-width:100%;border:1px solid var(--line);background:var(--panel-strong,var(--panel));color:var(--text);border-radius:11px;padding:10px;min-height:44px;font:inherit;font-size:14px}
+#assistantPage .et-pro-contacts{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1}
+#assistantPage .et-pro-contacts:empty{display:none}
+#assistantPage .et-pro-contacts small{flex:1 1 100%;color:var(--muted)}
+#assistantPage .et-pro-original{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;color:var(--muted);margin:0}
+#assistantPage .et-pro-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-block:7px;min-width:0}
+#assistantPage .et-pro-row span{color:var(--muted);min-width:0}
+#assistantPage .et-pro-row strong{max-width:65%;overflow-wrap:anywhere;text-align:left}
+#assistantPage .et-pro-results{display:grid;gap:10px}
+#assistantPage .et-pro-results:empty{display:none}
+#assistantPage .et-pro-ready{color:#16866e;font-weight:900}body.dark #assistantPage .et-pro-ready{color:#7ee6c4}
+#assistantPage .et-pro-status{font-size:12px;color:var(--muted);margin:3px 0;overflow-wrap:anywhere}
+#assistantPage .et-pro-status:empty{display:none}
+#assistantPage .et-pro-status[data-error=true],#assistantPage .et-pro-error{color:#be3044}body.dark #assistantPage :is(.et-pro-error,.et-pro-status[data-error=true]){color:#ffb6bf}
+#assistantPage .et-pro-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+#assistantPage .et-pro-actions button{min-height:44px}
+#assistantPage .assistant-input textarea{width:100%;min-width:0;min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:11px;color:var(--text);background:var(--panel-strong,var(--panel));font:inherit;line-height:1.65}
+#assistantPage .assistant-input{align-items:stretch}
+@media(max-width:600px){#assistantPage .et-pro-fields{grid-template-columns:minmax(0,1fr)}#assistantPage .et-pro-panel{padding:10px}#assistantPage .et-pro-actions button{flex:1 1 100%}#assistantPage .et-pro-row strong{font-size:13px}}
+</style>
+
+<script id="et-assistant-pro">
+const ETAssistantActions=(()=>{
+ const C=CapitalCore,K=CommerceCore,F=ETFinanceCore;
+ const n=v=>C.digits(String(v??'')).normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ـ\u064b-\u065f]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
+ const plain=v=>n(v).toLowerCase();
+ const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:3})+' تومان',num=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:3});
+ const wordValues={صفر:0,یک:1,یه:1,دو:2,سه:3,چهار:4,پنج:5,شش:6,هفت:7,هشت:8,نه:9,ده:10,یازده:11,دوازده:12,سیزده:13,چهارده:14,پانزده:15,شانزده:16,هفده:17,هجده:18,نوزده:19,بیست:20,سی:30,چهل:40,پنجاه:50,شصت:60,هفتاد:70,هشتاد:80,نود:90,صد:100,یکصد:100,دویست:200,سیصد:300,چهارصد:400,پانصد:500,ششصد:600,هفتصد:700,هشتصد:800,نهصد:900};
+ const scales={هزار:1000,میلیون:1000000,میلیارد:1000000000};
+ const atom='(?:\\d+(?:[٬,]\\d{3})*(?:[.٫]\\d+)?|'+Object.keys(wordValues).sort((a,b)=>b.length-a.length).join('|')+')';
+ const expr=atom+'(?:\\s+(?:هزار|میلیون|میلیارد))?(?:\\s+و\\s+'+atom+'(?:\\s+(?:هزار|میلیون|میلیارد))?)*';
+ const numberText=v=>{
+  const parts=n(v).replace(/[٬,]/g,'').replace(/٫/g,'.').split(/\s+/);let total=0,current=0,seen=false;
+  for(const p of parts){if(p==='و')continue;if(Object.hasOwn(scales,p)){total+=(current||1)*scales[p];current=0;seen=true;continue;}const value=Object.hasOwn(wordValues,p)?wordValues[p]:/^\d+(?:\.\d+)?$/.test(p)?Number(p):NaN;if(!Number.isFinite(value))return null;current+=value;seen=true;}
+  const val=total+current;return seen&&Number.isFinite(val)?val:null;
+ };
+ function amounts(q){
+  q=n(q);
+  const re=new RegExp('(?:^|[\\s،؛:؛])('+expr+')\\s*(تومان|تومن|ریال)(?=$|[\\s،؛.؟?!:])','g'),out=[];
+  for(const m of q.matchAll(re)){let v=numberText(m[1]);if(v===null)continue;if(m[2]==='ریال')v/=10;out.push({amount:Number.isSafeInteger(v)&&v>=0&&v<=K.MAX?v:null,start:m.index+m[0].indexOf(m[1]),end:m.index+m[0].length,raw:m[0]});}
+  return out;
+ }
+ function relative(today,inc){const f=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'});const p=Object.fromEntries(f.formatToParts(new Date((K.day(today)+inc)*86400000)).map(x=>[x.type,x.value]));return p.year+'/'+p.month.padStart(2,'0')+'/'+p.day.padStart(2,'0');}
+ function dateFrom(q,today,def=''){const m=q.match(/\b(\d{4})[/-](\d{1,2})[/-](\d{1,2})\b/);if(m)return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');if(/پس فردا/.test(q))return relative(today,2);if(/فردا/.test(q))return relative(today,1);if(/پریروز/.test(q))return relative(today,-2);if(/دیروز/.test(q))return relative(today,-1);if(/امروز/.test(q))return today;return def;}
+ const cleanLabel=v=>n(v).replace(/^(?:لطفا|لطفاً|مبلغ|برای|به نام|از|به|مشتری|کالای|کالا|محصول)\s+/g,'').replace(/\s+(?:مبلغ|به مبلغ|با مبلغ|با قیمت|به قیمت|به ارزش|قیمت واحد|هر عدد|هر واحد|را|رو|بابت)$/g,'').replace(/[،؛:.؟?!]+$/g,'').trim();
+ const trimDate=v=>n(v).replace(/\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/g,'').replace(/(?:^|\s)(?:پس فردا|پریروز|دیروز|امروز|فردا)(?=\s|$)/g,' ').trim();
+ const valueOf=x=>x==null?'':String(x);
+ const isQuestion=q=>/[؟?]/.test(q)||/^(?:آیا|چرا|چطور|چگونه|چه کسی|چه کسانی|چقدر|چند)(?:\s|$)/.test(q)||/چقدر|چقد|چند تا دارم|چند عدد دارم/.test(q);
+ function resolveProduct(query,products){
+  const x=plain(query);if(!x)return [];
+  const exact=products.filter(p=>plain(p.name)===x||plain(p.code)===x);
+  if(exact.length)return exact;
+  return products.filter(p=>plain(p.name).includes(x)||plain(p.code)===x);
+ }
+ const draft=(type,d)=>({type,...d});
+ function parseOne(raw,today,s){
+  const q=n(raw).replace(/^(?:لطفا|لطفاً)\s+/,'');if(!q)return null;
+  if(/ثبت نکن|انجام نده|حذف نکن|نمی (?:خواهم|خوام)|نفروش|نخر|ثبت نشود|بدهکار نیست|ثبت نشده/.test(q))return {error:'دستور منفی یا نامشخص است؛ هیچ تغییری انجام نمی‌دهم.'};
+  if(isQuestion(q))return null;
+  if(/^(?:گزارش|خلاصه|مقایسه|تحلیل|لیست|فهرست)\s/.test(q)&&!/ثبت کن|بنویس|افزایش بده|کاهش بده/.test(q))return null;
+  const a=amounts(q),m=a[0],amount=valueOf(a.length===1?m?.amount:null),date=dateFrom(q.replace(/سررسید.*$/,''),today,today),due=dateFrom(q.match(/سررسید\s+(.+)$/)?.[1]||'',today,date),before=m?cleanLabel(trimDate(q.slice(0,m.start))):'';
+  const account=/بانک|کارتخوان|کارت خوان|کارت به کارت/.test(q)?'shop-bank':'shop-cash',personal=/شخصی/.test(q);
+  const payment=a.length>1?'':/نسیه|بدهی بماند|بدهکار بماند|پرداخت نکرد/.test(q)?'credit':/نقدی|نقد|کارتخوان|کارت خوان|دریافت کردم|گرفتم|پرداخت کرد/.test(q)?'cash':'';
+  if(/^(?:یادآوری|یادم بنداز|یادم باشه)|یادآوری کن|یادم بنداز|یادم باشه|(?:فردا|پس فردا|امروز).*زنگ بزنم/.test(q)){
+   let text=trimDate(q).replace(/^(?:برای\s+)?(?:یک\s+|یه\s+)?(?:یادآوری کن|یادم بنداز|یادم باشه|یادآوری)\s*/,'').replace(/\s*(?:یادآوری کن|یادم بنداز|یادم باشه|ثبت کن)$/,'').trim();
+   return draft('reminder',{title:text,date:dateFrom(q,today,'')});
+  }
+  if(/بدهی|بدهکار/.test(q)&&/وصول|پرداخت کرد|گرفتم|تسویه کرد/.test(q)&&!/خدمات|فروختم|نسیه/.test(q)){
+   const who=cleanLabel(before.replace(/^(?:وصول بدهی|پرداخت بدهی|ثبت پرداخت بدهی)\s*/,'').replace(/(?:بدهی|مبلغ)$/,''));
+   const ds=(s.etCommerce?.debts||[]).filter(d=>!d.archived&&K.debt(d,today).total>0&&(!who||plain(d.name).includes(plain(who))||plain(d.phone)===plain(who)));
+   return draft('payment',{debtId:ds.length===1?ds[0].id:'',amount,date,account,query:who});
+  }
+  if(/قیمت فروش/.test(q)&&/افزایش|کاهش|تغییر|برسان|بکن|بذار|بگذار|قیمت فروش.*(?:ثبت کن|تنظیم کن)/.test(q)){
+   const pct=q.match(new RegExp('('+expr+')\\s*(?:درصد|٪|%)'));let scope=q.replace(/^.*?قیمت فروش\s*/, '').split(/(?:\s+را\s+|\s+رو\s+|\s+به\s+|\s+\d|\s+(?:صد|ده|بیست|پنج|یک|دو|سه|چهار|شش|هفت|هشت|نه)\s+درصد)/)[0].trim();
+   const all=/^(?:تمام|همه|کل)\s/.test(scope);scope=scope.replace(/^(?:تمام|همه|کل)\s+/,'').replace(/(?:ها|های)\s*$/,'').trim();
+   if(all&&/^(?:کالا|محصول|کالاها|محصولات|کلیه)$/.test(scope))scope='';
+   const matches=resolveProduct(scope,s.products||[]);
+   return draft('prices',{scope:all?(scope||'*'):scope,productId:!all&&matches.length===1?String(matches[0].id):'',bulk:all?'yes':'no',mode:pct?(/کاهش/.test(q)?'decrease':'increase'):'set',value:pct?valueOf(numberText(pct[1])):amount});
+  }
+  if(/فاکتور ترکیبی|فروش کالا و خدمات|فاکتور کالا و خدمات/.test(q)&&/ثبت|بساز|فاکتور ترکیبی/.test(q)){
+   const who=q.match(/(?:برای|به نام)\s+([^،؛]+?)(?:\s+(?:ثبت کن|بساز|نقدی|نسیه)$|$|[،؛])/);
+   return draft('mixed',{productId:'',qty:'1',amount:'',priceMode:'unit',discount:'0',serviceTitle:'',serviceAmount:'',customer:who?cleanLabel(who[1]):'',phone:'',date,due,account,payment,paid:'',note:''});
+  }
+  const qtyMatch=q.match(new RegExp('(?:^|\\s)('+expr+')\\s*(?:عدد|تا|دستگاه|بسته|واحد)(?=\\s|$)'));
+  const purchase=/خریدم|خرید کردم|ثبت خرید|خرید کن|خریداری کردم|خریداری شد/.test(q),sale=/فروختم|فروش دادم|ثبت فروش|بفروش|فروش کن/.test(q),stock=/افزودن موجودی|اضافه کن.*موجودی|به موجودی.*اضافه|ورود به انبار|موجودی.*اضافه کن|افزایش موجودی/.test(q);
+  if(purchase&&!stock&&/نسیه|پرداخت نکردم|بدهی بماند/.test(q))return {error:'فاکتور خرید فعلی تنها خرید تسویه‌شده را ثبت می‌کند. خرید نسیه را به صورت خودکار ثبت نمی‌کنم؛ از دفتر حساب و فرم مربوط استفاده کنید.'};
+  if(purchase||sale||stock){
+   let pname='',customer='';
+   if(qtyMatch){const begin=qtyMatch.index+qtyMatch[0].length;const end=m&&m.start>=begin?m.start:q.length;
+    pname=cleanLabel(q.slice(begin,end).replace(/\s+(?:با قیمت|به قیمت|قیمت واحد|هر عدد|هر واحد|به مبلغ|مبلغ کل|بابت|خریدم|فروختم|به موجودی|به انبار).*$/,''));
+    const pre=q.slice(0,qtyMatch.index).trim(),cm=pre.match(/(?:^|\s)(?:به|برای|از)\s+(.+)$/);if(cm)customer=cleanLabel(cm[1]);
+   }
+   if(!pname&&qtyMatch){pname=cleanLabel(q.slice(0,qtyMatch.index).replace(/^(?:ثبت خرید|ثبت فروش|افزایش موجودی)\s*/,''));}
+   const hits=resolveProduct(pname,s.products||[]),kind=stock?'stock':sale?'sale':'purchase';
+   const qty=qtyMatch?valueOf(numberText(qtyMatch[1])):'';
+   const explicitTotal=/مبلغ کل|جمع کل|کلا|کلش|جمعا|جمعاً/.test(q),explicitUnit=/قیمت واحد|هر عدد|هر واحد|دانه ای|دونه ای|واحدی|قیمت هر/.test(q);
+   return draft(kind,{productId:hits.length===1?String(hits[0].id):'',query:pname,qty,amount,priceMode:explicitTotal?'total':explicitUnit?'unit':'',discount:'0',date,customer,phone:'',due,account,payment:sale?payment:'cash',paid:'',note:''});
+  }
+  if(/هزینه|خرج|پرداخت هزینه|درآمد/.test(q)&&(/ثبت|داشتم|دادم|گرفتم|پرداخت کردم|خرج کردم|درآمد/.test(q))){
+   const type=/هزینه|خرج/.test(q)?personal?'personalExpense':'shopExpense':personal?'personal':'business';
+   let title=before.replace(/^(?:ثبت|امروز|دیروز|پرداخت|هزینه|خرج|درآمد|شخصی|مغازه)\s*/g,'');const after=m?q.slice(m.end).trim():'';
+   if(!title||/^(?:ثبت|هزینه|درآمد|امروز|دیروز|شخصی|مغازه)$/.test(title))title=cleanLabel(after.replace(/^(?:هزینه|خرج|درآمد)\s+/,'').replace(/\s+(?:داشتم|دادم|گرفتم|پرداخت کردم|ثبت کن|بنویس).*$/,''));
+   title=cleanLabel(title.replace(/^(?:ثبت |هزینه |درآمد |خرج |شخصی |مغازه )+/,''));
+   return draft('finance',{financeType:type,title,amount,date,account:personal?(account==='shop-bank'?'personal-bank':'personal-cash'):account,note:''});
+  }
+  if(/خدمات|ثبت نام|ثبتنام|نصب ویندوز|پرینت|فتوکپی|اسکن|تایپ|تعمیر|نصب نرم افزار/.test(q)&&/ثبت|کردم|گرفتم|انجام دادم|نسیه|فاکتور/.test(q)){
+   let head=before.replace(/^(?:خدمات|ثبت خدمات|فاکتور خدمات)\s+/,'').replace(/\s+(?:انجام دادم|کردم|مبلغ|گرفتم)$/,'').trim(),title='',name='';
+   const first=head.match(/^برای\s+(.+?)\s+(ثبت نام|ثبتنام|نصب ویندوز|پرینت|فتوکپی|اسکن|تایپ|تعمیر(?:ات)?|نصب نرم افزار|خدمات)\s*(.*)$/);
+   if(first){name=cleanLabel(first[1]);title=cleanLabel(first[2]+' '+first[3]);}
+   else{const second=head.match(/^(.+?)\s+برای\s+(.+)$/);if(second){title=cleanLabel(second[1]);name=cleanLabel(second[2]);}else if(!/^برای/.test(head))title=cleanLabel(head);}
+   if(!name){const first2=q.match(/برای\s+(.+?)\s+(ثبت نام|ثبتنام|نصب ویندوز|پرینت|فتوکپی|اسکن|تایپ|تعمیر(?:ات)?|نصب نرم افزار|خدمات)/);if(first2){name=cleanLabel(first2[1]);title=first2[2];}}
+   return draft('service',{title,name,phone:'',amount,date,due,account,payment,paid:'',note:''});
+  }
+  if(/بدهکار|ثبت بدهی|بدهی مشتری|طلب از مشتری/.test(q)&&(/ثبت|بنویس|اضافه/.test(q)||m)){
+   let name=cleanLabel(before.replace(/^(?:ثبت بدهی|بدهی مشتری|طلب از مشتری|ثبت طلب)\s*/,'').replace(/\s*(?:بدهکار است|بدهکاره|بدهکار|بدهی|مبلغ)$/,''));
+   if(!name&&m)name=cleanLabel(q.slice(m.end).replace(/^(?:بدهی|بدهکار)\s*/,'').split(/\s+(?:بدهکار|ثبت|بنویس|اضافه|در قسمت|تو قسمت)/)[0]);
+   return draft('debt',{name,phone:'',amount,date,due,reason:'',note:''});
+  }
+  if(/حذف کن|پاک کن|ابطال کن|لغو کن|تغییر بده|ویرایش کن|انتقال بده|ثبت کن|بنویس|انجام بده|اضافه کن/.test(q))return {error:'این فرمان اجرایی هنوز پشتیبانی نمی‌شود. از فرم مربوط استفاده کنید؛ هیچ تغییری انجام نشد.'};
+  return null;
+ }
+ function parse(raw,today,s){
+  const lines=String(raw).split(/\n+|[؛;]+|\s+و بعد\s+/).map(x=>x.trim()).filter(Boolean);
+  if(lines.length>8)return {error:'حداکثر ۸ فرمان مستقل در یک پیام؛ هیچ تغییری انجام نشد.'};
+  const items=lines.map(q=>parseOne(q,today,s));if(items.some(x=>x?.error))return {error:items.find(x=>x?.error).error};
+  if(items.every(x=>!x))return null;if(items.some(x=>!x))return {error:'همه بخش‌های پیام فرمان قابل اجرا نیستند. دستورها را جداگانه یا با نقطه‌ویرگول وارد کنید.'};
+  return {drafts:items};
+ }
+ const text=(v,label,max,required=true)=>{v=String(v??'').trim();if((required&&!v)||v.length>max)throw Error(label+' را دقیق وارد کنید.');return v;};
+ const int=(v,label,zero=false)=>{const raw=n(v).replace(/[٬,،\s]/g,'');if(!/^\d+$/.test(raw))throw Error(label+' را به تومان و به صورت عدد صحیح وارد کنید.');const x=Number(raw);if(!Number.isSafeInteger(x)||x<(zero?0:1)||x>K.MAX)throw Error(label+' خارج از محدوده است.');return x;};
+ const day=(v,today,future=false)=>{const d=C.cleanDate(n(v));K.day(d);if(!future&&d>today)throw Error('تاریخ ثبت نباید بعد از امروز باشد.');return d;};
+ const acct=(v,personal=false)=>{if(!Object.hasOwn(F.accounts,v)||(!personal&&!v.startsWith('shop-')))throw Error('حساب دریافت یا پرداخت را انتخاب کنید.');return v;};
+ function matchingPeople(s,name){const all=[...(s.people||[]),...(s.etCommerce?.debts||[]),...(s.etFinance?.serviceInvoices||[]),...(s.etCommerce?.trades||[])];const matches=all.filter(x=>plain(x.name)===plain(name)||plain(x.name).startsWith(plain(name)+' '));const map=new Map();for(const x of matches){if(!x.name)continue;const phone=String(x.phone||'').trim(),key=plain(x.name)+'|'+phone;map.set(key,{name:x.name,phone});}return [...map.values()];}
+ function checkPerson(s,name,phone){
+  if(!name)return;const candidates=matchingPeople(s,name);
+  const exact=candidates.filter(x=>plain(x.name)===plain(name));
+  if(!exact.length&&candidates.length)throw Error('نام کامل مشتری را انتخاب یا وارد کنید: '+candidates.slice(0,8).map(x=>x.name).join('، '));
+  const distinct=new Set(exact.map(x=>x.phone).filter(Boolean));
+  if(distinct.size>1&&!phone)throw Error('چند مشتری با نام «'+name+'» وجود دارند؛ شماره تماس را مشخص کنید: '+[...distinct].slice(0,8).join('، '));
+  if(phone&&distinct.size>0&&!distinct.has(phone))throw Error('شماره تماس با سابقه این نام یکسان نیست؛ نام یا شماره صحیح را بررسی کنید.');
+ }
+ function paymentInfo(d,total){if(!['cash','credit','mixed'].includes(d.payment))throw Error('نوع پرداخت (نقدی، نسیه یا ترکیبی) را انتخاب کنید.');const paid=d.payment==='cash'?total:d.payment==='credit'?0:int(d.paid,'مبلغ دریافتی');if(paid>total||d.payment==='mixed'&&(paid<=0||paid>=total))throw Error('دریافتی ترکیبی باید کمتر از مبلغ کل و بیشتر از صفر باشد.');return paid;}
+ function plan(s,drafts,{today,at,makeId,priceOf}){
+  if(!Array.isArray(drafts)||!drafts.length||drafts.length>8)throw Error('فرمان معتبر نیست.');
+  let work={...s},patch={},results=[],audit=[];
+  const set=(key,v)=>{work[key]=v;patch[key]=v;};
+  const commerce=()=>K.validate(work.etCommerce||K.seed(),today),finance=()=>F.read(work.etFinance);
+  const record=(action,name,detail,target,rows,extra={})=>{audit.push({id:makeId(),at,jalali:today,code:'',name,action:'دستیار · '+action,detail});results.push({title:action,name,target,rows,...extra});};
+  for(const d of drafts){
+   if(!d||typeof d.type!=='string')throw Error('نوع فرمان نامعتبر است.');
+   if(d.type==='debt'){
+    const name=text(d.name,'نام مشتری',120),phone=text(d.phone,'شماره تماس',60,false),amount=int(d.amount,'مبلغ بدهی'),date=day(d.date,today),due=day(d.due,today,true),reason=text(d.reason,'بابت',180,false),note=text(d.note,'توضیحات',800,false);if(due<date)throw Error('سررسید قبل از تاریخ بدهی است.');
+    checkPerson(work,name,phone);const c=commerce(),id=makeId();const debt={id,name,phone,date,due,reason,note,principal:amount,rate:0,method:'principal',events:[],tradeId:null};
+    set('etCommerce',K.validate({...c,debts:[...c.debts,debt]},today));
+    record('ثبت بدهی مستقل',name,'اصل بدهی '+money(amount)+'؛ بدون فاکتور و بدون ورود وجه','debtPage',[['مشتری',name],['تماس',phone||'ثبت نشده'],['اصل بدهی',money(amount)],['تاریخ',date],['سررسید',due],['کارمزد','صفر'],['اثر مالی','صرفاً ثبت طلب؛ بدون فروش و دریافت وجه']],{debtId:id});
+   }else if(d.type==='payment'){
+    const c=commerce(),old=c.debts.find(x=>x.id===d.debtId&&!x.archived);if(!old)throw Error('پرونده بدهی فعال را انتخاب کنید.');
+    const amount=int(d.amount,'مبلغ وصول'),date=day(d.date,today),account=acct(d.account),id=makeId(),before=K.debt(old,today).total;
+    const updated={...old,events:[...old.events,{id,type:'payment',amount,date,note:'ثبت از دستیار'}]},after=K.debt(updated,today).total;
+    set('etCommerce',K.validate({...c,debts:c.debts.map(x=>x===old?updated:x)},today));const f=finance();set('etFinance',{...f,assignment:{...f.assignment,['debt:'+old.id+':'+id]:account}});
+    record('وصول بدهی',old.name,money(amount)+' | مانده '+money(after),'debtPage',[['مشتری',old.name],['پرونده',old.reason||old.date],['مبلغ وصول',money(amount)],['مانده قبل',money(before)],['مانده پس از ثبت',money(after)],['حساب',F.accounts[account]],['تاریخ',date]],{debtId:old.id});
+   }else if(d.type==='finance'){
+    const type=d.financeType;if(!['shopExpense','personalExpense','business','personal'].includes(type))throw Error('نوع گردش را انتخاب کنید.');
+    const title=text(d.title,'عنوان گردش',160),amount=int(d.amount,'مبلغ'),date=day(d.date,today),account=acct(d.account,true),note=text(d.note,'توضیحات',500,false),id=makeId(),f=finance();
+    if(type.startsWith('personal')!==account.startsWith('personal-'))throw Error('برای درآمد/هزینه شخصی حساب شخصی و برای مغازه حساب مغازه را انتخاب کنید.');
+    if(type==='shopExpense'){set('etOffice',OfficeCore.saveExpense(work.etOffice,{id,title,category:'سایر',amount,date,note,createdAt:at,updatedAt:at}));set('etFinance',{...f,assignment:{...f.assignment,['expense:'+id]:account}});}
+    else set('etFinance',{...f,records:[{id,type,title,amount,date,account,note,destination:null},...f.records]});
+    record(F.labels[type],title,money(amount)+' · '+F.accounts[account],'financeHubPage',[['عنوان',title],['مبلغ',money(amount)],['نوع',F.labels[type]],['حساب',F.accounts[account]],['تاریخ',date]]);
+   }else if(d.type==='service'){
+    const title=text(d.title,'عنوان خدمت',120),name=text(d.name,'نام مشتری',120,false),phone=text(d.phone,'شماره تماس',60,false),amount=int(d.amount,'مبلغ خدمت'),date=day(d.date,today),due=day(d.due,today,true),account=acct(d.account),paid=paymentInfo(d,amount),note=text(d.note,'توضیحات',500,false);
+    if(paid<amount&&!name)throw Error('نام مشتری در خدمت نسیه لازم است.');checkPerson(work,name,phone);
+    const r=ETServiceCore.create(work,{title,name,phone,note,date,due:paid<amount?due:null,amount,paid,account},makeId(),makeId(),today);for(const [k,v] of Object.entries(r.patch))set(k,v);
+    record('ثبت فاکتور خدمات',title,r.record.number+' | '+money(amount),'servicesPage',[['خدمت',title],['مشتری',name||'بدون نام'],['مبلغ کل',money(amount)],['دریافتی',money(paid)],['نسیه',money(amount-paid)],['حساب',F.accounts[account]],['تاریخ',date],['سررسید',paid<amount?due:'—']],{serviceId:r.record.id,number:r.record.number});
+   }else if(d.type==='mixed'){
+    const p=(work.products||[]).find(x=>String(x.id)===String(d.productId));if(!p)throw Error('کالای فاکتور ترکیبی را مشخص کنید.');
+    const qty=K.qty(n(d.qty)),a=int(d.amount,'مبلغ کالا',true),discount=int(d.discount||'0','تخفیف کل فاکتور',true),title=text(d.serviceTitle,'عنوان خدمت',120),serviceAmount=int(d.serviceAmount,'مبلغ خدمت'),name=text(d.customer,'نام مشتری',120,false),phone=text(d.phone,'شماره تماس',60,false),date=day(d.date,today),due=day(d.due,today,true),account=acct(d.account),note=text(d.note,'توضیحات',500,false);
+    if(!['unit','total'].includes(d.priceMode))throw Error('مبنای قیمت کالا را مشخص کنید.');
+    const unit=d.priceMode==='unit'?a:a/qty;if(!Number.isSafeInteger(unit)||unit>K.MAX)throw Error('قیمت هر واحد کالا باید مبلغ صحیح به تومان باشد.');
+    checkPerson(work,name,phone);const c=commerce(),v=InvoiceCore.plan(work.products,'sale',[{productId:String(p.id),qty,unit,discountMode:'amount',discountValue:0},{lineKind:'service',title,qty:1,unit:serviceAmount,discountMode:'amount',discountValue:0}],{mode:'amount',value:discount}),paid=paymentInfo(d,v.total.total);
+    if(paid<v.total.total&&(!name||due<date))throw Error('نام مشتری و سررسید نسیه لازم است.');
+    const invoiceId='ET-'+date.replaceAll('/','')+'-AI'+makeId().replace(/-/g,'').slice(0,12).toUpperCase(),r=InvoiceCore.finalize(v,{invoiceId,date,name,phone,note,account},paid,makeId,{due,rate:0});set('etCommerce',K.validate({...c,trades:[...c.trades,...r.trades],debts:r.debt?[...c.debts,r.debt]:c.debts},today));set('products',v.products);const fin=finance();set('etFinance',{...fin,assignment:{...fin.assignment,['invoice:'+invoiceId]:account}});
+    record('فاکتور ترکیبی کالا و خدمات',name||p.name,invoiceId+' | '+money(v.total.total),'tradePage',[['کالا',p.name],['تعداد',num(qty)],['قیمت واحد کالا',money(unit)],['خدمت',title],['مبلغ خدمت',money(serviceAmount)],['تخفیف کل',money(discount)],['مبلغ نهایی',money(v.total.total)],['دریافتی',money(paid)],['نسیه',money(v.total.total-paid)],['حساب',F.accounts[account]],['موجودی جدید',num(v.entries[0].afterQty)],['سود ناخالص کالا',money(v.total.profit)],['مشتری',name||'بدون نام'],['تاریخ',date]],{invoiceId});
+   }else if(['purchase','sale','stock'].includes(d.type)){
+    const p=(work.products||[]).find(x=>String(x.id)===String(d.productId));if(!p)throw Error('کالا را از فهرست مشخص کنید.');
+    const qty=K.qty(n(d.qty)),a=int(d.amount,'قیمت خرید یا فروش',true),discount=int(d.discount||'0','تخفیف کل',true),date=day(d.date,today);
+    if(!['unit','total'].includes(d.priceMode))throw Error('مشخص کنید مبلغ، قیمت هر واحد است یا مبلغ کل قبل از تخفیف.');
+    const unit=d.priceMode==='unit'?a:a/qty;if(!Number.isSafeInteger(unit)||unit>K.MAX)throw Error('تقسیم مبلغ کل بر تعداد باید قیمت واحد صحیح به تومان بدهد.');
+    const c=commerce(),customer=text(d.customer,'طرف معامله',120,false),phone=text(d.phone,'شماره تماس',60,false),note=text(d.note,'توضیحات',500,false);
+    if(d.type==='stock'){
+     const v=K.trade(p,'purchase',qty,unit,{mode:'amount',value:discount}),next=InventoryCost.receipt(p,v,qty,unit,{id:makeId(),at,date,source:'direct'});set('products',work.products.map(x=>x===p?next:x));
+     record('ورود مستقیم انبار',p.name,'تعداد '+num(qty)+' | میانگین جدید '+money(v.afterCost),'productsPage',[['کالا',p.name+' · '+p.code],['تعداد ورودی',num(qty)],['قیمت واحد',money(unit)],['تخفیف',money(discount)],['مبلغ خالص',money(v.total)],['موجودی قبل',num(v.beforeQty)],['موجودی بعد',num(v.afterQty)],['میانگین خرید جدید',money(v.afterCost)],['اثر مالی','فقط انبار؛ بدون فاکتور یا پرداخت']]);
+    }else{
+     const type=d.type,account=acct(d.account),v=InvoiceCore.plan(work.products,type,[{productId:String(p.id),qty,unit,discountMode:'amount',discountValue:discount}]),paid=type==='purchase'?v.total.total:paymentInfo(d,v.total.total),due=day(d.due,today,true);
+     if(type==='sale'&&paid<v.total.total&&(!customer||due<date))throw Error('برای نسیه نام مشتری و سررسید لازم است.');checkPerson(work,customer,phone);
+     const invoiceId='ET-'+date.replaceAll('/','')+'-AI'+makeId().replace(/-/g,'').slice(0,12).toUpperCase(),r=InvoiceCore.finalize(v,{invoiceId,date,name:customer,phone,note,account},paid,makeId,{due,rate:0});
+     set('etCommerce',K.validate({...c,trades:[...c.trades,...r.trades],debts:r.debt?[...c.debts,r.debt]:c.debts},today));set('products',v.products);const f=finance();set('etFinance',{...f,assignment:{...f.assignment,['invoice:'+invoiceId]:account}});
+     const x=v.entries[0];record(type==='purchase'?'ثبت فاکتور خرید':'ثبت فاکتور فروش',p.name,invoiceId+' | '+money(v.total.total),'tradePage',[['کالا',p.name+' · '+p.code],['طرف معامله',customer||'بدون نام'],['تعداد',num(qty)],['قیمت واحد',money(unit)],['تخفیف',money(discount)],['مبلغ خالص',money(v.total.total)],['دریافتی/پرداختی',money(paid)],['نسیه',money(type==='sale'?v.total.total-paid:0)],['حساب',F.accounts[account]],['موجودی جدید',num(x.afterQty)],['میانگین بهای خرید',money(x.afterCost)],...(type==='sale'?[['سود ناخالص کالا',money(x.profit)]]:[]),['تاریخ',date]],{invoiceId});
+    }
+   }else if(d.type==='prices'){
+    const products=work.products||[],scope=text(d.scope,'محدوده کالا',120,false);
+    let matches=d.bulk==='yes'?(scope==='*'?products:products.filter(p=>plain(p.category)===plain(scope)||plain(p.name).includes(plain(scope)))):products.filter(p=>String(p.id)===String(d.productId));
+    if(!matches.length||matches.length>100)throw Error('محدوده باید بین ۱ تا ۱۰۰ کالا باشد. برای تغییر بیشتر، گروه‌ها را کوچک‌تر کنید.');
+    if(d.bulk==='yes'&&!scope)throw Error('نام گروه را وارد کنید؛ برای تمام کالاها نشانه * را وارد کنید.');
+    const mode=d.mode;let val;if(mode==='set')val=int(d.value,'قیمت فروش جدید');else if(['increase','decrease'].includes(mode)){val=Number(n(d.value));if(!n(d.value)||!Number.isFinite(val)||val<=0||val>1000||mode==='decrease'&&val>=100)throw Error('درصد تغییر معتبر نیست.');}else throw Error('شیوه تغییر قیمت مشخص نیست.');
+    const changes=matches.map(p=>{const before=priceOf(p,work),after=mode==='set'?val:Math.round(before*(1+(mode==='increase'?1:-1)*val/100));if(!Number.isSafeInteger(after)||after<=0||after>K.MAX)throw Error('قیمت جدید '+p.name+' معتبر نیست.');return {id:String(p.id),before,after,name:p.name,code:p.code};});
+    const map=new Map(changes.map(x=>[x.id,x]));set('products',products.map(p=>map.has(String(p.id))?{...p,manualPrice:map.get(String(p.id)).after}:p));
+    record('تغییر قیمت فروش دستی',matches.length+' کالا',changes.map(x=>x.code+': '+x.before+' ← '+x.after).join(' | ').slice(0,6000),'productsPage',[['تعداد کالا',num(matches.length)],['مبنای تغییر','قیمت فروش نهایی ← قیمت دستی جدید'],...changes.map(x=>[x.name+' · '+x.code,num(x.before)+' ← '+money(x.after)])]);
+   }else if(d.type==='reminder'){
+    const title=text(d.title,'متن یادآوری',500),date=day(d.date,today,true),id=makeId();set('reminders',[...(work.reminders||[]),{id,text:title,date,kind:'normal',finance:null,done:false,createdAt:at}]);
+    record('ثبت یادآوری',title,date,'calendarPage',[['متن',title],['تاریخ',date]],{date});
+   }else throw Error('فرمان خارج از فهرست مجاز است.');
+  }
+  set('history',[...audit.reverse(),...(work.history||[])]);
+  return {patch,results};
+ }
+ function analytics(raw,s,today){
+  const q=plain(raw),p=s.products||[],c=s.etCommerce||K.seed(),trades=c.trades||[],fmtRows=rows=>rows.length?rows.join('\n'):'موردی پیدا نشد.';
+  if(/کالای? کم موجودی|کالاهای کم موجودی|لیست خرید|پیشنهاد خرید مجدد|موجودی کم/.test(q)){const limit=Number(s.settings?.lowStockThreshold||5),rows=p.filter(x=>Number(x.qty)<limit).sort((a,b)=>a.qty-b.qty);return 'کالاهای زیر حد موجودی '+limit+' ('+rows.length+' کالا):\n'+fmtRows(rows.slice(0,25).map(x=>'• '+x.name+' · موجودی '+num(x.qty)+' · تا رسیدن به حد '+num(Math.max(0,limit-x.qty))+' واحد'))+'\nپیشنهادها براساس حد موجودی‌اند، نه سفارش قطعی.';}
+  if(/راکد|بدون فروش|کم فروش/.test(q)){const start=relative(today,-29),sold=new Set(trades.filter(t=>!t.voided&&t.type==='sale'&&t.lineKind!=='service'&&t.date>=start&&t.date<=today).map(t=>String(t.productId))),rows=p.filter(x=>Number(x.qty)>0&&!sold.has(String(x.id)));return 'کالاهای موجود بدون فروش ثبت‌شده در ۳۰ روز اخیر ('+rows.length+' کالا):\n'+fmtRows(rows.slice(0,25).map(x=>'• '+x.name+' · موجودی '+num(x.qty)))+'\nنبود سابقه فروش به معنی راکد قطعی نیست.';}
+  if(/سررسید گذشته|بدهکاران معوق|بدهی معوق/.test(q)){const rows=(c.debts||[]).map(d=>({d,b:K.debt(d,today)})).filter(x=>x.b.late).sort((a,b)=>b.b.total-a.b.total);return 'مطالبات سررسید گذشته: '+rows.length+' پرونده\n'+fmtRows(rows.slice(0,25).map(x=>'• '+x.d.name+' · '+x.d.due+' · '+money(x.b.total)))+'\nجمع مانده: '+money(rows.reduce((n,x)=>n+x.b.total,0));}
+  if(/ضرر|زیان فروش|سود پایین/.test(q)){const period=SmartAssistant.period(q,today,'all');if(period.error)return period.error;const rows=trades.filter(x=>!x.voided&&x.type==='sale'&&x.lineKind!=='service'&&period.has(x.date)&&(x.profit<=0||x.total>0&&x.profit/x.total<.1));return 'فروش‌های با سود ناخالص کمتر از ۱۰٪ مبلغ فروش ('+period.label+'): '+rows.length+' ردیف\n'+fmtRows(rows.slice(-25).reverse().map(x=>'• '+x.productName+' · '+x.date+' · فروش '+money(x.total)+' · سود '+money(x.profit)))+'\nهزینه‌های جانبی در این سود وارد نشده‌اند.';}
+  if(/گزارش مالی|خلاصه مالی|سود خالص|درآمد و هزینه|مقایسه.*ماه/.test(q)){const rows=F.build(s),period=SmartAssistant.period(q,today,'today');if(period.error)return period.error;const a=F.summary(rows.filter(r=>period.has(r.date)),'','');const format=(x)=>'درآمد فروش کالا: '+money(x.shopSales)+'\nسود ناخالص کالا: '+money(x.gross)+'\nخدمات: '+money(x.service)+'\nسایر درآمد مغازه: '+money(x.other)+'\nهزینه مغازه: '+money(x.shopExpense)+'\nسود خالص تقریبی: '+money(x.net)+'\nورود وجه: '+money(x.cashIn)+' | خروج وجه: '+money(x.cashOut);
+   if(/مقایسه.*ماه/.test(q)){const curr=today.slice(0,7),prev=relative(curr+'/01',-1).slice(0,7);return 'این ماه ('+curr+')\n'+format(F.summary(rows,curr+'/01',today))+'\n\nماه قبل ('+prev+')\n'+format(F.summary(rows.filter(r=>r.date.startsWith(prev+'/')),'',''))+'\nماه جاری تا امروز است.';}
+   return 'گزارش مالی ('+period.label+')\n'+format(a)+'\nبراساس اطلاعات ثبت‌شده؛ مانده نقد با سود تفاوت دارد.';
+  }
+  return null;
+ }
+ return {parse,parseOne,amounts,numberText,n,resolveProduct,matchingPeople,plan,analytics};
+})();
+
+(()=>{
+ const A=ETAssistantActions,by=id=>document.getElementById(id),page=by('assistantPage'),form=by('assistantForm'),input=by('assistantQuestion');
+ if(!page||!form||!input)return;
+ const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!==undefined)a.textContent=String(t);if(cl)a.className=cl;return a;};
+ const button=(t,fn,cl='btn-ghost')=>{const b=node('button',t,cl);b.type='button';b.onclick=fn;return b;};
+ const today=()=>calTodayKey(),makeId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():uid(),priceOf=(p,s)=>InventoryCost.prices(p,InventoryCost.latest(p,s.etCommerce?.trades||[])).sale;
+ const titleMap={debt:'ثبت بدهی مستقل',payment:'وصول بدهی',finance:'ثبت درآمد یا هزینه',service:'فاکتور خدمات',mixed:'فاکتور ترکیبی کالا و خدمات',purchase:'فاکتور خرید کالا',sale:'فاکتور فروش کالا',stock:'ورود مستقیم انبار',prices:'تغییر قیمت فروش',reminder:'ثبت یادآوری'};
+ const accountOptions=Object.entries(ETFinanceCore.accounts),payOptions=[['','انتخاب روش پرداخت'],['cash','تسویه کامل / نقدی'],['credit','تمام مبلغ نسیه'],['mixed','بخشی نقد و بخشی نسیه']];
+ const toolbar=node('div',undefined,'et-pro-toolbar'),indicator=node('span','آفلاین · فرمان‌های اجرایی','et-pro-indicator'),examples=node('details',undefined,'et-pro-examples'),heading=node('summary','فرمان‌های آماده');
+ const templateList=node('div',undefined,'et-pro-chip-list');
+ for(const [label,q] of [
+  ['بدهی','علی مبلغ 100 هزار تومان بدهکار است ثبت کن'],['وصول بدهی','از علی 50 هزار تومان بابت بدهی گرفتم'],['خرید','10 عدد موس با قیمت واحد 150 هزار تومان خریدم'],['فروش','به علی 2 عدد موس هر عدد 200 هزار تومان نقدی فروختم'],['خدمات','برای رضا ثبت نام کردم، 200 هزار تومان نسیه'],['کالا و خدمات','فاکتور ترکیبی برای علی ثبت کن'],['هزینه','امروز 500 هزار تومان هزینه برق داشتم'],['درآمد','امروز 200 هزار تومان درآمد مغازه داشتم'],['موجودی','ورود به انبار 5 عدد موس با قیمت واحد 100 هزار تومان'],['قیمت گروهی','قیمت فروش تمام فلش ها را 10 درصد افزایش بده'],['یادآوری','فردا به حسن زنگ بزنم یادم بنداز'],['تحلیل فروشگاه','خلاصه مالی امروز']
+ ])templateList.append(button(label,()=>{input.value=q;input.focus();},'btn-soft'));
+ examples.append(heading,templateList,node('p','برای چند کار، هر دستور را در یک خط جداگانه یا با «؛» بنویسید. عملیات مالی تنها پس از تأیید ثبت می‌شوند.','hint'));
+ const host=node('div',undefined,'et-pro-panel hidden');host.id='etProPanel';host.setAttribute('aria-live','polite');
+ const helper=node('p','', 'et-pro-status');helper.setAttribute('role','status');
+ let current=null,preview=null,confirming=false,onlineBusy=false,recognition=null,asyncEpoch=0;
+ const stateFingerprint=()=>JSON.stringify([state.products,state.etCommerce??null,state.etFinance??null,state.etOffice??null,state.reminders??[],state.history??[],state.people??[],state.settings??{}]);
+ const storageFingerprint=()=>[ETStorage.getItem(storageKey),ETStorage.getItem(remindersStorageKey),ETStorage.getItem(accountsStorageKey)];
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const chat=(q,a,invoiceKey=null)=>{window.etAssistantSetContext?.({invoiceKey});if(window.etChatRecord)window.etChatRecord(q,a);else{const el=by('assistantChat');el.append(node('div',q,'assistant-bubble user'),node('div',a,'assistant-bubble bot'));}};
+ const status=(msg,err=false)=>{helper.textContent=msg;helper.dataset.error=String(err);};
+ function cancel(){asyncEpoch++;current=null;preview=null;host.classList.add('hidden');host.replaceChildren();status('');}
+ function guard(){if(preview){preview=null;status('اطلاعات ویرایش شد؛ دوباره پیش‌نمایش را بررسی کنید.');}by('etProCommit')&&(by('etProCommit').disabled=true);const p=by('etProSummary');if(p)p.replaceChildren();}
+ function field(parent,d,k,label,opts={}){
+  const wrap=node('label',undefined,'et-pro-field');wrap.append(node('span',label));
+  let el;
+  if(opts.options){el=node('select');for(const opt of opts.options){const o=node('option',opt[1]);o.value=String(opt[0]);el.append(o);}el.value=String(d[k]??'');}
+  else{el=node(opts.multiline?'textarea':'input');el.type='text';el.autocomplete='off';el.value=String(d[k]??'');if(opts.max)el.maxLength=opts.max;if(opts.placeholder)el.placeholder=opts.placeholder;if(opts.numeric)el.inputMode=opts.numeric;}
+  el.setAttribute('aria-label',label);
+  const event=opts.options?'change':'input';el.addEventListener(event,()=>{d[k]=el.value;guard();});wrap.append(el);parent.append(wrap);return el;
+ }
+ const optProducts=()=>[['','انتخاب کالا'],...(state.products||[]).map(p=>[String(p.id),p.name+' · '+(p.code||'بدون کد')+' · موجودی '+p.qty])];
+ function contact(parent,d,key){
+  const name=field(parent,d,key,'نام مشتری / طرف معامله',{max:120}),phone=field(parent,d,'phone','شماره تماس (اختیاری)',{max:60,numeric:'tel'}),list=node('div',undefined,'et-pro-contacts');parent.append(list);
+  function draw(){list.replaceChildren();const matches=d[key]?A.matchingPeople(state,d[key]).slice(0,8):[];if(!matches.length)return;
+   list.append(node('small','افراد مطابق در سوابق (برای انتخاب دقیق):'));
+   for(const hit of matches){list.append(button(hit.name+(hit.phone?' · '+hit.phone:''),()=>{d[key]=hit.name;d.phone=hit.phone;name.value=hit.name;phone.value=hit.phone;guard();draw();},'btn-soft'));}}
+  name.addEventListener('input',draw);draw();
+ }
+ function drawForm(q,drafts){
+  current={q,drafts};preview=null;host.replaceChildren();host.classList.remove('hidden');
+  const top=node('div',undefined,'et-pro-panel-head');top.append(node('strong','فرمان آماده بررسی ('+drafts.length+' عملیات)'),button('انصراف',cancel));host.append(top,node('p','درخواست: '+q,'et-pro-original'),node('p','هیچ تغییری هنوز ثبت نشده است. اطلاعات را بررسی و در صورت نیاز اصلاح کنید.','hint'));
+  drafts.forEach((d,i)=>{
+   const card=node('div',undefined,'et-pro-draft');card.append(node('h4',(drafts.length>1?(i+1)+' · ':'')+(titleMap[d.type]||'فرمان')));const grid=node('div',undefined,'et-pro-fields');card.append(grid);host.append(card);
+   const f=(k,t,opts)=>field(grid,d,k,t,opts),m=(k,t)=>f(k,t,{numeric:'numeric',max:20,placeholder:'تومان'}),date=(k,t)=>f(k,t,{numeric:'numeric',max:10,placeholder:'1405/10/03'});
+   const account=()=>f('account','حساب دریافت یا پرداخت',{options:accountOptions}),payment=()=>{f('payment','روش پرداخت',{options:payOptions});m('paid','دریافتی در حالت ترکیبی');};
+   if(d.type==='debt'){contact(grid,d,'name');m('amount','اصل بدهی (تومان)');date('date','تاریخ ثبت (شمسی)');date('due','تاریخ سررسید');f('reason','بابت',{max:180});f('note','توضیحات',{max:800,multiline:true});card.append(node('p','بدهی مستقل با کارمزد صفر ثبت می‌شود؛ فروش یا دریافت وجه ایجاد نمی‌کند.','hint'));}
+   else if(d.type==='payment'){const ds=(state.etCommerce?.debts||[]).filter(x=>!x.archived&&CommerceCore.debt(x,today()).total>0);f('debtId','پرونده بدهی موردنظر',{options:[['','انتخاب پرونده'],...ds.map(x=>[x.id,x.name+' · '+(x.phone||'بدون تماس')+' · '+(x.reason||x.date)+' · مانده '+CommerceCore.debt(x,today()).total.toLocaleString('en-US')]) ]});if(d.query)card.append(node('p','نام تشخیص‌داده‌شده: '+d.query,'hint'));m('amount','مبلغ وصول (تومان)');date('date','تاریخ وصول');account();}
+   else if(d.type==='finance'){f('financeType','نوع گردش',{options:[['shopExpense','هزینه مغازه'],['business','سایر درآمد مغازه'],['personalExpense','هزینه شخصی'],['personal','درآمد شخصی']]});f('title','عنوان',{max:160});m('amount','مبلغ (تومان)');date('date','تاریخ (شمسی)');account();f('note','توضیحات',{max:500,multiline:true});}
+   else if(d.type==='service'){f('title','عنوان خدمت',{max:120});contact(grid,d,'name');m('amount','مبلغ کل خدمت (تومان)');payment();account();date('date','تاریخ فاکتور');date('due','سررسید در صورت نسیه');f('note','توضیحات',{max:500});}
+   else if(d.type==='mixed'){f('productId','کالای فاکتور',{options:optProducts()});f('qty','تعداد کالا',{numeric:'decimal',max:16});m('amount','مبلغ کالا (تومان)');f('priceMode','مبنای مبلغ کالا',{options:[['unit','قیمت هر واحد'],['total','مبلغ کل کالا']]});f('serviceTitle','عنوان خدمت',{max:120});m('serviceAmount','مبلغ خدمت (تومان)');m('discount','تخفیف کل فاکتور');contact(grid,d,'customer');payment();account();date('date','تاریخ فاکتور');date('due','سررسید در صورت نسیه');f('note','توضیحات',{max:500});}
+   else if(['purchase','sale','stock'].includes(d.type)){f('productId','کالای موردنظر',{options:optProducts()});if(d.query)card.append(node('p','نام کالا در فرمان: '+d.query,'hint'));f('qty','تعداد جدید',{numeric:'decimal',max:16});m('amount','قیمت (تومان)');f('priceMode','مبنای مبلغ',{options:[['','مشخص کنید'],['unit','قیمت هر واحد قبل از تخفیف'],['total','مبلغ کل قبل از تخفیف']]});m('discount','تخفیف کل (تومان)');date('date','تاریخ (شمسی)');if(d.type!=='stock'){contact(grid,d,'customer');account();if(d.type==='sale'){payment();date('due','سررسید در صورت نسیه');}f('note','توضیحات',{max:500});}else card.append(node('p','ورود انبار بدون فاکتور یا پرداخت مالی؛ میانگین خرید به‌روزرسانی می‌شود.','hint'));}
+   else if(d.type==='prices'){f('bulk','دامنه',{options:[['no','یک کالا'],['yes','چند کالا / دسته']]});f('productId','کالا (برای تغییر تکی)',{options:optProducts()});f('scope','نام گروه یا بخشی از نام کالا (برای همه: *)',{max:120});f('mode','نوع تغییر',{options:[['set','قیمت نهایی مشخص'],['increase','افزایش درصدی'],['decrease','کاهش درصدی']]});f('value','مبلغ به تومان یا درصد مطابق نوع تغییر',{numeric:'decimal'});card.append(node('p','قیمت‌های جدید به عنوان قیمت فروش دستی ثبت می‌شوند؛ قیمت خرید تغییر نمی‌کند.','hint'));}
+   else if(d.type==='reminder'){f('title','متن یادآوری',{max:500,multiline:true});date('date','تاریخ یادآوری (شمسی)');}
+  });
+  const results=node('div',undefined,'et-pro-results');results.id='etProSummary';host.append(results);
+  const actions=node('div',undefined,'et-pro-actions'),check=button('بررسی پیش‌نمایش',buildPreview,'btn'),apply=button('تأیید نهایی و ثبت',applyPreview,'btn-success');apply.id='etProCommit';apply.disabled=true;actions.append(check,apply,button('لغو',cancel));host.append(actions);
+  // Complete commands receive an immediate read-only preview. Ambiguous values stay editable.
+  buildPreview();
+  host.scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
+ function buildPreview(){
+  if(!current||confirming)return;preview=null;const results=by('etProSummary');results.replaceChildren();by('etProCommit').disabled=true;
+  try{
+   const before=stateFingerprint(),stored=storageFingerprint(),date=today(),p=A.plan(state,current.drafts,{today:date,at:new Date().toISOString(),makeId,priceOf});
+   preview={p,before,stored,date};
+   for(const r of p.results){const card=node('div',undefined,'et-pro-result');card.append(node('h4',r.title));for(const [k,v] of r.rows){const row=node('div',undefined,'et-pro-row');row.append(node('span',k),node('strong',v));card.append(row);}results.append(card);}
+   results.prepend(node('strong','پیش‌نمایش نهایی — هنوز ذخیره نشده','et-pro-ready'));by('etProCommit').disabled=false;status('پیش‌نمایش معتبر است. در صورت اطمینان تأیید نهایی را بزنید.');
+  }catch(e){results.append(node('p',e.message,'et-pro-error'));status('اطلاعات ناقص یا نیازمند بررسی است.',true);}
+ }
+ function openTarget(r){
+  if(r.serviceId){window.etOpenServiceInvoice?.(r.serviceId);return;}
+  if(r.debtId){switchPage('debtPage');window.etOpenOfficeDebt?.(r.debtId);return;}
+  if(r.invoiceId){switchPage('tradePage');window.openInvoiceSearch?.(r.invoiceId);return;}
+  if(r.date&&r.target==='calendarPage'){selectedCalKey=r.date;calMonthYear=+r.date.slice(0,4);calMonthNum=+r.date.slice(5,7);switchPage('calendarPage');renderCalendar();return;}
+  switchPage(r.target);
+ }
+ function refresh(){for(const f of [renderProductViews,renderStats,renderReports,renderValueReports,renderHomeReminders,renderCalendar,renderHistory,window.renderDashboard,window.etRenderOffice])if(typeof f==='function')try{f();}catch(e){console.warn('Assistant refresh',e);}}
+ function applyPreview(){
+  if(confirming||!preview||!current)return;confirming=true;const apply=by('etProCommit');apply.disabled=true;
+  try{
+   if(preview.date!==today()||stateFingerprint()!==preview.before||!same(storageFingerprint(),preview.stored))throw Error('اطلاعات پس از پیش‌نمایش تغییر کرده‌اند؛ دوباره بررسی کنید.');
+   const {p}=preview,q=current.q;
+   const undoable=current.drafts.every(d=>d.type==='prices'),oldPrices=undoable?new Map(state.products.map(x=>[String(x.id),x.manualPrice])):null;
+   // Every plan is pure; only this explicit button writes through the existing rollback-aware storage path.
+   officeCommitPatch(p.patch);const done=p.results.slice();preview=null;current=null;
+   refresh();host.replaceChildren();host.classList.remove('hidden');host.append(node('strong','ثبت محلی انجام و تأیید شد','et-pro-ready'),node('p','همگام‌سازی ابری از مسیر معمول EasyTechno انجام می‌شود.','hint'));
+   for(const r of done){const row=node('div',undefined,'et-pro-result');row.append(node('strong',r.title+' · '+r.name));if(r.number||r.invoiceId)row.append(node('small',r.number||r.invoiceId));row.append(button('مشاهده در برنامه',()=>openTarget(r),'btn-soft'));host.append(row);}
+   if(undoable){const afterState=stateFingerprint(),afterStore=storageFingerprint();
+    host.append(button('برگرداندن تغییر قیمت',()=>{
+     if(stateFingerprint()!==afterState||!same(storageFingerprint(),afterStore)){status('بعد از این تغییر، اطلاعات دیگری ثبت شده؛ بازگشت خودکار ممکن نیست.',true);return;}
+     if(!confirm('قیمت‌های فروش دستی به مقادیر قبل برگردند؟ سابقه عملیات حفظ می‌شود.'))return;
+     try{const products=state.products.map(x=>{const before=oldPrices.get(String(x.id));if(before===x.manualPrice)return x;const p={...x};if(before===undefined)delete p.manualPrice;else p.manualPrice=before;return p;});officeCommitPatch({products,history:[{id:makeId(),at:new Date().toISOString(),jalali:today(),code:'',name:'تغییر گروهی',action:'دستیار · بازگردانی قیمت فروش',detail:'قیمت‌های دستی قبلی بازیابی شدند.'},...state.history]});refresh();cancel();chat('بازگردانی تغییر قیمت','قیمت‌های فروش قبلی بازگردانده شد و سابقه حفظ شد.');status('بازگشت قیمت انجام شد.');}catch(e){status(e.message,true);}
+    },'btn-soft'));}
+   host.append(button('بستن نتیجه',cancel));status(done.length+' عملیات ذخیره شد.');
+   const summary='ثبت محلی تأیید شد: '+done.map(r=>r.title+' — '+r.name+'\n'+r.rows.map(([k,v])=>k+': '+v).join('\n')).join('\n\n');
+   chat(q,summary,done.length===1&&done[0].invoiceId?'invoice:'+done[0].invoiceId:null);
+  }catch(e){preview=null;status('ثبت تأیید نشد: '+e.message,true);by('etProSummary')?.append(node('p',e.message,'et-pro-error'));}
+  finally{confirming=false;}
+ }
+ function route(raw){
+  const q=String(raw).trim();if(!q)return;
+  // Don't discard a previously prepared multi-operation draft without the user's acknowledgement.
+  if(current&& !confirm('پیش‌نویس تأییدنشده قبلی کنار گذاشته شود؟'))return;
+  cancel();input.value='';
+  try{
+   const p=A.parse(q,today(),state);if(p?.error){chat(q,p.error);return;}if(p?.drafts){drawForm(q,p.drafts);return;}
+   const analytics=A.analytics(q,state,today());if(analytics){chat(q,analytics);return;}
+   if(/(?:باز کن|برو به|نمایش بده)/.test(A.n(q))){
+    const pages=[['مدیریت مالی','financeHubPage'],['مدیریت سرمایه','capitalPage'],['مشتریان بدهکار','debtPage'],['مدارک شخصی','privateDocsPage'],['گاوصندوق','vaultPage'],['تقویم','calendarPage'],['هزینه ها','expensesPage'],['گزارش ها','reportsPage'],['محصولات','productsPage'],['خدمات','servicesPage'],['معامله','tradePage']];
+    const hits=pages.filter(([label])=>A.n(q).includes(label));if(hits.length===1&&!/فاکتور/.test(q)){const [name,id]=hits[0];chat(q,'صفحه '+name+' آماده باز شدن است؛ اطلاعاتی تغییر نمی‌کند.');host.classList.remove('hidden');host.append(button('باز کردن '+name,()=>switchPage(id),'btn'));return;}
+   }
+   if(/راهنما|چه کارهایی می تونی|چه دستوری/.test(A.n(q))){chat(q,'می‌توانم بدهی، وصول، خدمات، خرید و فروش کالا، ورود انبار، هزینه یا درآمد، تغییر قیمت و یادآوری را با تأیید شما ثبت کنم. همچنین گزارش مالی و موجودی، کالاهای کم‌موجودی، فروش‌های کم‌سود و مطالبات معوق را بررسی می‌کنم. از فرمان‌های آماده استفاده کنید.');return;}
+   const answer=assistantAnswer(q),ctx=window.etAssistantGetContext?.()||{};chat(q,answer,ctx.invoiceKey);
+   if(ctx.invoiceKey){const g=InvoiceCore.groups(state.etCommerce?.trades||[]).find(x=>x.key===ctx.invoiceKey);if(g){host.classList.remove('hidden');host.append(button('مشاهده فاکتور '+g.number,()=>{switchPage('tradePage');window.openInvoiceSearch?.(g.number);},'btn-soft'));}}
+  }catch(e){chat(q,'فرمان بررسی نشد؛ تغییری ثبت نشده است. '+e.message);}
+ }
+ // Document capture runs before the earlier per-form reminder shortcut and read-only handlers.
+ document.addEventListener('submit',e=>{if(e.target!==form)return;e.preventDefault();e.stopImmediatePropagation();route(input.value);},true);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();form.requestSubmit();}});
+ input.placeholder='مثلاً علی ۱۰۰ هزار تومان بدهکار است ثبت کن…';
+ const note=page.querySelector('.panel-head p'),hint=page.querySelector(':scope > .hint');if(note)note.textContent='فرمان‌های اجرایی، گزارش‌ها و تحلیل فروشگاه';if(hint)hint.textContent='آفلاین و تأییدمحور؛ هیچ فرمان مالی بدون پیش‌نمایش و تأیید شما ثبت نمی‌شود.';
+ const voice=button('ورود صوتی',()=>{
+  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec){status('ورود صوتی در این مرورگر پشتیبانی نمی‌شود.',true);return;}if(recognition){recognition.stop();return;}
+  if(!confirm('مرورگر ممکن است صدای شما را برای تبدیل به متن به سرویس گفتار خود ارسال کند. رمزها و مدارک حساس را بیان نکنید. ادامه؟'))return;
+  try{const r=new Rec();r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const t=e.results[0][0].transcript;input.value=(input.value?input.value+' ':'')+t;status('متن صوتی آماده است؛ قبل از ارسال بررسی کنید.');};r.onerror=e=>status('دریافت صدا انجام نشد: '+e.error,true);r.onend=()=>{recognition=null;voice.textContent='ورود صوتی';};recognition=r;voice.textContent='پایان ضبط';r.start();}catch(e){recognition=null;status('میکروفون در دسترس نیست.',true);voice.textContent='ورود صوتی';}
+ },'btn-soft');
+ const online=button('تفسیر آنلاین',async()=>{
+  if(onlineBusy)return;const q=input.value.trim();if(!q){status('ابتدا درخواست را بنویسید.',true);return;}
+  const api=parent.EasyTechnoSession;if(!api?.onlineAssistantEnabled||!api?.interpretAssistant){status('اتصال AI آنلاین هنوز در سرور تنظیم نشده است. بخش آفلاین فعال است.',true);return;}
+  if(current&&!confirm('پیش‌نویس قبلی کنار گذاشته شود؟'))return;
+  if(!confirm('فقط متن زیر به سرویس آنلاین تنظیم‌شده ارسال می‌شود. اطلاعات فروشگاه، فایل‌ها و رمزها همراه آن ارسال نمی‌شوند. اطلاعات حساس را از متن حذف کنید.\n\n'+q))return;
+  onlineBusy=true;online.disabled=true;cancel();const ticket=asyncEpoch;status('در حال دریافت پیشنهاد آنلاین…');
+  try{const r=await api.interpretAssistant(q);if(ticket!==asyncEpoch||page.classList.contains('hidden'))return;if(!r||!['command','answer','clarify'].includes(r.kind)||typeof r.text!=='string')throw Error('پاسخ نامعتبر');host.replaceChildren();host.classList.remove('hidden');host.append(node('strong','پیشنهاد آنلاین — هیچ عملیاتی اجرا نشده است'),node('p',r.text,'et-pro-original'));
+  if(r.kind==='command'){host.append(button('بررسی فرمان پیشنهادی در برنامه',()=>{input.value=r.text;route(r.text);},'btn'));}else host.append(button('بستن',cancel));status('پاسخ آنلاین دریافت شد.');}
+  catch(e){if(ticket===asyncEpoch)status('سرویس آنلاین در دسترس نیست: '+e.message,true);}finally{onlineBusy=false;online.disabled=false;}
+ },'btn-soft');
+ const onlineActive=!!parent.EasyTechnoSession?.onlineAssistantEnabled;if(onlineActive)indicator.textContent='آفلاین + تفسیر آنلاین (اختیاری)';else online.textContent='وضعیت اتصال آنلاین';
+ toolbar.append(indicator,voice,online);const main=form.parentElement;main.insertBefore(toolbar,form);main.insertBefore(examples,form);main.insertBefore(helper,form);main.insertBefore(host,form.nextSibling);
+ // Drafts deliberately do not survive switching chats or leaving this page.
+ const title=page.querySelector('.et-chat-top strong');if(title)new MutationObserver(()=>{if(current&&!confirming)cancel();}).observe(title,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(()=>{if(page.classList.contains('hidden')&&current)cancel();}).observe(page,{attributes:true,attributeFilter:['class']});
+})();
+
 </script>
 </body>
 </html>
