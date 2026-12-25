@@ -75,7 +75,11 @@ function applyStartupTheme(){
  '03':{name:'03 فیروزه‌ای',a:'#006f72',b:'#008475',fg:'#ffffff',bg:'#e7f8f6',bg2:'#f2fcfa',panel:'#fcfffe',soft:'#d4f3ed',line:'#b8e3dc',text:'#183839',muted:'#466d69'},
  '04':{name:'04 آبی و سرمه‌ای',a:'#174680',b:'#2069be',fg:'#ffffff',bg:'#edf5ff',bg2:'#f6faff',panel:'#ffffff',soft:'#dcecff',line:'#c7dbf1',text:'#1e314b',muted:'#536b89'},
  '05':{name:'05 بنفش و یاسی',a:'#7139b8',b:'#8650d3',fg:'#ffffff',bg:'#f5effc',bg2:'#fbf7ff',panel:'#fefcff',soft:'#eadcfb',line:'#e0d0f3',text:'#342746',muted:'#78648a'},
- '06':{name:'06 مشکی و طلایی',a:'#ee9e40',b:'#f7bf63',fg:'#23190e',bg:'#1c1e25',bg2:'#21242d',panel:'#292c36',soft:'#37313a',line:'#464652',text:'#f8f1e8',muted:'#cbbfb0'}
+ '06':{name:'06 مشکی و طلایی',a:'#ee9e40',b:'#f7bf63',fg:'#23190e',bg:'#1c1e25',bg2:'#21242d',panel:'#292c36',soft:'#37313a',line:'#464652',text:'#f8f1e8',muted:'#cbbfb0'},
+ '17':{name:'17 Heritage Gold · چرم فندقی و طلایی',a:'#b87728',b:'#f6d79a',fg:'#291605',bg:'#783b1c',bg2:'#f3dfb9',panel:'#fff5df',soft:'#f2dfb6',line:'#be9557',text:'#382315',muted:'#705238',leather:true,rim:'#c99449',shellText:'#fff2d6',stitch:'#f0c482',shellShadow:'#321708'},
+ '18':{name:'18 Onyx Sculpt · چرم مشکی و طلایی',a:'#b78a3f',b:'#f5d894',fg:'#251a09',bg:'#282526',bg2:'#eee3ca',panel:'#fff6e3',soft:'#eee0bd',line:'#bda068',text:'#2c2216',muted:'#68583e',leather:true,rim:'#d5a84e',shellText:'#ffedc7',stitch:'#d6af6b',shellShadow:'#0c0b0b'},
+ '19':{name:'19 Olive Jewel · چرم زیتونی و زمردی',a:'#997529',b:'#e8ca85',fg:'#241b0a',bg:'#3f5124',bg2:'#ecdfb8',panel:'#fff6df',soft:'#eee3c5',line:'#ab9653',text:'#2d311a',muted:'#62613e',leather:true,rim:'#c5a45e',shellText:'#fff2d5',stitch:'#d7bf81',shellShadow:'#17230d'},
+ '20':{name:'20 Navy Chrome · چرم سرمه‌ای و کروم',a:'#28486b',b:'#496e95',fg:'#ffffff',bg:'#233851',bg2:'#e1e9ee',panel:'#f9fbfd',soft:'#e4ebf2',line:'#91a2b3',text:'#172b42',muted:'#4f6378',leather:true,rim:'#bac5ce',shellText:'#edf7ff',stitch:'#d2dde7',shellShadow:'#0e1828'}
 };
 const DARK={
  '01':{a:'#ff7961',b:'#ffab60',fg:'#281510',soft:'#41303a',line:'#5e4145'},
@@ -90,8 +94,8 @@ const DARK={
  let dark=false;try{dark=storage.getItem("productsWindows11Theme")==="dark";}catch{}
  const mode=dark?"dark":"light", raw=read("shopEasyTechnoDesignV2"), appearance=read("productsShopTheme14AppearanceV1");
  const prefs=raw?.version===1?raw:null;
- const key=dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05"].includes(prefs?.light)?prefs.light:"01");
- let p=dark?{...PALETTES["06"],...DARK[key]}:{...PALETTES[key]};
+ const key=dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05","17","18","19","20"].includes(prefs?.light)?prefs.light:"01");
+ let p=PALETTES[key].leather?{...PALETTES[key]}:dark?{...PALETTES["06"],...DARK[key]}:{...PALETTES[key]};
  const defaultPrimary=dark?"#ff7800":"#ff3434", oldPrimary=dark?"#ffd84d":"#1f5eff";
  let primary=appearance?.[mode]?.primary;
  if(!/^#[0-9a-f]{6}$/i.test(primary||"")||primary.toLowerCase()===oldPrimary)primary=defaultPrimary;
@@ -108,8 +112,8 @@ const DARK={
   document.head.append(css);
  }
  root.classList.toggle("et-dashboard-dark",dark);
- root.dataset.etUxTheme="true";
- for(const [k,v] of Object.entries({bg:p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty("--et-ux-"+k,v);
+ root.dataset.etUxTheme="true";root.dataset.etUxThemeId=key;root.dataset.etUxLeather=String(!!p.leather);
+ for(const [k,v] of Object.entries({bg:p.bg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty("--et-ux-"+k,v);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",p.a);
 }
 function dashboardReady(doc){
@@ -131,7 +135,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=assistant-learn2";showMirrorStatus();
+ dashboard.src="dashboard.html?v=leather-3d1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 async function refresh(force=false,duringRestore=false){
