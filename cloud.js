@@ -131,7 +131,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=finance-capital1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=service-stamp1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 async function refresh(force=false,duringRestore=false){
@@ -209,7 +209,7 @@ function envelopeOK(kind,raw){
 }
 function privateBundleOK(p,mirror=false){if(!p||typeof p!=='object'||Array.isArray(p)||!Object.hasOwn(p,'vault')||!Object.hasOwn(p,'documents'))throw Error('بخش پشتیبان خصوصی معتبر نیست.');
  const out={vault:envelopeOK('vault',p.vault),documents:envelopeOK('documents',p.documents)};
- if(mirror){if(typeof p.device!=='string'||!/^[a-f0-9-]{36}$/i.test(p.device)||!Number.isFinite(Date.parse(p.at)))throw Error('شناسه پشتیبان خصوصی معتبر نیست.');out.device=p.device;out.at=p.at;}
+ if(mirror){if(typeof p.device!=='string'||!/^[a-f0-9-]{36}$/i.test(p.device)||!Number.isFinite(Date.parse(p.at)))throw Error('شناسه پشتیبان خصوصی معتبر نیست.');out.device=p.device;out.at=p.at;if(p.docsOnly!==undefined&&typeof p.docsOnly!=='boolean')throw Error('وضعیت منبع مدارک معتبر نیست.');if(p.docsOnly===true)out.docsOnly=true;}
  return out;
 }
 function privateDb(name){return new Promise((resolve,reject)=>{const r=indexedDB.open(prefix+name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('encrypted'))r.result.createObjectStore('encrypted');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('ذخیره خصوصی در تب دیگری باز است.'));});}
@@ -226,9 +226,9 @@ async function attachMirror(p,{auto=true}={}){
  if(auto&&mirror&&device===mirror.device){
    const live=await livePrivate();
    // An empty local store never deletes a previously mirrored copy.
-   const vault=live.vault??mirror.vault,documents=live.documents??mirror.documents;
+   const vault=mirror.docsOnly?mirror.vault:(live.vault??mirror.vault),documents=live.documents??mirror.documents;
    if(vault!==mirror.vault||documents!==mirror.documents){
-     const next={vault,documents,device,at:new Date().toISOString()};
+     const next={vault,documents,device,at:new Date().toISOString(),...(mirror.docsOnly?{docsOnly:true}:{})};
      const candidate={...p,privateBackup:next};
      if(enc.encode(JSON.stringify(candidate)).length<=MAX){try{await writeMirror(next,mirror);p.privateBackup=next;}catch(e){const latest=await getMirror();if(latest?.device===device&&latest.vault===vault&&latest.documents===documents)p.privateBackup=privateBundleOK(latest,true);else throw e;}}
      else if($('privateBackupStatus'))$('privateBackupStatus').textContent='حجم نسخه مشترک بیش از 24MB است؛ نسخه خصوصی جدید فقط در پشتیبان دستی قرار می‌گیرد.';
@@ -248,6 +248,31 @@ async function publishPrivate(){
    const p=await snapshot(false);validate({...p,privateBackup:next});await writeMirror(next,old);localStorage.setItem(privateMirrorDeviceKey(),device);schedulePending();
    const ok=await refresh(true);$('privateBackupStatus').textContent=ok?'نسخه رمزگذاری‌شده خصوصی به‌روزرسانی و همگام شد.':'نسخه خصوصی محلی آماده است؛ همگام‌سازی هنوز تأیید نشده.';
  }catch(e){alert(e.message);}
+}
+async function publishPrivateDocuments(){
+ if(!session||!opened||busy||restoring||conflicted)throw Error('ابتدا همگام‌سازی فعال یا اختلاف نسخه را به پایان برسانید.');
+ if(navigator.onLine===false||knownOffline||needsAuth)throw Error('برای ارسال امن مدارک به اتصال آنلاین و حساب فعال نیاز است.');
+ const raw=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key));
+ if(!raw)throw Error('مدرک رمزگذاری‌شده‌ای برای ارسال وجود ندارد.');
+ if(!confirm('نسخه رمزگذاری‌شده مدارک این دستگاه در فضای مشترک ذخیره شود؟ رمز اصلی ارسال نمی‌شود. به‌روزرسانی خودکار مدارک از همین دستگاه انجام می‌شود.'))throw Error('ارسال لغو شد.');
+ if(!(await refresh(true))||conflicted)throw Error('همگام‌سازی اولیه تأیید نشد.');
+ const old=await getMirror(),own=localStorage.getItem(privateMirrorDeviceKey());
+ if(old?.documents===raw)return true;
+ if(old&&old.device!==own&&(old.vault||old.documents))throw Error('نسخه خصوصی از دستگاه دیگری مدیریت می‌شود؛ برای جلوگیری از جایگزینی اطلاعات، از دستگاه منبع ارسال کنید یا ابتدا نسخه‌های رمزگذاری‌شده را پشتیبان بگیرید.');
+ const device=own||crypto.randomUUID();
+ const next={vault:old?.vault??null,documents:raw,device,at:new Date().toISOString(),...(!old||old.docsOnly?{docsOnly:true}:{})};
+ const p=await snapshot(false);validate({...p,privateBackup:next});
+ await writeMirror(next,old);localStorage.setItem(privateMirrorDeviceKey(),device);schedulePending();
+ if(!(await refresh(true)))throw Error('نسخه رمزگذاری‌شده محلی آماده است، اما ارسال هنوز تأیید نشده. پس از همگام‌سازی دوباره امتحان کنید.');
+ const remote=await cloud();const checked=remote?.payload?validate(remote.payload):null;
+ if(checked?.privateBackup?.documents!==raw)throw Error('تأیید نهایی نسخه مدارک ممکن نشد. دوباره همگام‌سازی کنید.');
+ await showMirrorStatus();return true;
+}
+async function getSharedDocuments(){
+ if(!session||!opened||restoring||needsAuth||navigator.onLine===false)throw Error('برای دریافت مدارک به اینترنت و حساب فعال نیاز است.');
+ const remote=await cloud();if(!remote?.payload)throw Error('نسخه مشترک در ابر یافت نشد.');
+ const p=validate(remote.payload);if(!p.privateBackup?.documents)throw Error('هنوز مدارک خصوصی در ابر ثبت نشده‌اند. ابتدا روی دستگاه دارای مدارک، ارسال رمزگذاری‌شده را بزنید.');
+ return envelopeOK('documents',p.privateBackup.documents);
 }
 async function showMirrorStatus(){try{const m=await getMirror(),own=m&&m.device===localStorage.getItem(privateMirrorDeviceKey());if($('privateBackupStatus'))$('privateBackupStatus').textContent=m?'نسخه خصوصی: '+new Date(m.at).toLocaleString('fa-IR-u-ca-persian-nu-latn')+(own?' · به‌روزرسانی از همین دستگاه':' · منبع دستگاه دیگر'):'پشتیبان خصوصی ابری هنوز فعال نیست؛ پشتیبان دستی همچنان کامل است.';}catch{}}
 async function restorePrivate(bundle){
@@ -422,7 +447,7 @@ async function checkShell(){
  if(!ok)throw Error('فایل‌های اصلی برنامه برای آفلاین دانلود نشده‌اند.');
 }
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,backup,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();

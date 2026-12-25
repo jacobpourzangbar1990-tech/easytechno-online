@@ -1856,6 +1856,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 <button class="nav-btn" type="button" data-page="privateDocsPage"><span class="right"><span class="icon">📁</span> مدارک شخصی</span><span>‹</span></button>
 <button class="nav-btn" type="button" data-page="capitalPage"><span class="right"><span class="icon">💰</span> مدیریت سرمایه</span><span>‹</span></button>
         <button class="nav-btn" type="button" data-page="vaultPage"><span class="right"><span class="icon">🔐</span> گاوصندوق دیجیتال</span><span>‹</span></button>
+        <button type="button" class="nav-btn" data-page="servicesPage"><span class="right"><span class="icon">🖥️</span> خدمات کامپیوتری</span><span>‹</span></button>
         <button type="button" class="nav-btn" data-page="financeHubPage"><span class="right"><span class="icon">💳</span> مدیریت مالی مغازه و شخصی</span><span>‹</span></button>
         <button type="button" class="nav-btn" data-page="expensesPage"><span class="right"><span class="icon">💸</span> هزینه‌ها و سود خالص</span><span>‹</span></button>
         <button type="button" class="nav-btn" data-page="trashPage"><span class="right"><span class="icon">🗑️</span> سطل بازیافت</span><span>‹</span></button>
@@ -1938,7 +1939,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
           <div class="product-view-switch" aria-label="نوع نمایش محصولات"><button type="button" id="viewTableBtn" class="is-active" aria-pressed="true">☷ نمایش جدولی</button><button type="button" id="viewCardsBtn" aria-pressed="false">▦ نمایش کارتی</button></div>
         </div>
         <div class="search-row" style="margin-bottom:12px">
-          <input id="searchInput" placeholder="جست‌وجو در نام، کد، دسته یا توضیحات..." />
+          <input id="searchInput" type="search" name="et-q-searchInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="جست‌وجو در نام، کد، دسته یا توضیحات..." />
           <select id="categoryFilter"><option value="">همه دسته‌ها</option></select>
           <select id="stockFilter">
             <option value="">همه وضعیت‌ها</option>
@@ -2138,14 +2139,14 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </div>
   <div class="etc-box" id="etcDebtListBox">
     <div class="etc-head"><h4>لیست مشتریان</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
-    <div class="debt-list-toolbar"><div class="field"><label for="etcDebtSearch">جست‌وجوی مشتری</label><input id="etcDebtSearch" type="search" placeholder="نام، شماره موبایل یا بابت"></div><div class="field"><label for="etcDebtFilter">وضعیت</label><select id="etcDebtFilter"><option value="open">بدهکاران</option><option value="late">سررسید گذشته</option><option value="settled">تسویه‌شده</option><option value="all">همه پرونده‌های عادی</option><option value="archived">بایگانی</option></select></div></div><p id="etcDebtCount" class="debt-count"></p><p id="etcDebtListStatus" class="etc-status hidden" role="status"></p>
+    <div class="debt-list-toolbar"><div class="field"><label for="etcDebtSearch">جست‌وجوی مشتری</label><input id="etcDebtSearch" type="search" name="et-q-etcDebtSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام، شماره موبایل یا بابت"></div><div class="field"><label for="etcDebtFilter">وضعیت</label><select id="etcDebtFilter"><option value="open">بدهکاران</option><option value="late">سررسید گذشته</option><option value="settled">تسویه‌شده</option><option value="all">همه پرونده‌های عادی</option><option value="archived">بایگانی</option></select></div></div><p id="etcDebtCount" class="debt-count"></p><p id="etcDebtListStatus" class="etc-status hidden" role="status"></p>
     <div id="etcDebtCards" class="etc-cards"></div>
     <div class="etc-table-wrap hidden" id="etcDebtTableWrap"><table class="etc-table"><thead><tr><th>مشتری</th><th>بدهی اولیه</th><th>اصل باقی‌مانده</th><th>کارمزد</th><th>مانده کل</th><th>عملیات</th></tr></thead><tbody id="etcDebtTable"></tbody></table></div>
     <p id="etcDebtEmpty" class="etc-empty hidden">موردی ثبت نشده است.</p>
   </div>
 </section>
 <section class="panel glass page hidden" id="tradePage">
-  <div class="panel-head"><div><h3>خرید و فروش کالا</h3><p>ثبت معاملات، تغییر موجودی و گزارش سود ناخالص تقریبی</p></div><div class="etc-actions"><button type="button" class="btn-ghost" id="etcHistoryJump">بایگانی فاکتورها</button><button type="button" class="btn-ghost" id="etcDailyJump">گزارش روزانه</button><button type="button" class="btn-ghost" id="etcInvoiceFormatJump">تنظیمات فاکتور</button></div></div>
+  <div class="panel-head"><div><h3>خرید و فروش کالا</h3><p>ثبت معاملات، تغییر موجودی و گزارش سود ناخالص تقریبی</p></div><div class="etc-actions"><button type="button" class="btn" id="etsTradeJump">+ ثبت خدمات</button><button type="button" class="btn-ghost" id="etcHistoryJump">بایگانی فاکتورها</button><button type="button" class="btn-ghost" id="etcDailyJump">گزارش روزانه</button><button type="button" class="btn-ghost" id="etcInvoiceFormatJump">تنظیمات فاکتور</button></div></div>
   <div id="etcTradeMetrics" class="etc-metrics"></div>
   <p id="etcTradeStatus" class="etc-status" role="status" aria-live="polite"></p>
   <div class="etc-box">
@@ -2153,7 +2154,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
     <form id="etcTradeForm" autocomplete="off">
       <div class="etc-fields">
         <div class="field"><label for="etcTType">نوع معامله</label><select id="etcTType"><option value="sale">فروش</option><option value="purchase">خرید</option></select></div>
-        <div class="field etc-full"><label for="etcTProductSearch">جست‌وجوی کالا</label><div class="etc-picker-line"><input id="etcTProductSearch" type="search" placeholder="نام، کد یا دسته‌بندی کالا" autocomplete="off" aria-controls="etcTProductResults"><button type="button" class="btn-ghost" id="etcTClearSearch">پاک کردن</button></div><small id="etcTProductCount" class="hint" role="status"></small><div id="etcTProductResults" class="etc-product-results hidden"></div></div>
+        <div class="field etc-full"><label for="etcTProductSearch">جست‌وجوی کالا</label><div class="etc-picker-line"><input id="etcTProductSearch" type="search" name="et-q-etcTProductSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام، کد یا دسته‌بندی کالا" aria-controls="etcTProductResults"><button type="button" class="btn-ghost" id="etcTClearSearch">پاک کردن</button></div><small id="etcTProductCount" class="hint" role="status"></small><div id="etcTProductResults" class="etc-product-results hidden"></div></div>
         <div class="field etc-full"><label for="etcTProduct">کالا *</label><select id="etcTProduct"></select><small id="etcTStock" class="hint"></small></div>
         <div class="field"><label for="etcTQty">تعداد / مقدار *</label><input id="etcTQty" inputmode="decimal" value="1"></div>
         <div class="field"><label for="etcTPrice">قیمت واحد (تومان) *</label><input id="etcTPrice" data-etc-money inputmode="numeric"></div>
@@ -2176,7 +2177,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </div>
   <section class="etc-box" id="etcInvoiceArchive">
     <div class="etc-head"><h4>بایگانی فاکتورها</h4></div>
-    <div class="etc-fields"><div class="field etc-full"><label for="etcInvoiceSearch">جست‌وجوی فاکتور</label><input id="etcInvoiceSearch" type="search" placeholder="شماره فاکتور، نام یا موبایل مشتری، کالا، مرجع"></div><div class="field"><label for="etcInvoiceFilter">نوع فاکتور</label><select id="etcInvoiceFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcInvoiceDate">تاریخ یا ماه شمسی</label><input id="etcInvoiceDate" placeholder="1405/10 یا 1405/10/01" inputmode="numeric"></div></div>
+    <div class="etc-fields"><div class="field etc-full"><label for="etcInvoiceSearch">جست‌وجوی فاکتور</label><input id="etcInvoiceSearch" type="search" name="et-q-etcInvoiceSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="شماره فاکتور، نام یا موبایل مشتری، کالا، مرجع"></div><div class="field"><label for="etcInvoiceFilter">نوع فاکتور</label><select id="etcInvoiceFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcInvoiceDate">تاریخ یا ماه شمسی</label><input id="etcInvoiceDate" placeholder="1405/10 یا 1405/10/01" inputmode="numeric"></div></div>
     <p id="etcInvoiceCount" class="hint" role="status"></p><div id="etcInvoiceList" class="etc-invoice-grid"></div><button id="etcInvoiceMore" type="button" class="btn-ghost hidden">نمایش بیشتر</button>
     <div id="etcInvoiceDetail" class="etc-invoice-detail hidden"></div>
   </section>
@@ -2188,7 +2189,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </section>
   <details class="etc-box etc-trade-details" id="etcTradeHistory"><summary>ریز معاملات و خروجی CSV</summary>
     <div class="etc-head"><h4>تاریخچه خرید و فروش</h4><button type="button" class="btn-ghost" id="etcTradeCSV">خروجی CSV</button></div>
-    <div class="etc-fields"><div class="field"><label for="etcTradeSearch">جست‌وجوی معاملات</label><input id="etcTradeSearch" type="search" placeholder="کالا، کد، طرف معامله، موبایل یا فاکتور"></div><div class="field"><label for="etcTradeFilter">نوع</label><select id="etcTradeFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcTradeMonth">ماه شمسی (اختیاری)</label><input id="etcTradeMonth" placeholder="1405/09" inputmode="numeric"></div></div>
+    <div class="etc-fields"><div class="field"><label for="etcTradeSearch">جست‌وجوی معاملات</label><input id="etcTradeSearch" type="search" name="et-q-etcTradeSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="کالا، کد، طرف معامله، موبایل یا فاکتور"></div><div class="field"><label for="etcTradeFilter">نوع</label><select id="etcTradeFilter"><option value="">همه</option><option value="sale">فروش</option><option value="purchase">خرید</option></select></div><div class="field"><label for="etcTradeMonth">ماه شمسی (اختیاری)</label><input id="etcTradeMonth" placeholder="1405/09" inputmode="numeric"></div></div>
     <p class="hint" id="etcTradeCount" role="status"></p><div class="etc-table-wrap"><table class="etc-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>کالا / طرف معامله</th><th>تعداد</th><th>قیمت واحد</th><th>قبل از تخفیف</th><th>تخفیف</th><th>مبلغ نهایی</th><th>دریافتی / نسیه</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="etcTradeTable"></tbody></table></div>
     <p id="etcTradeEmpty" class="etc-empty hidden">معامله‌ای ثبت نشده است.</p>
     <p class="hint">سود ناخالص، هزینه‌های جانبی و کارمزد را در بر نمی‌گیرد. ابطال فقط برای آخرین معامله کالایی که موجودی و قیمت آن تغییر نکرده و بدهی مرتبط بدون سابقه پرداخت باشد، امکان‌پذیر است. فاکتور چندکالایی فقط به‌صورت کامل ابطال می‌شود.</p>
@@ -2197,7 +2198,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 
 <section class="panel glass page hidden" id="privateDocsPage">
  <div class="panel-head"><div><h3>مدارک شخصی</h3><p>آرشیو خصوصی مدارک هر شخص</p></div><button class="btn-ghost" id="etdHelpBtn" type="button" aria-expanded="false" aria-controls="etdHelp">ⓘ راهنما</button></div>
- <div id="etdHelp" class="etc-box hidden"><p>۱. نام شخص و عنوان مدرک را وارد کن. ۲. چند تصویر یا PDF را هم‌زمان یا جداگانه انتخاب کن. ۳. برای هر فایل نامی مثل «روی کارت» یا «پشت کارت» بنویس و ذخیره کن. برای افزودن فایل به مدرک قبلی، ویرایش را بزن. مدارک به‌صورت محلی و با رمز مستقل ذخیره می‌شوند.</p></div>
+ <div id="etdHelp" class="etc-box hidden"><p>۱. نام شخص و عنوان مدرک را وارد کن. ۲. چند تصویر یا PDF را هم‌زمان یا جداگانه انتخاب کن. ۳. برای هر فایل نامی مثل «روی کارت» یا «پشت کارت» بنویس و ذخیره کن. برای افزودن فایل به مدرک قبلی، ویرایش را بزن. مدارک با رمز مستقل ذخیره می‌شوند. پس از باز کردن، ارسال رمزگذاری‌شده به ابر را بزنید؛ در دستگاه دیگر با همان حساب، دریافت امن و سپس رمز اصلی را وارد کنید.</p></div>
  <p id="etdStatus" class="etc-status" role="status" aria-live="polite"></p>
  <div id="etdLocked" class="etc-box etc-form-box">
   <h4 id="etdTitle">مدارک قفل است</h4><p id="etdHint" class="hint">رمز مستقل مدارک را وارد کنید.</p>
@@ -2206,11 +2207,11 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
    <div class="field hidden" id="etdConfirmWrap"><label for="etdConfirm">تکرار رمز</label><input id="etdConfirm" type="password" maxlength="256" autocomplete="new-password"></div>
    <button id="etdUnlock" class="btn" type="submit" disabled>باز کردن</button>
   </form>
-  <div class="etc-actions"><button id="etdImport" class="btn-ghost" type="button">بازیابی پشتیبان</button><button id="etdCancelImport" class="btn-ghost hidden" type="button">انصراف</button><button id="etdExportLocked" class="btn-ghost" type="button">پشتیبان رمزگذاری‌شده</button></div>
+  <div class="etc-actions"><button id="etdCloudGet" class="btn-ghost" type="button">دریافت امن مدارک از ابر</button><button id="etdImport" class="btn-ghost" type="button">بازیابی پشتیبان</button><button id="etdCancelImport" class="btn-ghost hidden" type="button">انصراف</button><button id="etdExportLocked" class="btn-ghost" type="button">پشتیبان رمزگذاری‌شده</button></div>
   <input id="etdImportFile" type="file" accept=".etdocs,application/json" hidden>
  </div>
  <div id="etdOpen" class="hidden">
-  <div class="etc-actions"><button class="btn" id="etdAdd" type="button">+ افزودن مدرک</button><button class="btn-ghost" id="etdLock" type="button">قفل مدارک</button><button class="btn-ghost" id="etdExport" type="button">پشتیبان رمزگذاری‌شده</button></div>
+  <div class="etc-actions"><button class="btn" id="etdAdd" type="button">+ افزودن مدرک</button><button class="btn-ghost" id="etdLock" type="button">قفل مدارک</button><button class="btn-ghost" id="etdCloudSend" type="button">ارسال رمزگذاری‌شده به ابر</button><button class="btn-ghost" id="etdExport" type="button">پشتیبان رمزگذاری‌شده</button></div>
   <div class="etc-metrics" id="etdMetrics"></div>
   <div id="etdEditor" class="etc-box hidden">
    <h4 id="etdEditorTitle">افزودن مدرک</h4>
@@ -2231,7 +2232,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
    <div class="etc-head"><h4 id="etdPreviewTitle"></h4><button id="etdClosePreview" class="btn-ghost" type="button">بستن</button></div>
    <div id="etdPreviewBody" class="etc-doc-preview"></div>
   </div>
-  <div class="etc-box"><div class="etc-head"><h4>مدارک ذخیره‌شده</h4></div><div class="etc-fields"><div class="field"><label for="etdSearch">جست‌وجو</label><input id="etdSearch" placeholder="نام شخص، عنوان یا نام فایل"></div><div class="field"><label for="etdFilter">دسته</label><select id="etdFilter"><option value="">همه</option><option>هویتی</option><option>بانکی</option><option>کاری</option><option>ملکی</option><option>بیمه و درمان</option><option>سایر</option></select></div></div><div class="field"><label for="etdPersonFilter">صاحب مدرک</label><select id="etdPersonFilter"><option value="">همه اشخاص</option></select></div><div id="etdList" class="etc-doc-persons"></div></div>
+  <div class="etc-box"><div class="etc-head"><h4>مدارک ذخیره‌شده</h4></div><div class="etc-fields"><div class="field"><label for="etdSearch">جست‌وجو</label><input id="etdSearch" type="search" name="et-q-etdSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام شخص، عنوان یا نام فایل"></div><div class="field"><label for="etdFilter">دسته</label><select id="etdFilter"><option value="">همه</option><option>هویتی</option><option>بانکی</option><option>کاری</option><option>ملکی</option><option>بیمه و درمان</option><option>سایر</option></select></div></div><div class="field"><label for="etdPersonFilter">صاحب مدرک</label><select id="etdPersonFilter"><option value="">همه اشخاص</option></select></div><div id="etdList" class="etc-doc-persons"></div></div>
  </div>
  <div class="etc-box"><p class="hint">مدارک تنها در همین مرورگر و دستگاه نگهداری می‌شوند؛ به همگام‌سازی یا پشتیبان عادی برنامه اضافه نمی‌شوند. یک پشتیبان رمزگذاری‌شده جداگانه بگیرید. در صورت فراموشی رمز، راه بازیابی وجود ندارد. سقف مجموع فایل‌ها 12 MB است. پیش از استفاده از مدارک واقعی، بازیابی پشتیبان را با یک فایل آزمایشی بررسی کنید.</p></div>
 </section>
@@ -2379,8 +2380,25 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </div>
 </section>
 
-      <section class="panel glass page hidden" id="financeHubPage">
- <div class="panel-head"><div><h3>مدیریت مالی مغازه و شخصی</h3><p>گردش پول، سود و مانده حساب‌ها · تومان</p></div><button class="btn" type="button" id="efNew">+ ثبت درآمد / هزینه / انتقال</button></div>
+      <section class="panel glass page hidden" id="servicesPage">
+<div class="panel-head"><div><h3>خدمات کامپیوتری</h3><p>ثبت دستمزد خدمات، فاکتور و طلب مشتری بدون تغییر موجودی کالا</p></div></div>
+<form id="etsForm" class="etc-box etc-form-box" autocomplete="off">
+<h4>ثبت فاکتور خدمات</h4><div class="etc-fields">
+<div class="field"><label for="etsTitle">عنوان خدمت *</label><input id="etsTitle" maxlength="120" list="etsTypes" required placeholder="مثلاً ثبت‌نام اینترنتی"><datalist id="etsTypes"><option>ثبت‌نام اینترنتی</option><option>چاپ و اسکن</option><option>نصب نرم‌افزار</option><option>تعمیرات کامپیوتر</option><option>تایپ و تکثیر</option><option>خدمات اینترنتی</option></datalist></div>
+<div class="field"><label for="etsName">نام مشتری</label><input id="etsName" maxlength="120" autocomplete="off"></div>
+<div class="field"><label for="etsPhone">شماره تماس</label><input id="etsPhone" maxlength="60" inputmode="tel" autocomplete="off"></div>
+<div class="field"><label for="etsDate">تاریخ شمسی *</label><input id="etsDate" required inputmode="numeric"></div>
+<div class="field"><label for="etsAmount">مبلغ خدمت (تومان) *</label><input id="etsAmount" inputmode="numeric" required></div>
+<div class="field"><label for="etsMode">نوع پرداخت</label><select id="etsMode"><option value="cash">نقدی / کارت‌خوان</option><option value="credit">نسیه کامل</option><option value="mixed">نقد و نسیه</option></select></div>
+<div class="field hidden" id="etsPaidWrap"><label for="etsPaid">مبلغ دریافت‌شده (تومان)</label><input id="etsPaid" inputmode="numeric"></div>
+<div class="field hidden" id="etsDueWrap"><label for="etsDue">سررسید نسیه (شمسی)</label><input id="etsDue" inputmode="numeric"></div>
+<div class="field"><label for="etsAccount">حساب دریافت</label><select id="etsAccount"><option value="shop-cash">صندوق مغازه</option><option value="shop-bank">حساب بانکی مغازه / کارت‌خوان</option></select></div>
+<div class="field etc-full"><label for="etsNote">توضیحات</label><textarea id="etsNote" maxlength="500" rows="2"></textarea></div></div>
+<div id="etsPreview" class="ets-preview"></div><div class="etc-actions"><button class="btn" type="submit">ذخیره فاکتور خدمات</button><button type="button" class="btn-ghost" id="etsPrintLast" disabled>چاپ آخرین فاکتور</button></div><p id="etsStatus" role="status" aria-live="polite"></p></form>
+<section class="etc-box"><h4>بایگانی فاکتور خدمات</h4><div class="field"><label for="etsSearch">جست‌وجو</label><input id="etsSearch" type="search" autocomplete="off" placeholder="عنوان، مشتری، شماره فاکتور"></div><div id="etsArchive"></div></section>
+</section>
+<section class="panel glass page hidden" id="financeHubPage">
+ <div class="panel-head"><div><h3>مدیریت مالی مغازه و شخصی</h3><p>گردش پول، سود و مانده حساب‌ها · تومان</p></div><button class="btn" type="button" id="efNew">+ ثبت درآمد / هزینه / انتقال</button><button class="btn-soft" type="button" id="efServiceJump">+ فاکتور خدمات</button></div>
  <section class="etc-box ef-period-box"><h4>دوره گزارش</h4><div class="ef-grid">
  <div class="field"><label for="efFrom">از تاریخ شمسی</label><input id="efFrom" placeholder="1405/09/01" inputmode="numeric"></div><div class="field"><label for="efTo">تا تاریخ شمسی</label><input id="efTo" placeholder="1405/09/30" inputmode="numeric"></div>
  <button type="button" class="btn-soft" id="efMonth">ماه جاری</button><button type="button" class="btn-soft" id="efAll">همه تاریخ‌ها</button>
@@ -2400,7 +2418,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
  <div class="field ef-entry-note"><label for="efNote">توضیحات</label><input id="efNote" placeholder="اختیاری" maxlength="500"></div></div>
  <div class="actions ef-entry-actions"><button type="submit" class="btn">ذخیره گردش</button><button type="button" class="btn-ghost" id="efCancel">انصراف</button></div></form>
  <section class="etc-box ef-transactions"><div class="ef-section-head"><h4>گردش‌ها و معاملات</h4><div class="ef-view" role="group" aria-label="نوع نمایش گردش‌ها"><button class="btn-soft" type="button" id="efCardsBtn" aria-pressed="true">▦ کارتی</button><button class="btn-soft" type="button" id="efTableBtn" aria-pressed="false">☷ جدولی</button></div></div>
- <div class="ef-grid"><div class="field"><label for="efSearch">جست‌وجو</label><input id="efSearch" placeholder="عنوان، فاکتور، مبلغ..."></div><div class="field"><label for="efFilter">حساب</label><select id="efFilter"><option value="">همه حساب‌ها</option></select></div><div class="field"><label for="efView">نمایش</label><select id="efView"><option value="active">فعال</option><option value="trash">حذف‌شده (قابل بازیابی)</option></select></div></div>
+ <div class="ef-grid"><div class="field"><label for="efSearch">جست‌وجو</label><input id="efSearch" type="search" name="et-q-efSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="عنوان، فاکتور، مبلغ..."></div><div class="field"><label for="efFilter">حساب</label><select id="efFilter"><option value="">همه حساب‌ها</option></select></div><div class="field"><label for="efView">نمایش</label><select id="efView"><option value="active">فعال</option><option value="trash">حذف‌شده (قابل بازیابی)</option></select></div></div>
  <p class="subtle-note">پرداخت بدهی مشتری و انتقال وجه، فروش مجدد محسوب نمی‌شوند. خرید کالا فقط خروج وجه است؛ بهای کالا هنگام فروش در سود کسر شده است.</p>
  <div id="efRows" class="ef-transaction-cards"></div>
  <div id="efTableWrap" class="ef-table-wrap hidden" tabindex="0" role="region" aria-label="جدول گردش‌های مالی؛ قابل پیمایش افقی"><table class="ef-table"><thead><tr><th scope="col">عنوان</th><th scope="col">تاریخ</th><th scope="col">نوع گردش</th><th scope="col">حساب</th><th scope="col">مبلغ (تومان)</th><th scope="col">گردش وجه (تومان)</th><th scope="col">توضیحات</th><th scope="col">عملیات</th></tr></thead><tbody id="efTable"></tbody></table></div>
@@ -2441,7 +2459,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
  <form id="etcInvoiceFormatForm" autocomplete="off">
   <div class="form-grid">
    <div class="field"><label for="etcInvoiceTitle">نام فروشگاه در سربرگ</label><input id="etcInvoiceTitle" maxlength="100" required></div>
-   <div class="field"><label for="etcInvoiceRateDefault">نرخ روزانه پیش‌فرض فروش نسیه (%)</label><input id="etcInvoiceRateDefault" inputmode="decimal" required><small class="hint">هنگام ثبت هر فاکتور قابل تغییر است.</small></div>
+   <div class="field"><label for="etcInvoiceRateDefault">نرخ روزانه پیش‌فرض فروش نسیه (%)</label><input id="etcInvoiceRateDefault" inputmode="decimal" required><small class="hint">هنگام ثبت هر فاکتور قابل تغییر است.</small></div><div class="field"><label><input id="etsStampEnabled" type="checkbox" checked> مهر خودکار روی فاکتور فعال</label></div><div class="field"><label for="etsStampSize">اندازه مهر (میلی‌متر)</label><input id="etsStampSize" type="number" min="30" max="55" step="1" value="42" required></div>
    <div class="field"><label for="etcInvoiceHeader">متن سربرگ (آدرس، تماس و اطلاعات فروشگاه)</label><textarea id="etcInvoiceHeader" maxlength="600" rows="4" placeholder="آدرس فروشگاه، شماره تماس و ..."></textarea></div>
    <div class="field"><label for="etcInvoiceFooter">متن پایین فاکتور (فوتر)</label><textarea id="etcInvoiceFooter" maxlength="800" rows="4" placeholder="با سپاس از خرید شما"></textarea></div>
   </div>
@@ -2598,7 +2616,7 @@ const OfficeCore=(()=>{
    const sales=(state.etCommerce?.trades||[]).filter(t=>t&&!t.voided&&t.type==='sale'&&inRange(t.date));
    const expenses=read(state.etOffice).expenses.filter(e=>inRange(e.date));
    const sum=(arr,key)=>arr.reduce((n,x)=>n+(Number.isFinite(x[key])?x[key]:0),0);
-   const gross=sum(sales,'profit'),cost=sum(expenses,'amount'),manual=(state.etFinance?.records||[]).filter(r=>!r.deleted&&inRange(r.date)),service=sum(manual.filter(r=>r.type==='service'),'amount'),other=sum(manual.filter(r=>r.type==='business'),'amount');
+   const gross=sum(sales,'profit'),cost=sum(expenses,'amount'),manual=(state.etFinance?.records||[]).filter(r=>!r.deleted&&inRange(r.date)),service=sum(manual.filter(r=>r.type==='service'),'amount')+sum((state.etFinance?.serviceInvoices||[]).filter(r=>!r.voided&&inRange(r.date)),'amount'),other=sum(manual.filter(r=>r.type==='business'),'amount');
    return {sales:sum(sales,'total'),gross,cost,service,other,net:gross+service+other-cost,expenses};
  }
  function saveExpense(raw,e){
@@ -2635,7 +2653,7 @@ const OfficeCore=(()=>{
      if(!validExpense(r)||exists(o.expenses,r.id))throw Error('هزینه از قبل وجود دارد یا معتبر نیست.');
      patch.etOffice={...next,expenses:[r,...o.expenses]};
    }else if(t.type==='debt'){
-     if(!r.id||r.tradeId||exists(state.etCommerce?.debts||[],r.id))throw Error('این بدهی قابل بازیابی مستقل نیست.');
+     if(!r.id||r.tradeId||r.serviceId||exists(state.etCommerce?.debts||[],r.id))throw Error('این بدهی قابل بازیابی مستقل نیست.');
      return {debt:r,office:next};
    }else throw Error('نوع رکورد قابل بازیابی نیست.');
    return {patch};
@@ -2825,7 +2843,7 @@ function productTradeButtons(p){
 function renderProductsTable(){ const rows = filteredProducts(); const tbody = $('#productsTable'); if(!rows.length){ tbody.innerHTML = `<tr><td colspan="10" class="empty">محصولی پیدا نشد.</td></tr>`; return; } tbody.innerHTML = rows.map(p => `
   <tr>
     <td>${thumbCell(p)}</td>
-    <td class="name-cell" title="${esc(p.name)}">${esc(p.name)}</td>
+    <td class="name-cell" title="${esc(p.name)}"><span class="et-product-fullname">${esc(p.name)}</span></td>
     <td>${esc(p.code)}</td>
     <td class="category-cell" title="${esc(p.category || '-')}">${esc(p.category || '-')}</td>
     <td class="et-buy-price">${fmt(p.buyPrice)}</td>
@@ -3473,12 +3491,13 @@ const addDays=(date,n)=>{const base=calMonthStart(+date.split('/')[0],+date.spli
 const insert=(parent,html,first=false)=>{const e=document.createElement('div');e.innerHTML=html;const frag=document.createDocumentFragment();while(e.firstChild)frag.appendChild(e.firstChild);first?parent.prepend(frag):parent.append(frag);};
 // Global search in the top bar
 const top=document.querySelector('.topbar');
-if(top)insert(top,`<div style="flex:1 1 100%;min-width:0"><input id="globalSearch" class="extra-input" placeholder="🔎 جست‌وجوی کالا، اشخاص، بدهی و معاملات..." aria-label="جست‌وجوی سراسری"><div id="globalSearchResults" class="extra-box extra-scroll hidden"></div></div>`);
+if(top)insert(top,`<div style="flex:1 1 100%;min-width:0"><input id="globalSearch" type="search" name="et-q-globalSearch" autocomplete="off" autocapitalize="off" spellcheck="false" class="extra-input" placeholder="🔎 جست‌وجوی کالا، اشخاص، بدهی و معاملات..." aria-label="جست‌وجوی سراسری"><div id="globalSearchResults" class="extra-box extra-scroll hidden"></div></div>`);
 function searchAll(q){const t=q.trim().toLowerCase();const results=X('globalSearchResults');if(!t){results.classList.add('hidden');return;}const hits=[];
 state.products.forEach(p=>{if([p.name,p.code,p.desc,p.category].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'productsPage',title:'📦 '+p.name,sub:'موجودی '+num(p.qty),id:p.id,query:String(p.code||p.name||t)});});
 state.people.forEach(p=>{if([p.name,p.phone].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'accountsPage',title:'👤 '+p.name,sub:'حساب شخص',id:p.id});});
 state.reminders.forEach(r=>{if((r.text||'').toLowerCase().includes(t))hits.push({type:'calendarPage',title:'📅 '+r.text,sub:r.date,id:r.id,date:r.date});});
 state.ledger.forEach(l=>{if((l.note||'').toLowerCase().includes(t)){const p=state.people.find(p=>p.id===l.personId);hits.push({type:'accountsPage',title:'📒 '+(p?.name||'حساب')+' — '+(l.note||''),sub:num(l.amount)+' تومان',id:l.personId});}});
+(state.etFinance?.serviceInvoices||[]).forEach(r=>{if([r.title,r.name,r.phone,r.number,r.note].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'servicesPage',title:'خدمات · '+r.title,sub:r.name+' | '+r.date,id:r.id});});
 const commerce=state.etCommerce||{};
 if(Array.isArray(commerce.debts))commerce.debts.forEach(d=>{if([d.name,d.phone,d.reason,d.note].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'debtPage',title:'🧾 '+d.name,sub:d.archived?'بایگانی بدهکاران':'مشتریان بدهکار',id:d.id,query:String(d.name||t)});});
 if(Array.isArray(commerce.trades))commerce.trades.forEach(r=>{if([r.productName,r.code,r.name,r.phone,r.note,r.invoiceId,r.date].some(v=>String(v||'').toLowerCase().includes(t)))hits.push({type:'tradePage',title:'🛒 '+r.productName,sub:(r.type==='sale'?'فروش':'خرید')+' | '+r.date,query:String(r.invoiceId||r.code||r.productName||t)});});
@@ -3486,7 +3505,7 @@ document.querySelectorAll('.sidebar .nav-btn[data-page]').forEach(b=>{let label=
 results.classList.remove('hidden');results.innerHTML=hits.length?hits.slice(0,35).map((r,i)=>`<button type="button" class="extra-result extra-split" style="display:flex;width:100%;background:none;color:var(--text);border:0;text-align:right;cursor:pointer" data-global-index="${i}"><b>${note(r.title)}</b><small>${note(r.sub)}</small></button>`).join(''):'<div class="extra-note">نتیجه‌ای پیدا نشد.</div>';results._hits=hits.slice(0,35);
 }
 X('globalSearch').addEventListener('input',e=>searchAll(e.target.value));
-X('globalSearchResults').addEventListener('click',e=>{const btn=e.target.closest('[data-global-index]');if(!btn)return;const hit=e.currentTarget._hits[+btn.dataset.globalIndex];if(!hit)return;switchPage(hit.type);if(hit.type==='calendarPage'&&hit.date){selectedCalKey=hit.date;calMonthYear=+hit.date.slice(0,4);calMonthNum=+hit.date.slice(5,7);renderCalendar();}if(hit.type==='accountsPage'&&hit.id){selectedPersonId=hit.id;accountExpanded=true;renderAccounts();}if(hit.type==='productsPage'&&hit.query){X('searchInput').value=hit.query;X('categoryFilter').value='';X('stockFilter').value='';X('searchInput').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='debtPage'&&hit.query){window.openDebtSearch?.(hit.id,hit.query);}if(hit.type==='tradePage'&&hit.query){window.openInvoiceSearch?.(hit.query);}X('globalSearch').value='';X('globalSearchResults').classList.add('hidden');});
+X('globalSearchResults').addEventListener('click',e=>{const btn=e.target.closest('[data-global-index]');if(!btn)return;const hit=e.currentTarget._hits[+btn.dataset.globalIndex];if(!hit)return;switchPage(hit.type);if(hit.type==='calendarPage'&&hit.date){selectedCalKey=hit.date;calMonthYear=+hit.date.slice(0,4);calMonthNum=+hit.date.slice(5,7);renderCalendar();}if(hit.type==='accountsPage'&&hit.id){selectedPersonId=hit.id;accountExpanded=true;renderAccounts();}if(hit.type==='productsPage'&&hit.query){X('searchInput').value=hit.query;X('categoryFilter').value='';X('stockFilter').value='';X('searchInput').dispatchEvent(new Event('input',{bubbles:true}));}if(hit.type==='debtPage'&&hit.query){window.openDebtSearch?.(hit.id,hit.query);}if(hit.type==='tradePage'&&hit.query){window.openInvoiceSearch?.(hit.query);}if(hit.type==='servicesPage'&&hit.id)window.etOpenServiceInvoice?.(hit.id);X('globalSearch').value='';X('globalSearchResults').classList.add('hidden');});
 // Unified notifications dashboard
 const home=X('todayNextOverview');
 if(home)insert(home,`<section class="panel glass" style="grid-column:1/-1"><div class="panel-head"><h3>🔔 اعلان‌ها و کارهای عقب‌افتاده</h3><button class="btn-soft" id="extraRefresh" type="button">به‌روزرسانی</button></div><div id="extraNotices" class="extra-grid"></div></section>`);
@@ -5329,6 +5348,13 @@ body.dark .etc-file-pdf,body.dark .etc-file-image{background:var(--panel-strong)
 
 </style>
 <script>
+const ETInvoiceStamp=(()=>{
+ const size=n=>Number.isInteger(n)&&n>=30&&n<=55?n:42;
+ const css='.et-stamp-area{display:flex;align-items:center;justify-content:space-between;gap:12mm;flex-wrap:wrap;margin:6mm 0;break-inside:avoid}.et-stamp{display:flex;flex-direction:column;justify-content:center;align-items:center;border:1mm double #164998;border-radius:50%;color:#164998;line-height:1.35;text-align:center;padding:2mm;transform:rotate(-7deg);print-color-adjust:exact;-webkit-print-color-adjust:exact;flex:none}.et-stamp strong{font-size:.92em;white-space:nowrap}.et-stamp svg{width:37%;height:28%;display:block}.et-stamp span{direction:ltr;unicode-bidi:isolate;font-weight:bold;font-size:.95em}.et-signature{border-top:1px solid #999;padding-top:2mm;min-width:34mm;text-align:center;color:#444;margin-top:8mm}';
+ const mark=(settings,active=true)=>{if(!active||settings?.stampEnabled===false)return '';const mm=size(settings?.stampSize);return '<div class="et-stamp-area"><div class="et-stamp" style="width:'+mm+'mm;height:'+mm+'mm;font-size:'+Math.round(mm*.29)+'px"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><rect x="19" y="12" width="26" height="24" rx="3"/><rect x="25" y="18" width="14" height="12" rx="2"/><path d="M25 12V3M32 12V3M39 12V3M25 36V45M32 36V45M39 36V45M19 18H5M19 24H5M19 30H5M45 18H59M45 24H59M45 30H59"/><circle cx="5" cy="18" r="2"/><circle cx="59" cy="30" r="2"/></svg><strong>کامپیوتری ایزی تکنو</strong><span>09146400409</span></div><div class="et-signature">امضای فروشنده</div></div>';};
+ return {size,css,mark};
+})();
+
 const CommerceCore=(()=>{
  const C=CapitalCore,MAX=1e12,BP=10000n,dayCache=new Map(),formatter=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
  const seed=()=>({version:1,defaultRate:0,debts:[],trades:[]});
@@ -5369,6 +5395,7 @@ const CommerceCore=(()=>{
   for(const d of v.debts){
    if(d?.archived!==undefined&&typeof d.archived!=='boolean')throw Error('وضعیت بایگانی بدهی نامعتبر است.');
    if(!d||!text(d.id,80,true)||ids.has(d.id)||!text(d.name,120,true)||!text(d.phone,60)||!text(d.reason,180)||!text(d.note,800)||!canonical(d.date)||!canonical(d.due)||d.due<d.date||!isMoney(d.principal,false)||!Number.isInteger(d.rate)||d.rate<0||d.rate>10000||!['fee','principal'].includes(d.method)||!Array.isArray(d.events)||!(d.tradeId===null||text(d.tradeId,80,true)))throw Error('اطلاعات یک بدهی نامعتبر است.');
+   if(d.serviceId!==undefined&&(!text(d.serviceId,80,true)||d.tradeId!==null))throw Error('پیوند بدهی خدمات نامعتبر است.');
    ids.add(d.id);
    for(const e of d.events){if(!e||!text(e.id,80,true)||eventIds.has(e.id)||!canonical(e.date)||e.date<d.date||!text(e.note,300)||!['payment','waive','rate'].includes(e.type)||(e.type==='rate'?(!Number.isInteger(e.amount)||e.amount<0||e.amount>10000):!isMoney(e.amount,false)))throw Error('سابقه بدهی نامعتبر است.');eventIds.add(e.id);}
    const latest=d.events.reduce((a,e)=>a>e.date?a:e.date,asOf>d.date?asOf:d.date);debt(d,latest);
@@ -5567,7 +5594,7 @@ by('etcDebtForm').onsubmit=e=>{
 };
 function removeDebt(input){
  const d=currentDebt(input);if(!d||!ready)return;
- if(d.tradeId){debtFeedback('این بدهی به فاکتور متصل است. برای حذف از فهرست آن را بایگانی کنید؛ برای ابطال اصل معامله از بایگانی فاکتورها اقدام کنید.',true);return;}
+ if(d.tradeId||d.serviceId){debtFeedback('این بدهی به فاکتور متصل است. برای حذف از فهرست آن را بایگانی کنید؛ برای ابطال اصل معامله از بایگانی فاکتورها اقدام کنید.',true);return;}
  const a=K.debt(d,today());
  const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق در سطل بازیافت قابل بازگردانی هستند. اگر فقط قصد پنهان‌کردن پرونده را دارید، گزینه بایگانی را انتخاب کنید.':'';
  if(!confirm('بدهی دستی «'+d.name+'» با مانده '+money(a.total)+' تومان به سطل بازیافت منتقل شود؟'+warning))return;
@@ -5578,7 +5605,7 @@ function removeDebt(input){
  }catch(e){debtFeedback(e.message,true);}
 }
 window.etRestoreManualDebt=(d,office)=>{
- load();if(!ready||d.tradeId||currentDebt(d.id))throw Error('بدهی قابل بازگردانی نیست.');
+ load();if(!ready||d.tradeId||d.serviceId||currentDebt(d.id))throw Error('بدهی قابل بازگردانی نیست.');
  commit({...data,debts:[...data.debts,d]},state.products,debtHistory(d,'بازگردانی بدهی','بازگردانی پرونده و سوابق از سطل بازیافت'),office);
  drawDebt();
 };
@@ -5618,11 +5645,12 @@ function debtTag(d,a){const [label,cls]=debtStatus(d,a);return node('span',label
 function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
- if(detail||d.tradeId||d.archived||d.events.length){
+ if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
   const archive=btn(d.archived?'بازگردانی':'بایگانی',()=>archiveDebt(d));archive.className='btn-ghost debt-archive';el.append(archive);
  }
- if(!d.tradeId){
+ if(!d.tradeId&&!d.serviceId){
   const del=btn('حذف',()=>removeDebt(d));del.className='btn-ghost debt-delete';el.append(del);
+ }else if(detail&&d.serviceId){el.append(btn('مشاهده فاکتور خدمات',()=>window.etOpenServiceInvoice?.(d.serviceId)));
  }else if(detail){
   const t=data.trades.find(t=>t.id===d.tradeId);if(t){el.append(btn('مشاهده فاکتور',()=>{switchPage('tradePage');openInvoice(InvoiceCore.key(t));}));}
  }
@@ -5738,19 +5766,19 @@ window.openProductTrade=(id,type)=>{
  drawCart();scrollToTradeForm();
 };
 window.openProductSale=id=>window.openProductTrade(id,'sale');
-const invoiceFormatDefaults=()=>({title:String(state.settings?.appTitle||'EasyTechno').slice(0,100),header:'',footer:'از اعتماد شما سپاسگزاریم.',rate:500});
+const invoiceFormatDefaults=()=>({title:String(state.settings?.appTitle||'EasyTechno').slice(0,100),header:'',footer:'از اعتماد شما سپاسگزاریم.',rate:500,stampEnabled:true,stampSize:42});
 function invoiceFormat(){
  const s=state.settings||{},d=invoiceFormatDefaults(),txt=(v,f,max)=>typeof v==='string'?v.slice(0,max):f;
- return {title:txt(s.invoiceTitle,d.title,100).trim()||d.title,header:txt(s.invoiceHeader,d.header,600),footer:txt(s.invoiceFooter,d.footer,800),rate:Number.isInteger(s.invoiceDefaultRate)&&s.invoiceDefaultRate>=0&&s.invoiceDefaultRate<=10000?s.invoiceDefaultRate:d.rate};
+ return {title:txt(s.invoiceTitle,d.title,100).trim()||d.title,header:txt(s.invoiceHeader,d.header,600),footer:txt(s.invoiceFooter,d.footer,800),rate:Number.isInteger(s.invoiceDefaultRate)&&s.invoiceDefaultRate>=0&&s.invoiceDefaultRate<=10000?s.invoiceDefaultRate:d.rate,stampEnabled:s.stampEnabled!==false,stampSize:ETInvoiceStamp.size(s.stampSize)};
 }
 function writeInvoiceFormatForm(f=invoiceFormat()){
- set('etcInvoiceTitle',f.title);set('etcInvoiceHeader',f.header);set('etcInvoiceFooter',f.footer);set('etcInvoiceRateDefault',f.rate/100);
+ set('etcInvoiceTitle',f.title);set('etcInvoiceHeader',f.header);set('etcInvoiceFooter',f.footer);set('etcInvoiceRateDefault',f.rate/100);by('etsStampEnabled').checked=f.stampEnabled;set('etsStampSize',f.stampSize);
 }
 function formatStatus(t,error=false){const el=by('etcInvoiceFormatStatus');el.textContent=t;el.dataset.error=String(error);}
 function saveInvoiceFormat(f){
  const raw=ETStorage.getItem(storageKey),prev=raw?JSON.parse(raw):null;
  if(prev&&(JSON.stringify(prev.settings??null)!==JSON.stringify(state.settings??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)||JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)))throw Error('اطلاعات در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
- const settings={...state.settings,invoiceTitle:f.title,invoiceHeader:f.header,invoiceFooter:f.footer,invoiceDefaultRate:f.rate};
+ const settings={...state.settings,invoiceTitle:f.title,invoiceHeader:f.header,invoiceFooter:f.footer,invoiceDefaultRate:f.rate,stampEnabled:f.stampEnabled,stampSize:f.stampSize};
  const serial=JSON.stringify({...state,settings,people:undefined,ledger:undefined});
  ETStorage.setItem(storageKey,serial);
  if(ETStorage.getItem(storageKey)!==serial)throw Error('ذخیره تنظیمات تأیید نشد.');
@@ -5778,7 +5806,7 @@ by('etcInvoiceFormatForm').onsubmit=e=>{
   if(!title)throw Error('نام فروشگاه در سربرگ را وارد کنید.');
   if(title.length>100||header.length>600||footer.length>800)throw Error('طول متن از حد مجاز بیشتر است.');
   if(rate!==previous.rate&&!rateCheck(rate))return;
-  saveInvoiceFormat({title,header,footer,rate});
+  saveInvoiceFormat({title,header,footer,rate,stampEnabled:by('etsStampEnabled').checked,stampSize:ETInvoiceStamp.size(Number(val('etsStampSize')))});
   // Never replace a rate the user already changed on an unfinished sale.
   if(Number(val('etcTRate')||'0')===previous.rate/100&&!hasTradeDraft(true))set('etcTRate',rate/100);
   formatStatus('تنظیمات فاکتور ذخیره شد. از این پس در چاپ فاکتورها اعمال می‌شود.');
@@ -5970,7 +5998,7 @@ function invoicePrintHtml(g){
  const fontRegular=new URL('./easytechno-vazir-regular.woff2',location.href).href,fontBold=new URL('./easytechno-vazir-bold.woff2',location.href).href;
  const items=g.lines.map((t,i)=>'<tr><td>'+String(i+1)+'</td><td>'+e(t.productName)+(t.voided?' (باطل)':'')+'<small>'+e(t.code||'')+'</small></td><td>'+n(t.qty)+'</td><td>'+n(t.unit)+'</td><td>'+n(t.discount??0)+'</td><td>'+n(t.total)+'</td></tr>').join('');
  const summary=rowHtml('جمع قبل از تخفیف',n(g.original.gross)+' تومان')+rowHtml('تخفیف کل',n(g.original.discount)+' تومان')+rowHtml('مبلغ فاکتور',n(g.original.total)+' تومان')+(g.type==='sale'?rowHtml('دریافتی هنگام فروش',n(g.original.paid)+' تومان')+rowHtml('مانده نسیه هنگام فروش',n(g.original.credit)+' تومان'):'')+(g.status!=='active'?rowHtml('مبلغ ردیف‌های فعال',n(g.totals.total)+' تومان'):'');
- return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(g.number)+'</title><style>@font-face{font-family:Vazir;src:url("'+e(fontRegular)+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+e(fontBold)+'") format("woff2");font-weight:700}*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px}main{max-width:780px;margin:auto}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:5px 0 16px}.head{border-bottom:2px solid #444;padding-bottom:12px}.customtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}footer{margin-top:22px;border-top:1px solid #999;padding-top:12px;break-inside:avoid}.terms{margin-top:16px;padding:10px;border:1px solid #888;border-radius:4px;line-height:1.8;break-inside:avoid}.terms p{margin:4px 0 0}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:right;overflow-wrap:anywhere;vertical-align:top}th{background:#eee}td small{display:block;color:#444;margin-top:3px}.num{direction:ltr;unicode-bidi:isolate}tr{break-inside:avoid}.sum{width:min(360px,100%);margin:14px 0 0 auto}.status{border:1px solid #555;padding:8px;margin:7px 0}button{background:#16794b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:bold;margin:0 0 14px;cursor:pointer}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none!important}thead{display:table-header-group}main{max-width:none}}</style></head><body><main><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><div class="head"><h1>'+shop+'</h1>'+header+'<h2>فاکتور '+(g.type==='sale'?'فروش':'خرید')+'</h2><strong class="num">'+e(g.number)+'</strong><span> | تاریخ: '+e(g.date)+'</span></div><div class="status">'+e(statusLabel(g))+'</div><div class="meta"><div>طرف معامله: '+e(g.name||'—')+'</div><div>موبایل: '+e(g.phone||'—')+'</div><div>مرجع / توضیحات: '+e(g.note||'—')+'</div></div><table><thead><tr><th>ردیف</th><th>کالا / کد</th><th>تعداد</th><th>واحد (تومان)</th><th>تخفیف</th><th>مبلغ نهایی</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum">'+summary+'</table>'+credit+footer+'</main></body></html>';
+ return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(g.number)+'</title><style>@font-face{font-family:Vazir;src:url("'+e(fontRegular)+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+e(fontBold)+'") format("woff2");font-weight:700}*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px}main{max-width:780px;margin:auto}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:5px 0 16px}.head{border-bottom:2px solid #444;padding-bottom:12px}.customtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}footer{margin-top:22px;border-top:1px solid #999;padding-top:12px;break-inside:avoid}.terms{margin-top:16px;padding:10px;border:1px solid #888;border-radius:4px;line-height:1.8;break-inside:avoid}.terms p{margin:4px 0 0}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:right;overflow-wrap:anywhere;vertical-align:top}th{background:#eee}td small{display:block;color:#444;margin-top:3px}.num{direction:ltr;unicode-bidi:isolate}tr{break-inside:avoid}.sum{width:min(360px,100%);margin:14px 0 0 auto}.status{border:1px solid #555;padding:8px;margin:7px 0}button{background:#16794b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:bold;margin:0 0 14px;cursor:pointer}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none!important}thead{display:table-header-group}main{max-width:none}}'+ETInvoiceStamp.css+'</style></head><body><main><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><div class="head"><h1>'+shop+'</h1>'+header+'<h2>فاکتور '+(g.type==='sale'?'فروش':'خرید')+'</h2><strong class="num">'+e(g.number)+'</strong><span> | تاریخ: '+e(g.date)+'</span></div><div class="status">'+e(statusLabel(g))+'</div><div class="meta"><div>طرف معامله: '+e(g.name||'—')+'</div><div>موبایل: '+e(g.phone||'—')+'</div><div>مرجع / توضیحات: '+e(g.note||'—')+'</div></div><table><thead><tr><th>ردیف</th><th>کالا / کد</th><th>تعداد</th><th>واحد (تومان)</th><th>تخفیف</th><th>مبلغ نهایی</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum">'+summary+'</table>'+credit+ETInvoiceStamp.mark(state.settings,g.status==='active')+footer+'</main></body></html>';
 }
 function printInvoice(k){
  const g=InvoiceCore.groups(data.trades).find(x=>x.key===k);if(!g)return;
@@ -6076,7 +6104,7 @@ function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(d
 async function read(){const db=await dbOpen();return new Promise((resolve,reject)=>{let data=null;const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).get(keyid);r.onsuccess=()=>data=r.result??null;tx.oncomplete=()=>{db.close();resolve(data);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن مدارک ممکن نیست.'));};});}
 async function write(next,expected){const db=await dbOpen();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store),r=s.get(keyid);r.onsuccess=()=>{if((r.result??null)!==expected){conflict=true;tx.abort();return;}s.put(next,keyid);};tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(Error(conflict?'مدارک در جای دیگری تغییر کرده‌اند؛ دوباره باز کنید.':'ذخیره مدارک انجام نشد. فضای مرورگر را بررسی کنید.'));};});}
 function controls(){let creating=!envelope&&!pending;by('etdTitle').textContent=pending?'بازیابی مدارک':creating?'ساخت آرشیو مدارک':'مدارک قفل است';by('etdHint').textContent=!supported?'مرورگر امن با پشتیبانی رمزنگاری لازم است.':pending?'رمز اصلی پشتیبان را وارد کنید.':creating?'یک عبارت عبور مستقل (حداقل 16 نویسه) بسازید.':'رمز مستقل مدارک را وارد کنید.';by('etdUnlock').textContent=pending?'تأیید بازیابی':creating?'ساخت آرشیو':'باز کردن';show('etdConfirmWrap',creating);by('etdConfirm').required=creating;by('etdPass').minLength=creating?16:1;show('etdCancelImport',!!pending);
- by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
+ by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;by('etdCloudSend').disabled=busy||!envelope;by('etdCloudGet').disabled=!supported||!loaded||busy;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
 function clearThumbs(){for(const u of thumbUrls)URL.revokeObjectURL(u);thumbUrls.clear();}
 function closePreview(){for(const u of urls)URL.revokeObjectURL(u);urls.clear();show('etdPreview',false);by('etdPreviewTitle').textContent='';by('etdPreviewBody').replaceChildren();}
 function clearEditor(){editing=null;draftFiles=[];by('etdForm').reset();by('etdDraftList').replaceChildren();by('etdFileHint').textContent='برای هر فایل می‌توانی عنوان جداگانه مثل روی کارت یا پشت کارت ثبت کنی.';show('etdEditor',false);}
@@ -6084,7 +6112,7 @@ function lock(msg=''){epoch++;pickerUntil=0;clearTimeout(idle);key=salt=null;rec
 function touch(){clearTimeout(idle);if(key)idle=setTimeout(()=>{lock('به دلیل عدم فعالیت، مدارک قفل شدند.');if(visible())load();},120000);}
 async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();}}catch(e){if(active(t)){busy=false;controls();message(e.message,true);}}}
 function opened(d,raw){envelope=raw;key=d.key;salt=d.salt;records=d.records;pending=null;busy=false;by('etdUnlockForm').reset();show('etdLocked',false);show('etdOpen',true);controls();touch();draw();}
-by('etdUnlockForm').onsubmit=async e=>{e.preventDefault();if(busy||!loaded)return;let t=epoch,expected=envelope,restore=pending,pass=by('etdPass').value,confirmation=by('etdConfirm').value;by('etdUnlockForm').reset();busy=true;controls();message('در حال بررسی…');try{let d,raw=expected;if(restore){d=await D.unlock(restore,pass);if(!active(t))return;if(expected&&!confirm('پشتیبان جایگزین همه مدارک فعلی شود؟ ابتدا از مدارک فعلی پشتیبان بگیرید.')){message('بازیابی لغو شد.');return;}raw=restore;await write(raw,expected);}
+by('etdUnlockForm').onsubmit=async e=>{e.preventDefault();if(busy||!loaded)return;let t=epoch,expected=envelope,restore=pending,pass=by('etdPass').value,confirmation=by('etdConfirm').value;by('etdUnlockForm').reset();busy=true;controls();message('در حال بررسی…');try{let d,raw=expected;if(restore){d=await D.unlock(restore,pass);if(!active(t))return;if(expected&&expected!==restore){if(!confirm('نسخه دریافتی جایگزین همه مدارک فعلی شود؟ یک فایل پشتیبان رمزگذاری‌شده از نسخه فعلی دانلود خواهد شد.')){message('بازیابی لغو شد.');return;}download(expected,'EasyTechno-Private-Documents-before-restore.etdocs','application/json');}raw=restore;await write(raw,expected);}
 else if(!expected){if(pass!==confirmation)throw Error('تکرار رمز یکسان نیست.');d=await D.create(pass);raw=d.envelope;if(!active(t))return;await write(raw,expected);}
 else d=await D.unlock(expected,pass);if(active(t)){opened(d,raw);message('مدارک باز شدند.');}}
 catch(e){if(active(t))message(e.message,true);}finally{pass=confirmation='';if(active(t)){busy=false;controls();}}};
@@ -6093,6 +6121,8 @@ function backup(){if(envelope&&!busy)download(envelope,'EasyTechno-Private-Docum
 by('etdExport').onclick=by('etdExportLocked').onclick=backup;by('etdImport').onclick=()=>{pickerUntil=Date.now()+120000;by('etdImportFile').click();};
 by('etdCancelImport').onclick=()=>{pending=null;by('etdUnlockForm').reset();controls();message('');};
 by('etdImportFile').onchange=async()=>{pickerUntil=0;const file=by('etdImportFile').files[0];by('etdImportFile').value='';if(!file||busy||!loaded)return;let t=epoch;busy=true;controls();try{if(file.size>D.ENVMAX)throw Error('حجم فایل پشتیبان بیشتر از حد مجاز است.');let raw=await file.text();D.parse(raw);if(active(t)){pending=raw;message('رمز پشتیبان را برای بازیابی وارد کنید.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
+by('etdCloudSend').onclick=async()=>{if(busy||!envelope)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.publishDocuments)throw Error('این عملیات فقط در نسخه آنلاین متصل به حساب امکان دارد.');await api.publishDocuments();if(active(t))message('نسخه رمزگذاری‌شده مدارک در ابر تأیید شد. در دستگاه دیگر دریافت امن را بزنید.');}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
+by('etdCloudGet').onclick=async()=>{if(busy||!loaded)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.getSharedDocuments)throw Error('نسخه آنلاین متصل به حساب لازم است.');const raw=await api.getSharedDocuments();D.parse(raw);if(active(t)){if(raw===envelope){message('همین نسخه در این دستگاه موجود است. رمز اصلی را وارد کنید.');return;}pending=raw;by('etdUnlockForm').reset();message('نسخه رمزگذاری‌شده دریافت شد. برای بازیابی، رمز اصلی مدارک را وارد کنید.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
 by('etdLock').onclick=()=>{lock('مدارک قفل شدند.');load();};
 async function commit(next,t){let expected=envelope;let raw=await D.encrypt(next,key,salt);if(!active(t)||!key)return false;await write(raw,expected);if(!active(t)||!key)return false;records=next;envelope=raw;return true;}
 const nameOf=d=>d.person||'بدون نام';
@@ -6368,11 +6398,11 @@ const META={
  reportsPage:{name:'گزارش‌ها',emoji:'📊',art:4},accountsPage:{name:'حساب‌های مالی',emoji:'📒',art:2},
  calendarPage:{name:'تقویم و یادآوری‌ها',emoji:'🗓️'},assistantPage:{name:'دستیار',emoji:'💬'},debtPage:{name:'مشتریان بدهکار',emoji:'🧾',art:2},
  tradePage:{name:'خرید و فروش',emoji:'🛒',art:1},privateDocsPage:{name:'مدارک شخصی',emoji:'📁',art:3},capitalPage:{name:'مدیریت سرمایه',emoji:'💰',art:4},vaultPage:{name:'گاوصندوق دیجیتال',emoji:'🔐'},
- financeHubPage:{name:'مدیریت مالی مغازه و شخصی',emoji:'💳',art:4},expensesPage:{name:'هزینه‌ها و سود خالص',emoji:'💸'},trashPage:{name:'سطل بازیافت',emoji:'🗑️'},settingsPage:{name:'تنظیمات',emoji:'⚙️',art:5},restockPage:{name:'سفارش مجدد',emoji:'🛍️',art:1},insightsPage:{name:'تحلیل ماهانه',emoji:'📈',art:4},search:{name:'جست‌وجو',emoji:'🔎'},menu:{name:'منو',emoji:'☰'}
+ servicesPage:{name:'خدمات کامپیوتری',emoji:'🖥️'},financeHubPage:{name:'مدیریت مالی مغازه و شخصی',emoji:'💳',art:4},expensesPage:{name:'هزینه‌ها و سود خالص',emoji:'💸'},trashPage:{name:'سطل بازیافت',emoji:'🗑️'},settingsPage:{name:'تنظیمات',emoji:'⚙️',art:5},restockPage:{name:'سفارش مجدد',emoji:'🛍️',art:1},insightsPage:{name:'تحلیل ماهانه',emoji:'📈',art:4},search:{name:'جست‌وجو',emoji:'🔎'},menu:{name:'منو',emoji:'☰'}
 };
 const navButtons=[...sidebar.querySelectorAll('.nav-btn[data-page]')];
 const pages=navButtons.map(b=>b.dataset.page).filter(id=>META[id]&&by(id));
-const available=new Set(pages),defaultOrder=['dashboardPage','productsPage','tradePage','debtPage','privateDocsPage','capitalPage','vaultPage','accountsPage','financeHubPage','expensesPage','reportsPage','calendarPage','restockPage','insightsPage','categoriesPage','assistantPage','trashPage','settingsPage'].filter(x=>available.has(x));
+const available=new Set(pages),defaultOrder=['dashboardPage','productsPage','tradePage','servicesPage','debtPage','privateDocsPage','capitalPage','vaultPage','accountsPage','financeHubPage','expensesPage','reportsPage','calendarPage','restockPage','insightsPage','categoriesPage','assistantPage','trashPage','settingsPage'].filter(x=>available.has(x));
 const defaultFavorite=['productsPage','tradePage','debtPage','privateDocsPage','capitalPage','vaultPage'].filter(x=>available.has(x));
 const storeKey='shopEasyTechnoDesignV2';
 const basePrefs=()=>({version:1,light:'01',dark:'06',icon:'auto',order:[...defaultOrder,...pages.filter(x=>!defaultOrder.includes(x))],favorites:[...defaultFavorite],mask:false,manual:false});
@@ -6918,8 +6948,8 @@ const ETFinanceCore=(()=>{
  const accounts={'shop-cash':'صندوق مغازه','shop-bank':'حساب بانکی مغازه','personal-cash':'وجه نقد شخصی','personal-bank':'حساب بانکی شخصی'};
  const labels={service:'خدمات مغازه',business:'سایر درآمد مغازه',personal:'درآمد شخصی',shopExpense:'هزینه مغازه',personalExpense:'هزینه شخصی',transfer:'انتقال وجه',sale:'فروش کالا',purchase:'خرید کالا',collection:'وصول بدهی'};
  const allowed=a=>Object.hasOwn(accounts,a);
- const fresh=()=>({version:1,records:[],opening:{},assignment:{}});
- function read(x){if(x==null)return fresh();if(x.version!==1||!Array.isArray(x.records)||!x.opening||!x.assignment)throw Error('ساختار مدیریت مالی معتبر نیست.');return x;}
+ const fresh=()=>({version:1,records:[],opening:{},assignment:{},serviceInvoices:[]});
+ function read(x){if(x==null)return fresh();if(x.version!==1||!Array.isArray(x.records)||!x.opening||!x.assignment||x.serviceInvoices!==undefined&&!Array.isArray(x.serviceInvoices))throw Error('ساختار مدیریت مالی معتبر نیست.');return x;}
  const num=v=>Number.isFinite(v)?v:0;
  function build(s){
    const f=read(s.etFinance),rows=[];
@@ -6928,7 +6958,8 @@ const ETFinanceCore=(()=>{
    const grouped=new Map();
    for(const t of active){const key=t.invoiceId?'invoice:'+t.invoiceId:'legacy:'+t.id;let g=grouped.get(key);if(!g){g={key,title:(t.type==='sale'?'فروش':'خرید')+' · '+(t.name||t.productName||'')+' · '+(t.invoiceId||t.code||''),date:t.date,type:t.type,amount:0,profit:0,cash:0,account:'shop-cash',auto:true};grouped.set(key,g);}g.amount+=num(t.total);g.profit+=num(t.profit);g.cash+=num(t.paid);}
    for(const g of grouped.values())put({...g,flow:g.type==='sale'?g.cash:-g.cash});
-   for(const d of debts){if(d.tradeId&&!active.some(t=>t.id===d.tradeId))continue;for(const e of d.events||[]){if(e.type!=='payment'||e.amount<=0)continue;put({key:'debt:'+d.id+':'+e.id,title:'وصول بدهی · '+d.name,date:e.date,type:'collection',amount:e.amount,flow:e.amount,account:'shop-cash',auto:true,profit:0});}}
+   for(const r of f.serviceInvoices||[]){if(!r.voided)put({key:'service:'+r.id,title:'خدمات · '+r.title+' · '+r.number,date:r.date,type:'service',amount:r.amount,flow:r.paid,account:r.account,auto:true,note:r.name||r.note});}
+   for(const d of debts){if(d.serviceId&&!(f.serviceInvoices||[]).some(r=>r.id===d.serviceId&&!r.voided))continue;if(d.tradeId&&!active.some(t=>t.id===d.tradeId))continue;for(const e of d.events||[]){if(e.type!=='payment'||e.amount<=0)continue;put({key:'debt:'+d.id+':'+e.id,title:'وصول بدهی · '+d.name,date:e.date,type:'collection',amount:e.amount,flow:e.amount,account:'shop-cash',auto:true,profit:0});}}
    for(const e of s.etOffice?.expenses||[])put({key:'expense:'+e.id,title:e.title,date:e.date,type:'shopExpense',amount:e.amount,flow:-e.amount,account:'shop-cash',auto:true,note:e.note});
    for(const r of f.records){if(r.deleted)continue;const flow=['shopExpense','personalExpense','transfer'].includes(r.type)?-r.amount:r.amount;rows.push({...r,key:'manual:'+r.id,flow,auto:false});if(r.type==='transfer')rows.push({...r,key:'manual:'+r.id+':to',flow:r.amount,account:r.destination,auto:false,transferIn:true});}
    return rows;
@@ -7329,5 +7360,110 @@ body[data-ux-manual=true] #financeHubPage .ef-view button[aria-pressed=true]{bac
 }
 </style>
 
+<style id="etServiceAndProductStyles">
+#etsStampEnabled{width:auto!important;min-width:0!important;margin-inline-end:7px;accent-color:var(--ux-accent,var(--primary,#285eac))}
+#servicesPage .etc-box{border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2vw,20px);background:var(--panel-strong);margin:12px 0;min-width:0}
+#servicesPage .etc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#servicesPage .etc-fields .etc-full{grid-column:1/-1}
+#servicesPage .ets-preview{padding:12px;border:1px solid var(--line);border-radius:14px;line-height:1.9;margin:12px 0;background:var(--panel-strong);font-weight:bold}
+#servicesPage .ets-card{border:1px solid var(--line);border-top:5px solid var(--ux-accent,var(--primary,#285eac));border-radius:18px;padding:14px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+#servicesPage .ets-card-head,#servicesPage .ets-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#servicesPage .ets-card-head{padding-bottom:8px}#servicesPage .ets-card-head h4{margin:0}#servicesPage .ets-row{border-bottom:1px solid var(--line);padding:10px 0}#servicesPage .ets-row strong{min-width:0;overflow-wrap:anywhere}
+#servicesPage .etc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#servicesPage .field{min-width:0}#servicesPage .field input,#servicesPage .field select,#servicesPage .field textarea{min-width:0;width:100%}
+#etdLocked #etdUnlockForm{display:grid;gap:12px;max-width:100%;margin-bottom:14px}#etdLocked #etdUnlock{width:100%;min-height:48px;display:block;margin:4px 0 0}#etdLocked .etc-actions,#etdOpen>.etc-actions{flex-wrap:wrap;gap:8px}
+#productsPage #productTableWrap.hidden{display:none!important}
+#productsPage #productTableWrap{width:100%;max-width:100%;min-width:0;overflow:visible!important}
+#productsPage #productTableWrap table{width:100%;min-width:0!important;table-layout:fixed}
+#productsPage #productTableWrap td,#productsPage #productTableWrap th{white-space:normal!important;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
+#productsPage #productTableWrap td.name-cell,#productsPage #productTableWrap td.category-cell{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+#productsPage .et-product-fullname{display:block;min-width:0;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.7;text-align:start}
+#productsPage #productTableWrap th:nth-child(2){width:21%}
+#productsPage #productTableWrap td:last-child .action-btn{white-space:normal!important;max-width:100%;word-break:normal;margin:2px}
+@media(min-width:1451px){#productsPage #productTableWrap th:first-child{width:7%}#productsPage #productTableWrap th:last-child{width:24%}#productsPage #productTableWrap tbody td:last-child{width:auto!important}#productsPage #productTableWrap td .thumb{max-width:100%;height:auto}}
+@media(max-width:1450px){
+#productsPage #productTableWrap.table-wrap{border:0;background:transparent!important}
+#productsPage #productTableWrap table,#productsPage #productTableWrap tbody{display:block;width:100%;min-width:0!important}
+#productsPage #productTableWrap thead{display:none}
+#productsPage #productTableWrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:13px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;min-width:0;max-width:100%;background:var(--panel-strong);overflow:visible!important}
+#productsPage #productTableWrap td{display:flex!important;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;width:auto!important;min-width:0;white-space:normal!important;border:0;text-align:start;font-size:13px;overflow:visible!important}
+#productsPage #productTableWrap td::before{font-weight:bold;color:var(--muted);flex:none;font-size:12px}
+#productsPage #productTableWrap td:nth-child(1){grid-column:1/-1;justify-content:flex-start}#productsPage #productTableWrap td:nth-child(1)::before{content:'عکس'}
+#productsPage #productTableWrap td:nth-child(2){grid-column:1/-1;justify-content:flex-start;font-weight:800;font-size:15px}#productsPage #productTableWrap td:nth-child(2)::before{content:'کالا'}
+#productsPage #productTableWrap td:nth-child(3)::before{content:'کد'}#productsPage #productTableWrap td:nth-child(4)::before{content:'دسته'}#productsPage #productTableWrap td:nth-child(5)::before{content:'خرید'}#productsPage #productTableWrap td:nth-child(6)::before{content:'فروش'}#productsPage #productTableWrap td:nth-child(7)::before{content:'موجودی'}#productsPage #productTableWrap td:nth-child(8)::before{content:'وضعیت'}#productsPage #productTableWrap td:nth-child(9)::before{content:'تاریخ'}
+#productsPage #productTableWrap td:nth-child(9),#productsPage #productTableWrap td:nth-child(10){grid-column:1/-1}#productsPage #productTableWrap td:nth-child(10){flex-wrap:wrap;justify-content:flex-start}#productsPage #productTableWrap td:nth-child(10)::before,#productsPage #productTableWrap td.empty::before{display:none}
+#productsPage #productTableWrap td:nth-child(10) .action-btn{flex:1 1 74px;margin:0;min-width:0}
+#productsPage #productTableWrap td.empty{grid-column:1/-1;text-align:center;display:block!important}
+}
+@media(max-width:850px){#productsPage #productTableWrap tbody{display:block!important}#servicesPage .etc-fields{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){#productsPage #productTableWrap tr{grid-template-columns:minmax(0,1fr)}}
+@keyframes etSearchAutofill{from{opacity:.999}to{opacity:1}}input[type=search]:-webkit-autofill{animation-name:etSearchAutofill;animation-duration:.01s}
+</style>
+<script>
+const ETServiceCore=(()=>{
+ const text=(x,max,required=false)=>typeof x==='string'&&x.length<=max&&(!required||x.trim().length>0);
+ const money=(x,min=0)=>Number.isSafeInteger(x)&&x>=min&&x<=1e12;
+ function create(s,input,id,debtId,today){
+  const f=ETFinanceCore.read(s.etFinance),commerce=CommerceCore.validate(s.etCommerce||CommerceCore.seed(),today),existing=f.serviceInvoices||[];
+  const {title,name,phone,note,date,due,amount,paid,account}=input;
+  if(!text(title,120,true)||!text(name,120)||!text(phone,60)||!text(note,500)||!money(amount,1)||!money(paid)||paid>amount||!['shop-cash','shop-bank'].includes(account))throw Error('عنوان، مبالغ و حساب دریافت را بررسی کنید.');
+  if(CapitalCore.cleanDate(date)!==date||date>today)throw Error('تاریخ ثبت نباید بعد از امروز باشد.');
+  const credit=amount-paid;
+  if(credit&&(!name.trim()||CapitalCore.cleanDate(due)!==due||due<date))throw Error('برای نسیه نام مشتری و سررسید معتبر وارد کنید.');
+  if(existing.some(r=>r.id===id)||commerce.debts.some(d=>d.id===debtId))throw Error('شناسه تکراری؛ دوباره تلاش کنید.');
+  const record={id,number:'S-'+date.replaceAll('/','')+'-'+id.toUpperCase(),title,name,phone,note,date,due:credit?due:null,amount,paid,account,debtId:credit?debtId:null,voided:false};
+  const debts=credit?[...commerce.debts,{id:debtId,name,phone,date,due,reason:('خدمات · '+record.number+' · '+title).slice(0,180),note,principal:credit,rate:0,method:'principal',events:[],tradeId:null,serviceId:id}]:commerce.debts;
+  const etCommerce=CommerceCore.validate({...commerce,debts},today);
+  return {record,patch:{etFinance:{...f,serviceInvoices:[record,...existing]},etCommerce}};
+ }
+ function voidInvoice(s,id,today){
+  const f=ETFinanceCore.read(s.etFinance),c=CommerceCore.validate(s.etCommerce||CommerceCore.seed(),today),r=(f.serviceInvoices||[]).find(x=>x.id===id);
+  if(!r||r.voided)throw Error('فاکتور فعال یافت نشد.');
+  const debt=r.debtId?c.debts.find(d=>d.id===r.debtId&&d.serviceId===r.id):null;
+  if(r.debtId&&!debt)throw Error('پیوند بدهی پیدا نشد؛ ابطال انجام نشد.');
+  if(debt?.events.length)throw Error('این فاکتور سابقه وصول یا تغییر بدهی دارد؛ برای جلوگیری از حذف سابقه، ابطال خودکار مجاز نیست.');
+  return {etFinance:{...f,serviceInvoices:f.serviceInvoices.map(x=>x.id===id?{...x,voided:true,voidedAt:new Date().toISOString()}:x)},etCommerce:CommerceCore.validate({...c,debts:c.debts.filter(d=>d.id!==r.debtId)},today)};
+ }
+ return {create,voidInvoice};
+})();
+(()=>{
+ const by=id=>document.getElementById(id),page=by('servicesPage'),value=id=>by(id).value.trim(),date=()=>calTodayKey(),fmtN=n=>Number(n).toLocaleString('en-US'),rec=()=>ETFinanceCore.read(state.etFinance).serviceInvoices||[];
+ const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!==undefined)a.textContent=t;if(cl)a.className=cl;return a;};
+ const btn=(t,fn)=>{const b=node('button',t,'btn-soft');b.type='button';b.onclick=fn;return b;};
+ const status=(t,error=false)=>{by('etsStatus').textContent=t;by('etsStatus').style.color=error?'#d85c50':'';};
+ let last=null;
+ function amounts(){const amount=EtMoneyInput.parseInteger(value('etsAmount')),mode=value('etsMode'),paid=mode==='cash'?amount:mode==='credit'?0:EtMoneyInput.parseInteger(value('etsPaid'));return {amount,paid,mode};}
+ function preview(){const {amount,paid,mode}=amounts();by('etsPaidWrap').classList.toggle('hidden',mode!=='mixed');by('etsDueWrap').classList.toggle('hidden',mode==='cash');by('etsPaid').required=mode==='mixed';by('etsName').required=mode!=='cash';by('etsDue').required=mode!=='cash';by('etsPreview').textContent=Number.isSafeInteger(amount)&&Number.isSafeInteger(paid)&&paid>=0&&paid<=amount?'دریافتی: '+fmtN(paid)+' تومان  |  نسیه: '+fmtN(amount-paid)+' تومان':'مبلغ خدمت و مبلغ دریافتی را وارد کنید.';}
+ function reset(){by('etsForm').reset();by('etsDate').value=date();by('etsDue').value=date();preview();}
+ function row(k,v){const r=node('div',undefined,'ets-row');r.append(node('span',k),node('strong',v));return r;}
+ function print(r){
+  const w=window.open('','_blank');if(!w){status('پنجره چاپ باز نشد. اجازه پنجره بازشو را فعال کنید.',true);return;}
+  const e=esc,n=fmtN,settings=state.settings||{},lines=[['عنوان خدمت',r.title],['مبلغ کل',n(r.amount)+' تومان'],['دریافتی هنگام ثبت',n(r.paid)+' تومان'],['نسیه هنگام ثبت',n(r.amount-r.paid)+' تومان'],['سررسید',r.due||'—'],['حساب دریافت',ETFinanceCore.accounts[r.account]||'—'],['توضیحات',r.note||'—']];
+  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(r.number)+'</title><style>*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#14263b;padding:18px;font-size:13px}main{max-width:760px;margin:auto}h1{font-size:23px;border-bottom:2px solid #164998;padding-bottom:10px}h2{font-size:17px}p{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #b9c9dc;padding:12px;overflow-wrap:anywhere;text-align:right}th{width:35%;background:#eef4fc}button{padding:10px 16px;cursor:pointer}footer{margin-top:20px;white-space:pre-wrap}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none}}'+ETInvoiceStamp.css+'</style><body><main><button id="etsPrint">چاپ / ذخیره PDF</button><h1>'+e(settings.invoiceTitle||settings.appTitle||'EasyTechno')+'</h1><p>'+e(settings.invoiceHeader||'')+'</p><h2>فاکتور خدمات '+(r.voided?'· باطل‌شده':'')+'</h2><p>شماره: <b dir="ltr">'+e(r.number)+'</b> | تاریخ: '+e(r.date)+'</p><p>مشتری: '+e(r.name||'—')+' | تماس: '+e(r.phone||'—')+'</p><table>'+lines.map(([k,v])=>'<tr><th>'+e(k)+'</th><td>'+e(v)+'</td></tr>').join('')+'</table>'+ETInvoiceStamp.mark(settings,!r.voided)+'<footer>'+e(settings.invoiceFooter??'از اعتماد شما سپاسگزاریم.')+'</footer></main></body></html>';
+  try{w.document.open();w.document.write(html);w.document.close();w.document.getElementById('etsPrint').onclick=()=>w.print();}catch(err){w.close();status(err.message,true);}
+ }
+ function draw(){
+  const host=by('etsArchive');host.replaceChildren();let q=value('etsSearch').toLowerCase();
+  try{const items=rec().filter(r=>[r.number,r.title,r.name,r.phone,r.date,r.note].some(v=>String(v||'').toLowerCase().includes(q)));if(!items.length)host.append(node('p','فاکتوری یافت نشد.','hint'));
+   for(const r of items){const card=node('article',undefined,'ets-card');card.id='ets-'+r.id;const head=node('div',undefined,'ets-card-head');head.append(node('h4',r.title),node('strong',fmtN(r.amount)+' تومان'));card.append(head,row('شماره فاکتور',r.number),row('تاریخ',r.date),row('مشتری',r.name||'—'),row('دریافتی اولیه',fmtN(r.paid)+' تومان'),row('نسیه اولیه',fmtN(r.amount-r.paid)+' تومان'));let debt=r.debtId?(state.etCommerce?.debts||[]).find(d=>d.id===r.debtId&&d.serviceId===r.id):null;
+    if(r.voided)card.append(node('p','باطل‌شده','hint'));else if(debt)card.append(row('مانده امروز',fmtN(CommerceCore.debt(debt,date()).total)+' تومان'));else if(r.debtId)card.append(node('p','پیوند بدهی یافت نشد.','hint'));
+    const actions=node('div',undefined,'etc-actions');actions.append(btn('چاپ / PDF',()=>print(r)));if(!r.voided){if(debt)actions.append(btn('جزئیات / وصول بدهی',()=>{switchPage('debtPage');window.etOpenOfficeDebt?.(debt.id);}));actions.append(btn('ابطال',()=>{if(!confirm('ابطال فاکتور، درآمد و دریافتی ثبت‌شده آن را از گزارش فعال حذف می‌کند. اگر مبلغی دریافت شده است، بازپرداخت واقعی را جداگانه بررسی کنید. ادامه؟'))return;try{officeCommitPatch(ETServiceCore.voidInvoice(state,r.id,date()));draw();window.etRenderOffice?.();status('فاکتور باطل شد؛ سابقه آن محفوظ است.');}catch(e){status(e.message,true);}}));}card.append(actions);host.append(card);
+   }
+  }catch(e){status(e.message,true);}
+ }
+ by('etsForm').onsubmit=e=>{e.preventDefault();try{const {amount,paid,mode}=amounts();if(mode==='mixed'&&!(paid>0&&paid<amount))throw Error('در پرداخت ترکیبی، دریافتی باید بیشتر از صفر و کمتر از مبلغ کل باشد.');const input={title:value('etsTitle'),name:value('etsName'),phone:value('etsPhone'),note:value('etsNote'),date:CapitalCore.cleanDate(value('etsDate')),due:mode==='cash'?null:CapitalCore.cleanDate(value('etsDue')),amount,paid,account:value('etsAccount')};const result=ETServiceCore.create(state,input,uid(),uid(),date());officeCommitPatch(result.patch);last=result.record.id;by('etsPrintLast').disabled=false;reset();draw();window.etRenderOffice?.();status('فاکتور '+result.record.number+' ذخیره شد. '+(result.record.debtId?'طلب مشتری نیز ثبت شد.':''));}catch(err){status(err.message,true);}};
+ by('etsPrintLast').onclick=()=>{const r=rec().find(r=>r.id===last);if(r)print(r);};
+ by('efServiceJump').onclick=by('etsTradeJump').onclick=()=>switchPage('servicesPage');
+ window.etOpenServiceInvoice=id=>{switchPage('servicesPage');by('etsSearch').value='';draw();requestAnimationFrame(()=>by('ets-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}));};
+ ['etsAmount','etsPaid'].forEach(id=>{EtMoneyInput.bind(by(id));by(id).addEventListener('input',preview);});by('etsMode').onchange=preview;by('etsSearch').oninput=draw;
+ new MutationObserver(()=>{if(!page.classList.contains('hidden'))draw();}).observe(page,{attributes:true,attributeFilter:['class']});reset();
+})();
+(function(){
+ // Clear browser credential autofill, never deliberately entered search terms.
+ const ids=['searchInput','globalSearch','etcTProductSearch','etcInvoiceSearch','etcTradeSearch','etcDebtSearch','efSearch','etdSearch','etsSearch'];
+ const clean=el=>{try{if(el.matches(':-webkit-autofill')||el.matches(':autofill')){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}}catch{}};
+ for(const id of ids){const el=document.getElementById(id);if(!el)continue;el.type='search';el.name='et-query-'+id;el.setAttribute('autocomplete','off');el.autocapitalize='off';el.spellcheck=false;el.addEventListener('animationstart',e=>{if(e.animationName==='etSearchAutofill')clean(el);});el.addEventListener('focus',()=>clean(el));clean(el);}
+ window.addEventListener('pageshow',()=>ids.forEach(id=>{const el=document.getElementById(id);if(el)clean(el);}));
+})();
+</script>
 </body>
 </html>
