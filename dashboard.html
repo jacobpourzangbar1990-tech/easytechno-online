@@ -2208,8 +2208,15 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 
 <section class="panel glass page hidden" id="privateDocsPage">
  <div class="panel-head"><div><h3>مدارک شخصی</h3><p>آرشیو خصوصی مدارک هر شخص</p></div><button class="btn-ghost" id="etdHelpBtn" type="button" aria-expanded="false" aria-controls="etdHelp">ⓘ راهنما</button></div>
- <div id="etdHelp" class="etc-box hidden"><p>۱. نام شخص و عنوان مدرک را وارد کن. ۲. چند تصویر یا PDF را هم‌زمان یا جداگانه انتخاب کن. ۳. برای هر فایل نامی مثل «روی کارت» یا «پشت کارت» بنویس و ذخیره کن. برای افزودن فایل به مدرک قبلی، ویرایش را بزن. مدارک با رمز مستقل ذخیره می‌شوند. برای فعال‌سازی اولیه، روی دستگاه دارای مدارک، پس از باز کردن، «ارسال رمزگذاری‌شده به ابر» را یک‌بار بزنید. سپس دستگاه‌های متصل، هنگام قفل بودن مدارک نسخه امن را دریافت می‌کنند و با همان رمز اصلی می‌توانید آن را باز کنید. اگر دو نسخه متفاوت باشند، هیچ‌یک خودکار جایگزین نمی‌شود.</p></div>
- <p id="etdStatus" class="etc-status" role="status" aria-live="polite"></p><div class="etc-box"><strong>همگام‌سازی مدارک</strong><p id="etdSyncStatus" role="status" class="hint">در حال بررسی نسخه امن…</p><button id="etdPreviousBackup" type="button" class="btn-ghost hidden">دانلود نسخه قبلی رمزگذاری‌شده</button></div>
+ <div id="etdHelp" class="etc-box hidden"><p>۱. نام شخص و عنوان مدرک را وارد کن. ۲. چند تصویر یا PDF را هم‌زمان یا جداگانه انتخاب کن. ۳. برای هر فایل نامی مثل «روی کارت» یا «پشت کارت» بنویس و ذخیره کن. برای افزودن فایل به مدرک قبلی، ویرایش را بزن. مدارک با رمز مستقل ذخیره می‌شوند. در صورت اختلاف نسخه، ادغام امن یا انتخاب نسخه این دستگاه برای ابر در دسترس است و هر دو اصل رمزگذاری‌شده نگه داشته می‌شوند. برای فعال‌سازی اولیه، روی دستگاه دارای مدارک، پس از باز کردن، «ارسال رمزگذاری‌شده به ابر» را یک‌بار بزنید. سپس دستگاه‌های متصل، هنگام قفل بودن مدارک نسخه امن را دریافت می‌کنند و با همان رمز اصلی می‌توانید آن را باز کنید. اگر دو نسخه متفاوت باشند، هیچ‌یک خودکار جایگزین نمی‌شود.</p></div>
+ <p id="etdStatus" class="etc-status" role="status" aria-live="polite"></p><div class="etc-box"><strong>همگام‌سازی مدارک</strong><p id="etdSyncStatus" role="status" class="hint">در حال بررسی نسخه امن…</p><button id="etdPreviousBackup" type="button" class="btn-ghost hidden">دانلود نسخه قبلی رمزگذاری‌شده</button>
+ <div id="etdConflictBox" class="etc-box hidden">
+  <strong>حل اختلاف نسخه‌های مدارک</strong><p class="hint">هر دو نسخه اصلی رمزگذاری‌شده قبل از جایگزینی حفظ می‌شوند. اگر نسخه ابری هم مدارک دارد، ادغام امن را انتخاب کنید. اگر فقط نسخه این دستگاه درست است، آن را مبنا قرار دهید.</p>
+  <div id="etdConflictUnlocked" class="hidden"><div class="field"><label for="etdConflictPass">رمز اصلی نسخه ابری (برای ادغام)</label><input id="etdConflictPass" type="password" maxlength="256" autocomplete="new-password"></div>
+  <div class="etc-actions"><button id="etdConflictMerge" type="button" class="btn">ادغام امن دو نسخه</button><button id="etdConflictKeep" type="button" class="btn-ghost">انتخاب نسخه این دستگاه برای ابر</button></div></div>
+  <div class="etc-actions"><button id="etdConflictCloud" type="button" class="btn-ghost">دانلود پشتیبان نسخه ابری</button></div>
+ </div>
+ <div id="etdConflictHistory" class="etc-box hidden"><strong>نسخه‌های محفوظ قبل از حل اختلاف</strong><div id="etdConflictHistoryList" class="etc-actions"></div></div></div>
  <div id="etdLocked" class="etc-box etc-form-box">
   <h4 id="etdTitle">مدارک قفل است</h4><p id="etdHint" class="hint">رمز مستقل مدارک را وارد کنید.</p>
   <form id="etdUnlockForm" autocomplete="off">
@@ -6127,7 +6134,25 @@ async function unlock(raw,pass){let {salt,iv,ct}=parse(raw),key=await derive(pas
 async function create(pass){if(pass.length<16||pass.length>256||!pass.trim())throw Error('عبارت عبور حداقل 16 نویسه و حداکثر 256 نویسه باشد.');let salt=crypto.getRandomValues(new Uint8Array(16)),key=await derive(pass,salt),records=[];return {key,salt,records,envelope:await encrypt(records,key,salt)};}
 async function file(f){if(!f||f.size<=0||f.size>FILEMAX)throw Error('حجم هر مدرک حداکثر 6 MB است.');let a=new Uint8Array(await f.arrayBuffer());try{let kind=mime(a);return {filename:safeName(f.name,kind),mime:kind,size:a.length,data:b64(a)};}finally{a.fill(0);}}
 function blob(d){let a=un64(d.data);try{if(mime(a)!==d.mime)throw Error('نوع فایل معتبر نیست.');return new Blob([a],{type:d.mime});}finally{a.fill(0);}}
-return {create,unlock,encrypt,parse,clean,file,blob,LIMIT,FILEMAX,ENVMAX};
+// Never discard a differing record or attachment; deduplicate exact logical content.
+function merge(local,remote){
+ const result=clean(local,true),extra=clean(remote,true);
+ const meta=d=>JSON.stringify([d.person,d.title,d.category,d.expiry,d.note]);
+ const fSig=f=>JSON.stringify([f.label,f.filename,f.mime,f.size,f.data]);
+ const same=(a,b)=>meta(a)===meta(b)&&JSON.stringify(a.files.map(fSig).sort())===JSON.stringify(b.files.map(fSig).sort());
+ const unique=used=>{let id;do{id=crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');}while(used.has(id));used.add(id);return id;};
+ const ids=new Set(result.map(d=>d.id));
+ for(const item of extra){
+  if(result.some(d=>same(d,item)))continue;
+  const target=result.find(d=>d.id===item.id&&meta(d)===meta(item));
+  if(target){
+   const fIds=new Set(target.files.map(f=>f.id)),contents=new Set(target.files.map(fSig));
+   for(const f of item.files){const sig=fSig(f);if(contents.has(sig))continue;contents.add(sig);if(fIds.has(f.id))f.id=unique(fIds);else fIds.add(f.id);target.files.push(f);}
+  }else{if(ids.has(item.id))item.id=unique(ids);else ids.add(item.id);result.push(item);}
+ }
+ return clean(result,true);
+}
+return {create,unlock,encrypt,parse,clean,file,blob,merge,LIMIT,FILEMAX,ENVMAX};
 })();
 
 </script>
@@ -6145,14 +6170,55 @@ function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(d
 async function read(id=keyid){const db=await dbOpen();return new Promise((resolve,reject)=>{let data=null;const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).get(id);r.onsuccess=()=>data=r.result??null;tx.oncomplete=()=>{db.close();resolve(data);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن مدارک ممکن نیست.'));};});}
 async function write(next,expected,keepPrevious=false){const db=await dbOpen();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store),r=s.get(keyid);r.onsuccess=()=>{if((r.result??null)!==expected){conflict=true;tx.abort();return;}if(keepPrevious&&expected!==null&&expected!==next)s.put(expected,'previousDocuments');s.put(next,keyid);};tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(Error(conflict?'مدارک در جای دیگری تغییر کرده‌اند؛ دوباره باز کنید.':'ذخیره مدارک انجام نشد. فضای مرورگر را بررسی کنید.'));};});}
 function controls(){let creating=loaded&&!envelope&&!pending;by('etdTitle').textContent=!loaded?'بررسی آرشیو مدارک':pending?'بازیابی مدارک':creating?'ساخت آرشیو مدارک':'مدارک قفل است';by('etdHint').textContent=!supported?'مرورگر امن با پشتیبانی رمزنگاری لازم است.':!loaded?'تا زمان خواندن آرشیو، ساخت یا تغییر مدارک غیرفعال است.':pending?'رمز اصلی پشتیبان را وارد کنید.':creating?'اگر قبلاً روی دستگاه دیگری مدارک ثبت کرده‌اید، ساخت آرشیو جدید را نزنید؛ ابتدا دریافت امن مدارک از ابر را انتخاب کنید. در غیر این صورت یک عبارت عبور مستقل (حداقل 16 نویسه) بسازید.':'رمز مستقل مدارک را وارد کنید.';by('etdUnlock').textContent=!loaded?'در انتظار بررسی آرشیو':pending?'تأیید بازیابی':creating?'ساخت آرشیو':'باز کردن';show('etdConfirmWrap',creating);by('etdConfirm').required=creating;by('etdPass').minLength=creating?16:1;show('etdCancelImport',!!pending);
- by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;by('etdCloudSend').disabled=busy||!envelope;by('etdCloudGet').disabled=!supported||!loaded||busy;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
+ by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;by('etdCloudSend').disabled=busy||!envelope;by('etdCloudGet').disabled=!supported||!loaded||busy;show('etdConflictUnlocked',!!key);by('etdConflictMerge').disabled=busy||!key;by('etdConflictKeep').disabled=busy||!key;by('etdConflictCloud').disabled=busy;by('etdConflictPass').disabled=busy||!key;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
 function clearThumbs(){for(const u of thumbUrls)URL.revokeObjectURL(u);thumbUrls.clear();}
 function closePreview(){for(const u of urls)URL.revokeObjectURL(u);urls.clear();show('etdPreview',false);by('etdPreviewTitle').textContent='';by('etdPreviewBody').replaceChildren();}
 function clearEditor(){editing=null;draftFiles=[];by('etdForm').reset();by('etdDraftList').replaceChildren();by('etdFileHint').textContent='برای هر فایل می‌توانی عنوان جداگانه مثل روی کارت یا پشت کارت ثبت کنی.';show('etdEditor',false);}
-function lock(msg=''){epoch++;pickerUntil=0;clearTimeout(idle);key=salt=null;records=[];pending=null;pendingCloud=null;loaded=false;busy=false;envelope=null;closePreview();clearThumbs();clearEditor();by('etdUnlockForm').reset();by('etdImportFile').value='';by('etdSearch').value='';by('etdFilter').value='';by('etdPersonFilter').replaceChildren(new Option('همه اشخاص',''));by('etdPeople').replaceChildren();by('etdList').replaceChildren();by('etdMetrics').replaceChildren();show('etdOpen',false);show('etdLocked',true);controls();message(msg);}
+function lock(msg=''){epoch++;pickerUntil=0;by('etdConflictPass').value='';show('etdConflictBox',false);show('etdConflictHistory',false);by('etdConflictHistoryList').replaceChildren();clearTimeout(idle);key=salt=null;records=[];pending=null;pendingCloud=null;loaded=false;busy=false;envelope=null;closePreview();clearThumbs();clearEditor();by('etdUnlockForm').reset();by('etdImportFile').value='';by('etdSearch').value='';by('etdFilter').value='';by('etdPersonFilter').replaceChildren(new Option('همه اشخاص',''));by('etdPeople').replaceChildren();by('etdList').replaceChildren();by('etdMetrics').replaceChildren();show('etdOpen',false);show('etdLocked',true);controls();message(msg);}
 function touch(){clearTimeout(idle);if(key)idle=setTimeout(()=>{lock('به دلیل عدم فعالیت، مدارک قفل شدند.');if(visible())load();},120000);}
 function syncStatus(t){by('etdSyncStatus').textContent=t;}
 async function previousButton(){try{const prev=await read('previousDocuments');show('etdPreviousBackup',!!prev);}catch{}}
+async function drawConflictCopies(){
+ try{const api=parent.EasyTechnoSession;if(!api?.listDocumentsConflictCopies)return;const t=epoch,copies=await api.listDocumentsConflictCopies();if(!active(t))return;const list=by('etdConflictHistoryList');list.replaceChildren();for(const [i,x] of copies.entries())list.append(btn(x.label+' · '+new Date(x.at).toLocaleDateString('fa-IR'),()=>download(x.raw,'EasyTechno-Documents-preserved-'+(i+1)+'.etdocs','application/json')));show('etdConflictHistory',copies.length>0);}
+ catch(e){if(visible())message('بررسی نسخه‌های محفوظ ممکن نشد. '+e.message,true);}
+}
+async function resolveConflict(merge){
+ if(busy||!key||!envelope)return;
+ const t=epoch,original=envelope,api=parent.EasyTechnoSession;
+ let pass=by('etdConflictPass').value;by('etdConflictPass').value='';
+ if(merge&&!pass){message('برای ادغام، رمز اصلی نسخه ابری را وارد کنید.',true);return;}
+ busy=true;controls();message('در حال بررسی دو نسخه رمزگذاری‌شده…');
+ try{
+  if(!api?.resolveDocumentsConflict||!api?.preserveDocumentsConflictCopies)throw Error('نسخه آنلاین جدید را باز کنید.');
+  const result=await api.getSharedDocumentsState(true);
+  if(!active(t)||!key)return;
+  if(result.state==='same'){show('etdConflictBox',false);syncStatus('نسخه این دستگاه و ابر یکسان است.');message('هر دو نسخه یکسان هستند.');return;}
+  if(result.state!=='conflict'||!result.raw)throw Error('وضعیت نسخه‌ها تغییر کرده است. دوباره همگام‌سازی و بررسی کنید.');
+  const remote=result.raw;D.parse(remote);let raw=original;
+  if(merge){
+   let cloudData;
+   try{cloudData=await D.unlock(remote,pass);}finally{pass='';}
+   if(!active(t)||!key)return;
+   const next=D.merge(records,cloudData.records);cloudData=null;
+   const fileCount=next.reduce((n,r)=>n+r.files.length,0);
+   if(!confirm('ادغام '+next.length+' مدرک و '+fileCount+' فایل انجام شود؟ هر دو اصل رمزگذاری‌شده محفوظ خواهند بود و مدارک ادغام‌شده با رمز همین دستگاه باز می‌شوند.')){message('ادغام لغو شد.');return;}
+   raw=await D.encrypt(next,key,salt);
+   if(!active(t)||!key)return;
+   await api.preserveDocumentsConflictCopies(original,remote);
+   if(!active(t)||!key)return;
+   await write(raw,original,true);
+   if(!active(t)||!key)return;
+   records=next;envelope=raw;draw();void previousButton();void drawConflictCopies();
+  }else if(!confirm('مدارک این دستگاه به عنوان نسخه ابری انتخاب شوند؟ نسخه فعلی ابر و نسخه این دستگاه قبل از جایگزینی به‌صورت رمزگذاری‌شده نگه داشته می‌شوند. گاوصندوق و سایر اطلاعات تغییر نمی‌کنند.')){message('انتخاب نسخه لغو شد.');return;}
+  if(!active(t)||!key)return;
+  await api.resolveDocumentsConflict(remote,raw,original);
+  if(active(t)){show('etdConflictBox',false);syncStatus('اختلاف برطرف شد؛ نسخه مدارک در ابر تأیید شد.');message('مدارک در ابر تأیید شدند. در دستگاه دیگر با همین رمز اصلی دریافت و باز کنید.');void drawConflictCopies();}
+ }catch(e){if(active(t)){message(e.message,true);void drawConflictCopies();}}
+ finally{pass='';if(active(t)){busy=false;controls();touch();}}
+}
+by('etdConflictMerge').onclick=()=>resolveConflict(true);
+by('etdConflictKeep').onclick=()=>resolveConflict(false);
+by('etdConflictCloud').onclick=async()=>{if(busy)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.getSharedDocuments)throw Error('نسخه آنلاین لازم است.');const raw=await api.getSharedDocuments();D.parse(raw);if(active(t))download(raw,'EasyTechno-Cloud-Documents.etdocs','application/json');}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
 async function autoReceive(force=false){
  if(syncBusy||busy||!loaded||!visible()||pending)return;
  const api=parent.EasyTechnoSession;if(!api?.getSharedDocumentsState){syncStatus('نسخه آنلاین متصل به حساب لازم است.');return;}
@@ -6162,10 +6228,11 @@ async function autoReceive(force=false){
  try{
   const result=await api.getSharedDocumentsState(force);
   if(!active(t)||expected!==envelope||pending||(!block&&busy))return;
+  show('etdConflictBox',result.state==='conflict');
   const when=result.at?' · بررسی '+new Date(result.at).toLocaleTimeString('fa-IR'):'';
   if(result.state==='same'){syncStatus('نسخه این دستگاه و ابر یکسان است'+when);return;}
   if(result.state==='empty'||result.state==='local-only'){syncStatus(result.state==='local-only'?'مدارک این دستگاه هنوز در ابر تأیید نشده‌اند؛ بعد از باز کردن، ارسال رمزگذاری‌شده را بزنید.':'هنوز آرشیو مدارک در ابر موجود نیست.');return;}
-  if(result.state==='conflict'){syncStatus('دو نسخه متفاوت وجود دارد. اطلاعات این دستگاه محفوظ است؛ از هر دو نسخه پشتیبان بگیرید و در صورت نیاز دریافت دستی را انتخاب کنید.');return;}
+  if(result.state==='conflict'){syncStatus('دو نسخه متفاوت وجود دارد. اطلاعات این دستگاه محفوظ است؛ برای ادغام یا انتخاب نسخه دستگاه از گزینه‌های حل اختلاف همین بخش استفاده کنید.');return;}
   if(result.state==='upload'){syncStatus('تغییرات محلی مدارک در انتظار همگام‌سازی هستند.');return;}
   if(result.state==='receive'){
    if(key){syncStatus('نسخه جدید در ابر موجود است؛ مدارک را قفل و دوباره باز کنید.');return;}
@@ -6176,13 +6243,13 @@ async function autoReceive(force=false){
  }catch(e){if(active(t))syncStatus('دریافت خودکار تأیید نشد؛ نسخه محلی محفوظ است. '+e.message);}
  finally{syncBusy=false;if(active(t)){if(ownedBusy)busy=false;controls();}}
 }
-async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;show('etdRetryRead',false);controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();void previousButton();void autoReceive(!e);}}catch(e){if(active(t)){busy=false;controls();message('خواندن آرشیو ممکن نشد. هیچ اطلاعاتی تغییر نکرده است. '+e.message,true);show('etdRetryRead',true);}}}
+async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;show('etdRetryRead',false);controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();void previousButton();void drawConflictCopies();void autoReceive(!e);}}catch(e){if(active(t)){busy=false;controls();message('خواندن آرشیو ممکن نشد. هیچ اطلاعاتی تغییر نکرده است. '+e.message,true);show('etdRetryRead',true);}}}
 by('etdRetryRead').onclick=()=>{if(!busy&&!loaded)load();};
 by('etdPreviousBackup').onclick=async()=>{try{const prev=await read('previousDocuments');if(prev)download(prev,'EasyTechno-Private-Documents-previous.etdocs','application/json');}catch(e){message(e.message,true);}};
 window.etCountPrivateDocuments=async(raw,password)=>{const a=await D.unlock(raw,password);return {records:a.records.length,files:a.records.reduce((n,r)=>n+r.files.length,0)};};
 setInterval(()=>{if(visible()&&loaded&&!busy)void autoReceive();},18000);
 function opened(d,raw){envelope=raw;key=d.key;salt=d.salt;records=d.records;pending=null;pendingCloud=null;busy=false;by('etdUnlockForm').reset();show('etdLocked',false);show('etdOpen',true);controls();touch();draw();}
-by('etdUnlockForm').onsubmit=async e=>{e.preventDefault();if(busy||!loaded)return;let t=epoch,expected=envelope,restore=pending,pass=by('etdPass').value,confirmation=by('etdConfirm').value;by('etdUnlockForm').reset();busy=true;controls();message('در حال بررسی…');try{let d,raw=expected;if(restore){d=await D.unlock(restore,pass);if(!active(t))return;if(expected&&expected!==restore){if(!confirm('نسخه دریافتی جایگزین همه مدارک فعلی شود؟ یک فایل پشتیبان رمزگذاری‌شده از نسخه فعلی دانلود خواهد شد.')){message('بازیابی لغو شد.');return;}download(expected,'EasyTechno-Private-Documents-before-restore.etdocs','application/json');}raw=restore;await write(raw,expected,true);if(pendingCloud===raw)try{await parent.EasyTechnoSession?.acceptDocumentsVersion?.(raw);}catch{};void previousButton();}
+by('etdUnlockForm').onsubmit=async e=>{e.preventDefault();if(busy||!loaded)return;let t=epoch,expected=envelope,restore=pending,pass=by('etdPass').value,confirmation=by('etdConfirm').value;by('etdUnlockForm').reset();busy=true;controls();message('در حال بررسی…');try{let d,raw=expected;if(restore){d=await D.unlock(restore,pass);if(!active(t))return;if(expected&&expected!==restore){if(!confirm('نسخه دریافتی جایگزین همه مدارک فعلی شود؟ یک فایل پشتیبان رمزگذاری‌شده از نسخه فعلی دانلود خواهد شد.')){message('بازیابی لغو شد.');return;}download(expected,'EasyTechno-Private-Documents-before-restore.etdocs','application/json');}raw=restore;await write(raw,expected,true);if(pendingCloud===raw)try{await parent.EasyTechnoSession?.acceptDocumentsVersion?.(raw);show('etdConflictBox',false);syncStatus('نسخه دریافتی با ابر یکسان است.');}catch{};void previousButton();}
 else if(!expected){if(pass!==confirmation)throw Error('تکرار رمز یکسان نیست.');d=await D.create(pass);raw=d.envelope;if(!active(t))return;await write(raw,expected);}
 else d=await D.unlock(expected,pass);if(active(t)){opened(d,raw);message('مدارک باز شدند.');}}
 catch(e){if(active(t))message(e.message,true);}finally{pass=confirmation='';if(active(t)){busy=false;controls();}}};
@@ -6191,7 +6258,7 @@ function backup(){if(envelope&&!busy)download(envelope,'EasyTechno-Private-Docum
 by('etdExport').onclick=by('etdExportLocked').onclick=backup;by('etdImport').onclick=()=>{pickerUntil=Date.now()+120000;by('etdImportFile').click();};
 by('etdCancelImport').onclick=()=>{pending=null;pendingCloud=null;by('etdUnlockForm').reset();controls();message('');};
 by('etdImportFile').onchange=async()=>{pickerUntil=0;const file=by('etdImportFile').files[0];by('etdImportFile').value='';if(!file||busy||!loaded)return;let t=epoch;busy=true;controls();try{if(file.size>D.ENVMAX)throw Error('حجم فایل پشتیبان بیشتر از حد مجاز است.');let raw=await file.text();D.parse(raw);if(active(t)){pending=raw;pendingCloud=null;message('رمز پشتیبان را برای بازیابی وارد کنید.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
-by('etdCloudSend').onclick=async()=>{if(busy||!envelope)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.publishDocuments)throw Error('این عملیات فقط در نسخه آنلاین متصل به حساب امکان دارد.');await api.publishDocuments();if(active(t)){message('نسخه رمزگذاری‌شده مدارک در ابر تأیید شد. دستگاه دیگر به‌صورت خودکار دریافت می‌کند.');syncStatus('همگام‌سازی خودکار فعال است.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
+by('etdCloudSend').onclick=async()=>{if(busy||!envelope)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.publishDocuments)throw Error('این عملیات فقط در نسخه آنلاین متصل به حساب امکان دارد.');await api.publishDocuments();if(active(t)){message('نسخه رمزگذاری‌شده مدارک در ابر تأیید شد. دستگاه‌های بدون اختلاف به‌صورت خودکار دریافت می‌کنند.');show('etdConflictBox',false);syncStatus('همگام‌سازی خودکار فعال است.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
 by('etdCloudGet').onclick=async()=>{if(busy||!loaded)return;const t=epoch;busy=true;controls();try{const api=parent.EasyTechnoSession;if(!api?.getSharedDocuments)throw Error('نسخه آنلاین متصل به حساب لازم است.');const raw=await api.getSharedDocuments();D.parse(raw);if(active(t)){if(raw===envelope){syncStatus('نسخه این دستگاه و ابر یکسان است.');message('همین نسخه در این دستگاه موجود است. رمز اصلی را وارد کنید.');return;}pending=raw;pendingCloud=raw;by('etdUnlockForm').reset();message('نسخه رمزگذاری‌شده دریافت شد. برای بازیابی، رمز اصلی مدارک را وارد کنید.');}}catch(e){if(active(t))message(e.message,true);}finally{if(active(t)){busy=false;controls();}}};
 by('etdLock').onclick=()=>{lock('مدارک قفل شدند.');load();};
 async function commit(next,t){let expected=envelope;let raw=await D.encrypt(next,key,salt);if(!active(t)||!key)return false;await write(raw,expected);if(!active(t)||!key)return false;records=next;envelope=raw;try{parent.EasyTechnoSession?.documentsChanged?.();}catch{};syncStatus('تغییرات محلی ذخیره شد؛ بررسی همگام‌سازی در پس‌زمینه.');return true;}
