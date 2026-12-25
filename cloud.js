@@ -131,7 +131,7 @@ function frame(open){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=service-stamp1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=mixed-docsync1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 async function refresh(force=false,duringRestore=false){
@@ -209,7 +209,7 @@ function envelopeOK(kind,raw){
 }
 function privateBundleOK(p,mirror=false){if(!p||typeof p!=='object'||Array.isArray(p)||!Object.hasOwn(p,'vault')||!Object.hasOwn(p,'documents'))throw Error('بخش پشتیبان خصوصی معتبر نیست.');
  const out={vault:envelopeOK('vault',p.vault),documents:envelopeOK('documents',p.documents)};
- if(mirror){if(typeof p.device!=='string'||!/^[a-f0-9-]{36}$/i.test(p.device)||!Number.isFinite(Date.parse(p.at)))throw Error('شناسه پشتیبان خصوصی معتبر نیست.');out.device=p.device;out.at=p.at;if(p.docsOnly!==undefined&&typeof p.docsOnly!=='boolean')throw Error('وضعیت منبع مدارک معتبر نیست.');if(p.docsOnly===true)out.docsOnly=true;}
+ if(mirror){if(typeof p.device!=='string'||!/^[a-f0-9-]{36}$/i.test(p.device)||!Number.isFinite(Date.parse(p.at)))throw Error('شناسه پشتیبان خصوصی معتبر نیست.');out.device=p.device;out.at=p.at;if(p.docsOnly!==undefined&&typeof p.docsOnly!=='boolean')throw Error('وضعیت منبع مدارک معتبر نیست.');if(p.docsOnly===true)out.docsOnly=true;if(p.docsSync!==undefined&&p.docsSync!==1)throw Error('نسخه همگام‌سازی مدارک نامعتبر است.');if(p.docsSync===1)out.docsSync=1;}
  return out;
 }
 function privateDb(name){return new Promise((resolve,reject)=>{const r=indexedDB.open(prefix+name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('encrypted'))r.result.createObjectStore('encrypted');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('ذخیره خصوصی در تب دیگری باز است.'));});}
@@ -219,22 +219,41 @@ async function livePrivate(){const [vault,documents]=await Promise.all(Object.en
 const mirrorDb='easytechno_private_backup_mirror_v1',mirrorKey='mirror',privateMirrorDeviceKey=()=>prefix+'__privateMirrorDevice';
 const getMirror=()=>privateRead(mirrorDb,mirrorKey);
 const writeMirror=(v,expected)=>privateWrite(mirrorDb,mirrorKey,v,expected);
+let docCloud=null,docCloudAt=0;
+const docsBaseKey=()=>prefix+'__docsCommonHash',docsPendingKey=()=>prefix+'__docsPendingHash';
+const docsCommon=()=>localStorage.getItem(docsBaseKey());
+const docsPending=()=>localStorage.getItem(docsPendingKey());
+const docHash=raw=>raw?hashText(raw):Promise.resolve(null);
+async function rememberCloudDocuments(p){
+ const account=prefix;if(!session||!account)return;const raw=p?.privateBackup?.documents??null;
+ docCloud=raw;docCloudAt=Date.now();
+ if(!raw)return;
+ const hash=await docHash(raw),local=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key));
+ if(prefix!==account||!session)return;
+ if(local===raw||docsPending()===hash){localStorage.setItem(docsBaseKey(),hash);localStorage.removeItem(docsPendingKey());}
+}
 async function attachMirror(p,{auto=true}={}){
  let mirror=await getMirror();
  if(mirror){mirror=privateBundleOK(mirror,true);p.privateBackup=mirror;}
- const device=localStorage.getItem(privateMirrorDeviceKey());
- if(auto&&mirror&&device===mirror.device){
-   const live=await livePrivate();
-   // An empty local store never deletes a previously mirrored copy.
-   const vault=mirror.docsOnly?mirror.vault:(live.vault??mirror.vault),documents=live.documents??mirror.documents;
-   if(vault!==mirror.vault||documents!==mirror.documents){
-     const next={vault,documents,device,at:new Date().toISOString(),...(mirror.docsOnly?{docsOnly:true}:{})};
-     const candidate={...p,privateBackup:next};
-     if(enc.encode(JSON.stringify(candidate)).length<=MAX){try{await writeMirror(next,mirror);p.privateBackup=next;}catch(e){const latest=await getMirror();if(latest?.device===device&&latest.vault===vault&&latest.documents===documents)p.privateBackup=privateBundleOK(latest,true);else throw e;}}
-     else if($('privateBackupStatus'))$('privateBackupStatus').textContent='حجم نسخه مشترک بیش از 24MB است؛ نسخه خصوصی جدید فقط در پشتیبان دستی قرار می‌گیرد.';
-   }
+ if(!auto||!mirror)return p;
+ const device=localStorage.getItem(privateMirrorDeviceKey()),own=device===mirror.device;
+ const local=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key)),oldHash=await docHash(mirror.documents),base=docsCommon(),pendingHash=docsPending();
+ // Changing the document archive is permitted only from a device with its common
+ // encrypted version, or the pre-existing source during legacy migration.
+ const permit=!!local&&((oldHash&&(base===oldHash||pendingHash===oldHash))||(own&&!mirror.docsSync&&!base&&!pendingHash&&!!mirror.documents));
+ const documents=permit?local:mirror.documents;
+ const vault=own&&!mirror.docsOnly?(envelopeOK('vault',await privateRead(privateSpecs.vault.db,privateSpecs.vault.key))??mirror.vault):mirror.vault;
+ if(vault===mirror.vault&&documents===mirror.documents)return p;
+ const changeDocs=documents!==mirror.documents;
+ const next={vault,documents,device:mirror.device,at:new Date().toISOString(),...(mirror.docsOnly?{docsOnly:true}:{}),...(mirror.docsSync||changeDocs?{docsSync:1}:{})};
+ const candidate={...p,privateBackup:next};
+ if(enc.encode(JSON.stringify(candidate)).length>MAX){
+  if($('privateBackupStatus'))$('privateBackupStatus').textContent='حجم نسخه مشترک بیش از 24MB است؛ نسخه خصوصی جدید فقط در پشتیبان دستی قرار می‌گیرد.';
+  return p;
  }
- return p;
+ try{await writeMirror(next,mirror);}catch(e){const latest=await getMirror();if(latest?.device!==next.device||latest.vault!==vault||latest.documents!==documents)throw e;Object.assign(next,privateBundleOK(latest,true));}
+ if(changeDocs)localStorage.setItem(docsPendingKey(),await docHash(documents));
+ p.privateBackup=next;return p;
 }
 async function publishPrivate(){
  if(!session||!opened||busy||restoring||conflicted)return alert('ابتدا همگام‌سازی فعال را به پایان برسانید.');
@@ -244,8 +263,8 @@ async function publishPrivate(){
    if(!(await refresh(true))||conflicted)throw Error('نسخه مشترک تأیید نشد.');
    const old=await getMirror(),live=await livePrivate(),device=localStorage.getItem(privateMirrorDeviceKey())||crypto.randomUUID();
    if(!live.vault&&!live.documents)throw Error('در این دستگاه گاوصندوق یا مدرک خصوصی ثبت نشده است.');
-   const next={vault:live.vault??old?.vault??null,documents:live.documents??old?.documents??null,device,at:new Date().toISOString()};
-   const p=await snapshot(false);validate({...p,privateBackup:next});await writeMirror(next,old);localStorage.setItem(privateMirrorDeviceKey(),device);schedulePending();
+   const next={vault:live.vault??old?.vault??null,documents:live.documents??old?.documents??null,device,at:new Date().toISOString(),...(live.documents||old?.docsSync?{docsSync:1}:{})};
+   const p=await snapshot(false);validate({...p,privateBackup:next});await writeMirror(next,old);localStorage.setItem(privateMirrorDeviceKey(),device);if(next.documents)localStorage.setItem(docsPendingKey(),await docHash(next.documents));schedulePending();
    const ok=await refresh(true);$('privateBackupStatus').textContent=ok?'نسخه رمزگذاری‌شده خصوصی به‌روزرسانی و همگام شد.':'نسخه خصوصی محلی آماده است؛ همگام‌سازی هنوز تأیید نشده.';
  }catch(e){alert(e.message);}
 }
@@ -254,33 +273,89 @@ async function publishPrivateDocuments(){
  if(navigator.onLine===false||knownOffline||needsAuth)throw Error('برای ارسال امن مدارک به اتصال آنلاین و حساب فعال نیاز است.');
  const raw=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key));
  if(!raw)throw Error('مدرک رمزگذاری‌شده‌ای برای ارسال وجود ندارد.');
- if(!confirm('نسخه رمزگذاری‌شده مدارک این دستگاه در فضای مشترک ذخیره شود؟ رمز اصلی ارسال نمی‌شود. به‌روزرسانی خودکار مدارک از همین دستگاه انجام می‌شود.'))throw Error('ارسال لغو شد.');
+ if(!confirm('نسخه رمزگذاری‌شده مدارک این دستگاه در فضای مشترک ذخیره شود و همگام‌سازی خودکار فعال گردد؟ رمز اصلی ارسال نمی‌شود. در صورت وجود دو نسخه متفاوت، جایگزینی خودکار متوقف می‌شود.'))throw Error('ارسال لغو شد.');
  if(!(await refresh(true))||conflicted)throw Error('همگام‌سازی اولیه تأیید نشد.');
  const old=await getMirror(),own=localStorage.getItem(privateMirrorDeviceKey());
- if(old?.documents===raw)return true;
- if(old&&old.device!==own&&(old.vault||old.documents))throw Error('نسخه خصوصی از دستگاه دیگری مدیریت می‌شود؛ برای جلوگیری از جایگزینی اطلاعات، از دستگاه منبع ارسال کنید یا ابتدا نسخه‌های رمزگذاری‌شده را پشتیبان بگیرید.');
- const device=own||crypto.randomUUID();
- const next={vault:old?.vault??null,documents:raw,device,at:new Date().toISOString(),...(!old||old.docsOnly?{docsOnly:true}:{})};
+ if(old?.documents===raw){localStorage.setItem(docsBaseKey(),await docHash(raw));return true;}
+ if(old?.documents&&docsCommon()!==await docHash(old.documents))throw Error('نسخه مدارک این دستگاه با ابر متفاوت است. برای جلوگیری از حذف، ابتدا پشتیبان هر نسخه را نگه دارید و نسخه موردنظر را دریافت یا بازیابی کنید.');
+ const device=old?.device||own||crypto.randomUUID();
+ const next={vault:old?.vault??null,documents:raw,device,at:new Date().toISOString(),docsSync:1,...(!old||old.docsOnly?{docsOnly:true}:{})};
  const p=await snapshot(false);validate({...p,privateBackup:next});
- await writeMirror(next,old);localStorage.setItem(privateMirrorDeviceKey(),device);schedulePending();
+ await writeMirror(next,old);if(!old)localStorage.setItem(privateMirrorDeviceKey(),device);
+ localStorage.setItem(docsPendingKey(),await docHash(raw));schedulePending();
  if(!(await refresh(true)))throw Error('نسخه رمزگذاری‌شده محلی آماده است، اما ارسال هنوز تأیید نشده. پس از همگام‌سازی دوباره امتحان کنید.');
  const remote=await cloud();const checked=remote?.payload?validate(remote.payload):null;
  if(checked?.privateBackup?.documents!==raw)throw Error('تأیید نهایی نسخه مدارک ممکن نشد. دوباره همگام‌سازی کنید.');
- await showMirrorStatus();return true;
+ await rememberCloudDocuments(checked);await showMirrorStatus();return true;
 }
-async function getSharedDocuments(){
+async function getSharedDocumentsState(force=false){
  if(!session||!opened||restoring||needsAuth||navigator.onLine===false)throw Error('برای دریافت مدارک به اینترنت و حساب فعال نیاز است.');
- const remote=await cloud();if(!remote?.payload)throw Error('نسخه مشترک در ابر یافت نشد.');
- const p=validate(remote.payload);if(!p.privateBackup?.documents)throw Error('هنوز مدارک خصوصی در ابر ثبت نشده‌اند. ابتدا روی دستگاه دارای مدارک، ارسال رمزگذاری‌شده را بزنید.');
- return envelopeOK('documents',p.privateBackup.documents);
+ if(force||!docCloudAt||(conflicted&&Date.now()-docCloudAt>15000)){
+  if(busy)throw Error('همگام‌سازی در حال اجراست؛ دوباره امتحان کنید.');
+  const account=prefix,remote=await cloud(),p=remote?.payload?validate(remote.payload):null;
+  if(!session||prefix!==account)throw Error('حساب کاربری تغییر کرده است.');await rememberCloudDocuments(p);
+ }
+ const raw=envelopeOK('documents',docCloud),local=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key)),base=docsCommon();
+ if(!raw)return {raw:null,state:local?'local-only':'empty',at:docCloudAt};
+ if(raw===local)return {raw,state:'same',at:docCloudAt};
+ if(!local)return {raw,state:'receive',at:docCloudAt};
+ const lh=await docHash(local),rh=await docHash(raw);
+ const state=base===lh&&lh!==rh?'receive':base===rh||docsPending()===rh?'upload':'conflict';
+ return {raw,state,at:docCloudAt};
 }
-async function showMirrorStatus(){try{const m=await getMirror(),own=m&&m.device===localStorage.getItem(privateMirrorDeviceKey());if($('privateBackupStatus'))$('privateBackupStatus').textContent=m?'نسخه خصوصی: '+new Date(m.at).toLocaleString('fa-IR-u-ca-persian-nu-latn')+(own?' · به‌روزرسانی از همین دستگاه':' · منبع دستگاه دیگر'):'پشتیبان خصوصی ابری هنوز فعال نیست؛ پشتیبان دستی همچنان کامل است.';}catch{}}
+async function acceptDocumentsVersion(raw){
+ if(!session||!raw||raw!==docCloud)throw Error('نسخه ابری تغییر کرده؛ دوباره دریافت کنید.');
+ const local=await privateRead(privateSpecs.documents.db,privateSpecs.documents.key);
+ if(local!==raw)throw Error('دریافت مدارک تأیید نشد.');
+ localStorage.setItem(docsBaseKey(),await docHash(raw));localStorage.removeItem(docsPendingKey());return true;
+}
+async function getSharedDocuments(){const r=await getSharedDocumentsState(true);if(!r.raw)throw Error('هنوز مدارک خصوصی در ابر ثبت نشده‌اند. ابتدا روی دستگاه دارای مدارک، ارسال رمزگذاری‌شده را بزنید.');return r.raw;}
+function documentsChanged(){schedulePending();}
+async function showMirrorStatus(){try{const m=await getMirror(),own=m&&m.device===localStorage.getItem(privateMirrorDeviceKey());if($('privateBackupStatus'))$('privateBackupStatus').textContent=m?'نسخه خصوصی: '+new Date(m.at).toLocaleString('fa-IR-u-ca-persian-nu-latn')+(own?' · منبع گاوصندوق/پشتیبان قبلی':' · منبع گاوصندوق دستگاه دیگر')+(m.documents?' · همگام‌سازی مدارک فعال':''):'پشتیبان خصوصی ابری هنوز فعال نیست؛ پشتیبان دستی همچنان کامل است.';}catch{}}
 async function restorePrivate(bundle){
  if(!bundle)return 0;const checked=privateBundleOK(bundle),old=await livePrivate();let done=[];
- try{for(const kind of Object.keys(privateSpecs)){if(checked[kind]===null||checked[kind]===old[kind])continue;const s=privateSpecs[kind];await privateWrite(s.db,s.key,checked[kind],old[kind]);done.push(kind);}return done.length;}
+ try{for(const kind of Object.keys(privateSpecs)){if(checked[kind]===null||checked[kind]===old[kind])continue;const s=privateSpecs[kind];await privateWrite(s.db,s.key,checked[kind],old[kind]);done.push(kind);}if(done.includes('documents')){localStorage.removeItem(docsBaseKey());localStorage.removeItem(docsPendingKey());if(checked.documents===docCloud)await acceptDocumentsVersion(checked.documents);}return done.length;}
  catch(e){let rolled=true;for(const k of done.reverse()){const s=privateSpecs[k];try{await privateWrite(s.db,s.key,old[k],checked[k]);}catch{rolled=false;}}throw Error(rolled?'بازیابی بخش خصوصی انجام نشد؛ نسخه خصوصی قبلی حفظ شد.':'بازیابی بخش خصوصی ناقص است؛ فایل پشتیبان را نگه دارید.');}
 }
-async function completeSnapshot(){const shared=await snapshot(false),live=await livePrivate();validate(shared);return {format:'easytechno-complete-v2',exportedAt:new Date().toISOString(),shared,private:live};}
+async function completeSnapshot(){
+ const shared=await snapshot(false),live=await livePrivate(),previousDocuments=envelopeOK('documents',await privateRead(privateSpecs.documents.db,'previousDocuments'));validate(shared);
+ let remotePrivate=null,remoteChecked=false;
+ if(session&&opened&&!needsAuth&&navigator.onLine!==false&&!busy&&!restoring){
+  try{const r=await cloud();if(r?.payload){const p=validate(r.payload);remoteChecked=true;if(p.privateBackup)remotePrivate=privateBundleOK(p.privateBackup,true);}}catch{}
+ }
+ return {format:'easytechno-complete-v2',exportedAt:new Date().toISOString(),shared,private:live,...(remotePrivate?{remotePrivate}:{}),...(previousDocuments?{previousDocuments}:{}),remoteChecked};
+}
+function backupInventory(p){
+ const read=k=>{try{return JSON.parse(p.shared.storage[k]||'null')||{};}catch{return {};}};
+ const s=read('productsWindows11RTL_v1'),a=read('shopIndependentAccounts_v1'),r=read('shopCalendarReminders_v1'),trades=s.etCommerce?.trades||[],services=s.etFinance?.serviceInvoices||[];
+ const invoices=new Set(trades.map(t=>t.invoiceId?'invoice:'+t.invoiceId:'legacy:'+t.id));
+ const active=new Set(trades.filter(t=>!t.voided).map(t=>t.invoiceId?'invoice:'+t.invoiceId:'legacy:'+t.id));
+ const count=x=>Array.isArray(x)?x.length:0;
+ const docs=[['این دستگاه',p.private.documents],['نسخه ابری ذخیره‌شده',p.shared.privateBackup?.documents],['آخرین نسخه ابری',p.remotePrivate?.documents],['نسخه قبلی محفوظ',p.previousDocuments]].filter(([,v])=>v);
+ const unique=[];for(const [label,raw] of docs){const found=unique.find(x=>x.raw===raw);if(found)found.label+=' / '+label;else unique.push({label,raw});}
+ return {lines:['کالا: '+count(s.products),'فاکتور معامله: '+invoices.size+' (فعال یا دارای ردیف فعال: '+active.size+')','فاکتور خدمات مستقل: '+count(services),'مشتریان بدهکار / پرونده: '+count(s.etCommerce?.debts),'اشخاص دارای حساب: '+count(a.people),'گردش حساب اشخاص: '+count(a.ledger),'یادآوری: '+count(r),'گردش‌های دستی مالی: '+count(s.etFinance?.records),'هزینه‌های ثبت‌شده: '+count(s.etOffice?.expenses),'اسناد عمومی: '+count(p.shared.documents),'آرشیو رمزگذاری‌شده گاوصندوق: '+([p.private.vault,p.shared.privateBackup?.vault,p.remotePrivate?.vault].some(Boolean)?'موجود':'ناموجود')],docs:unique};
+}
+async function backupReport(p){
+ const inv=backupInventory(p),lines=inv.lines.slice();
+ if(!inv.docs.length)lines.push('مدارک شخصی رمزگذاری‌شده: در نسخه‌های قابل دسترس موجود نیست.');
+ else{
+  let countPassword=null;
+  if(confirm('برای شمارش دقیق مدارک شخصی، رمز اصلی مدارک را یک‌بار وارد می‌کنید؟ اگر انصراف دهید، فایل رمزگذاری‌شده همچنان به‌طور کامل پشتیبان گرفته می‌شود.'))countPassword=prompt('رمز اصلی مدارک شخصی (نه رمز پشتیبان):');
+  const getCount=$('dashboard')?.contentWindow?.etCountPrivateDocuments;
+  for(const item of inv.docs){let desc='آرشیو رمزگذاری‌شده موجود؛ تعداد بدون باز کردن نامعلوم';if(countPassword&&getCount)try{const n=await getCount(item.raw,countPassword);desc=n.records+' مدرک، '+n.files+' فایل';}catch{desc='آرشیو موجود؛ شمارش با این رمز ممکن نشد';}lines.push('مدارک شخصی ('+item.label+'): '+desc);}
+  countPassword=null;
+  if(inv.docs.length>1)lines.push('توجه: چند نسخه متفاوت مدارک وجود دارد؛ همه نسخه‌های قابل دسترسی در فایل رمزگذاری‌شده حفظ شده‌اند.');
+ }
+ lines.push(p.remoteChecked?'نسخه ابری بررسی شد.':'آخرین نسخه ابری تأیید نشد (پشتیبان از نسخه‌های قابل دسترسی این دستگاه).');
+ return lines.join('\n');
+}
+function choosePrivateCopy(kind,choices){
+ const distinct=[];for(const [label,raw] of choices){if(raw&&!distinct.some(v=>v.raw===raw))distinct.push({label,raw});}
+ if(distinct.length<=1)return distinct[0]?.raw??null;
+ const label=kind==='documents'?'مدارک':'گاوصندوق';
+ const n=prompt('فایل چند نسخه متفاوت '+label+' دارد. نسخه مورد نظر را با شماره انتخاب کنید؛ 0 = این بخش بازیابی نشود.\n'+distinct.map((v,i)=>(i+1)+' - '+v.label).join('\n'),'0');
+ if(n===null||n.trim()==='0')return null;const idx=Number(n);if(!Number.isInteger(idx)||idx<1||idx>distinct.length)throw Error('شماره نسخه خصوصی معتبر نیست.');return distinct[idx-1].raw;
+}
 async function restoreMirrorOnly(){
  if(!session||!opened||busy||restoring)return;
  try{const m=await getMirror();if(!m)throw Error('نسخه خصوصی مشترک موجود نیست.');if(!confirm('گاوصندوق و مدارک خصوصی این دستگاه با نسخه رمزگذاری‌شده مشترک جایگزین شوند؟ ابتدا از نسخه فعلی پشتیبان بگیرید. برای بازکردن داده‌ها، رمز اصلی همان نسخه لازم است.'))return;frame(false);try{const n=await restorePrivate(m);alert('بخش‌های خصوصی بازیابی‌شده: '+n+'؛ رمز اصلی لازم است.');}finally{frame(true);}}catch(e){alert(e.message);}
@@ -290,7 +365,12 @@ function download(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{ty
 async function derive(pass,salt,usage){const k=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},k,{name:"AES-GCM",length:256},false,[usage]);}
 async function encrypt(payload,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt,"encrypt");const gz=await new Response(new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode("ETBK1")},key,gz);return new Blob([enc.encode("ETBK1"),salt,iv,ct]);}
 async function decrypt(blob,pass){const bytes=new Uint8Array(await blob.arrayBuffer());if(dec.decode(bytes.slice(0,5))!=="ETBK1"||bytes.length<49)throw Error("ساختار پشتیبان رمزگذاری‌شده معتبر نیست");const key=await derive(pass,bytes.slice(5,21),"decrypt");let plain;try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(21,33),additionalData:enc.encode("ETBK1")},key,bytes.slice(33));}catch{throw Error("رمز اشتباه است یا فایل کامل نیست");}return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text());}
-async function backup(){if(!session)return;const pass=prompt("رمز مستقل پشتیبان را وارد کنید (حداقل ۱۲ نویسه). بدون آن بازیابی ممکن نیست.");if(pass===null)return;if(pass.length<12)return alert("رمز باید حداقل ۱۲ نویسه باشد.");if(prompt("رمز پشتیبان را دوباره وارد کنید")!==pass)return alert("تکرار رمز یکسان نیست.");try{const p=await completeSnapshot();download(await encrypt(p,pass),"EasyTechno-"+new Date().toISOString().replace(/[:.]/g,"-")+".etbackup");}catch(e){alert(e.message);}}
+async function backup(){if(!session)return;try{
+ const p=await completeSnapshot(),report=await backupReport(p);
+ if(!confirm('گزارش محتوای فایل پشتیبان\n\n'+report+'\n\nدانلود فایل رمزگذاری‌شده انجام شود؟'))return;
+ const pass=prompt("رمز مستقل پشتیبان را وارد کنید (حداقل ۱۲ نویسه). بدون آن بازیابی ممکن نیست.");if(pass===null)return;if(pass.length<12)return alert("رمز باید حداقل ۱۲ نویسه باشد.");if(prompt("رمز پشتیبان را دوباره وارد کنید")!==pass)return alert("تکرار رمز یکسان نیست.");
+ download(await encrypt(p,pass),"EasyTechno-"+new Date().toISOString().replace(/[:.]/g,"-")+".etbackup");
+ }catch(e){alert(e.message);}}
 function legacy(p){if(p.format==="easytechno-cloud-v1")return validate(p);if(p.format!=="shop-complete-with-documents"||!p.data||!Array.isArray(p.data.products)||!Array.isArray(p.data.people)||!Array.isArray(p.data.ledger)||!Array.isArray(p.data.reminders)||!Array.isArray(p.documents))throw Error("برای انتقال از فایل پشتیبان کامل JSON شامل اسناد (نسخه ۶) استفاده کنید.");const d=p.data,local={};for(const [k,v] of Object.entries(p.localSettings||{})){if(canSync(k)&&typeof v==="string")local[k]=v;}local.productsWindows11RTL_v1=JSON.stringify({...d,people:undefined,ledger:undefined});local.shopCalendarReminders_v1=JSON.stringify(d.reminders);local.shopIndependentAccounts_v1=JSON.stringify({people:d.people,ledger:d.ledger});return validate({format:"easytechno-cloud-v1",storage:local,documents:p.documents});}
 async function restore(files){
  $("restoreFile").value="";
@@ -329,7 +409,9 @@ async function restore(files){
    }
    const pass=prompt("رمز پشتیبان رمزگذاری‌شده:");
    if(pass===null){msg("بازیابی لغو شد.");return;}
-   const decoded=await decrypt(new Blob(sorted),pass);if(decoded.format==="easytechno-complete-v2"){p=legacy(decoded.shared);privateSection=privateBundleOK(decoded.private);if(p.privateBackup)privateSection={vault:privateSection.vault??p.privateBackup.vault,documents:privateSection.documents??p.privateBackup.documents};}else{p=legacy(decoded);if(p.privateBackup)privateSection=privateBundleOK(p.privateBackup);}
+   const decoded=await decrypt(new Blob(sorted),pass);if(decoded.format==="easytechno-complete-v2"){p=legacy(decoded.shared);const localPrivate=privateBundleOK(decoded.private),saved=p.privateBackup?privateBundleOK(p.privateBackup,true):null,remote=decoded.remotePrivate?privateBundleOK(decoded.remotePrivate,true):null;
+    privateSection={vault:choosePrivateCopy('vault',[['دستگاه مبدأ',localPrivate.vault],['نسخه ابری ذخیره‌شده',saved?.vault],['آخرین نسخه ابری فایل',remote?.vault]]),documents:choosePrivateCopy('documents',[['دستگاه مبدأ',localPrivate.documents],['نسخه ابری ذخیره‌شده',saved?.documents],['آخرین نسخه ابری فایل',remote?.documents],['نسخه قبلی محفوظ',envelopeOK('documents',decoded.previousDocuments??null)]])};
+    if(remote){const candidate={...p,privateBackup:remote};try{p=validate(candidate);}catch(e){if(!confirm('نسخه ابری جدید همراه با اطلاعات مشترک از حد مجاز حجم سرور بیشتر است. نسخه خصوصی جداگانه انتخاب‌شده بازیابی می‌شود ولی نسخه جدید ابری در فایل پشتیبان محفوظ خواهد ماند. ادامه؟'))throw e;}}}else{p=legacy(decoded);if(p.privateBackup)privateSection=privateBundleOK(p.privateBackup);}
   }
   if(!confirm("بازیابی اطلاعات و "+p.documents.length+" سند؟ نسخه فعلی ابتدا در سرور ذخیره و سپس جایگزین می‌شود.")){
    msg("بازیابی لغو شد.");return;
@@ -424,7 +506,7 @@ function schedulePending(){
 async function acknowledge(p,rr,d){
  const hash=d||await digest(p),fp=await fingerprint(p);
  revision=rr;syncedDigest=hash;baseline=fp;lastSyncAt=new Date().toISOString();
- setMeta();clearPending();knownOffline=false;needsAuth=false;dirtyCount=0;updateOfflineUi();
+ setMeta();clearPending();knownOffline=false;needsAuth=false;dirtyCount=0;updateOfflineUi();try{await rememberCloudDocuments(p);}catch{}
 }
 // A failed response can mean the server already committed the snapshot. Compare exact
 // content and the preceding revision before acknowledging it; don't replay any invoice.
@@ -434,7 +516,15 @@ async function reconcileRemote(local,localDigest,remote){
  if(rr<revision)return false;
  const exact=serverDigest===localDigest;
  const acknowledgedAttempt=pending?.kind==='sync'&&pending.expected+1===rr&&pending.digest===serverDigest;
- if(!exact&&!acknowledgedAttempt)return false;
+ if(!exact&&!acknowledgedAttempt){
+  if(!baseline)return false;
+  const [lf,rf]=await Promise.all([fingerprint(local),fingerprint(validated)]),isPrivate=k=>k==='private:mirror';
+  const nonPrivateSame=[...new Set([...Object.keys(baseline),...Object.keys(rf)])].filter(k=>!isPrivate(k)).every(k=>baseline[k]===rf[k]);
+  if(!nonPrivateSame||lf['private:mirror']!==baseline['private:mirror'])return false;
+  const old=await getMirror(),oldHash=old?await hashText(JSON.stringify(privateBundleOK(old,true))):undefined;
+  if(oldHash!==baseline['private:mirror'])return false;
+  await writeMirror(validated.privateBackup??null,old);
+ }
  await acknowledge(validated,rr,serverDigest);
  return true;
 }
@@ -447,7 +537,7 @@ async function checkShell(){
  if(!ok)throw Error('فایل‌های اصلی برنامه برای آفلاین دانلود نشده‌اند.');
 }
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
@@ -466,7 +556,7 @@ async function beginOffline(pass){
  msg('نسخه محلی باز شد؛ تغییرات روی دستگاه ذخیره می‌شوند.');if(!knownOffline&&!needsAuth)void refresh();
 }
 function resetSession(){
- clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
+ clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
  $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
 }
 function openDeviceDialog(){const p=getProfile(),enabled=p?.userId===session?.user?.id;
