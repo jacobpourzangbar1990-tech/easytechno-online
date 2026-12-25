@@ -2215,7 +2215,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   <form id="etdUnlockForm" autocomplete="off">
    <div class="field"><label for="etdPass">رمز اصلی</label><input id="etdPass" type="password" maxlength="256" required autocomplete="off"></div>
    <div class="field hidden" id="etdConfirmWrap"><label for="etdConfirm">تکرار رمز</label><input id="etdConfirm" type="password" maxlength="256" autocomplete="new-password"></div>
-   <button id="etdUnlock" class="btn" type="submit" disabled>باز کردن</button>
+   <button id="etdUnlock" class="btn" type="submit" disabled>باز کردن</button><button id="etdRetryRead" class="btn-ghost hidden" type="button">تلاش مجدد برای خواندن آرشیو</button>
   </form>
   <div class="etc-actions"><button id="etdCloudGet" class="btn-ghost" type="button">دریافت امن مدارک از ابر</button><button id="etdImport" class="btn-ghost" type="button">بازیابی پشتیبان</button><button id="etdCancelImport" class="btn-ghost hidden" type="button">انصراف</button><button id="etdExportLocked" class="btn-ghost" type="button">پشتیبان رمزگذاری‌شده</button></div>
   <input id="etdImportFile" type="file" accept=".etdocs,application/json" hidden>
@@ -4606,13 +4606,13 @@ const VaultCrypto = (() => {
     req.onerror=()=>reject(Error('دسترسی به فضای ذخیره‌سازی گاوصندوق ممکن نیست.'));
     req.onblocked=()=>reject(Error('گاوصندوق در صفحه دیگری باز است.'));
   });}
-  async function read(id=keyid){const db=await dbOpen();return new Promise((resolve,reject)=>{
+  async function read(){const db=await dbOpen();return new Promise((resolve,reject)=>{
     let value=null;const tx=db.transaction(storeName,'readonly'), req=tx.objectStore(storeName).get(recordKey);
     req.onsuccess=()=>{value=req.result??null;};
     tx.oncomplete=()=>{db.close();resolve(value);};
     tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن گاوصندوق ممکن نیست.'));};
   });}
-  async function write(next,expected,keepPrevious=false){const db=await dbOpen();return new Promise((resolve,reject)=>{
+  async function write(next,expected){const db=await dbOpen();return new Promise((resolve,reject)=>{
     let conflict=false;const tx=db.transaction(storeName,'readwrite'), store=tx.objectStore(storeName), req=store.get(recordKey);
     req.onsuccess=()=>{if((req.result??null)!==expected){conflict=true;tx.abort();return;}store.put(next,recordKey);};
     tx.oncomplete=()=>{db.close();resolve();};
@@ -6142,9 +6142,9 @@ let envelope=null,pending=null,key=null,salt=null,records=[],editing=null,draftF
 const visible=()=>!page.classList.contains('hidden')&&!document.hidden,active=t=>t===epoch&&visible();
 function message(t='',error=false){by('etdStatus').textContent=t;by('etdStatus').dataset.error=String(error);}
 function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(dbname,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(store))r.result.createObjectStore(store);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('دسترسی به محل ذخیره مدارک ممکن نیست.'));r.onblocked=()=>reject(Error('مدارک در پنجره دیگری باز است.'));});}
-async function read(){const db=await dbOpen();return new Promise((resolve,reject)=>{let data=null;const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).get(id);r.onsuccess=()=>data=r.result??null;tx.oncomplete=()=>{db.close();resolve(data);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن مدارک ممکن نیست.'));};});}
-async function write(next,expected){const db=await dbOpen();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store),r=s.get(keyid);r.onsuccess=()=>{if((r.result??null)!==expected){conflict=true;tx.abort();return;}if(keepPrevious&&expected!==null&&expected!==next)s.put(expected,'previousDocuments');s.put(next,keyid);};tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(Error(conflict?'مدارک در جای دیگری تغییر کرده‌اند؛ دوباره باز کنید.':'ذخیره مدارک انجام نشد. فضای مرورگر را بررسی کنید.'));};});}
-function controls(){let creating=!envelope&&!pending;by('etdTitle').textContent=pending?'بازیابی مدارک':creating?'ساخت آرشیو مدارک':'مدارک قفل است';by('etdHint').textContent=!supported?'مرورگر امن با پشتیبانی رمزنگاری لازم است.':pending?'رمز اصلی پشتیبان را وارد کنید.':creating?'یک عبارت عبور مستقل (حداقل 16 نویسه) بسازید.':'رمز مستقل مدارک را وارد کنید.';by('etdUnlock').textContent=pending?'تأیید بازیابی':creating?'ساخت آرشیو':'باز کردن';show('etdConfirmWrap',creating);by('etdConfirm').required=creating;by('etdPass').minLength=creating?16:1;show('etdCancelImport',!!pending);
+async function read(id=keyid){const db=await dbOpen();return new Promise((resolve,reject)=>{let data=null;const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).get(id);r.onsuccess=()=>data=r.result??null;tx.oncomplete=()=>{db.close();resolve(data);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('خواندن مدارک ممکن نیست.'));};});}
+async function write(next,expected,keepPrevious=false){const db=await dbOpen();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store),r=s.get(keyid);r.onsuccess=()=>{if((r.result??null)!==expected){conflict=true;tx.abort();return;}if(keepPrevious&&expected!==null&&expected!==next)s.put(expected,'previousDocuments');s.put(next,keyid);};tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(Error(conflict?'مدارک در جای دیگری تغییر کرده‌اند؛ دوباره باز کنید.':'ذخیره مدارک انجام نشد. فضای مرورگر را بررسی کنید.'));};});}
+function controls(){let creating=loaded&&!envelope&&!pending;by('etdTitle').textContent=!loaded?'بررسی آرشیو مدارک':pending?'بازیابی مدارک':creating?'ساخت آرشیو مدارک':'مدارک قفل است';by('etdHint').textContent=!supported?'مرورگر امن با پشتیبانی رمزنگاری لازم است.':!loaded?'تا زمان خواندن آرشیو، ساخت یا تغییر مدارک غیرفعال است.':pending?'رمز اصلی پشتیبان را وارد کنید.':creating?'اگر قبلاً روی دستگاه دیگری مدارک ثبت کرده‌اید، ساخت آرشیو جدید را نزنید؛ ابتدا دریافت امن مدارک از ابر را انتخاب کنید. در غیر این صورت یک عبارت عبور مستقل (حداقل 16 نویسه) بسازید.':'رمز مستقل مدارک را وارد کنید.';by('etdUnlock').textContent=!loaded?'در انتظار بررسی آرشیو':pending?'تأیید بازیابی':creating?'ساخت آرشیو':'باز کردن';show('etdConfirmWrap',creating);by('etdConfirm').required=creating;by('etdPass').minLength=creating?16:1;show('etdCancelImport',!!pending);
  by('etdUnlock').disabled=!supported||!loaded||busy;by('etdImport').disabled=!supported||!loaded||busy;by('etdExportLocked').disabled=!loaded||!envelope||busy;by('etdAdd').disabled=busy;by('etdExport').disabled=busy;by('etdCloudSend').disabled=busy||!envelope;by('etdCloudGet').disabled=!supported||!loaded||busy;for(const el of by('etdForm').querySelectorAll('button,input,textarea,select'))el.disabled=busy;}
 function clearThumbs(){for(const u of thumbUrls)URL.revokeObjectURL(u);thumbUrls.clear();}
 function closePreview(){for(const u of urls)URL.revokeObjectURL(u);urls.clear();show('etdPreview',false);by('etdPreviewTitle').textContent='';by('etdPreviewBody').replaceChildren();}
@@ -6176,7 +6176,8 @@ async function autoReceive(force=false){
  }catch(e){if(active(t))syncStatus('دریافت خودکار تأیید نشد؛ نسخه محلی محفوظ است. '+e.message);}
  finally{syncBusy=false;if(active(t)){if(ownedBusy)busy=false;controls();}}
 }
-async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();void previousButton();void autoReceive(!e);}}catch(e){if(active(t)){busy=false;controls();message(e.message,true);}}}
+async function load(){if(!supported){controls();return;}let t=++epoch;busy=true;loaded=false;show('etdRetryRead',false);controls();try{let e=await read();if(active(t)){envelope=e;loaded=true;busy=false;controls();void previousButton();void autoReceive(!e);}}catch(e){if(active(t)){busy=false;controls();message('خواندن آرشیو ممکن نشد. هیچ اطلاعاتی تغییر نکرده است. '+e.message,true);show('etdRetryRead',true);}}}
+by('etdRetryRead').onclick=()=>{if(!busy&&!loaded)load();};
 by('etdPreviousBackup').onclick=async()=>{try{const prev=await read('previousDocuments');if(prev)download(prev,'EasyTechno-Private-Documents-previous.etdocs','application/json');}catch(e){message(e.message,true);}};
 window.etCountPrivateDocuments=async(raw,password)=>{const a=await D.unlock(raw,password);return {records:a.records.length,files:a.records.reduce((n,r)=>n+r.files.length,0)};};
 setInterval(()=>{if(visible()&&loaded&&!busy)void autoReceive();},18000);
