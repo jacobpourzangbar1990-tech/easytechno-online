@@ -1612,6 +1612,16 @@ body.dark #debtPage .debt-delete{color:#ffb0b7!important}
 
 
 <style id="easytechno-smart-ui">
+.et-price-stack{display:grid;gap:4px;text-align:right;width:100%;min-width:0}.et-price-line{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:normal!important}.et-price-line small{font-size:11px;color:var(--muted);font-weight:600;white-space:normal}.et-price-line b{font-size:13px;font-weight:800;white-space:nowrap;direction:ltr}
+#productsPage .product-card-price>span{white-space:normal!important}
+#productsPage .product-card-price b{font-size:14px}
+#productTableWrap td.et-buy-price,#productTableWrap td.et-sale-price{white-space:normal!important}
+#etStockBackdrop .etc-box,#pPurchaseHistoryPanel .etc-box{margin-block:8px}
+#etStockBackdrop .etc-row,#pPurchaseHistoryPanel .etc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:6px;overflow-wrap:anywhere}
+#etStockBackdrop .etc-row strong,#pPurchaseHistoryPanel .etc-row strong{white-space:nowrap}
+#pPurchaseHistoryPanel summary{cursor:pointer;font-weight:800}
+@media(max-width:780px){#productsPage td.et-buy-price,#productsPage td.et-sale-price{display:block!important;grid-column:1/-1!important}#productsPage td.et-buy-price:before,#productsPage td.et-sale-price:before{display:block!important;margin-bottom:5px}}
+
 /* Price labels and numeric values stay on a single row; adapt card count to actual available width. */
 #productsPage .product-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important}
 #productsPage .product-card-price{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:center;flex-wrap:nowrap!important}
@@ -1963,8 +1973,8 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
                 <th>نام محصول</th>
                 <th>کد</th>
                 <th>دسته</th>
-                <th>قیمت خرید</th>
-                <th>قیمت فروش</th>
+                <th>قیمت‌های خرید (تومان)</th>
+                <th>قیمت فروش و سود (تومان)</th>
                 <th>موجودی</th>
                 <th>وضعیت</th>
                 <th>تاریخ</th>
@@ -2529,13 +2539,16 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
         <div class="field"><label>لینک استعلام 3</label><input id="pLookupLink3" placeholder="https://example.com/other" /></div>
         <div class="field"><label>آخرین قیمت استعلامی (تومان)</label><input id="pLastQuote" inputmode="numeric" placeholder="اختیاری" /></div>
 
-        <div class="field"><label>مبنای فروش خودکار</label><select id="pQuotePricing"><option value="cost">قیمت خرید واقعی</option><option value="quote">آخرین قیمت استعلامی</option></select></div>
+        <div class="field"><label>مبنای فروش خودکار</label><select id="pQuotePricing"><option value="cost">میانگین قیمت خرید</option><option value="last">آخرین قیمت خرید ثبت‌شده</option><option value="quote">آخرین قیمت استعلامی</option></select></div>
         <div class="field"><label>تعداد موجودی</label><input type="number" min="0" id="pQty" value="0" /></div>
-        <div class="field"><label>قیمت خرید (تومان)</label><input type="text" inputmode="numeric" id="pBuyPrice" value="0" /></div>
+        <div class="field"><label>میانگین قیمت خرید هر واحد (تومان)</label><input type="text" inputmode="numeric" id="pBuyPrice" value="0" /></div>
         <div class="field"><label>درصد سود</label><input type="number" step="0.1" min="0" id="pProfit" value="25" /></div>
         <div class="field"><label>قیمت فروش دستی (تومان)</label><input type="text" inputmode="numeric" id="pManualPrice" value="0" /></div>
 
-        <div class="field"><label>قیمت فروش خودکار</label><input id="pAutoPrice" readonly /></div>
+        <div class="field"><label>آخرین قیمت خرید خالص هر واحد (تومان)</label><input id="pLastPurchase" readonly /></div>
+        <div class="field"><label>قیمت فروش پیشنهادی (تومان)</label><input id="pAutoPrice" readonly /></div>
+        <div class="field"><label>قیمت فروش نهایی (تومان)</label><input id="pFinalSale" readonly /></div>
+        <div class="field"><label>سود ناخالص پیشنهادی هر واحد (تومان)</label><input id="pUnitProfit" readonly /></div>
         <div class="field"><label>سال شمسی</label><select id="pJYear"></select></div>
         <div class="field"><label>ماه شمسی</label><select id="pJMonth"></select></div>
         <div class="field"><label>روز شمسی</label><select id="pJDay"></select></div>
@@ -2544,6 +2557,8 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
         <div class="field full"><label>توضیحات</label><textarea id="pDesc" placeholder="توضیحات تکمیلی محصول"></textarea></div>
       </div>
       <datalist id="categoryList"></datalist>
+      <p class="subtle-note" id="pCostHelp">برای خرید جدید از دکمه خرید یا افزودن موجودی استفاده کنید. تغییر مستقیم تعداد یا میانگین خرید در ویرایش فقط برای اصلاح دستی موجودی است.</p>
+      <details id="pPurchaseHistoryPanel" class="etc-box hidden"><summary>تاریخچه خرید و ورود به انبار</summary><div id="pPurchaseHistory"></div></details>
       <div class="actions">
         <button class="btn" type="submit" id="saveBtn">💾 ذخیره محصول</button>
         <button class="btn-warning" type="button" id="resetBtn">↺ پاک‌سازی</button>
@@ -2553,6 +2568,15 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </div>
 </div>
 
+<div class="modal-backdrop" id="etStockBackdrop"><div class="modal glass" style="width:min(650px,100%)">
+ <div class="panel-head"><div><h3 id="etStockTitle">افزودن موجودی</h3><p>ورود به انبار با محاسبه میانگین موزون</p></div><button id="etStockClose" type="button" class="btn-ghost">بستن</button></div>
+ <div class="etc-box"><div class="etc-row"><span>موجودی فعلی</span><strong id="etStockOldQty" dir="ltr"></strong></div><div class="etc-row"><span>میانگین خرید فعلی</span><strong id="etStockOldCost" dir="ltr"></strong></div><div class="etc-row"><span>آخرین قیمت خرید ثبت‌شده</span><strong id="etStockLast" dir="ltr"></strong></div></div>
+ <form id="etStockForm" autocomplete="off">
+ <div class="form-grid"><div class="field"><label for="etStockQty">تعداد جدید (فقط مقدار اضافه‌شده)</label><input id="etStockQty" inputmode="decimal" required placeholder="مثلاً 10"></div><div class="field"><label for="etStockPrice">قیمت خرید هر واحد جدید (تومان)</label><input id="etStockPrice" inputmode="numeric" required placeholder="مثلاً 150000"></div><div class="field"><label for="etStockDiscount">تخفیف کل خرید جدید (تومان)</label><input id="etStockDiscount" inputmode="numeric" placeholder="0"></div></div>
+ <div id="etStockPreview" class="etc-box hidden" aria-live="polite"><strong>پس از افزودن موجودی</strong><div class="etc-row"><span>مبلغ خالص خرید جدید</span><strong id="etStockTotal" dir="ltr"></strong></div><div class="etc-row"><span>موجودی جدید</span><strong id="etStockNewQty" dir="ltr"></strong></div><div class="etc-row"><span>میانگین جدید خرید</span><strong id="etStockAvg" dir="ltr"></strong></div><div class="etc-row"><span>قیمت فروش نهایی</span><strong id="etStockSale" dir="ltr"></strong></div><div class="etc-row"><span>سود ناخالص احتمالی هر واحد</span><strong id="etStockProfit" dir="ltr"></strong></div></div>
+ <p class="hint">این ورود فقط موجودی و بهای خرید را تغییر می‌دهد؛ پرداخت یا فاکتور مالی ایجاد نمی‌کند. برای ثبت خرید و خروج وجه، از ثبت خرید با فاکتور استفاده کنید.</p>
+ <p id="etStockStatus" class="etc-status" role="status"></p><div class="actions"><button id="etStockSave" type="submit" class="btn" disabled>ثبت ورود به انبار</button><button id="etStockInvoice" type="button" class="btn-ghost">ثبت خرید با فاکتور</button></div>
+ </form></div></div>
 <div class="modal-backdrop" id="historyBackdrop"><div class="modal glass">
   <div class="panel-head"><div><h3>تاریخچه تغییرات محصولات</h3><p>زمان، نوع تغییر و جزئیات قیمت و موجودی</p></div><button class="btn-danger" id="closeHistoryBtn">✕ بستن</button></div>
   <div class="advanced-tools"><input id="historySearch" placeholder="جست‌وجو بر اساس نام کالا یا کد" style="padding:12px;border-radius:12px;border:1px solid var(--line);flex:1;min-width:210px"><button class="btn-soft" id="historyCsvBtn">⬇ خروجی تاریخچه</button></div>
@@ -2796,7 +2820,53 @@ function parseNum(v){ const n = Number(toEnglishDigits(v).replace(/[^0-9.-]/g,''
 function formatThousandsInput(el){ const n = parseNum(el.value); el.value = fmt(n); }
 
 function nextCode(){ return 'P' + String((Math.max(0, ...state.products.map(p => parseInt((p.code||'').replace(/\D/g,'')) || 0)) + 1)).padStart(3,'0'); }
-function salePrice(p){ const buy = p.quotePricing&&parseNum(p.lastQuote)>0?parseNum(p.lastQuote):parseNum(p.buyPrice); const profit = parseNum(p.profit); const auto = Math.round(buy + buy*profit/100); const manual = parseNum(p.manualPrice); return manual > 0 ? manual : auto; }
+// One purchase history: original stock and inventory-only entries plus active purchase invoices.
+const InventoryCost=(()=>{
+ const good=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+ const basis=p=>p.saleBasis==='last'?'last':p.saleBasis==='quote'||p.quotePricing?'quote':'cost';
+ function history(p,trades=[]){
+  const rows=[];let order=0;
+  for(const t of Array.isArray(trades)?trades:[]){
+   if(!t||t.voided||t.type!=='purchase'||String(t.productId)!==String(p.id)||!good(t.qty)||t.qty<=0||!good(t.total)||!good(t.unit))continue;
+   rows.push({id:t.id,at:t.recordedAt||'',date:t.date||'',source:'invoice',invoice:t.invoiceId||'',qty:t.qty,unit:t.unit,total:t.total,netUnit:Math.round(t.total/t.qty),average:t.afterCost,order:order++});
+  }
+  for(const t of Array.isArray(p.stockReceipts)?p.stockReceipts:[]){
+   if(!t||!good(t.qty)||t.qty<=0||!good(t.total)||!good(t.unit))continue;
+   rows.push({...t,netUnit:Math.round(t.total/t.qty),order:order++});
+  }
+  return rows.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||b.order-a.order);
+ }
+ function latest(p,trades=[]){return history(p,trades)[0]||null;}
+ function prices(p,last){
+  const avg=Number(p.buyPrice)||0,quote=Number(p.lastQuote)||0,manual=Number(p.manualPrice)||0,rate=Number(p.profit)||0,mode=basis(p);
+  const base=mode==='last'&&last?last.netUnit:mode==='quote'&&quote>0?quote:avg;
+  const auto=Math.round(base*(1+rate/100)),sale=manual>0?manual:auto;
+  return {avg,quote,manual,auto,sale,profit:sale-avg,last,mode};
+ }
+ function receipt(p,r,qty,unit,meta){
+  const row={...meta,qty,unit,total:r.total,average:r.afterCost};
+  return {...p,qty:r.afterQty,buyPrice:r.afterCost,stockReceipts:[...(Array.isArray(p.stockReceipts)?p.stockReceipts:[]),row]};
+ }
+ return {basis,history,latest,prices,receipt};
+})();
+function productPurchaseHistory(p){return InventoryCost.history(p,state.etCommerce?.trades||[]);}
+function lastPurchase(p){return InventoryCost.latest(p,state.etCommerce?.trades||[]);}
+function productPriceInfo(p){return InventoryCost.prices(p,InventoryCost.basis(p)==='last'?lastPurchase(p):null);}
+function salePrice(p){return productPriceInfo(p).sale;}
+function purchaseDefault(p){const last=lastPurchase(p);return last?last.unit:p.buyPrice;}
+function detailedPrices(p){return InventoryCost.prices(p,lastPurchase(p));}
+function productPriceText(v){return v===null||v===undefined?'ثبت نشده':fmt(v);}
+function purchaseRows(p){const v=detailedPrices(p);return [['میانگین خرید',v.avg],['آخرین خرید',v.last?.netUnit],['استعلام بازار',v.quote>0?v.quote:null]];}
+function sellingRows(p){const v=detailedPrices(p);return [['فروش نهایی',v.sale],['فروش پیشنهادی',v.auto],['فروش دستی',v.manual>0?v.manual:null],['سود ناخالص هر واحد',v.profit]];}
+function compactPrices(rows){return '<div class="et-price-stack">'+rows.map(([k,v])=>'<div class="et-price-line"><small>'+esc(k)+'</small><b dir="ltr">'+esc(productPriceText(v))+'</b></div>').join('')+'</div>';}
+function cardPriceRows(rows){return rows.map(([k,v])=>'<div class="product-card-price'+(k==='فروش نهایی'?' sale-price':'')+'"><span>'+esc(k)+'</span><b>'+esc(productPriceText(v))+'</b></div>').join('');}
+function drawPurchaseHistory(p){
+ const panel=$('#pPurchaseHistoryPanel'),list=$('#pPurchaseHistory');list.replaceChildren();panel.classList.toggle('hidden',!p);panel.open=false;if(!p)return;
+ const rows=productPurchaseHistory(p),count=document.createElement('p');count.className='hint';count.textContent=rows.length?fmt(rows.length)+' ورود و خرید ثبت‌شده (آخرین 30 مورد)؛ قیمت خالص پس از تخفیف.':'سوابق قابل تشخیص برای این کالا ثبت نشده است. میانگین فعلی الزاماً آخرین قیمت خرید نیست.';list.append(count);
+ for(const r of rows.slice(0,30)){const box=document.createElement('div');box.className='etc-box et-purchase-history-row';const title=document.createElement('strong');title.textContent=(r.source==='invoice'?'فاکتور خرید '+(r.invoice||'قدیمی'):r.source==='opening'?'موجودی اولیه (بهای ثبت‌شده)':'ورود مستقیم انبار')+' · '+(r.date||'—');box.append(title);
+  for(const [label,value] of [['تعداد',r.qty],['قیمت واحد قبل از تخفیف',r.unit],['قیمت واحد خالص',r.netUnit],['مبلغ خالص',r.total],['میانگین پس از خرید',r.average]]){if(value===undefined)continue;const line=document.createElement('div');line.className='etc-row';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=fmt(value);b.dir='ltr';line.append(a,b);box.append(line);}list.append(box);
+ }
+}
 function quantityOf(p){return Math.max(0,parseNum(p.qty));}
 function purchaseValue(p){return quantityOf(p)*parseNum(p.buyPrice);}
 function sellingValue(p){return quantityOf(p)*salePrice(p);}
@@ -2847,9 +2917,9 @@ function fillCategoryInputs(){
   $('#categoryList').innerHTML = state.categories.map(c => `<option value="${esc(c)}"></option>`).join('');
 }
 function clearForm(){
-  editingId = null; currentImageData=''; $('#productForm').reset(); $('#pCode').value = nextCode(); $('#pQty').value = 0; $('#pBuyPrice').value = fmt(0); $('#pProfit').value = 25; $('#pManualPrice').value = fmt(0); $('#pLookupLink').value=''; $('#pLookupLink2').value=''; $('#pLookupLink3').value=''; $('#pLastQuote').value=''; $('#modalTitle').textContent='ثبت محصول جدید'; $('#saveBtn').textContent='💾 ذخیره محصول'; fillJalaliSelects(); updateAutoPrice();
+  editingId = null; currentImageData=''; $('#productForm').reset(); $('#pCode').value = nextCode(); $('#pQty').value = 0; $('#pBuyPrice').value = fmt(0); $('#pProfit').value = 25; $('#pManualPrice').value = fmt(0); $('#pLookupLink').value=''; $('#pLookupLink2').value=''; $('#pLookupLink3').value=''; $('#pLastQuote').value=''; $('#pLastPurchase').value='';drawPurchaseHistory(null);$('#newStockBtn').disabled=true; $('#modalTitle').textContent='ثبت محصول جدید'; $('#saveBtn').textContent='💾 ذخیره محصول'; fillJalaliSelects(); updateAutoPrice();
 }
-function updateAutoPrice(){ const buy = $('#pQuotePricing').value==='quote'&&parseNum($('#pLastQuote').value)>0?parseNum($('#pLastQuote').value):parseNum($('#pBuyPrice').value); const profit = Number($('#pProfit').value || 0); $('#pAutoPrice').value = fmt(Math.round(buy + buy*profit/100)); }
+function updateAutoPrice(){const p=editingId?state.products.find(x=>x.id===editingId):null,last=p?lastPurchase(p):null,mode=$('#pQuotePricing').value;const draft={buyPrice:parseNum($('#pBuyPrice').value),lastQuote:parseNum($('#pLastQuote').value),profit:parseNum($('#pProfit').value),manualPrice:parseNum($('#pManualPrice').value),saleBasis:mode,quotePricing:mode==='quote'};const v=InventoryCost.prices(draft,last);$('#pLastPurchase').value=last?fmt(last.netUnit):'ثبت نشده';$('#pAutoPrice').value=fmt(v.auto);$('#pFinalSale').value=fmt(v.sale);$('#pUnitProfit').value=fmt(v.profit);$('#pCostHelp').textContent=mode==='last'&&!last?'آخرین خرید ثبت‌شده نیست؛ موقتاً میانگین خرید مبنای پیشنهاد فروش است. برای خرید جدید از افزودن موجودی یا فاکتور خرید استفاده کنید.':mode==='quote'&&!v.quote?'استعلام قیمت ثبت نشده؛ موقتاً میانگین خرید مبنای پیشنهاد فروش است.':'برای خرید جدید از دکمه خرید یا افزودن موجودی استفاده کنید. تغییر مستقیم تعداد یا میانگین خرید در ویرایش فقط برای اصلاح دستی موجودی است.';}
 function filteredProducts(){ const q = ($('#searchInput').value||'').trim().toLowerCase(); const cat = $('#categoryFilter').value; const stock = $('#stockFilter').value; return state.products.filter(p => { const matchQ = !q || [p.name,p.code,p.category,p.desc].join(' ').toLowerCase().includes(q); const matchCat = !cat || p.category === cat; const t = stockType(p.qty); const matchStock = !stock || stock===t; return matchQ && matchCat && matchStock; }); }
 function renderStats(){ const count=state.products.length; const qty=state.products.reduce((a,b)=>a+quantityOf(b),0); const low=state.products.filter(p=>stockType(p.qty)!=='ok').length; const value=state.products.reduce((a,b)=>a+purchaseValue(b),0); const sale=state.products.reduce((a,b)=>a+sellingValue(b),0); $('#statCount').textContent=fmt(count); $('#statQty').textContent=fmt(qty); $('#statLow').textContent=fmt(low); $('#statValue').textContent=fmt(value); $('#statSaleValue').textContent=fmt(sale); }
 function thumbCell(p){ if(typeof p.imageData === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData)){ return `<img class="thumb" src="${p.imageData}" alt="${esc(p.name)}" />`; } return `<div class="thumb-fallback">📦</div>`; }
@@ -2863,8 +2933,8 @@ function renderProductsTable(){ const rows = filteredProducts(); const tbody = $
     <td class="name-cell" title="${esc(p.name)}"><span class="et-product-fullname">${esc(p.name)}</span></td>
     <td>${esc(p.code)}</td>
     <td class="category-cell" title="${esc(p.category || '-')}">${esc(p.category || '-')}</td>
-    <td class="et-buy-price">${fmt(p.buyPrice)}</td>
-    <td class="et-sale-price">${fmt(salePrice(p))}</td>
+    <td class="et-buy-price">${compactPrices(purchaseRows(p))}</td>
+    <td class="et-sale-price">${compactPrices(sellingRows(p))}</td>
     <td><span class="pill qty-pill">${fmt(p.qty)}</span></td>
     <td><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
     <td>${esc(p.jalaliDate || '-')}</td>
@@ -2872,6 +2942,7 @@ function renderProductsTable(){ const rows = filteredProducts(); const tbody = $
       ${productTradeButtons(p)}
       <button type="button" class="action-btn action-add" onclick="increaseStock('${p.id}')">+موجودی</button>
       <button type="button" class="action-btn action-edit" onclick="editProduct('${p.id}')">ویرایش</button>
+      <button type="button" class="action-btn action-edit" onclick="openPurchaseHistory('${p.id}')">سوابق خرید</button>
       <button type="button" class="action-btn action-link" onclick="openLookup('${p.id}')">استعلام</button>
       <button type="button" class="action-btn action-del" onclick="event.preventDefault();deleteProduct('${p.id}')">حذف</button>
     </td>
@@ -2893,7 +2964,7 @@ function renderProductCards(){
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
  const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy">`:'<span class="product-card-no-image">📦</span>';
- return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><div class="product-card-price"><span>خرید <small class="price-unit">(تومان)</small></span><b>${fmt(p.buyPrice)}</b></div><div class="product-card-price sale-price"><span>فروش <small class="price-unit">(تومان)</small></span><b>${fmt(salePrice(p))}</b></div><div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
+ return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><small class="price-unit">قیمت‌ها به تومان</small>${cardPriceRows(purchaseRows(p))}${cardPriceRows(sellingRows(p))}<div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-edit" data-product-action="history" data-pid="${esc(p.id)}">سوابق خرید</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
 function renderProductViews(){renderProductsTable();renderProductCards();}
@@ -2905,6 +2976,7 @@ $('#productCardGrid').addEventListener('click',e=>{
  const id=btn.dataset.pid;
  if(btn.dataset.productAction==='add')increaseStock(id);
  if(btn.dataset.productAction==='edit')editProduct(id);
+ if(btn.dataset.productAction==='history')window.openPurchaseHistory(id);
  if(btn.dataset.productAction==='lookup')openLookup(id);
  if(btn.dataset.productAction==='delete')deleteProduct(id);
 });
@@ -2967,9 +3039,46 @@ $('#valueClearSelection').addEventListener('click',()=>{selectedValueIds.clear()
 function renderAll(){ fillCategoryInputs(); renderProductViews(); renderHomeReminders(); renderStats(); renderCategories(); renderReports(); renderValueReports(); renderSettings(); if(typeof renderDashboard==='function')renderDashboard(); saveState(); }
 function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); if(id==='productsPage')renderProductViews(); $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
 
-window.editProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; editingId=id; currentImageData = p.imageData || ''; $('#pCode').value = p.code || ''; $('#pName').value = p.name || ''; $('#pCategory').value = p.category || ''; $('#pLookupLink').value = p.lookupLink || ''; $('#pLookupLink2').value=p.lookupLink2||''; $('#pLookupLink3').value=p.lookupLink3||''; $('#pLastQuote').value=fmt(p.lastQuote||0); $('#pQty').value = p.qty || 0; $('#pBuyPrice').value = fmt(p.buyPrice || 0); $('#pProfit').value = p.profit ?? 25; $('#pQuotePricing').value=p.quotePricing?'quote':'cost'; $('#pManualPrice').value = fmt(p.manualPrice || 0); $('#pDesc').value = p.desc || ''; $('#modalTitle').textContent='ویرایش محصول'; $('#saveBtn').textContent='✏️ ذخیره تغییرات'; fillJalaliSelects(); if(p.jalaliDate){ const parts=p.jalaliDate.split('/'); if(parts.length===3){ $('#pJYear').value=Number(parts[0]); $('#pJMonth').value=Number(parts[1]); $('#pJMonth').dispatchEvent(new Event('change')); $('#pJDay').value=Number(parts[2]); } } updateAutoPrice(); openModal(); }
+window.editProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; editingId=id; currentImageData = p.imageData || ''; $('#pCode').value = p.code || ''; $('#pName').value = p.name || ''; $('#pCategory').value = p.category || ''; $('#pLookupLink').value = p.lookupLink || ''; $('#pLookupLink2').value=p.lookupLink2||''; $('#pLookupLink3').value=p.lookupLink3||''; $('#pLastQuote').value=fmt(p.lastQuote||0); $('#pQty').value = p.qty || 0; $('#pBuyPrice').value = fmt(p.buyPrice || 0); $('#pProfit').value = p.profit ?? 25; $('#pQuotePricing').value=InventoryCost.basis(p);$('#newStockBtn').disabled=false;drawPurchaseHistory(p); $('#pManualPrice').value = fmt(p.manualPrice || 0); $('#pDesc').value = p.desc || ''; $('#modalTitle').textContent='ویرایش محصول'; $('#saveBtn').textContent='✏️ ذخیره تغییرات'; fillJalaliSelects(); if(p.jalaliDate){ const parts=p.jalaliDate.split('/'); if(parts.length===3){ $('#pJYear').value=Number(parts[0]); $('#pJMonth').value=Number(parts[1]); $('#pJMonth').dispatchEvent(new Event('change')); $('#pJDay').value=Number(parts[2]); } } updateAutoPrice(); openModal(); }
+window.openPurchaseHistory=function(id){window.editProduct(id);const panel=$('#pPurchaseHistoryPanel');panel.open=true;panel.scrollIntoView({block:'nearest',behavior:'smooth'});};
 window.deleteProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`محصول «${p.name}» به سطل بازیافت منتقل شود؟`))return; if(!officeMove('product',p,p.name,{products:state.products.filter(x=>x.id!==id),history:[{id:uid(),at:new Date().toISOString(),jalali:calTodayKey(),name:p.name,code:p.code||'',action:'حذف محصول',detail:'انتقال به سطل بازیافت؛ موجودی هنگام حذف: '+fmt(p.qty)},...state.history]}))return; if(state.products.length&&!filteredProducts().length){$('#searchInput').value='';$('#categoryFilter').value='';$('#stockFilter').value='';} saveState(); renderAll(); }
-window.increaseStock = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; const amount = prompt(`چه تعداد به «${p.name}» اضافه شود؟`,'1'); if(amount===null) return; const n=Number(toEnglishDigits(amount)); if(Number.isNaN(n)||n<=0){ alert('تعداد معتبر وارد کنید.'); return; } const before=p.qty; p.qty = Number(p.qty||0) + n; logChange(p,'افزایش موجودی',fmt(before)+' ← '+fmt(p.qty)); renderAll(); }
+let etStockId=null,etStockSnapshot=null;
+function closeStock(){etStockId=null;etStockSnapshot=null;$('#etStockBackdrop').classList.remove('show');}
+function stockDraft(){
+ const p=state.products.find(x=>x.id===etStockId);
+ if(!p||JSON.stringify(p)!==etStockSnapshot)throw Error('کالا پس از باز کردن فرم تغییر کرده است. فرم را دوباره باز کنید.');
+ if(!$('#etStockQty').value.trim()||!$('#etStockPrice').value.trim())throw Error('تعداد و قیمت خرید جدید را وارد کنید.');
+ const qty=CommerceCore.qty($('#etStockQty').value.trim()),unit=EtMoneyInput.parseInteger($('#etStockPrice').value),discount=EtMoneyInput.parseInteger($('#etStockDiscount').value);
+ if(unit===null||discount===null)throw Error('قیمت و تخفیف معتبر وارد کنید.');
+ const r=CommerceCore.trade(p,'purchase',qty,unit,{mode:'amount',value:discount});
+ return {p,qty,unit,r};
+}
+function previewStock(){
+ const status=$('#etStockStatus'),preview=$('#etStockPreview'),save=$('#etStockSave');try{const {p,qty,r}=stockDraft(),info=InventoryCost.prices({...p,buyPrice:r.afterCost},{netUnit:Math.round(r.total/qty)});
+ for(const [id,v] of [['etStockTotal',r.total],['etStockNewQty',r.afterQty],['etStockAvg',r.afterCost],['etStockSale',info.sale],['etStockProfit',info.profit]])$('#'+id).textContent=fmt(v);
+ preview.classList.remove('hidden');status.textContent='';status.dataset.error='false';save.disabled=false;
+ }catch(e){preview.classList.add('hidden');status.textContent=e.message;status.dataset.error='true';save.disabled=true;}
+}
+window.increaseStock = function(id){
+ const p=state.products.find(x=>x.id===id);if(!p)return;
+ closeModal();etStockId=id;etStockSnapshot=JSON.stringify(p);$('#etStockTitle').textContent='افزودن موجودی «'+p.name+'»';$('#etStockOldQty').textContent=fmt(p.qty);$('#etStockOldCost').textContent=fmt(p.buyPrice);$('#etStockLast').textContent=productPriceText(lastPurchase(p)?.netUnit);
+ $('#etStockQty').value='1';$('#etStockPrice').value='';$('#etStockDiscount').value='';$('#etStockBackdrop').classList.add('show');previewStock();
+};
+$('#etStockClose').onclick=closeStock;
+$('#etStockBackdrop').addEventListener('click',e=>{if(e.target.id==='etStockBackdrop')closeStock();});
+for(const id of ['etStockPrice','etStockDiscount'])EtMoneyInput.bind($('#'+id));
+for(const id of ['etStockQty','etStockPrice','etStockDiscount'])$('#'+id).addEventListener('input',previewStock);
+$('#etStockInvoice').onclick=()=>{const id=etStockId;closeStock();if(id)window.openProductTrade?.(id,'purchase');};
+$('#etStockForm').addEventListener('submit',e=>{
+ e.preventDefault();const status=$('#etStockStatus');try{
+ const {p,qty,unit,r}=stockDraft();
+ const at=new Date().toISOString(),date=makeJalaliString(todayJalali().y,todayJalali().m,todayJalali().d),next=InventoryCost.receipt(p,r,qty,unit,{id:uid(),at,date,source:'direct'});
+ const entry={id:uid(),at,jalali:date,code:p.code||'',name:p.name,action:'ورود مستقیم انبار',detail:'تعداد ورودی: '+fmt(qty)+' | قیمت واحد: '+fmt(unit)+' | تخفیف: '+fmt(r.discount)+' | مبلغ خالص: '+fmt(r.total)+' | میانگین خرید: '+fmt(r.beforeCost)+' ← '+fmt(r.afterCost)+' | موجودی: '+fmt(r.beforeQty)+' ← '+fmt(r.afterQty)};
+ officeCommitPatch({products:state.products.map(x=>x===p?next:x),history:[entry,...state.history]});
+ closeStock();clearForm();for(const refresh of [renderProductViews,renderStats,renderReports,renderValueReports,window.renderDashboard,renderHistory])if(typeof refresh==='function')try{refresh();}catch(err){console.warn('Inventory refresh:',err);}
+ alert('موجودی ثبت شد. میانگین جدید خرید هر واحد: '+fmt(r.afterCost)+' تومان.');
+ }catch(err){status.textContent=err.message;status.dataset.error='true';}
+});
 window.openLookup = function(id){const p=state.products.find(x=>x.id===id); if(!p)return;window.etQuoteProduct?.(id); const links=urlsFor(p); if(!links.length){alert('برای این محصول لینک معتبر ثبت نشده است.');return;} $('#lookupProductTitle').textContent='استعلام «'+p.name+'»'; const list=$('#lookupLinkList'); list.replaceChildren(); links.forEach((url,i)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='lookup-card';a.textContent='🔗 باز کردن سایت استعلام '+(i+1);list.appendChild(a);}); $('#lookupQuoteInfo').textContent=p.lastQuote?'آخرین قیمت استعلامی ثبت‌شده: '+fmt(p.lastQuote)+' تومان':'قیمت استعلامی هنوز ثبت نشده است.';$('#lookupBackdrop').classList.add('show'); };
 window.renameCategory = function(encoded){ const oldCat = decodeURIComponent(encoded); const newCat = prompt('نام جدید دسته‌بندی را وارد کنید:', oldCat); if(newCat===null) return; const trimmed=newCat.trim(); if(!trimmed) return alert('نام دسته‌بندی نمی‌تواند خالی باشد.'); state.categories = state.categories.map(c=>c===oldCat?trimmed:c); state.products.forEach(p=>{ if((p.category||'')===oldCat) p.category=trimmed; }); renderAll(); }
 window.deleteCategory = function(encoded){ const cat = decodeURIComponent(encoded); if(!confirm(`دسته «${cat}» به سطل بازیافت منتقل شود؟ محصولات موجود فقط از این دسته خارج می‌شوند.`)) return; if(!officeMove('category',{name:cat},cat,{categories:state.categories.filter(c=>c!==cat),products:state.products.map(p=>(p.category||'')===cat?{...p,category:''}:p)}))return; renderAll(); }
@@ -2979,20 +3088,24 @@ $('#productForm').addEventListener('submit', async e => {
   const file = $('#pImage').files[0];
   if(file){ currentImageData = await readFileAsDataURL(file); }
   const jalaliDate = makeJalaliString($('#pJYear').value, $('#pJMonth').value, $('#pJDay').value);
-  const item = { id: editingId || uid(), code: $('#pCode').value || nextCode(), name: $('#pName').value.trim(), category: $('#pCategory').value.trim(), lookupLink: $('#pLookupLink').value.trim(), lookupLink2:$('#pLookupLink2').value.trim(), lookupLink3:$('#pLookupLink3').value.trim(), lastQuote:parseNum($('#pLastQuote').value), lastQuoteAt:null, quotePricing:$('#pQuotePricing').value==='quote', qty: Number($('#pQty').value || 0), buyPrice: parseNum($('#pBuyPrice').value), profit: Number($('#pProfit').value || 0), manualPrice: parseNum($('#pManualPrice').value), jalaliDate, desc: $('#pDesc').value.trim(), imageData: currentImageData || '' };
+  const previous=state.products.find(x=>x.id===editingId);
+  const item = { ...previous, id: editingId || uid(), code: $('#pCode').value || nextCode(), name: $('#pName').value.trim(), category: $('#pCategory').value.trim(), lookupLink: $('#pLookupLink').value.trim(), lookupLink2:$('#pLookupLink2').value.trim(), lookupLink3:$('#pLookupLink3').value.trim(), lastQuote:parseNum($('#pLastQuote').value), lastQuoteAt:null, saleBasis:$('#pQuotePricing').value, quotePricing:$('#pQuotePricing').value==='quote', qty: Number($('#pQty').value || 0), buyPrice: parseNum($('#pBuyPrice').value), profit: Number($('#pProfit').value || 0), manualPrice: parseNum($('#pManualPrice').value), jalaliDate, desc: $('#pDesc').value.trim(), imageData: currentImageData || '' };
   if(!item.name){ alert('نام محصول را وارد کنید.'); return; }
-  const previous=state.products.find(x=>x.id===editingId),at=new Date().toISOString();item.quoteHistory=previous?.quoteHistory||[];item.lastQuoteAt=previous?.lastQuoteAt||null;
-  if(item.lastQuote>0&&item.lastQuote!==(previous?.lastQuote||0)){item.lastQuoteAt=at;item.quoteHistory=[{price:item.lastQuote,at,source:'form',profit:item.profit},...item.quoteHistory].slice(0,100);}if(!item.lastQuote){item.quotePricing=false;item.lastQuoteAt=null;}
+  if(!Number.isFinite(item.qty)||item.qty<0||!Number.isSafeInteger(item.buyPrice)||item.buyPrice<0||!Number.isFinite(item.profit)||item.profit<0||!Number.isSafeInteger(item.manualPrice)||item.manualPrice<0){alert('تعداد، قیمت و درصد سود معتبر وارد کنید.');return;}
+  if(previous&&(item.qty!==Number(previous.qty)||item.buyPrice!==Number(previous.buyPrice))&&!confirm('تغییر مستقیم تعداد یا میانگین خرید فقط اصلاح دستی است و سابقه خرید یا گردش مالی ایجاد نمی‌کند. برای خرید جدید از افزودن موجودی یا فاکتور خرید استفاده کنید. اصلاح دستی انجام شود؟'))return;
+  const at=new Date().toISOString();item.quoteHistory=previous?.quoteHistory||[];item.lastQuoteAt=previous?.lastQuoteAt||null;
+  if(item.lastQuote>0&&item.lastQuote!==(previous?.lastQuote||0)){item.lastQuoteAt=at;item.quoteHistory=[{price:item.lastQuote,at,source:'form',profit:item.profit},...item.quoteHistory].slice(0,100);}if(!item.lastQuote){item.quotePricing=false;item.lastQuoteAt=null;if(item.saleBasis==='quote')item.saleBasis='cost';}
+  if(!previous&&item.qty>0){item.stockReceipts=[{id:uid(),at,date:item.jalaliDate,source:'opening',qty:item.qty,unit:item.buyPrice,total:Math.round(item.qty*item.buyPrice),average:item.buyPrice}];}
   if(editingId){ const idx=state.products.findIndex(x=>x.id===editingId); if(idx<0)return; logChange(item,'ویرایش',productChanges(state.products[idx],item)); state.products[idx]=item; } else { state.products.unshift(item); logChange(item,'ثبت محصول','موجودی اولیه: '+fmt(item.qty)+' | قیمت خرید: '+fmt(item.buyPrice)); }
   if(item.category && !state.categories.includes(item.category)) state.categories.push(item.category);
   clearForm(); closeModal(); renderAll();
 });
 
-$('#newStockBtn').addEventListener('click', () => { if(!editingId){ alert('ابتدا یک محصول را برای ویرایش انتخاب کنید.'); return; } const p=state.products.find(x=>x.id===editingId); if(!p) return; const extra = Number($('#pQty').value || 0); if(extra<=0){ alert('برای افزودن موجودی، تعداد باید بیشتر از صفر باشد.'); return; } const oldStock=Number(p.qty||0); const oldBuy=p.buyPrice; p.qty = oldStock + extra; p.buyPrice = parseNum($('#pBuyPrice').value); p.profit = Number($('#pProfit').value || p.profit || 0); p.manualPrice = parseNum($('#pManualPrice').value); p.category = $('#pCategory').value.trim(); p.lookupLink = $('#pLookupLink').value.trim(); p.lookupLink2=$('#pLookupLink2').value.trim();p.lookupLink3=$('#pLookupLink3').value.trim();const quote=parseNum($('#pLastQuote').value);if(quote>0&&quote!==p.lastQuote){p.lastQuoteAt=new Date().toISOString();p.quoteHistory=[{price:quote,at:p.lastQuoteAt,source:'form',profit:p.profit},...(p.quoteHistory||[])].slice(0,100);}p.lastQuote=quote;p.quotePricing=quote>0&&$('#pQuotePricing').value==='quote';if(!quote)p.lastQuoteAt=null; p.jalaliDate = makeJalaliString($('#pJYear').value, $('#pJMonth').value, $('#pJDay').value); p.desc = $('#pDesc').value.trim(); p.name = $('#pName').value.trim() || p.name; if(p.category && !state.categories.includes(p.category)) state.categories.push(p.category); logChange(p,'افزایش موجودی',fmt(oldStock)+' ← '+fmt(p.qty)+' | قیمت خرید: '+fmt(oldBuy)+' ← '+fmt(p.buyPrice)); alert('موجودی محصول افزایش یافت.'); clearForm(); closeModal(); renderAll(); });
+$('#newStockBtn').addEventListener('click', () => {if(editingId){if(confirm('فرم مستقل افزودن موجودی باز می‌شود. تغییرات ذخیره‌نشده فرم ویرایش محصول ثبت نمی‌شوند. ادامه؟'))window.increaseStock(editingId);}else alert('ابتدا کالا را ثبت کنید.');});
 
 $('#resetBtn').addEventListener('click', clearForm);
 ['#pBuyPrice','#pManualPrice','#pLastQuote'].forEach(sel => $(sel).addEventListener('input', e => formatThousandsInput(e.target)));
-['#pBuyPrice','#pProfit','#pLastQuote','#pQuotePricing'].forEach(sel => $(sel).addEventListener('input', updateAutoPrice));$('#pQuotePricing').addEventListener('change',updateAutoPrice);
+['#pBuyPrice','#pProfit','#pLastQuote','#pQuotePricing','#pManualPrice'].forEach(sel => $(sel).addEventListener('input', updateAutoPrice));$('#pQuotePricing').addEventListener('change',updateAutoPrice);
 $('#openAddModalBtn').addEventListener('click', () => { clearForm(); openModal(); });
 $('#closeModalBtn').addEventListener('click', closeModal);
 $('#productModalBackdrop').addEventListener('click', e => { if(e.target.id==='productModalBackdrop') closeModal(); });
@@ -3145,7 +3258,7 @@ $('#confirmImportBtn').addEventListener('click',()=>{
     if(!entry.name||entry.qty<0||entry.buyPrice<0){skipped++;continue;}
     let existing=entry.code?state.products.find(p=>p.code===entry.code):null;
     if(existing){if(mode==='skip'){skipped++;continue;}const updated={...existing,...entry,id:existing.id,imageData:existing.imageData||'',lookupLink:entry.lookupLink||existing.lookupLink||''};logChange(updated,'ورود گروهی (ویرایش)',productChanges(existing,updated));Object.assign(existing,updated);replaced++;}
-    else{const p={...entry,id:uid(),code:entry.code||nextCode(),jalaliDate:entry.jalaliDate||makeJalaliString(todayJalali().y,todayJalali().m,todayJalali().d)};delete p._row;state.products.unshift(p);logChange(p,'ورود گروهی','موجودی: '+fmt(p.qty));added++;}
+    else{const p={...entry,id:uid(),code:entry.code||nextCode(),jalaliDate:entry.jalaliDate||makeJalaliString(todayJalali().y,todayJalali().m,todayJalali().d)};delete p._row;if(p.qty>0&&Number.isSafeInteger(p.buyPrice)&&p.buyPrice>=0)p.stockReceipts=[{id:uid(),at:new Date().toISOString(),date:p.jalaliDate,source:'opening',qty:p.qty,unit:p.buyPrice,total:Math.round(p.qty*p.buyPrice),average:p.buyPrice}];state.products.unshift(p);logChange(p,'ورود گروهی','موجودی: '+fmt(p.qty));added++;}
   }
   pendingImport=[];$('#importBackdrop').classList.remove('show');renderAll();alert(`ورود پایان یافت. جدید: ${added} | به‌روزرسانی: ${replaced} | ردشده: ${skipped}`);
 });
@@ -5513,11 +5626,11 @@ const InvoiceCore=(()=>{
  function finalize(plan,common,paid,makeId,creditTerms={}){
   const {type,entries,total}=plan;
   if(!Number.isSafeInteger(paid)||paid<0||paid>total.total||type==='purchase'&&paid!==total.total)throw Error('مبلغ دریافتی معتبر نیست.');
-  let left=paid;
+  let left=paid;const recordedAt=new Date().toISOString();
   const trades=entries.map(e=>{
    const cash=Math.min(e.total,left);left-=cash;
    const {product,...r}=e,id=makeId();
-   return {id,invoiceId:common.invoiceId,type,date:common.date,productId:e.lineKind==='service'?'service:'+id:String(product.id),productName:String(product.name).slice(0,300),code:String(product.code||'').slice(0,100),name:common.name,phone:common.phone,note:common.note,...r,paid:cash,voided:false,debtId:null,...(type==='sale'&&common.account?{receiptAccount:common.account}:{})};
+   return {id,invoiceId:common.invoiceId,type,date:common.date,recordedAt,productId:e.lineKind==='service'?'service:'+id:String(product.id),productName:String(product.name).slice(0,300),code:String(product.code||'').slice(0,100),name:common.name,phone:common.phone,note:common.note,...r,paid:cash,voided:false,debtId:null,...(type==='sale'&&common.account?{receiptAccount:common.account}:{})};
   });
   const credit=type==='sale'?total.total-paid:0;
   let debt=null;
@@ -5781,7 +5894,7 @@ function products(keepId=val('etcTProduct')){
    choice.setAttribute('aria-pressed',String(p===current));
    const name=node('strong',p.name+(p.code?' · '+p.code:''));
    const sale=val('etcTType')==='sale';
-   const details=node('small','موجودی: '+money(p.qty||0)+' | '+(sale?'قیمت فروش: ':'قیمت خرید: ')+money(sale?salePrice(p):p.buyPrice)+' تومان');
+   const details=node('small','موجودی: '+money(p.qty||0)+' | '+(sale?'قیمت فروش: ':'قیمت پیشنهادی خرید قبل از تخفیف: ')+money(sale?salePrice(p):purchaseDefault(p))+' تومان');
    choice.append(name,details);choice.onclick=()=>chooseTradeProduct(p.id);results.append(choice);
   }
   if(!matches.length)results.append(node('p','کالای مطابقی پیدا نشد.','etc-empty'));
@@ -5877,7 +5990,7 @@ function alignedQty(p,type){return type==='sale'&&Number(p?.qty)>0&&Number(p.qty
 function selectLine(){
  const p=selected(),sale=val('etcTType')==='sale';
  set('etcTQty',p?alignedQty(p,sale?'sale':'purchase'):'1');
- set('etcTPrice',p?money(sale?salePrice(p):p.buyPrice):'');
+ set('etcTPrice',p?money(sale?salePrice(p):purchaseDefault(p)):'');
  set('etcTDiscountMode','amount');set('etcTDiscount','');discountMode();preview();
 }
 function clearLine(){
@@ -6796,6 +6909,9 @@ const SmartAssistant=(()=>{
    return {text:'گزارش فروش ('+p.label+')\nتعداد فاکتور: '+num(new Set(lines.map(InvoiceCore.key)).size)+'\nفروش کالا: '+cash(t.goods)+'\nدرآمد خدمات: '+cash(t.service)+'\nتخفیف: '+cash(t.discount)+'\nدریافتی هنگام فروش: '+cash(t.paid)+'\nنسیه هنگام فروش: '+cash(t.credit)+'\nسود ناخالص تقریبی: '+cash(t.profit)+'\nهزینه‌های جانبی و دریافت‌های بعدی بدهی در این سود لحاظ نشده‌اند.'};
   }
   if(/آخرین قیمت خرید|آخرین خرید|قیمت خرید قبلی/.test(q)&&!invoiceWord){
+   if(explicitPeriod.error)return {text:explicitPeriod.error};
+   const liveMatches=fieldMatch(q,state.products||[],p=>[p.name,p.code]);
+   if(liveMatches.rows.length===1){const p=liveMatches.rows[0],entry=productPurchaseHistory(p).find(x=>explicitPeriod.has(x.date));if(entry){const source=entry.source==='invoice'?'فاکتور خرید '+(entry.invoice||'قدیمی'):entry.source==='opening'?'موجودی اولیه (بهای ثبت‌شده)':'ورود مستقیم انبار';const trade=entry.source==='invoice'?trades.find(t=>t.id===entry.id):null;return {text:'آخرین خرید یا ورود ثبت‌شده: '+p.name+'\nتاریخ: '+entry.date+' | '+source+'\nتعداد: '+num(entry.qty)+'\nقیمت واحد قبل از تخفیف: '+cash(entry.unit)+'\nقیمت خالص هر واحد: '+cash(entry.netUnit)+'\nمبلغ نهایی خرید: '+cash(entry.total)+'\nمیانگین فعلی انبار: '+cash(p.buyPrice),...(trade?{invoiceKey:InvoiceCore.key(trade)}:{})};}}
    const lines=trades.filter(t=>!t.voided&&t.type==='purchase'&&explicitPeriod.has(t.date)),m=fieldMatch(q,lines,t=>[t.productName,t.code]);
    const rows=m.rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||trades.indexOf(b)-trades.indexOf(a));
    if(rows.length){const t=rows[0];return {text:'آخرین خرید ثبت‌شده: '+t.productName+'\nتاریخ: '+t.date+'\nقیمت واحد: '+cash(t.unit)+' | تعداد: '+num(t.qty)+'\nتخفیف کل: '+cash(t.discount||0)+' | مبلغ نهایی: '+cash(t.total)+'\nفاکتور: '+InvoiceCore.number(t),invoiceKey:InvoiceCore.key(t)};}
@@ -7307,7 +7423,7 @@ const ETCalcKeyboard=(()=>{
    if(!Number.isSafeInteger(price)||price<=0||price>1e12||!Number.isFinite(profit)||profit<0||profit>10000||!Number.isSafeInteger(Math.round(price*(1+profit/100))))throw Error('مبلغ و درصد معتبر وارد کنید.');
    const p=matches[0],at=new Date().toISOString(),record={price,at,source:'lookup',profit};
    const previousQuotes=Array.isArray(p.quoteHistory)?p.quoteHistory:[];
-   const next={...p,lastQuote:price,lastQuoteAt:at,quoteHistory:[record,...previousQuotes].slice(0,100),profit:auto?profit:p.profit,quotePricing:auto,manualPrice:auto&&clear?0:p.manualPrice};
+   const next={...p,lastQuote:price,lastQuoteAt:at,quoteHistory:[record,...previousQuotes].slice(0,100),profit:auto?profit:p.profit,saleBasis:auto?'quote':InventoryCost.basis(p),quotePricing:auto||InventoryCost.basis(p)==='quote',manualPrice:auto&&clear?0:p.manualPrice};
    const products=state.products.map(x=>x===p?next:x);
    const entry={id:uid(),at,jalali:calTodayKey(),code:p.code||'',name:p.name,action:'ثبت قیمت استعلامی',detail:'استعلام: '+fmt(price)+' | فروش پیشنهادی: '+fmt(Math.round(price*(1+profit/100)))};
    officeCommitPatch({products,history:[entry,...state.history]});
@@ -7534,6 +7650,13 @@ body[data-ux-manual=true] #financeHubPage .ef-view button[aria-pressed=true]{bac
 }
 @media(max-width:850px){#productsPage #productTableWrap tbody{display:block!important}#servicesPage .etc-fields{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){#productsPage #productTableWrap tr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1450px){
+#productsPage #productTableWrap td.et-buy-price,#productsPage #productTableWrap td.et-sale-price{display:block!important;grid-column:1/-1!important}
+#productsPage #productTableWrap td.et-buy-price:before,#productsPage #productTableWrap td.et-sale-price:before{display:block!important;margin-bottom:5px}
+#productsPage #productTableWrap td.et-buy-price:before{content:'قیمت‌های خرید (تومان)'}
+#productsPage #productTableWrap td.et-sale-price:before{content:'قیمت فروش و سود (تومان)'}
+}
+@media(min-width:1451px){#productsPage #productTableWrap .et-price-line{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}#productsPage #productTableWrap .et-price-line b{white-space:normal;overflow-wrap:anywhere;font-size:12px}}
 @keyframes etSearchAutofill{from{opacity:.999}to{opacity:1}}input[type=search]:-webkit-autofill{animation-name:etSearchAutofill;animation-duration:.01s}
 </style>
 <script>
