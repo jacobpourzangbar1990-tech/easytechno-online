@@ -2963,7 +2963,7 @@ function renderProductCards(){
  const rows=filteredProducts();
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
- const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy">`:'<span class="product-card-no-image">📦</span>';
+ const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:'<span class="product-card-no-image">📦</span>';
  return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong>${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><small class="price-unit">قیمت‌ها به تومان</small>${cardPriceRows(purchaseRows(p))}${cardPriceRows(sellingRows(p))}<div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-edit" data-product-action="history" data-pid="${esc(p.id)}">سوابق خرید</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
@@ -6690,12 +6690,29 @@ function parentTheme(p){
  }catch(e){console.warn('Theme bridge unavailable');}
 }
 let lastMode=null;
+// A single decoded sprite for the current metal family, shared by every decorative icon.
+const leatherAtlasCache=new Map();
+const leatherAtlasFamily=style=>!LEATHER_KEYS.includes(style)?'':style==='20'?'chrome':'gold';
+function updateLeatherAtlas(){
+ const family=leatherAtlasFamily(styleId());
+ if(!family){delete body.dataset.uxAtlasStyle;delete body.dataset.uxAtlasReady;return;}
+ if(body.dataset.uxAtlasStyle===family&&leatherAtlasCache.has(family))return;
+ body.dataset.uxAtlasStyle=family;body.dataset.uxAtlasReady='false';
+ let entry=leatherAtlasCache.get(family);
+ if(entry?.ready){body.dataset.uxAtlasReady='true';return;}
+ if(entry||typeof Image!=='function')return;
+ const image=new Image();entry={image,ready:false};leatherAtlasCache.set(family,entry);
+ const fail=()=>{leatherAtlasCache.delete(family);if(body.dataset.uxAtlasStyle===family){body.dataset.uxAtlasReady='false';delete body.dataset.uxAtlasStyle;}};
+ image.onerror=fail;
+ image.onload=()=>{if(image.naturalWidth!==900||image.naturalHeight!==900){fail();return;}entry.ready=true;if(body.dataset.uxAtlasStyle===family)body.dataset.uxAtlasReady='true';};
+ image.decoding='async';image.src='./easytechno-leather-'+family+'-lite-v1.webp';
+}
 function applyPalette(){
  const p=palette(),gradient='linear-gradient(110deg,'+p.a+','+p.b+')';
  const vars={bg:p.bg,bg2:p.bg2,panel:p.panel,soft:p.soft,line:p.line,text:p.text,muted:p.muted,accent:p.a,accent2:p.b,gradient,foreground:p.fg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg};
  for(const [k,v] of Object.entries(vars))body.style.setProperty('--ux-'+k,v);
  body.dataset.uxReady='true';body.dataset.uxThemeId=p.themeId;body.dataset.uxLeather=String(!!p.leather);body.dataset.uxManual=String(prefs.manual);body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
- const artStyle=styleId();if(LEATHER_KEYS.includes(artStyle)&&body.dataset.uxAtlasStyle!==artStyle&&typeof Image==='function'){body.dataset.uxAtlasStyle=artStyle;body.dataset.uxAtlasReady='false';const art=new Image();art.onload=()=>{if(body.dataset.uxAtlasStyle===artStyle)body.dataset.uxAtlasReady=String(art.naturalWidth===1254&&art.naturalHeight===1254);};art.onerror=()=>{if(body.dataset.uxAtlasStyle===artStyle)delete body.dataset.uxAtlasStyle;};art.src=artStyle==='20'?'./easytechno-leather-chrome.webp':'./easytechno-leather-gold.webp';}else if(!LEATHER_KEYS.includes(artStyle)){delete body.dataset.uxAtlasStyle;delete body.dataset.uxAtlasReady;}
+ updateLeatherAtlas();
  const manual=prefs.manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
  parentTheme(manual&&/^#[0-9a-f]{6}$/i.test(manual)?{...p,a:manual,b:manual,fg:mfg||p.fg}:p);
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
@@ -6712,13 +6729,9 @@ function icon(id,forceEmoji){
  let style=styleId(),a=info.art;
  const art=LEATHER_ART[id];
  if(!forceEmoji&&LEATHER_KEYS.includes(style)&&Number.isInteger(art)){
-  const col=art%5,row=Math.floor(art/5);s.dataset.uxLeatherArt='true';s.dataset.uxLoaded='false';
-  s.style.setProperty('--ux-leather-img-left',(-col*100)+'%');s.style.setProperty('--ux-leather-img-top',(-row*100)+'%');
-  const fallback=node('span',info.emoji||'•','ux-icon-fallback'),img=node('img',undefined,'ux-leather-img');
-  img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;img.loading='lazy';img.decoding='async';
-  img.onload=()=>{if(img.naturalWidth===1254&&img.naturalHeight===1254)s.dataset.uxLoaded='true';else img.onerror();};
-  img.onerror=()=>{s.dataset.uxLoaded='false';if(img.parentNode)img.remove();};s.append(fallback,img);
-  img.src=style==='20'?'./easytechno-leather-chrome.webp':'./easytechno-leather-gold.webp';return s;
+  const col=art%5,row=Math.floor(art/5);s.dataset.uxLeatherArt='true';
+  s.style.setProperty('--ux-leather-x',(col*25)+'%');s.style.setProperty('--ux-leather-y',(row*25)+'%');
+  s.append(node('span',info.emoji||'•','ux-icon-fallback'));return s;
  }
  if(!forceEmoji&&style!=='simple'&&Number.isInteger(a)){
   let n=Number(style)-1,col=n%2,row=Math.floor(n/2),ic=a%3,ir=Math.floor(a/3);
@@ -6847,7 +6860,7 @@ for(const k of LEATHER_KEYS){
  b.dataset.leatherChoice=k;b.style.setProperty('--choice-bg',p.bg);b.style.setProperty('--choice-rim',p.rim);b.style.setProperty('--choice-text',p.shellText);b.style.setProperty('--choice-panel',p.panel);
  const title=node('strong',p.name),sample=node('span',undefined,'et-leather-choice-swatches');for(const c of [p.bg,p.rim,p.panel]){const e=node('i');e.style.background=c;sample.append(e);}b.append(title,sample);leatherChooser.append(b);
 }
-function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();renderOrder();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String((isDark()?prefs.dark:prefs.light)===b.dataset.leatherChoice));}
+function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();if(activePage()==='settingsPage')renderOrder();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String((isDark()?prefs.dark:prefs.light)===b.dataset.leatherChoice));}
 for(const [id,key] of [['uxThemeLight','light'],['uxThemeDark','dark'],['uxIconStyle','icon']])by(id).onchange=()=>{prefs[key]=by(id).value;if(key!=='icon')prefs.manual=false;savePrefs();refreshDesign();};
 by('uxManual').onchange=()=>{prefs.manual=by('uxManual').checked;savePrefs();refreshDesign();};
 by('uxMode').onchange=()=>{if((by('uxMode').value==='dark')!==isDark())by('themeToggleBtn').click();};
@@ -8329,7 +8342,7 @@ const ETAssistantActions=(()=>{
 /* Four leather surfaces, two original sculpted metal atlases. Only active on selected themes. */
 @media screen{
 html body[data-ux-ready=true][data-ux-leather=true]{
- --et-leather-surface:linear-gradient(145deg,#ffffff06,#00000010),url("./easytechno-leather-grain.webp");
+ --et-leather-surface:linear-gradient(145deg,#ffffff06,#00000010),url("./easytechno-leather-grain-lite-v1.webp");
  --et-leather-card:linear-gradient(155deg,var(--ux-panel) 30%,var(--ux-bg2) 100%);
  --et-leather-key:linear-gradient(145deg,var(--ux-panel),var(--ux-soft));
  --et-leather-shadow:0 2px 0 color-mix(in srgb,var(--ux-rim) 65%,var(--ux-shellShadow)),0 5px 12px #1a100f25,inset 0 1px 0 #ffffffc4;
@@ -8420,12 +8433,11 @@ html body[data-ux-ready=true][data-ux-leather=true] #etCalcKeys button.et-calc-o
 html body[data-ux-ready=true][data-ux-leather=true] #etCalcLaunch{background:var(--ux-panel)!important;border-color:var(--ux-rim)!important;box-shadow:var(--et-leather-shadow)!important}
 }
 @media screen{
-body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"]){--et-leather-atlas:url("./easytechno-leather-gold.webp")}
-body[data-ux-icon-style="20"]{--et-leather-atlas:url("./easytechno-leather-chrome.webp")}
+body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"]){--et-leather-atlas:url("./easytechno-leather-gold-lite-v1.webp")}
+body[data-ux-icon-style="20"]{--et-leather-atlas:url("./easytechno-leather-chrome-lite-v1.webp")}
 .ux-icon[data-ux-leather-art=true]{position:relative!important;aspect-ratio:1!important;isolation:isolate;overflow:hidden!important;border-radius:11px;background:var(--ux-panel)!important;border:1px solid var(--ux-rim,var(--ux-line));box-shadow:inset 0 1px 1px #fff8,0 2px 5px #0002}
-.ux-icon[data-ux-leather-art=true]>.ux-leather-img{position:absolute!important;display:block!important;left:var(--ux-leather-img-left)!important;top:var(--ux-leather-img-top)!important;width:500%!important;height:500%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;object-fit:fill!important;border-radius:0!important;box-shadow:none!important;opacity:0!important;pointer-events:none}
-.ux-icon[data-ux-leather-art=true][data-ux-loaded=true]>.ux-leather-img{opacity:1!important}
-.ux-icon[data-ux-leather-art=true][data-ux-loaded=true]>.ux-icon-fallback{visibility:hidden}
+body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]::after{content:"";position:absolute;inset:0;background-image:var(--et-leather-atlas);background-size:500% 500%;background-position:var(--ux-leather-x) var(--ux-leather-y);background-repeat:no-repeat;pointer-events:none}
+body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]>.ux-icon-fallback{visibility:hidden}
 body[data-ux-icon-style="18"] .ux-icon[data-ux-leather-art=true]{border-radius:50%!important;background:radial-gradient(circle,#4b4137,#151313)!important;border-color:#d6aa59!important}
 body[data-ux-icon-style="19"] .ux-icon[data-ux-leather-art=true]{background:linear-gradient(150deg,#faf1d8,#d5cda0)!important;border-color:#b6a36a!important}
 body[data-ux-icon-style="20"] .ux-icon[data-ux-leather-art=true]{background:linear-gradient(150deg,#f9fbfe,#d0dce8)!important;border-color:#a1b3c4!important}
@@ -8436,13 +8448,13 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
  background-image:var(--et-leather-atlas)!important;background-size:500% 500%!important;background-position:100% 50%!important;background-color:var(--ux-panel)!important;border:1px solid var(--ux-rim,var(--ux-line));box-shadow:0 2px 4px #0003
 }
 body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) .et-calc-glyph-face{opacity:0}
-body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card>small::before{
+body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card>small::before{
  content:"";display:inline-block;width:28px;height:28px;vertical-align:middle;margin-inline-end:7px;background-image:var(--et-leather-atlas);background-size:500% 500%;background-position:0 50%;background-repeat:no-repeat
 }
-body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card[data-tone=in]>small::before{background-position:50% 100%}
-body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card[data-tone=out]>small::before{background-position:25% 100%}
+body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card[data-tone=in]>small::before{background-position:50% 100%}
+body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #financeHubPage .ef-card[data-tone=out]>small::before{background-position:25% 100%}
 .et-leather-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
-.et-leather-theme-choice{display:grid;gap:7px;min-width:0;min-height:84px;padding:12px 9px;border:2px solid var(--choice-rim)!important;border-radius:14px!important;background-color:var(--choice-bg)!important;background-image:url("./easytechno-leather-grain.webp")!important;background-size:280px;background-blend-mode:soft-light;color:var(--choice-text)!important;box-shadow:inset 0 1px 1px #fff8,0 3px 7px #0003!important;outline:1px dashed var(--choice-rim);outline-offset:-5px;text-align:start;overflow-wrap:anywhere;white-space:normal;cursor:pointer}
+.et-leather-theme-choice{display:grid;gap:7px;min-width:0;min-height:84px;padding:12px 9px;border:2px solid var(--choice-rim)!important;border-radius:14px!important;background-color:var(--choice-bg)!important;background-image:url("./easytechno-leather-grain-lite-v1.webp")!important;background-size:280px;background-blend-mode:soft-light;color:var(--choice-text)!important;box-shadow:inset 0 1px 1px #fff8,0 3px 7px #0003!important;outline:1px dashed var(--choice-rim);outline-offset:-5px;text-align:start;overflow-wrap:anywhere;white-space:normal;cursor:pointer}
 .et-leather-theme-choice strong{font-size:12px;line-height:1.55}.et-leather-theme-choice[aria-pressed=true]{outline:3px solid var(--choice-rim);outline-offset:2px}
 .et-leather-choice-swatches{display:flex;gap:5px}.et-leather-choice-swatches i{width:26px;height:19px;border-radius:5px;border:1px solid #fff8}
 @media(max-width:600px){#uxHome .ux-tile .ux-icon[data-ux-leather-art=true]{width:48px}.et-leather-theme-choice{min-height:90px}}
