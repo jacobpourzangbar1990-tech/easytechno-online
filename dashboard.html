@@ -3452,8 +3452,8 @@ function renderPersonDetail(){
  const p=state.people.find(x=>x.id===selectedPersonId),place=$('#accountDetail');
  if(!p){place.innerHTML='<p class="hint">برای مشاهده دفتر حساب، یک شخص اضافه یا انتخاب کنید.</p>';return;}
  const entries=selectedEntries(),claim=personClaimTotal(p.id),debt=personDebtTotal(p.id);
- place.innerHTML=`<div class="panel-head"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${personImageMarkup(p)}<div><h4>دفتر حساب ${esc(p.name)}</h4><p><span class="account-green">طلب باقی‌مانده: ${fmt(claim)} تومان</span> &nbsp; | &nbsp; <span class="account-red">بدهی باقی‌مانده: ${fmt(debt)} تومان</span></p><small>${fmt(entries.length)} مورد مطابق فیلتر</small></div></div><div class="account-actions"><button type="button" class="btn-soft" data-account-action="editperson">ویرایش شخص</button><button type="button" class="btn-danger" data-account-action="deleteperson">حذف شخص و سوابق</button></div></div>`+
- (entries.length?entries.map(t=>{const paid=settledAmount(t),remaining=remainingAmount(t),cls=entryColor(t.type),status=statusOf(t);return `<div class="account-entry ${esc(t.type)}"><div class="account-entry-head"><strong class="${cls}">${esc((accountKinds[t.type]||['نامشخص'])[0])}: ${fmt(t.amount)} تومان</strong><span>تاریخ ثبت: ${esc(t.date||'-')}</span></div><p>${esc(t.note||'بدون توضیح')}</p><div class="account-settle"><span>تسویه‌شده: ${fmt(paid)} تومان</span><span class="${cls}">باقی‌مانده: ${fmt(remaining)} تومان</span><small>${status==='closed'?'تسویه کامل':status==='partial'?'تسویه جزئی':'تسویه‌نشده'}</small></div>${t.dueDate?`<div class="account-due ${isOverdue(t)?'overdue':''}">سررسید: ${esc(t.dueDate)} ${isOverdue(t)?'— گذشته':''}</div>`:''}${(t.settlements||[]).length?`<div class="hint">سوابق تسویه: ${(t.settlements||[]).map(x=>`${fmt(x.amount)} تومان (${esc(x.date||'-')})`).join(' | ')}</div>`:''}<div class="account-actions">${remaining>0?`<button class="action-btn action-add" data-entry-settle="${esc(t.id)}">تسویه جزئی / کامل</button>`:''}<button class="action-btn action-edit" data-docs-open="ledger:${esc(t.id)}">📎 اسناد</button><button class="action-btn action-edit" data-entry-edit="${esc(t.id)}">ویرایش</button><button class="action-btn action-del" data-entry-delete="${esc(t.id)}">حذف ثبت</button></div></div>`;}).join(''):'<p class="hint">هیچ موردی با فیلتر فعلی پیدا نشد.</p>');
+ place.innerHTML=`<div class="panel-head"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${personImageMarkup(p)}<div><h4><span>دفتر حساب</span> <span data-et-user dir="auto">${esc(p.name)}</span></h4><p><span class="account-green">طلب باقی‌مانده: ${fmt(claim)} تومان</span> &nbsp; | &nbsp; <span class="account-red">بدهی باقی‌مانده: ${fmt(debt)} تومان</span></p><small>${fmt(entries.length)} مورد مطابق فیلتر</small></div></div><div class="account-actions"><button type="button" class="btn-soft" data-account-action="editperson">ویرایش شخص</button><button type="button" class="btn-danger" data-account-action="deleteperson">حذف شخص و سوابق</button></div></div>`+
+ (entries.length?entries.map(t=>{const paid=settledAmount(t),remaining=remainingAmount(t),cls=entryColor(t.type),status=statusOf(t);return `<div class="account-entry ${esc(t.type)}"><div class="account-entry-head"><strong class="${cls}">${esc((accountKinds[t.type]||['نامشخص'])[0])}: ${fmt(t.amount)} تومان</strong><span>تاریخ ثبت: ${esc(t.date||'-')}</span></div><p ${t.note?'data-et-user dir="auto"':''}>${esc(t.note||'بدون توضیح')}</p><div class="account-settle"><span>تسویه‌شده: ${fmt(paid)} تومان</span><span class="${cls}">باقی‌مانده: ${fmt(remaining)} تومان</span><small>${status==='closed'?'تسویه کامل':status==='partial'?'تسویه جزئی':'تسویه‌نشده'}</small></div>${t.dueDate?`<div class="account-due ${isOverdue(t)?'overdue':''}">سررسید: ${esc(t.dueDate)} ${isOverdue(t)?'— گذشته':''}</div>`:''}${(t.settlements||[]).length?`<div class="hint">سوابق تسویه: ${(t.settlements||[]).map(x=>`${fmt(x.amount)} تومان (${esc(x.date||'-')})`).join(' | ')}</div>`:''}<div class="account-actions">${remaining>0?`<button class="action-btn action-add" data-entry-settle="${esc(t.id)}">تسویه جزئی / کامل</button>`:''}<button class="action-btn action-edit" data-docs-open="ledger:${esc(t.id)}">📎 اسناد</button><button class="action-btn action-edit" data-entry-edit="${esc(t.id)}">ویرایش</button><button class="action-btn action-del" data-entry-delete="${esc(t.id)}">حذف ثبت</button></div></div>`;}).join(''):'<p class="hint">هیچ موردی با فیلتر فعلی پیدا نشد.</p>');
 }
 function exportSelectedAccount(){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return alert('ابتدا یک شخص انتخاب کنید.');const headers=['نام شخص','تاریخ ثبت','نوع عملیات','شرح','مبلغ اصلی','تسویه‌شده','باقی‌مانده','سررسید','وضعیت'];const rows=selectedEntries().map(t=>[person.name,t.date,(accountKinds[t.type]||['نامشخص'])[0],t.note||'',t.amount,settledAmount(t),remainingAmount(t),t.dueDate||'',statusOf(t)]);const xmlEsc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const lines=[headers,...rows].map(row=>'<Row>'+row.map(val=>'<Cell><Data ss:Type="String">'+xmlEsc(val)+'</Data></Cell>').join('')+'</Row>').join('');const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Accounts"><Table>'+lines+'</Table></Worksheet></Workbook>';dl('account-'+person.name.replace(/[\\/:*?"<>|]/g,'_')+'.xls',xml,'application/vnd.ms-excel;charset=utf-8');}
 function printSelectedAccount(){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return alert('ابتدا یک شخص انتخاب کنید.');const rows=selectedEntries();$('#accountPrintView').innerHTML=`<h2>دفتر حساب ${esc(person.name)}</h2><p>${esc(person.phone||'')} — تاریخ چاپ: ${accountDateDefault()}</p><p class="account-green">طلب باقی‌مانده: ${fmt(personClaimTotal(person.id))} تومان</p><p class="account-red">بدهی باقی‌مانده: ${fmt(personDebtTotal(person.id))} تومان</p><table><thead><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مبلغ</th><th>تسویه</th><th>باقی‌مانده</th><th>سررسید</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td class="${entryColor(t.type)}">${esc((accountKinds[t.type]||['نامشخص'])[0])}</td><td>${esc(t.note||'')}</td><td>${fmt(t.amount)}</td><td>${fmt(settledAmount(t))}</td><td>${fmt(remainingAmount(t))}</td><td>${esc(t.dueDate||'-')}</td></tr>`).join('')}</tbody></table>`;window.print();}
@@ -5382,7 +5382,7 @@ html body:not(.dark) #capitalPage .etcap-box,html body:not(.dark) #vaultPage .et
     labelScheduled=false;
     for(const table of document.querySelectorAll(tableSelector)){
       table.setAttribute('role','table');
-      const heads=[...table.querySelectorAll('thead th')].map(th=>{th.setAttribute('role','columnheader');return th.textContent.trim();});
+      const heads=[...table.querySelectorAll('thead th')].map(th=>{th.setAttribute('role','columnheader');return window.ETLanguage?.source(th)||th.textContent.trim();});
       for(const group of table.querySelectorAll('thead,tbody'))group.setAttribute('role','rowgroup');
       for(const row of table.querySelectorAll('tr')){
         row.setAttribute('role','row');let column=0;
@@ -6633,11 +6633,11 @@ function draw(){
  let groups=new Map();for(const d of items){if(!groups.has(d.person))groups.set(d.person,[]);groups.get(d.person).push(d);}
  for(const [p,docs] of groups){
   let group=node('section',undefined,'etc-doc-person'),head=node('div',undefined,'etc-doc-person-head'),titles=node('div'),cards=node('div',undefined,'etc-cards');
-  titles.append(node('h4','👤 '+(p||'بدون نام')),node('small',docs.length+' مدرک، '+docs.reduce((n,d)=>n+d.files.length,0)+' فایل','hint'));head.append(titles,btn('+ مدرک برای این شخص',()=>editor(null,p)));group.append(head,cards);
+  const owner=node('h4','👤 '+(p||'بدون نام'));if(p)owner.dataset.etUser='';titles.append(owner,node('small',docs.length+' مدرک، '+docs.reduce((n,d)=>n+d.files.length,0)+' فایل','hint'));head.append(titles,btn('+ مدرک برای این شخص',()=>editor(null,p)));group.append(head,cards);
   for(const d of docs){
    let a=node('article',undefined,'etc-card'),actions=node('div',undefined,'etc-actions'),attachments=node('div',undefined,'etc-doc-files');
    for(const f of d.files){let r=node('div',undefined,'etc-doc-attachment'),detail=node('div',undefined,'etc-doc-attachment-detail');detail.append(node('strong',f.label||f.filename),node('small',f.label?f.filename+' · '+(f.size/1048576).toFixed(2)+' MB':(f.size/1048576).toFixed(2)+' MB','hint'));r.append(thumbnail(f),detail,btn('مشاهده',()=>view(d,f)));attachments.append(r);}
-   actions.append(btn('ویرایش / افزودن فایل',()=>editor(d)),btn('حذف مدرک',()=>remove(d)));a.append(node('h4',d.title),node('span',d.category+' | '+d.files.length+' فایل','etc-tag'),node('p',expiryText(d)),node('p',d.note||''),attachments,actions);cards.append(a);
+   actions.append(btn('ویرایش / افزودن فایل',()=>editor(d)),btn('حذف مدرک',()=>remove(d)));const docTitle=node('h4',d.title),docNote=node('p',d.note||'');docTitle.dataset.etUser='';docNote.dataset.etUser='';a.append(docTitle,node('span',d.category+' | '+d.files.length+' فایل','etc-tag'),node('p',expiryText(d)),docNote,attachments,actions);cards.append(a);
   }
   list.append(group);
  }
@@ -7065,7 +7065,7 @@ new MutationObserver(()=>{if(lastMode!==isDark())refreshDesign();}).observe(body
 function labelModalTables(){
  for(const sel of ['#historyBackdrop .history-table','#importBackdrop .import-preview table']){
   const table=document.querySelector(sel);if(!table)continue;
-  const heads=[...table.querySelectorAll('thead th')].map(x=>x.textContent.trim());
+  const heads=[...table.querySelectorAll('thead th')].map(x=>window.ETLanguage?.source(x)||x.textContent.trim());
   for(const tr of table.querySelectorAll('tbody tr')){let i=0;for(const td of tr.querySelectorAll('td')){if(!td.colSpan||td.colSpan===1)td.dataset.uxLabel=heads[i]||'';i+=td.colSpan||1;}}
  }
 }
@@ -7513,16 +7513,16 @@ const ETFinanceCore=(()=>{
  function transactionCard(r,trash){
    const item=node('article',undefined,'ef-transaction-card'),head=node('div',undefined,'ef-card-head'),amount=node('div',undefined,'ef-card-amount');
    item.dataset.tone=direction(r);amount.append(node('strong',fmtN(r.amount),'ef-number'),node('small','تومان'));
-   head.append(node('h4',r.title),amount);item.append(head,statRow('تاریخ',r.date,true),statRow('نوع گردش',typeLabel(r)),statRow('حساب',accountName(r)));
+   const recordTitle=node('h4',r.title);if(!r.auto)recordTitle.dataset.etUser='';head.append(recordTitle,amount);item.append(head,statRow('تاریخ',r.date,true),statRow('نوع گردش',typeLabel(r)),statRow('حساب',accountName(r)));
    if(!trash)item.append(statRow('گردش وجه',signed(r.flow)+' تومان',true));
-   if(r.note)item.append(statRow('توضیحات',r.note));
+   if(r.note){const details=statRow('توضیحات',r.note);details.lastElementChild.dataset.etUser='';item.append(details);}
    const actions=actionsFor(r,trash);if(actions.childElementCount)item.append(actions);
    return item;
  }
  function transactionTableRow(r,trash){
    const tr=node('tr');tr.dataset.tone=direction(r);
    const fields=[node('strong',r.title),node('span',r.date,'ef-number'),node('span',typeLabel(r)),node('span',accountName(r)),node('strong',fmtN(r.amount),'ef-number ef-table-amount'),node('span',trash?'—':signed(r.flow),'ef-number'),node('span',r.note||'—'),actionsFor(r,trash)];
-   for(const v of fields){const td=node('td');td.append(v);tr.append(td);}
+   if(!r.auto)fields[0].dataset.etUser='';fields[6].dataset.etUser='';for(const v of fields){const td=node('td');td.append(v);tr.append(td);}
    return tr;
  }
  function renderTransactions(){
@@ -7924,7 +7924,7 @@ const ETServiceCore=(()=>{
  function draw(){
   const host=by('etsArchive');host.replaceChildren();let q=value('etsSearch').toLowerCase();
   try{const items=rec().filter(r=>[r.number,r.title,r.name,r.phone,r.date,r.note].some(v=>String(v||'').toLowerCase().includes(q)));if(!items.length)host.append(node('p','فاکتوری یافت نشد.','hint'));
-   for(const r of items){const card=node('article',undefined,'ets-card');card.id='ets-'+r.id;const head=node('div',undefined,'ets-card-head');head.append(node('h4',r.title),node('strong',fmtN(r.amount)+' تومان'));card.append(head,row('شماره فاکتور',r.number),row('تاریخ',r.date),row('مشتری',r.name||'—'),row('دریافتی اولیه',fmtN(r.paid)+' تومان'),row('نسیه اولیه',fmtN(r.amount-r.paid)+' تومان'));let debt=r.debtId?(state.etCommerce?.debts||[]).find(d=>d.id===r.debtId&&d.serviceId===r.id):null;
+   for(const r of items){const card=node('article',undefined,'ets-card');card.id='ets-'+r.id;const head=node('div',undefined,'ets-card-head');const savedTitle=node('h4',r.title);savedTitle.dataset.etUser='';head.append(savedTitle,node('strong',fmtN(r.amount)+' تومان'));card.append(head,row('شماره فاکتور',r.number),row('تاریخ',r.date),row('مشتری',r.name||'—'),row('دریافتی اولیه',fmtN(r.paid)+' تومان'),row('نسیه اولیه',fmtN(r.amount-r.paid)+' تومان'));let debt=r.debtId?(state.etCommerce?.debts||[]).find(d=>d.id===r.debtId&&d.serviceId===r.id):null;
     if(r.voided)card.append(node('p','باطل‌شده','hint'));else if(debt)card.append(row('مانده امروز',fmtN(CommerceCore.debt(debt,date()).total)+' تومان'));else if(r.debtId)card.append(node('p','پیوند بدهی یافت نشد.','hint'));
     const actions=node('div',undefined,'etc-actions');actions.append(btn('چاپ / PDF',()=>print(r)));if(!r.voided){if(debt)actions.append(btn('جزئیات / وصول بدهی',()=>{switchPage('debtPage');window.etOpenOfficeDebt?.(debt.id);}));actions.append(btn('ابطال',()=>{if(!confirm('ابطال فاکتور، درآمد و دریافتی ثبت‌شده آن را از گزارش فعال حذف می‌کند. اگر مبلغی دریافت شده است، بازپرداخت واقعی را جداگانه بررسی کنید. ادامه؟'))return;try{officeCommitPatch(ETServiceCore.voidInvoice(state,r.id,date()));draw();window.etRenderOffice?.();status('فاکتور باطل شد؛ سابقه آن محفوظ است.');}catch(e){status(e.message,true);}}));}card.append(actions);host.append(card);
    }
@@ -8463,7 +8463,7 @@ const ETAssistantActions=(()=>{
 
  function drawForm(q,drafts){
   current={q,drafts};preview=null;host.replaceChildren();host.classList.remove('hidden');
-  const top=node('div',undefined,'et-pro-panel-head');top.append(node('strong','فرمان آماده بررسی ('+drafts.length+' عملیات)'),button('انصراف',cancel));host.append(top,node('p','درخواست: '+q,'et-pro-original'),node('p','هیچ تغییری هنوز ثبت نشده است. اطلاعات را بررسی و در صورت نیاز اصلاح کنید.','hint'));
+  const top=node('div',undefined,'et-pro-panel-head');top.append(node('strong','فرمان آماده بررسی ('+drafts.length+' عملیات)'),button('انصراف',cancel));const request=node('p',undefined,'et-pro-original'),queryText=node('span',' '+q);queryText.dataset.etUser='';request.append(node('span','درخواست:'),queryText);host.append(top,request,node('p','هیچ تغییری هنوز ثبت نشده است. اطلاعات را بررسی و در صورت نیاز اصلاح کنید.','hint'));
   drafts.forEach((d,i)=>{
    const card=node('div',undefined,'et-pro-draft');card.append(node('h4',(drafts.length>1?(i+1)+' · ':'')+(titleMap[d.type]||'فرمان')));const grid=node('div',undefined,'et-pro-fields');card.append(grid);host.append(card);
    const f=(k,t,opts)=>field(grid,d,k,t,opts),m=(k,t)=>f(k,t,{numeric:'numeric',max:20,placeholder:'تومان'}),date=(k,t)=>f(k,t,{numeric:'numeric',max:10,placeholder:'1405/10/03'});
@@ -9000,7 +9000,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=bilingual-image1"></script>
-<script src="et-language.js?v=bilingual-image1"></script>
+<script src="et-image-search.js?v=bilingual-polish2"></script>
+<script src="et-language.js?v=bilingual-polish2"></script>
 </body>
 </html>
