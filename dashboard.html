@@ -8314,12 +8314,19 @@ const ETAssistantActions=(()=>{
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();form.requestSubmit();}});
  input.placeholder='مثلاً علی ۱۰۰ هزار تومان بدهکار است ثبت کن…';
  const note=page.querySelector('.panel-head p'),hint=page.querySelector(':scope > .hint');if(note)note.textContent='فرمان‌های اجرایی، گزارش‌ها و تحلیل فروشگاه';if(hint)hint.textContent='آفلاین و تأییدمحور؛ هیچ فرمان مالی بدون پیش‌نمایش و تأیید شما ثبت نمی‌شود.';
- const voice=button('ورود صوتی',()=>{
-  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec){status('ورود صوتی در این مرورگر پشتیبانی نمی‌شود.',true);return;}if(recognition){recognition.stop();return;}
+ const voiceLabel=(recording)=>{voice.textContent=recording?'⏹ پایان ضبط':'🎙 ورود صوتی';voice.setAttribute('aria-pressed',String(recording));};
+ function stopRecognition(){const r=recognition;if(!r)return;recognition=null;r.onresult=r.onerror=r.onend=null;try{if(typeof r.abort==='function')r.abort();else r.stop();}catch{}voiceLabel(false);}
+ const voice=button('🎙 ورود صوتی',()=>{
+  const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec){status('این مرورگر ورودی صوتی ندارد؛ از میکروفون صفحه‌کلید گوشی یا تایپ استفاده کنید.',true);return;}if(recognition){try{recognition.stop();}catch{stopRecognition();}return;}
   if(!confirm('مرورگر ممکن است صدای شما را برای تبدیل به متن به سرویس گفتار خود ارسال کند. رمزها و مدارک حساس را بیان نکنید. ادامه؟'))return;
-  try{const r=new Rec();r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const t=e.results[0][0].transcript;input.value=(input.value?input.value+' ':'')+t;status('متن صوتی آماده است؛ قبل از ارسال بررسی کنید.');};r.onerror=e=>status('دریافت صدا انجام نشد: '+e.error,true);r.onend=()=>{recognition=null;voice.textContent='ورود صوتی';};recognition=r;voice.textContent='پایان ضبط';r.start();}catch(e){recognition=null;status('میکروفون در دسترس نیست.',true);voice.textContent='ورود صوتی';}
- },'btn-soft');
- async function onlineInterpret(value){
+  try{const r=new Rec();r.lang='fa-IR';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+   r.onresult=e=>{if(recognition!==r)return;const text=[];for(let i=e.resultIndex||0;i<e.results.length;i++){const result=e.results[i];if(result.isFinal!==false&&result[0]?.transcript)text.push(result[0].transcript);}if(!text.length)return;input.value=((input.value?input.value+' ':'')+text.join(' ')).slice(0,2000);status('متن صوتی آماده است؛ قبل از ارسال بررسی و اصلاح کنید.');};
+   r.onerror=e=>{if(recognition!==r)return;const errors={'not-allowed':'اجازه دسترسی به میکروفون داده نشده است.','no-speech':'صدایی تشخیص داده نشد؛ دوباره امتحان کنید.','audio-capture':'میکروفون در دسترس نیست.','network':'سرویس تشخیص گفتار در دسترس نیست؛ اتصال اینترنت را بررسی کنید.','service-not-allowed':'مرورگر اجازه استفاده از سرویس تشخیص گفتار را نداده است.'};status(errors[e.error]||'دریافت صدا انجام نشد؛ تایپ همچنان ممکن است.',true);};
+   r.onend=()=>{if(recognition===r){recognition=null;voiceLabel(false);}};recognition=r;voiceLabel(true);r.start();
+  }catch(e){stopRecognition();voiceLabel(false);status('میکروفون در دسترس نیست؛ اجازه مرورگر و اتصال را بررسی کنید.',true);}
+ },'btn-soft');voice.id='etProVoice';voice.setAttribute('aria-pressed','false');voice.title='تبدیل گفتار فارسی به متن؛ ارسال پس از بررسی شما';
+ window.etAssistantFloatControl={hasDraft:()=>!!current,stopVoice:stopRecognition,cancelDraft:()=>{if(current||onlineBusy)cancel();}};
+  async function onlineInterpret(value){
   if(onlineBusy)return;const q=String(value||'').trim();if(!q){status('ابتدا درخواست را بنویسید.',true);return;}
   const api=parent.EasyTechnoSession;if(!api?.onlineAssistantEnabled||!api?.interpretAssistant){status('اتصال AI آنلاین هنوز در سرور تنظیم نشده است. بخش آفلاین فعال است.',true);return;}
   if(current&&!confirm('پیش‌نویس قبلی کنار گذاشته شود؟'))return;
@@ -8334,7 +8341,7 @@ const ETAssistantActions=(()=>{
  toolbar.append(indicator,voice,online,button('آموزش و مدیریت الگوها',()=>showTraining(),'btn-soft'));const main=form.parentElement;main.insertBefore(toolbar,form);main.insertBefore(examples,form);main.insertBefore(helper,form);main.insertBefore(host,form.nextSibling);
  // Drafts deliberately do not survive switching chats or leaving this page.
  const title=page.querySelector('.et-chat-top strong');if(title)new MutationObserver(()=>{if(current&&!confirming)cancel();}).observe(title,{childList:true,characterData:true,subtree:true});
- new MutationObserver(()=>{if(page.classList.contains('hidden')&&current)cancel();}).observe(page,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(page.classList.contains('hidden')){stopRecognition();if(current)cancel();}}).observe(page,{attributes:true,attributeFilter:['class']});
 })();
 
 </script>
@@ -8462,5 +8469,109 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
 @media(prefers-reduced-motion:reduce){.et-leather-theme-choice{transition:none!important}}
 }
 </style>
+<style id="et-floating-assistant-style">
+@media screen{
+ #etAssistantLaunch{position:fixed;left:14px;bottom:calc(147px + env(safe-area-inset-bottom));z-index:1105;width:49px;height:49px;display:grid;place-items:center;padding:0;border:1px solid var(--ux-rim,var(--line,#b9c9dd));border-radius:15px;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#20374c));box-shadow:0 5px 15px #0003;cursor:pointer}
+ #etAssistantLaunch .et-assistant-launch-art{display:grid;place-items:center;width:40px;height:40px;position:relative;overflow:hidden;border-radius:11px;background:linear-gradient(145deg,var(--ux-panel,#fff),var(--ux-soft,#dcecff));border:1px solid var(--ux-rim,var(--line,#cad9e8));box-shadow:inset 0 1px 2px #fff8,0 2px 4px #0002;font-size:24px}
+ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #etAssistantLaunch .et-assistant-launch-art::after{content:"";position:absolute;inset:0;background-image:var(--et-leather-atlas);background-size:500% 500%;background-position:75% 25%;background-repeat:no-repeat;pointer-events:none}
+ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"],[data-ux-icon-style="20"]) #etAssistantLaunch .et-assistant-launch-art span{visibility:hidden}
+ body[data-ux-icon-style="18"] #etAssistantLaunch .et-assistant-launch-art{border-radius:50%;background:radial-gradient(circle,#4b4137,#151313)}
+ #etAssistantLaunch:focus-visible,#etAssistantFloatDialog button:focus-visible{outline:2px solid var(--ux-accent,#2369b9);outline-offset:3px}
+ #etAssistantFloatDialog{box-sizing:border-box;position:fixed;inset:auto auto var(--et-float-bottom,14px) 14px;margin:0;padding:0;width:min(510px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:min(700px,calc(var(--et-float-height,100dvh) - 30px));border:1px solid var(--ux-rim,var(--line,#c4d2e0));border-radius:20px;overflow:hidden;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#193248));box-shadow:0 14px 42px #0006;z-index:15100;direction:rtl}
+ #etAssistantFloatDialog:not([open]){display:none!important}#etAssistantFloatDialog[open]{display:flex;flex-direction:column}
+ #etAssistantFloatDialog::backdrop{background:#121c2c50}
+ #etAssistantFloatBackdrop{position:fixed;inset:0;background:#121c2c50;z-index:15099}#etAssistantFloatBackdrop[hidden]{display:none!important}
+ #etAssistantFloatHeader{flex:none;padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--ux-soft,var(--panel-strong,#dcecff));border-bottom:1px solid var(--ux-rim,var(--line,#c4d2e0));color:var(--ux-text,var(--text,#193248));min-width:0}
+ #etAssistantFloatHeader strong{font-size:15px;line-height:1.35;min-width:0}
+ #etAssistantFloatHeader .et-float-buttons{display:flex;align-items:center;gap:6px;flex-shrink:0}
+ #etAssistantFloatHeader button{min-height:37px;min-width:37px;padding:7px 10px;font-size:12px;border:1px solid var(--ux-rim,var(--line,#c4d2e0));border-radius:10px;cursor:pointer;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#193248))}
+ html body[data-ux-leather=true] #etAssistantFloatHeader{background-color:var(--ux-bg);background-image:var(--et-leather-surface);background-blend-mode:normal,soft-light;background-size:auto,320px;color:var(--ux-shellText)}
+ #etAssistantFloatContent{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px;scroll-padding-bottom:16px}
+ #etAssistantFloatDialog #assistantPage{position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:4px!important;border:0!important;border-radius:8px!important;box-shadow:none!important;min-height:0!important;background:transparent!important;overflow:visible!important}
+ #etAssistantFloatDialog #assistantPage>.panel-head{display:none!important}
+ #etAssistantFloatDialog #assistantPage>.hint{font-size:11px!important;line-height:1.65;margin:0 0 8px;padding:0 5px}
+ #etAssistantFloatDialog .et-chat-shell{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0}
+ #etAssistantFloatDialog .et-chat-history{display:none!important;max-height:230px;overflow:auto}
+ #etAssistantFloatDialog .et-chat-show-history .et-chat-history{display:grid!important}
+ #etAssistantFloatDialog .et-chat-toggle{display:inline-flex!important}
+ #etAssistantFloatDialog .et-chat-main{padding:9px!important;min-width:0}
+ #etAssistantFloatDialog .et-chat-top{flex-wrap:wrap;gap:5px}
+ #etAssistantFloatDialog .et-chat-top strong{font-size:13px;overflow-wrap:anywhere;flex:1 1 100%;max-width:100%}
+ #etAssistantFloatDialog .et-chat-top button{font-size:12px;padding:7px 10px;min-height:34px}
+ #etAssistantFloatDialog .assistant-chat{min-height:112px!important;max-height:clamp(112px,calc(var(--et-float-height,100dvh)*.30),232px)!important;margin:8px 0!important;overflow:auto}
+ #etAssistantFloatDialog .assistant-bubble{font-size:13px;max-width:94%;padding:8px 10px;line-height:1.7}
+ #etAssistantFloatDialog #assistantForm{display:grid!important;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0!important;align-items:stretch}
+ #etAssistantFloatDialog #assistantQuestion{grid-column:1/-1;min-height:61px!important;max-height:180px;resize:vertical;font-size:14px!important;padding:9px}
+ #etAssistantFloatDialog #assistantForm button{min-height:42px;width:100%;margin:0;font-size:13px}
+ #etAssistantFloatDialog .et-pro-toolbar{gap:6px;margin:7px 0!important}
+ #etAssistantFloatDialog .et-pro-toolbar button{min-height:36px;font-size:11px;padding:7px 9px}
+ #etAssistantFloatDialog .et-pro-indicator{font-size:11px;flex:1 1 100%}
+ #etAssistantFloatDialog .et-pro-examples{padding:8px;margin:6px 0!important}
+ #etAssistantFloatDialog .et-pro-panel{padding:10px!important;max-width:100%;min-width:0;overflow-wrap:anywhere}
+ #etAssistantFloatDialog .et-pro-fields{grid-template-columns:minmax(0,1fr)!important}
+ #etAssistantFloatDialog .et-pro-actions button{flex:1 1 100%;min-height:42px}
+ #etAssistantFloatDialog .et-pro-status{margin:4px 0;font-size:12px}
+ #etProVoice[aria-pressed=true]{background:#a12638!important;color:#fff!important;border-color:#811d29!important}
+ @media(max-width:600px){#etAssistantFloatDialog{left:8px;width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(var(--et-float-height,100dvh) - 16px);border-radius:17px}#etAssistantFloatContent{padding:6px}#etAssistantFloatHeader{padding:9px}#etAssistantFloatHeader strong{font-size:14px}}
+ @media(max-height:360px){#etAssistantLaunch{bottom:calc(147px + env(safe-area-inset-bottom));width:43px;height:43px}#etAssistantLaunch .et-assistant-launch-art{width:35px;height:35px}}
+}
+@media print{#etAssistantLaunch,#etAssistantFloatDialog,#etAssistantFloatBackdrop{display:none!important}}
+</style>
+<script id="et-floating-assistant-runtime">
+(()=>{'use strict';
+ const by=id=>document.getElementById(id),page=by('assistantPage'),form=by('assistantForm'),voice=by('etProVoice'),calc=by('etCalcLaunch'),control=window.etAssistantFloatControl;
+ if(!page||!form||!voice||!calc||!control)return;
+ const shell=page.querySelector('.et-chat-main'),submit=form.querySelector('button[type="submit"]');if(!shell||!submit)return;
+ const create=(tag,id,t)=>{const e=document.createElement(tag);if(id)e.id=id;if(t!==undefined)e.textContent=t;return e;};
+ const button=(id,t,label)=>{const b=create('button',id,t);b.type='button';b.setAttribute('aria-label',label||t);return b;};
+ const launch=button('etAssistantLaunch','', 'باز کردن دستیار شناور');launch.title='دستیار شناور';launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls','etAssistantFloatDialog');launch.setAttribute('aria-expanded','false');
+ const art=create('span');art.className='et-assistant-launch-art';art.setAttribute('aria-hidden','true');art.append(create('span','', '🤖'));launch.append(art);
+ const popup=create('dialog','etAssistantFloatDialog'),head=create('header','etAssistantFloatHeader'),heading=create('strong','etAssistantFloatTitle','دستیار ایزی تکنو'),buttons=create('div');buttons.className='et-float-buttons';
+ const expand=button('etAssistantFloatExpand','نمای کامل','باز کردن دستیار در صفحه کامل'),close=button('etAssistantFloatClose','×','بستن پنجره دستیار');close.autofocus=true;
+ buttons.append(expand,close);head.append(heading,buttons);const content=create('div','etAssistantFloatContent');popup.append(head,content);popup.setAttribute('aria-labelledby',heading.id);popup.setAttribute('aria-modal','true');
+ const backdrop=create('div','etAssistantFloatBackdrop');backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');document.body.append(launch,backdrop,popup);
+ let opened=false,originHidden=false,anchor=null,voiceAnchor=null,originalOrder=null,oldFocus=null,native=false,parentBefore=null;
+ const resize=()=>{if(!opened)return;const vv=window.visualViewport,h=vv?.height||window.innerHeight,b=Math.max(0,window.innerHeight-h-(vv?.offsetTop||0));popup.style.setProperty('--et-float-height',Math.max(120,h)+'px');popup.style.setProperty('--et-float-bottom',(b+(window.innerWidth<=600?8:14))+'px');};
+ function restore({focus=true,keepDraft=false}={}){
+  if(!opened)return;opened=false;control.stopVoice();
+  // Closing a floating draft never commits it. The user can expand instead, retaining it.
+  if(originHidden&&!keepDraft)control.cancelDraft();
+  if(voiceAnchor?.parentNode)voiceAnchor.replaceWith(voice);
+  if(originalOrder)for(const child of originalOrder)shell.append(child);
+  if(anchor?.parentNode)anchor.replaceWith(page);
+  page.classList.toggle('hidden',originHidden);page.classList.remove('et-assistant-popup-page');
+  if(native&&popup.open)popup.close();else popup.removeAttribute('open');backdrop.hidden=true;
+  launch.setAttribute('aria-expanded','false');anchor=voiceAnchor=originalOrder=null;
+  if(focus){try{if(oldFocus?.isConnected&&!oldFocus.closest('.hidden'))oldFocus.focus({preventScroll:true});else launch.focus({preventScroll:true});}catch{launch.focus();}}
+ }
+ function dismiss(){if(!opened)return;if(originHidden&&control.hasDraft()&&!confirm('پیش‌نویس تأییدنشده بسته شود؟ برای ادامه بدون از دست دادن پیش‌نویس، «نمای کامل» را انتخاب کنید.'))return;restore();}
+ function open(){
+  if(opened)return;
+  const calculator=by('etCalc');if(calculator&&!calculator.hidden)by('etCalcClose')?.click();
+  oldFocus=document.activeElement;originHidden=page.classList.contains('hidden');anchor=document.createComment('assistant normal location');page.before(anchor);
+  // Move the existing live page, not a second assistant. Its listeners, history and drafts remain intact.
+  originalOrder=[...shell.childNodes];voiceAnchor=document.createComment('assistant voice normal location');voice.before(voiceAnchor);form.insertBefore(voice,submit);
+  for(const item of [form,shell.querySelector('.et-pro-status'),by('etProPanel'),shell.querySelector('.et-pro-toolbar'),shell.querySelector('.et-pro-examples'),shell.querySelector('.et-chat-help')])if(item)shell.append(item);
+  content.append(page);page.classList.remove('hidden');page.classList.add('et-assistant-popup-page');opened=true;launch.setAttribute('aria-expanded','true');
+  native=false;try{if(typeof popup.showModal==='function'){popup.showModal();native=true;}}catch{}
+  if(!native){popup.setAttribute('open','');backdrop.hidden=false;}
+  resize();content.scrollTop=0;close.focus({preventScroll:true});
+  const chat=by('assistantChat');if(chat)chat.scrollTop=chat.scrollHeight;
+  if(control.hasDraft())requestAnimationFrame(()=>{if(opened)by('etProPanel')?.scrollIntoView({block:'start',behavior:'auto'});});
+ }
+ launch.onclick=()=>opened?dismiss():open();close.onclick=dismiss;backdrop.onclick=dismiss;
+ expand.onclick=()=>{restore({focus:false,keepDraft:true});switchPage('assistantPage');by('assistantQuestion')?.focus({preventScroll:true});};
+ popup.addEventListener('cancel',e=>{e.preventDefault();dismiss();});popup.addEventListener('close',()=>{if(opened&&!popup.open)restore();});
+ popup.addEventListener('click',e=>{if(e.target!==popup)return;const r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();});
+ const previous=switchPage;switchPage=function(id){if(opened)restore({focus:false,keepDraft:id==='assistantPage'});return previous.apply(this,arguments);};
+ window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);
+ document.addEventListener('keydown',e=>{if(!opened)return;if(!native&&e.key==='Escape'){e.preventDefault();dismiss();}if(!native&&e.key==='Tab'){const items=[...popup.querySelectorAll('button:not([disabled]),textarea,input,select,summary,[tabindex="0"]')].filter(el=>el.getClientRects().length);if(!items.length)return;const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}},true);
+ // Scroll to a newly opened draft or command result, not on every keystroke.
+ const panel=by('etProPanel');if(panel)new MutationObserver(()=>{if(opened&&!panel.classList.contains('hidden'))requestAnimationFrame(()=>{if(opened&&!panel.classList.contains('hidden'))panel.scrollIntoView({block:'start',behavior:'auto'});});}).observe(panel,{attributes:true,attributeFilter:['class']});
+ try{if(parent!==window){const pdoc=parent.document;parentBefore=()=>{if(opened&&!control.hasDraft())restore({focus:false});};pdoc.addEventListener('click',parentBefore,true);window.addEventListener('pagehide',()=>pdoc.removeEventListener('click',parentBefore,true),{once:true});}}catch{}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)control.stopVoice();});
+ window.addEventListener('pagehide',()=>control.stopVoice(),{once:true});
+})();
+</script>
 </body>
 </html>
