@@ -12,7 +12,7 @@ async function acquireTab(){
 }
 function keys(){return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort();}
 const storage=new Proxy({},{
- get(_,p){if(p==="length")return keys().length;if(p==="key")return i=>keys()[i]??null;if(p==="getItem")return k=>localStorage.getItem(prefix+String(k));if(p==="setItem")return (k,v)=>{k=String(k);v=String(v);const before=localStorage.getItem(prefix+k);localStorage.setItem(prefix+k,v);if(before!==v&&canSync(k))schedulePending();};if(p==="removeItem")return k=>{k=String(k);const before=localStorage.getItem(prefix+k);localStorage.removeItem(prefix+k);if(before!==null&&canSync(k))schedulePending();};if(p==="clear")return ()=>keys().forEach(k=>localStorage.removeItem(prefix+k));if(typeof p==="string")return localStorage.getItem(prefix+p);},
+ get(_,p){if(p==="length")return keys().length;if(p==="key")return i=>keys()[i]??null;if(p==="getItem")return k=>localStorage.getItem(prefix+String(k));if(p==="setItem")return (k,v)=>{k=String(k);v=String(v);const before=localStorage.getItem(prefix+k);if(before===v&&typeof matchMedia==="function"&&matchMedia("(max-width:1080px)").matches)return;localStorage.setItem(prefix+k,v);if(before!==v&&canSync(k))schedulePending();};if(p==="removeItem")return k=>{k=String(k);const before=localStorage.getItem(prefix+k);localStorage.removeItem(prefix+k);if(before!==null&&canSync(k))schedulePending();};if(p==="clear")return ()=>keys().forEach(k=>localStorage.removeItem(prefix+k));if(typeof p==="string")return localStorage.getItem(prefix+p);},
  set(_,p,v){storage.setItem(String(p),v);return true;},ownKeys(){return keys();},getOwnPropertyDescriptor(){return {configurable:true,enumerable:true};}
 });
 const canSync=k=>/^(shop|products|reminder|account)/i.test(k)&&!/^shop(?:AutoBackupConfig|FinanceArchiveLast|AccordionState)/.test(k);
@@ -138,7 +138,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=debt-account1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=mobile-fast1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -706,7 +706,7 @@ function attachSession(){
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
  $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)void refresh();},5000);
- updateOfflineUi();if(opened)inspectPending();
+ updateOfflineUi();if(opened&&!(typeof matchMedia==="function"&&matchMedia("(max-width:1080px)").matches&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000))inspectPending();
 }
 async function beginOffline(pass){
  const p=getProfile();if(!p)throw Error('ابتدا در حالت آنلاین قابلیت آفلاین را فعال کنید.');
