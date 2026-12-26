@@ -1966,23 +1966,29 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
         </div>
         <p id="etQuoteListStatus" class="subtle-note hidden" role="status" aria-live="polite"></p>
         <div class="table-wrap" id="productTableWrap">
-          <table>
+          <table class="et-inventory-table" aria-label="فهرست جدولی محصولات و قیمت‌ها">
+            <caption>تمام قیمت‌ها به تومان</caption>
             <thead>
               <tr>
-                <th>تصویر</th>
-                <th>نام محصول</th>
-                <th>کد</th>
-                <th>دسته</th>
-                <th>قیمت‌های خرید (تومان)</th>
-                <th>قیمت فروش و سود (تومان)</th>
-                <th>موجودی</th>
-                <th>وضعیت</th>
-                <th>تاریخ</th>
-                <th>عملیات</th>
+                <th scope="col" class="et-col-product">نام محصول</th>
+                <th scope="col" class="et-col-code">کد</th>
+                <th scope="col" class="et-col-cat">دسته</th>
+                <th scope="col" class="et-col-avg">میانگین خرید</th>
+                <th scope="col" class="et-col-last">آخرین خرید</th>
+                <th scope="col" class="et-col-quote">استعلام</th>
+                <th scope="col" class="et-col-sale">فروش نهایی</th>
+                <th scope="col" class="et-col-suggest">فروش پیشنهادی</th>
+                <th scope="col" class="et-col-manual">فروش دستی</th>
+                <th scope="col" class="et-col-profit">سود واحد</th>
+                <th scope="col" class="et-col-qty">موجودی</th>
+                <th scope="col" class="et-col-status">وضعیت</th>
+                <th scope="col" class="et-col-date">تاریخ</th>
+                <th scope="col" class="et-col-actions">عملیات</th>
               </tr>
             </thead>
             <tbody id="productsTable"></tbody>
           </table>
+          <p id="etInventoryEmpty" class="empty hidden">محصولی پیدا نشد.</p>
         </div>
         <div id="productCardGrid" class="product-card-grid hidden" aria-label="کارت‌های محصولات"></div>
         <div id="etMobileProductMore" class="hidden"><span id="etMobileProductCount" role="status"></span><button type="button" class="btn-soft" id="etMobileProductNext">نمایش کالاهای بیشتر</button></div>
@@ -2598,6 +2604,11 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   <div class="subtle-note" id="lookupQuoteInfo" style="margin-top:12px"></div><button type="button" class="btn" id="etQuoteOpen">ثبت قیمت استعلامی</button>
 <form id="etQuoteForm" class="hidden"><h4>قیمت جدید سایت را وارد کنید؟</h4><div class="form-grid"><div class="field"><label>قیمت استعلامی (تومان)</label><input id="etQuoteAmount" required inputmode="numeric"></div><div class="field"><label>درصد سود پیشنهادی</label><input id="etQuoteMargin" type="number" step=".1" min="0" max="10000"></div></div><p>قیمت پیشنهادی: <strong id="etQuotePreview" dir="ltr">—</strong></p><label class="et-quote-check"><input id="etQuoteAuto" type="checkbox"> مبنای فروش خودکار: قیمت استعلامی + درصد سود</label><label class="et-quote-check"><input id="etQuoteClearManual" type="checkbox"> حذف قیمت فروش دستی قبلی (اختیاری)</label><p class="subtle-note">قیمت خرید واقعی و فاکتورهای قبلی تغییر نمی‌کنند. قیمت دستی، در صورت وجود، اولویت دارد.</p><div class="actions"><button type="submit" class="btn">ذخیره قیمت</button><button type="button" class="btn-soft" id="etQuoteSkip">فعلاً نه</button></div><p id="etQuoteStatus" role="status"></p><details><summary>سوابق استعلام</summary><div id="etQuoteHistory"></div></details></form>
 </div></div>
+<dialog id="etInventoryDetails" class="modal glass" aria-labelledby="etInventoryTitle">
+  <div class="et-detail-header"><h3 id="etInventoryTitle">جزئیات کالا</h3><button type="button" class="btn-ghost" id="etInventoryClose" aria-label="بستن">×</button></div>
+  <div id="etInventoryBody"></div>
+  <div id="etInventoryActions" class="et-detail-actions" aria-label="عملیات کالا"></div>
+</dialog>
 <script>
 const storageKey = 'productsWindows11RTL_v1';
 const migrateKeys = ['productsDarkGlassRTL_v1','products_dark_glass_rtl_lookup_right_menu','products_dark_glass_rtl_image_jalali'];
@@ -2930,26 +2941,49 @@ function productTradeButtons(p){
  const available=Number.isFinite(Number(p.qty))&&Number(p.qty)>=.001, id=esc(p.id);
  return `<button type="button" class="action-btn action-sale" data-et-trade="sale" data-pid="${id}" ${available?'':'disabled title="موجودی کافی نیست"'}>فروش</button><button type="button" class="action-btn action-purchase" data-et-trade="purchase" data-pid="${id}">خرید</button>`;
 }
-function renderProductsTable(rows = filteredProducts()){ const tbody = $('#productsTable'); if(!rows.length){ tbody.innerHTML = `<tr><td colspan="10" class="empty">محصولی پیدا نشد.</td></tr>`; return; } tbody.innerHTML = rows.map(p => {const v=etMobileFastView()?detailedPrices(p):undefined;return `
-  <tr>
-    <td>${thumbCell(p)}</td>
-    <td class="name-cell" title="${esc(p.name)}"><span class="et-product-fullname">${esc(p.name)}</span></td>
-    <td>${esc(p.code)}</td>
-    <td class="category-cell" title="${esc(p.category || '-')}">${esc(p.category || '-')}</td>
-    <td class="et-buy-price">${compactPrices(purchaseRows(p,v))}</td>
-    <td class="et-sale-price">${compactPrices(sellingRows(p,v))}</td>
-    <td><span class="pill qty-pill">${fmt(p.qty)}</span></td>
-    <td><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
-    <td>${esc(p.jalaliDate || '-')}</td>
-    <td>
-      ${productTradeButtons(p)}
-      <button type="button" class="action-btn action-add" onclick="increaseStock('${p.id}')">+موجودی</button>
-      <button type="button" class="action-btn action-edit" onclick="editProduct('${p.id}')">ویرایش</button>
-      <button type="button" class="action-btn action-edit" onclick="openPurchaseHistory('${p.id}')">سوابق خرید</button>
-      <button type="button" class="action-btn action-link" onclick="openLookup('${p.id}')">استعلام</button>
-      <button type="button" class="action-btn action-del" onclick="event.preventDefault();deleteProduct('${p.id}')">حذف</button>
-    </td>
-  </tr>`;}).join(''); }
+function etInventoryPriceCell(cls,label,value){
+ const missing=value===null||value===undefined;
+ return `<td class="${cls} et-price-cell" title="${esc(label+': '+(missing?'ثبت نشده':productPriceText(value)+' تومان'))}"><span dir="ltr">${missing?'—':esc(productPriceText(value))}</span></td>`;
+}
+function renderProductsTable(rows=filteredProducts()){
+ const tbody=$('#productsTable');const empty=$('#etInventoryEmpty');empty?.classList.toggle('hidden',rows.length>0);
+ if(!rows.length){tbody.innerHTML='';return;}
+ tbody.innerHTML=rows.map(p=>{const v=detailedPrices(p),id=esc(String(p.id));return `
+ <tr class="et-inventory-row">
+  <td class="et-col-product name-cell"><div class="et-product-cell">${thumbCell(p)}<div class="et-product-label"><span class="et-product-fullname">${esc(p.name)}</span><small class="et-product-compact-meta">${esc(p.code||'—')} · ${esc(p.category||'بدون دسته')}</small></div></div></td>
+  <td class="et-col-code">${esc(p.code||'—')}</td>
+  <td class="et-col-cat category-cell">${esc(p.category||'—')}</td>
+  ${etInventoryPriceCell('et-col-avg','میانگین خرید',v.avg)}
+  ${etInventoryPriceCell('et-col-last','آخرین خرید',v.last?.netUnit)}
+  ${etInventoryPriceCell('et-col-quote','استعلام بازار',v.quote>0?v.quote:null)}
+  ${etInventoryPriceCell('et-col-sale','فروش نهایی',v.sale)}
+  ${etInventoryPriceCell('et-col-suggest','فروش پیشنهادی',v.auto)}
+  ${etInventoryPriceCell('et-col-manual','فروش دستی',v.manual>0?v.manual:null)}
+  ${etInventoryPriceCell('et-col-profit','سود ناخالص هر واحد',v.profit)}
+  <td class="et-col-qty"><span class="pill qty-pill">${fmt(p.qty)}</span><small class="et-stock-compact ${stockClass(p.qty)}">${stockText(p.qty)}</small></td>
+  <td class="et-col-status"><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></td>
+  <td class="et-col-date"><span dir="ltr">${esc(p.jalaliDate||'—')}</span></td>
+  <td class="et-col-actions"><div class="et-table-actions"><div class="et-table-trade">${productTradeButtons(p)}</div><button type="button" class="action-btn action-edit et-table-more" data-et-product-info="${id}" title="قیمت‌ها و همه عملیات">جزئیات</button></div></td>
+ </tr>`;}).join('');
+}
+function etInventoryDetailsData(p){
+ const v=detailedPrices(p);
+ return [['کد',p.code||'—'],['دسته',p.category||'—'],['موجودی',fmt(p.qty)+' عدد'],['وضعیت',stockText(p.qty)],['تاریخ',p.jalaliDate||'—'],...purchaseRows(p,v).map(([k,n])=>[k,n==null?'ثبت نشده':productPriceText(n)+' تومان']),...sellingRows(p,v).map(([k,n])=>[k,n==null?'ثبت نشده':productPriceText(n)+' تومان'])];
+}
+function etCloseInventoryDetails(){
+ const d=$('#etInventoryDetails');if(d.open&&typeof d.close==='function')d.close();else d.removeAttribute('open');
+}
+function etOpenInventoryDetails(id){
+ const p=state.products.find(x=>String(x.id)===String(id));if(!p)return;
+ const d=$('#etInventoryDetails'),safe=esc(String(p.id));
+ $('#etInventoryTitle').textContent=p.name;
+ $('#etInventoryBody').innerHTML=`<div class="et-detail-product">${thumbCell(p)}<div><strong>${esc(p.name)}</strong><small>${esc(p.code||'—')}</small></div></div><div class="et-detail-grid">${etInventoryDetailsData(p).map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
+ $('#etInventoryActions').innerHTML=productTradeButtons(p)+[
+  ['add','+ موجودی','action-add'],['edit','ویرایش','action-edit'],['history','سوابق خرید','action-edit'],['lookup','استعلام','action-link'],['delete','حذف','action-del']
+ ].map(([key,text,cl])=>`<button type="button" data-inventory-action="${key}" data-pid="${safe}" class="action-btn ${cl}">${text}</button>`).join('');
+ if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');
+ $('#etInventoryClose').focus();
+}
 const productDisplayKey='shopProductDisplayMode_v1';
 let productDisplayMode=ETStorage.getItem(productDisplayKey)==='cards'?'cards':'table';
 function setProductDisplay(mode){
@@ -2999,6 +3033,22 @@ $('#productCardGrid').addEventListener('click',e=>{
 $('#productsPage').addEventListener('click',e=>{
  const button=e.target.closest('[data-et-trade]');if(!button||button.disabled)return;
  e.preventDefault();window.openProductTrade?.(button.dataset.pid,button.dataset.etTrade);
+});
+$('#productsTable').addEventListener('click',e=>{const btn=e.target.closest('[data-et-product-info]');if(btn){e.preventDefault();etOpenInventoryDetails(btn.dataset.etProductInfo);}});
+$('#etInventoryClose').addEventListener('click',etCloseInventoryDetails);
+$('#etInventoryDetails').addEventListener('click',e=>{if(e.target===$('#etInventoryDetails'))etCloseInventoryDetails();});
+$('#etInventoryDetails').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();etCloseInventoryDetails();}});
+$('#etInventoryActions').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-et-trade],[data-inventory-action]');if(!btn||btn.disabled)return;
+ const id=btn.dataset.pid,key=btn.dataset.inventoryAction,trade=btn.dataset.etTrade;
+ if(!state.products.some(x=>String(x.id)===id))return etCloseInventoryDetails();
+ etCloseInventoryDetails();
+ if(trade){window.openProductTrade?.(id,trade);return;}
+ if(key==='add')increaseStock(id);
+ else if(key==='edit')editProduct(id);
+ else if(key==='history')window.openPurchaseHistory(id);
+ else if(key==='lookup')openLookup(id);
+ else if(key==='delete')deleteProduct(id);
 });
 setProductDisplay(productDisplayMode);
 function renderCategories(){ const tbody = $('#categoriesTable'); if(!state.categories.length){ tbody.innerHTML = `<tr><td colspan="3" class="empty">دسته‌ای ثبت نشده است.</td></tr>`; return; } tbody.innerHTML = state.categories.map(cat => { const count = state.products.filter(p => (p.category||'')===cat).length; return `<tr><td>${esc(cat)}</td><td>${fmt(count)}</td><td><button class="action-btn action-edit" onclick="renameCategory('${encodeURIComponent(cat)}')">ویرایش</button><button class="action-btn action-del" onclick="deleteCategory('${encodeURIComponent(cat)}')">حذف</button></td></tr>`; }).join(''); }
@@ -7792,38 +7842,7 @@ body[data-ux-manual=true] #financeHubPage .ef-view button[aria-pressed=true]{bac
 #servicesPage .ets-card-head{padding-bottom:8px}#servicesPage .ets-card-head h4{margin:0}#servicesPage .ets-row{border-bottom:1px solid var(--line);padding:10px 0}#servicesPage .ets-row strong{min-width:0;overflow-wrap:anywhere}
 #servicesPage .etc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#servicesPage .field{min-width:0}#servicesPage .field input,#servicesPage .field select,#servicesPage .field textarea{min-width:0;width:100%}
 #etdLocked #etdUnlockForm{display:grid;gap:12px;max-width:100%;margin-bottom:14px}#etdLocked #etdUnlock{width:100%;min-height:48px;display:block;margin:4px 0 0}#etdLocked .etc-actions,#etdOpen>.etc-actions{flex-wrap:wrap;gap:8px}
-#productsPage #productTableWrap.hidden{display:none!important}
-#productsPage #productTableWrap{width:100%;max-width:100%;min-width:0;overflow:visible!important}
-#productsPage #productTableWrap table{width:100%;min-width:0!important;table-layout:fixed}
-#productsPage #productTableWrap td,#productsPage #productTableWrap th{white-space:normal!important;overflow-wrap:anywhere;min-width:0!important;max-width:none!important}
-#productsPage #productTableWrap td.name-cell,#productsPage #productTableWrap td.category-cell{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
-#productsPage .et-product-fullname{display:block;min-width:0;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.7;text-align:start}
-#productsPage #productTableWrap th:nth-child(2){width:21%}
-#productsPage #productTableWrap td:last-child .action-btn{white-space:normal!important;max-width:100%;word-break:normal;margin:2px}
-@media(min-width:1451px){#productsPage #productTableWrap th:first-child{width:7%}#productsPage #productTableWrap th:last-child{width:24%}#productsPage #productTableWrap tbody td:last-child{width:auto!important}#productsPage #productTableWrap td .thumb{max-width:100%;height:auto}}
-@media(max-width:1450px){
-#productsPage #productTableWrap.table-wrap{border:0;background:transparent!important}
-#productsPage #productTableWrap table,#productsPage #productTableWrap tbody{display:block;width:100%;min-width:0!important}
-#productsPage #productTableWrap thead{display:none}
-#productsPage #productTableWrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:13px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;min-width:0;max-width:100%;background:var(--panel-strong);overflow:visible!important}
-#productsPage #productTableWrap td{display:flex!important;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;width:auto!important;min-width:0;white-space:normal!important;border:0;text-align:start;font-size:13px;overflow:visible!important}
-#productsPage #productTableWrap td::before{font-weight:bold;color:var(--muted);flex:none;font-size:12px}
-#productsPage #productTableWrap td:nth-child(1){grid-column:1/-1;justify-content:flex-start}#productsPage #productTableWrap td:nth-child(1)::before{content:'عکس'}
-#productsPage #productTableWrap td:nth-child(2){grid-column:1/-1;justify-content:flex-start;font-weight:800;font-size:15px}#productsPage #productTableWrap td:nth-child(2)::before{content:'کالا'}
-#productsPage #productTableWrap td:nth-child(3)::before{content:'کد'}#productsPage #productTableWrap td:nth-child(4)::before{content:'دسته'}#productsPage #productTableWrap td:nth-child(5)::before{content:'خرید'}#productsPage #productTableWrap td:nth-child(6)::before{content:'فروش'}#productsPage #productTableWrap td:nth-child(7)::before{content:'موجودی'}#productsPage #productTableWrap td:nth-child(8)::before{content:'وضعیت'}#productsPage #productTableWrap td:nth-child(9)::before{content:'تاریخ'}
-#productsPage #productTableWrap td:nth-child(9),#productsPage #productTableWrap td:nth-child(10){grid-column:1/-1}#productsPage #productTableWrap td:nth-child(10){flex-wrap:wrap;justify-content:flex-start}#productsPage #productTableWrap td:nth-child(10)::before,#productsPage #productTableWrap td.empty::before{display:none}
-#productsPage #productTableWrap td:nth-child(10) .action-btn{flex:1 1 74px;margin:0;min-width:0}
-#productsPage #productTableWrap td.empty{grid-column:1/-1;text-align:center;display:block!important}
-}
-@media(max-width:850px){#productsPage #productTableWrap tbody{display:block!important}#servicesPage .etc-fields{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:420px){#productsPage #productTableWrap tr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1450px){
-#productsPage #productTableWrap td.et-buy-price,#productsPage #productTableWrap td.et-sale-price{display:block!important;grid-column:1/-1!important}
-#productsPage #productTableWrap td.et-buy-price:before,#productsPage #productTableWrap td.et-sale-price:before{display:block!important;margin-bottom:5px}
-#productsPage #productTableWrap td.et-buy-price:before{content:'قیمت‌های خرید (تومان)'}
-#productsPage #productTableWrap td.et-sale-price:before{content:'قیمت فروش و سود (تومان)'}
-}
-@media(min-width:1451px){#productsPage #productTableWrap .et-price-line{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}#productsPage #productTableWrap .et-price-line b{white-space:normal;overflow-wrap:anywhere;font-size:12px}}
+@media(max-width:850px){#servicesPage .etc-fields{grid-template-columns:minmax(0,1fr)}}
 @keyframes etSearchAutofill{from{opacity:.999}to{opacity:1}}input[type=search]:-webkit-autofill{animation-name:etSearchAutofill;animation-duration:.01s}
 </style>
 <script>
@@ -8812,6 +8831,91 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
  #etMobileProductMore:not(.hidden){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px 0}
  #etMobileProductMore button{min-height:44px}
 }
+</style>
+<style id="et-compact-inventory-table">
+#productsPage #productTableWrap.hidden{display:none!important}
+html body #productsPage #productTableWrap{width:100%;max-width:100%;min-width:0;overflow:clip!important;border:1px solid var(--ux-line,var(--line))!important;border-radius:12px!important;container-type:inline-size;container-name:etproducts}
+html body #productsPage #productTableWrap .et-inventory-table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;font-variant-numeric:tabular-nums}
+html body #productsPage #productTableWrap caption{caption-side:top;text-align:start;padding:7px 9px;background:var(--ux-panel,var(--panel-strong));color:var(--ux-muted,var(--muted));font-size:11px;font-weight:700}
+html body #productsPage #productTableWrap thead{display:table-header-group!important}
+html body #productsPage #productTableWrap tbody{display:table-row-group!important}
+html body #productsPage #productTableWrap tr{display:table-row!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important}
+html body #productsPage #productTableWrap :is(th,td){display:table-cell!important;vertical-align:middle!important;text-align:center!important;padding:7px 4px!important;border:1px solid var(--ux-line,var(--line))!important;min-width:0!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.55;font-size:12px;box-sizing:border-box}
+html body #productsPage #productTableWrap th{position:static!important;font-size:11px;font-weight:900;background:var(--ux-soft,var(--panel-strong))!important}
+html body #productsPage #productTableWrap tbody tr:nth-child(even)>td{background:var(--ux-soft,var(--panel))!important}
+html body #productsPage #productTableWrap td:before{content:none!important;display:none!important}
+html body #productsPage #productTableWrap .et-col-product{width:18%!important;text-align:start!important}
+html body #productsPage #productTableWrap .et-col-code{width:5%!important}
+html body #productsPage #productTableWrap .et-col-cat{width:6%!important}
+html body #productsPage #productTableWrap :is(.et-col-avg,.et-col-last,.et-col-quote,.et-col-suggest,.et-col-manual,.et-col-profit){width:6.5%!important}
+html body #productsPage #productTableWrap .et-col-sale{width:7%!important;font-weight:900}
+html body #productsPage #productTableWrap .et-col-qty{width:4%!important}
+html body #productsPage #productTableWrap .et-col-status{width:5%!important}
+html body #productsPage #productTableWrap .et-col-date{width:7%!important}
+html body #productsPage #productTableWrap .et-col-actions{width:9%!important}
+html body #productsPage #productTableWrap .et-product-cell{display:flex;align-items:center;gap:7px;min-width:0}
+html body #productsPage #productTableWrap .et-product-cell :is(.thumb,.thumb-fallback){width:36px!important;height:36px!important;flex:0 0 36px;max-width:36px;object-fit:contain;border-radius:6px}
+html body #productsPage #productTableWrap .et-product-label{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #productsPage #productTableWrap .et-product-fullname{font-weight:850;font-size:12px;display:block;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.55}
+html body #productsPage #productTableWrap :is(.et-product-compact-meta,.et-stock-compact){display:none;font-size:10px;font-weight:700;line-height:1.4;margin-top:3px;white-space:normal}
+html body #productsPage #productTableWrap .et-price-cell span{font-variant-numeric:tabular-nums;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+html body #productsPage #productTableWrap .et-col-sale span{color:var(--green,#197650);font-weight:900}
+html body #productsPage #productTableWrap .pill{white-space:normal!important;padding:3px 4px;font-size:10px;line-height:1.4;max-width:100%}
+html body #productsPage #productTableWrap .et-table-actions{display:grid;gap:3px;justify-items:stretch}
+html body #productsPage #productTableWrap .et-table-trade{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
+html body #productsPage #productTableWrap .et-table-actions .action-btn{font-size:10px!important;margin:0!important;min-height:26px!important;padding:4px 5px!important;border-radius:7px!important;white-space:normal!important;width:auto!important;flex:0 1 auto!important;word-break:normal}
+html body #productsPage #productTableWrap .et-table-more{min-height:27px!important}
+@container etproducts (max-width:1100px){
+ html body #productsPage #productTableWrap :is(.et-col-suggest,.et-col-manual){display:none!important}
+}
+@container etproducts (max-width:850px){
+ html body #productsPage #productTableWrap :is(.et-col-code,.et-col-cat,.et-col-last,.et-col-quote,.et-col-date){display:none!important}
+ html body #productsPage #productTableWrap .et-col-product{width:32%!important}
+ html body #productsPage #productTableWrap :is(.et-col-avg,.et-col-sale,.et-col-profit){width:12%!important}
+ html body #productsPage #productTableWrap .et-col-qty{width:7%!important}
+ html body #productsPage #productTableWrap .et-col-status{width:9%!important}
+ html body #productsPage #productTableWrap .et-col-actions{width:16%!important}
+ html body #productsPage #productTableWrap .et-product-compact-meta{display:block;color:var(--ux-muted,var(--muted))}
+}
+@container etproducts (max-width:600px){
+ html body #productsPage #productTableWrap :is(.et-col-profit,.et-col-status){display:none!important}
+ html body #productsPage #productTableWrap .et-stock-compact{display:block}
+ html body #productsPage #productTableWrap .et-col-product{width:36%!important}
+ html body #productsPage #productTableWrap :is(.et-col-avg,.et-col-sale){width:19%!important}
+ html body #productsPage #productTableWrap .et-col-qty{width:10%!important}
+ html body #productsPage #productTableWrap .et-col-actions{width:16%!important}
+ html body #productsPage #productTableWrap .et-table-trade{display:none!important}
+ html body #productsPage #productTableWrap :is(th,td){padding:6px 3px!important;font-size:11px}
+ html body #productsPage #productTableWrap .et-product-cell{gap:4px}
+ html body #productsPage #productTableWrap .et-product-cell :is(.thumb,.thumb-fallback){width:25px!important;height:25px!important;flex-basis:25px;max-width:25px}
+ html body #productsPage #productTableWrap .et-table-more{min-height:36px!important}
+}
+@container etproducts (max-width:390px){
+ html body #productsPage #productTableWrap .et-col-avg{display:none!important}
+ html body #productsPage #productTableWrap .et-col-product{width:43%!important}
+ html body #productsPage #productTableWrap .et-col-sale{width:24%!important}
+ html body #productsPage #productTableWrap .et-col-qty{width:13%!important}
+ html body #productsPage #productTableWrap .et-col-actions{width:20%!important}
+}
+@supports not (container-type:inline-size){
+ @media(max-width:1600px){html body #productsPage #productTableWrap :is(.et-col-suggest,.et-col-manual,.et-col-code,.et-col-cat,.et-col-last,.et-col-quote,.et-col-date){display:none!important}html body #productsPage #productTableWrap .et-product-compact-meta{display:block;color:var(--ux-muted,var(--muted))}html body #productsPage #productTableWrap .et-col-product{width:32%!important}}
+ @media(max-width:700px){html body #productsPage #productTableWrap :is(.et-col-avg,.et-col-profit,.et-col-status,.et-table-trade){display:none!important}html body #productsPage #productTableWrap .et-stock-compact{display:block}html body #productsPage #productTableWrap .et-col-product{width:43%!important}html body #productsPage #productTableWrap .et-col-sale{width:24%!important}html body #productsPage #productTableWrap .et-col-qty{width:13%!important}html body #productsPage #productTableWrap .et-col-actions{width:20%!important}}
+}
+html body #etInventoryDetails:not([open]){display:none!important}
+html body #etInventoryDetails[open]{position:fixed;inset:0;margin:auto;display:block;box-sizing:border-box;width:min(620px,calc(100% - 24px))!important;max-width:calc(100% - 24px);max-height:min(85vh,740px);overflow-y:auto;padding:17px!important;color:var(--ux-text,var(--text));background:var(--ux-panel,var(--panel-strong))!important;border:1px solid var(--ux-line,var(--line))!important;border-radius:16px;box-shadow:0 8px 26px #0005!important;z-index:15000}
+#etInventoryDetails::backdrop{background:#17192388}
+#etInventoryDetails .et-detail-header,#etInventoryDetails .et-detail-product{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+#etInventoryDetails .et-detail-header h3{margin:0;overflow-wrap:anywhere;font-size:16px}
+#etInventoryDetails .et-detail-header button{font-size:20px;min-height:36px;min-width:36px;padding:4px 8px}
+#etInventoryDetails .et-detail-product{justify-content:flex-start;padding:12px 0}
+#etInventoryDetails .et-detail-product :is(.thumb,.thumb-fallback){width:50px;height:50px;flex:0 0 50px;object-fit:contain}
+#etInventoryDetails .et-detail-product small{display:block;color:var(--ux-muted,var(--muted))}
+#etInventoryDetails .et-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ux-line,var(--line));border-radius:8px;overflow:hidden}
+#etInventoryDetails .et-detail-grid>div{display:grid;gap:3px;padding:8px;border-block-end:1px solid var(--ux-line,var(--line));border-inline-end:1px solid var(--ux-line,var(--line));overflow-wrap:anywhere}
+#etInventoryDetails .et-detail-grid small{font-size:12px;color:var(--ux-muted,var(--muted))}
+#etInventoryDetails .et-detail-grid b{font-size:13px;font-variant-numeric:tabular-nums}
+#etInventoryDetails .et-detail-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#etInventoryDetails .et-detail-actions button{flex:1 1 92px;min-height:42px}
 </style>
 </body>
 </html>
