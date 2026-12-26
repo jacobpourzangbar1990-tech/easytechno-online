@@ -2497,7 +2497,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 </section>
 <section id="uxSettings" class="ux-settings">
  <div class="ux-head"><h4>تم و دسترسی سریع</h4><button id="uxRestore" type="button" class="btn-ghost">تنظیمات پیشنهادی</button></div>
- <p class="hint">تم روشن و تاریک، سبک آیکن و منوی دلخواه را جدا انتخاب کنید.</p>
+ <div class="ux-device-themes"><h4>تم مستقل موبایل و دسکتاپ</h4><div class="ux-config-grid"><div class="field"><label for="uxMobileTheme">تم موبایل</label><select id="uxMobileTheme"></select></div><div class="field"><label for="uxDesktopTheme">تم دسکتاپ</label><select id="uxDesktopTheme"></select></div></div><p class="hint" id="uxDeviceThemeStatus">انتخاب هر تم فقط روی اندازه نمایش مربوط به آن اعمال می‌شود و با حساب شما همگام می‌شود.</p></div><p class="hint">تنظیمات روشن، تاریک و سبک آیکن زیر فقط برای نمای فعلی است.</p>
  <div class="ux-config-grid">
   <div class="field"><label for="uxThemeLight">تم روشن</label><select id="uxThemeLight"></select></div>
   <div class="field"><label for="uxThemeDark">تم تاریک</label><select id="uxThemeDark"></select></div>
@@ -2922,7 +2922,7 @@ function clearForm(){
 function updateAutoPrice(){const p=editingId?state.products.find(x=>x.id===editingId):null,last=p?lastPurchase(p):null,mode=$('#pQuotePricing').value;const draft={buyPrice:parseNum($('#pBuyPrice').value),lastQuote:parseNum($('#pLastQuote').value),profit:parseNum($('#pProfit').value),manualPrice:parseNum($('#pManualPrice').value),saleBasis:mode,quotePricing:mode==='quote'};const v=InventoryCost.prices(draft,last);$('#pLastPurchase').value=last?fmt(last.netUnit):'ثبت نشده';$('#pAutoPrice').value=fmt(v.auto);$('#pFinalSale').value=fmt(v.sale);$('#pUnitProfit').value=fmt(v.profit);$('#pCostHelp').textContent=mode==='last'&&!last?'آخرین خرید ثبت‌شده نیست؛ موقتاً میانگین خرید مبنای پیشنهاد فروش است. برای خرید جدید از افزودن موجودی یا فاکتور خرید استفاده کنید.':mode==='quote'&&!v.quote?'استعلام قیمت ثبت نشده؛ موقتاً میانگین خرید مبنای پیشنهاد فروش است.':'برای خرید جدید از دکمه خرید یا افزودن موجودی استفاده کنید. تغییر مستقیم تعداد یا میانگین خرید در ویرایش فقط برای اصلاح دستی موجودی است.';}
 function filteredProducts(){ const q = ($('#searchInput').value||'').trim().toLowerCase(); const cat = $('#categoryFilter').value; const stock = $('#stockFilter').value; return state.products.filter(p => { const matchQ = !q || [p.name,p.code,p.category,p.desc].join(' ').toLowerCase().includes(q); const matchCat = !cat || p.category === cat; const t = stockType(p.qty); const matchStock = !stock || stock===t; return matchQ && matchCat && matchStock; }); }
 function renderStats(){ const count=state.products.length; const qty=state.products.reduce((a,b)=>a+quantityOf(b),0); const low=state.products.filter(p=>stockType(p.qty)!=='ok').length; const value=state.products.reduce((a,b)=>a+purchaseValue(b),0); const sale=state.products.reduce((a,b)=>a+sellingValue(b),0); $('#statCount').textContent=fmt(count); $('#statQty').textContent=fmt(qty); $('#statLow').textContent=fmt(low); $('#statValue').textContent=fmt(value); $('#statSaleValue').textContent=fmt(sale); }
-function thumbCell(p){ if(typeof p.imageData === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData)){ return `<img class="thumb" src="${p.imageData}" alt="${esc(p.name)}" />`; } return `<div class="thumb-fallback">📦</div>`; }
+function thumbCell(p){ if(typeof p.imageData === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData)){ return `<img class="thumb" src="${p.imageData}" alt="${esc(p.name)}" loading="lazy" decoding="async" />`; } return `<div class="thumb-fallback">📦</div>`; }
 function productTradeButtons(p){
  const available=Number.isFinite(Number(p.qty))&&Number(p.qty)>=.001, id=esc(p.id);
  return `<button type="button" class="action-btn action-sale" data-et-trade="sale" data-pid="${id}" ${available?'':'disabled title="موجودی کافی نیست"'}>فروش</button><button type="button" class="action-btn action-purchase" data-et-trade="purchase" data-pid="${id}">خرید</button>`;
@@ -2991,7 +2991,7 @@ function renderReports(){ const totalProducts=state.products.length; const total
   <div class="mini-row"><span>جمع موجودی</span><b>${fmt(totalQty)}</b></div>
   <div class="mini-row"><span>کالاهای کم‌موجودی</span><b>${fmt(lowCount)}</b></div>
   <div class="mini-row"><span>ارزش خرید موجودی</span><b>${fmt(totalValue)} تومان</b></div>
-   <div class="mini-row"><span>ارزش فروش موجودی</span><b>${fmt(totalSaleValue)} تومان</b></div>`; const lows=state.products.filter(p=>stockType(p.qty)!=='ok'); $('#lowStockList').innerHTML = lows.length ? lows.map(p => `<div class="mini-row"><div class="report-mini-product">${typeof p.imageData === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData) ? `<img class="value-item-media" src="${p.imageData}" alt="${esc(p.name)}" />` : `<div class="value-item-fallback">📦</div>`}<span title="${esc(p.name)}">${esc(p.name)}</span></div><b>${fmt(p.qty)} عدد</b></div>`).join('') : `<div class="mini-row"><span>همه کالاها در وضعیت مناسب هستند</span><b>✓</b></div>`; }
+   <div class="mini-row"><span>ارزش فروش موجودی</span><b>${fmt(totalSaleValue)} تومان</b></div>`; const lows=state.products.filter(p=>stockType(p.qty)!=='ok'); $('#lowStockList').innerHTML = lows.length ? lows.map(p => `<div class="mini-row"><div class="report-mini-product">${typeof p.imageData === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData) ? `<img class="value-item-media" src="${p.imageData}" alt="${esc(p.name)}" loading="lazy" decoding="async" />` : `<div class="value-item-fallback">📦</div>`}<span title="${esc(p.name)}">${esc(p.name)}</span></div><b>${fmt(p.qty)} عدد</b></div>`).join('') : `<div class="mini-row"><span>همه کالاها در وضعیت مناسب هستند</span><b>✓</b></div>`; }
 function renderSettings(){ $('#lowStockThreshold').value = state.settings.lowStockThreshold ?? 5; $('#appTitleInput').value = state.settings.appTitle || 'مدیریت محصولات'; $('#appDescInput').value = state.settings.appDesc || ''; $('#pageTitle').textContent = state.settings.appTitle || 'مدیریت محصولات'; $('#brandTitle').textContent = state.settings.appTitle || 'محصولات'; if ($('#pageDesc')) $('#pageDesc').textContent = state.settings.appDesc || 'نسخه روشن شیشه‌ای با سبک ویندوز 11'; }
 const selectedValueIds = new Set();
 function productMonth(p){
@@ -3036,8 +3036,8 @@ $('#valueSelectVisible').addEventListener('click',()=>{
   $('#valueSelectionMode').value='selected';renderValueList();
 });
 $('#valueClearSelection').addEventListener('click',()=>{selectedValueIds.clear();$('#valueSelectionMode').value='selected';renderValueList();});
-function renderAll(){ fillCategoryInputs(); renderProductViews(); renderHomeReminders(); renderStats(); renderCategories(); renderReports(); renderValueReports(); renderSettings(); if(typeof renderDashboard==='function')renderDashboard(); saveState(); }
-function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); if(id==='productsPage')renderProductViews(); $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
+function renderAll(){ fillCategoryInputs(); if(!$('#productsPage').classList.contains('hidden'))renderProductViews(); renderHomeReminders(); renderStats(); if(!$('#categoriesPage').classList.contains('hidden'))renderCategories(); if(!$('#reportsPage').classList.contains('hidden')){renderReports();renderValueReports();} renderSettings(); if(typeof renderDashboard==='function')renderDashboard(); saveState(); }
+function switchPage(id){ document.body.classList.toggle('reference-calendar-open',id==='calendarPage'); $('#todayNextOverview').classList.toggle('hidden',id!=='dashboardPage');if(id==='calendarPage')renderCalendar(); if(id==='productsPage')renderProductViews();if(id==='categoriesPage')renderCategories();if(id==='reportsPage'){renderReports();renderValueReports();} $$('.page').forEach(p=>p.classList.add('hidden')); $('#'+id).classList.remove('hidden'); $$('.nav-btn[data-page]').forEach(btn=>btn.classList.toggle('active', btn.dataset.page===id)); }
 
 window.editProduct = function(id){ const p = state.products.find(x=>x.id===id); if(!p) return; editingId=id; currentImageData = p.imageData || ''; $('#pCode').value = p.code || ''; $('#pName').value = p.name || ''; $('#pCategory').value = p.category || ''; $('#pLookupLink').value = p.lookupLink || ''; $('#pLookupLink2').value=p.lookupLink2||''; $('#pLookupLink3').value=p.lookupLink3||''; $('#pLastQuote').value=fmt(p.lastQuote||0); $('#pQty').value = p.qty || 0; $('#pBuyPrice').value = fmt(p.buyPrice || 0); $('#pProfit').value = p.profit ?? 25; $('#pQuotePricing').value=InventoryCost.basis(p);$('#newStockBtn').disabled=false;drawPurchaseHistory(p); $('#pManualPrice').value = fmt(p.manualPrice || 0); $('#pDesc').value = p.desc || ''; $('#modalTitle').textContent='ویرایش محصول'; $('#saveBtn').textContent='✏️ ذخیره تغییرات'; fillJalaliSelects(); if(p.jalaliDate){ const parts=p.jalaliDate.split('/'); if(parts.length===3){ $('#pJYear').value=Number(parts[0]); $('#pJMonth').value=Number(parts[1]); $('#pJMonth').dispatchEvent(new Event('change')); $('#pJDay').value=Number(parts[2]); } } updateAutoPrice(); openModal(); }
 window.openPurchaseHistory=function(id){window.editProduct(id);const panel=$('#pPurchaseHistoryPanel');panel.open=true;panel.scrollIntoView({block:'nearest',behavior:'smooth'});};
@@ -3596,10 +3596,10 @@ fillJalaliSelects();
 seed();
 clearForm();
 updatePersonImagePreview('');
-renderAll();
+// Render only the startup dashboard's essential state; heavy lists are produced on entry.
+fillCategoryInputs();renderHomeReminders();renderStats();renderSettings();saveState();
 switchPage('calendarPage');
 renderAccounts();
-renderHomeReminders();
 
 
 </script>
@@ -3677,7 +3677,7 @@ function renderInsights(){
  X('extraCurrentStats').innerHTML=`<p>کالاها: <b>${num(state.products.length)}</b></p><p>طلب باقی‌مانده: <b class="account-green">${num(state.people.reduce((a,p)=>a+personClaimTotal(p.id),0))} تومان</b></p><p>بدهی باقی‌مانده: <b class="account-red">${num(state.people.reduce((a,p)=>a+personDebtTotal(p.id),0))} تومان</b></p><p>یادآوری‌های انجام‌نشده: <b>${num(state.reminders.filter(x=>!x.done).length)}</b></p>`;
 }
 document.querySelectorAll('.nav-btn[data-page="restockPage"],.nav-btn[data-page="insightsPage"]').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
-const oldRenderAll=renderAll;renderAll=function(){oldRenderAll();snapshot();renderNotices();renderRestock();renderInsights();};
+const oldRenderAll=renderAll;renderAll=function(){oldRenderAll();snapshot();renderNotices();if(!X('restockPage').classList.contains('hidden'))renderRestock();if(!X('insightsPage').classList.contains('hidden'))renderInsights();};
 const oldSwitch=switchPage;switchPage=function(id){oldSwitch(id);if(id==='insightsPage')renderInsights();if(id==='restockPage')renderRestock();};
 // Expanded offline assistant: deterministic intent handling; does not transmit data.
 const previousAssistantAnswer=assistantAnswer;
@@ -3800,8 +3800,8 @@ X('extraEncryptedFile')?.addEventListener('change',async e=>{try{const file=e.ta
 // Add new extras to normal restore too with capture listener (after file is read, the original handler is async)
 const originalRestore=X('restoreInput');originalRestore.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const pl=JSON.parse(await f.text());if(pl.extras){extra.orders=pl.extras.orders||[];extra.snapshots=pl.extras.snapshots||[];extra.recurring=pl.extras.recurring||[];persist();}}catch{}},true);
 // Keep live views fresh after user actions
-['click','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest('#calendarPage,#accountsPage,#productsPage,#todayNextOverview'))setTimeout(()=>{renderNotices();renderRestock();renderInsights();},40);}));
-generateRecurring();snapshot();renderNotices();renderRestock();renderInsights();showLock();
+['click','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest('#calendarPage,#accountsPage,#productsPage,#todayNextOverview'))setTimeout(()=>{renderNotices();if(!X('restockPage').classList.contains('hidden'))renderRestock();if(!X('insightsPage').classList.contains('hidden'))renderInsights();},40);}));
+window.etRefreshNoteNotices=renderNotices;generateRecurring();snapshot();renderNotices();showLock();
 })();
 </script>
 <style id="complete-print-style">
@@ -6676,8 +6676,16 @@ function sanitize(raw){
 let prefs;try{let raw=ETStorage.getItem(storeKey);prefs=sanitize(raw?JSON.parse(raw):null);if(!raw&&body.dataset.appearancePrimaryCustomized==='true')prefs.manual=true;}catch{prefs=basePrefs();}
 const settingsStatus=(msg,error=false)=>{by('uxSettingsStatus').textContent=msg;by('uxSettingsStatus').style.color=error?'var(--red)':'';};
 function savePrefs(){try{let s=JSON.stringify(prefs);ETStorage.setItem(storeKey,s);if(ETStorage.getItem(storeKey)!==s)throw Error('ذخیره تأیید نشد');settingsStatus('تنظیمات ظاهر ذخیره شد.');}catch(e){settingsStatus('ظاهر تغییر کرد، اما ذخیره تنظیمات تأیید نشد.',true);}}
-const isDark=()=>body.classList.contains('dark'),styleId=()=>prefs.icon==='auto'?(isDark()?prefs.dark:prefs.light):prefs.icon;
-function palette(){let key=isDark()?prefs.dark:prefs.light;const p=LEATHER_KEYS.includes(key)?PALETTES[key]:isDark()?{...PALETTES['06'],...DARK[key]}:PALETTES[key];return {...p,themeId:key};}
+// Separate cloud keys avoid a desktop theme choice replacing the mobile one.
+const deviceThemeKeys={mobile:'shopEasyTechnoThemeMobileV1',desktop:'shopEasyTechnoThemeDesktopV1'};
+const deviceKind=()=>typeof matchMedia==='function'&&matchMedia('(max-width:1080px)').matches?'mobile':'desktop';
+const normalizeDeviceTheme=(raw,fallback)=>({version:1,light:LIGHT_KEYS.includes(raw?.light)?raw.light:fallback.light,dark:Object.hasOwn(PALETTES,raw?.dark)?raw.dark:fallback.dark,icon:['auto','simple',...Object.keys(PALETTES)].includes(raw?.icon)?raw.icon:fallback.icon,manual:typeof raw?.manual==='boolean'?raw.manual:!!fallback.manual});
+function readDeviceTheme(kind){let raw=null;try{raw=JSON.parse(ETStorage.getItem(deviceThemeKeys[kind])||'null');}catch{}return normalizeDeviceTheme(raw?.version===1?raw:null,prefs);}
+let displayKind=deviceKind(),deviceThemes={mobile:readDeviceTheme('mobile'),desktop:readDeviceTheme('desktop')};
+const themePrefs=()=>deviceThemes[displayKind];
+function saveDeviceTheme(kind,patch){const old=deviceThemes[kind],next=normalizeDeviceTheme({...old,...patch},prefs);try{const raw=JSON.stringify(next);ETStorage.setItem(deviceThemeKeys[kind],raw);if(ETStorage.getItem(deviceThemeKeys[kind])!==raw)throw Error('ذخیره تأیید نشد');deviceThemes[kind]=next;settingsStatus('تم '+(kind==='mobile'?'موبایل':'دسکتاپ')+' ذخیره شد؛ پس از همگام‌سازی روی دستگاه مربوط اعمال می‌شود.');return true;}catch{settingsStatus('ذخیره تم دستگاه تأیید نشد.',true);return false;}}
+const isDark=()=>body.classList.contains('dark'),styleId=()=>themePrefs().icon==='auto'?(isDark()?themePrefs().dark:themePrefs().light):themePrefs().icon;
+function palette(){let key=isDark()?themePrefs().dark:themePrefs().light;const p=LEATHER_KEYS.includes(key)?PALETTES[key]:isDark()?{...PALETTES['06'],...DARK[key]}:PALETTES[key];return {...p,themeId:key};}
 function parentTheme(p){
  try{
   if(parent===window)return;
@@ -6711,12 +6719,12 @@ function applyPalette(){
  const p=palette(),gradient='linear-gradient(110deg,'+p.a+','+p.b+')';
  const vars={bg:p.bg,bg2:p.bg2,panel:p.panel,soft:p.soft,line:p.line,text:p.text,muted:p.muted,accent:p.a,accent2:p.b,gradient,foreground:p.fg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg};
  for(const [k,v] of Object.entries(vars))body.style.setProperty('--ux-'+k,v);
- body.dataset.uxReady='true';body.dataset.uxThemeId=p.themeId;body.dataset.uxLeather=String(!!p.leather);body.dataset.uxManual=String(prefs.manual);body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
+ body.dataset.uxDevice=displayKind;body.dataset.uxReady='true';body.dataset.uxThemeId=p.themeId;body.dataset.uxLeather=String(!!p.leather);body.dataset.uxManual=String(themePrefs().manual);body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
  updateLeatherAtlas();
- const manual=prefs.manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
+ const manual=themePrefs().manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
  parentTheme(manual&&/^#[0-9a-f]{6}$/i.test(manual)?{...p,a:manual,b:manual,fg:mfg||p.fg}:p);
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
- by('uxThemeLight').value=prefs.light;by('uxThemeDark').value=prefs.dark;by('uxIconStyle').value=prefs.icon;by('uxManual').checked=prefs.manual;by('uxMode').value=isDark()?'dark':'light';
+ by('uxThemeLight').value=themePrefs().light;by('uxThemeDark').value=themePrefs().dark;by('uxIconStyle').value=themePrefs().icon;by('uxManual').checked=themePrefs().manual;by('uxMode').value=isDark()?'dark':'light';
  by('uxFontShortcut').value=body.dataset.appearanceFont||'normal';
  by('uxSwatches').replaceChildren(...[p.a,p.b,p.soft,p.panel,p.text].map(c=>{let s=node('span');s.style.backgroundColor=c;s.title=c;return s;}));
  lastMode=isDark();
@@ -6853,22 +6861,31 @@ by('uxProduct').onclick=()=>{go('productsPage');by('openAddModalBtn').click();};
 for(const [id,keys] of [['uxThemeLight',LIGHT_KEYS],['uxThemeDark',Object.keys(PALETTES)]])by(id).replaceChildren(...keys.map(k=>new Option(PALETTES[k].name,k)));
 for(const k of LEATHER_KEYS)by('uxIconStyle').append(new Option(PALETTES[k].name,k));
 const leatherChooser=node('div',undefined,'et-leather-theme-grid');leatherChooser.id='etLeatherThemes';
-const leatherTitle=node('h4','تم‌های چرمی سه‌بعدی');const leatherHint=node('p','برای اعمال یک تم به تمام بخش‌ها در هر دو حالت روشن و تاریک، یکی را انتخاب کنید. تنظیم جداگانه بالای صفحه همچنان ممکن است.','hint');
+const leatherTitle=node('h4','تم‌های چرمی سه‌بعدی');const leatherHint=node('p','تم چرمی را برای نمای فعلی انتخاب کنید. برای تنظیم نمای دیگر از دو انتخابگر موبایل و دسکتاپ استفاده کنید.','hint');
 const settingBox=by('uxSettings'),swatches=by('uxSwatches');const parentBox=swatches.parentElement;parentBox.insertBefore(leatherTitle,swatches);parentBox.insertBefore(leatherHint,swatches);parentBox.insertBefore(leatherChooser,swatches);
 for(const k of LEATHER_KEYS){
- const p=PALETTES[k],b=makeBtn('',()=>{prefs.light=k;prefs.dark=k;prefs.icon='auto';prefs.manual=false;savePrefs();refreshDesign();},'et-leather-theme-choice');
+ const p=PALETTES[k],b=makeBtn('',()=>{if(saveDeviceTheme(displayKind,{light:k,dark:k,icon:'auto',manual:false}))refreshDesign();},'et-leather-theme-choice');
  b.dataset.leatherChoice=k;b.style.setProperty('--choice-bg',p.bg);b.style.setProperty('--choice-rim',p.rim);b.style.setProperty('--choice-text',p.shellText);b.style.setProperty('--choice-panel',p.panel);
  const title=node('strong',p.name),sample=node('span',undefined,'et-leather-choice-swatches');for(const c of [p.bg,p.rim,p.panel]){const e=node('i');e.style.background=c;sample.append(e);}b.append(title,sample);leatherChooser.append(b);
 }
-function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();if(activePage()==='settingsPage')renderOrder();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String((isDark()?prefs.dark:prefs.light)===b.dataset.leatherChoice));}
-for(const [id,key] of [['uxThemeLight','light'],['uxThemeDark','dark'],['uxIconStyle','icon']])by(id).onchange=()=>{prefs[key]=by(id).value;if(key!=='icon')prefs.manual=false;savePrefs();refreshDesign();};
-by('uxManual').onchange=()=>{prefs.manual=by('uxManual').checked;savePrefs();refreshDesign();};
+const deviceSelectors={mobile:by('uxMobileTheme'),desktop:by('uxDesktopTheme')};
+for(const [kind,select] of Object.entries(deviceSelectors)){
+ select.replaceChildren(new Option('ترکیب روشن/تاریک سفارشی','custom'),...LIGHT_KEYS.map(k=>new Option(PALETTES[k].name,k)));
+ select.querySelector('option[value="custom"]').disabled=true;
+ select.onchange=()=>{const k=select.value;if(LIGHT_KEYS.includes(k)){if(saveDeviceTheme(kind,{light:k,dark:k,icon:'auto',manual:false}))refreshDesign();}};
+}
+function updateDeviceSelectors(){for(const [kind,select] of Object.entries(deviceSelectors)){const t=deviceThemes[kind];select.value=t.light===t.dark?t.light:'custom';}by('uxDeviceThemeStatus').textContent='نمای فعلی: '+(displayKind==='mobile'?'موبایل':'دسکتاپ')+' · انتخاب تم دیگر پس از همگام‌سازی روی نمای مربوط اعمال می‌شود.';}
+function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();if(activePage()==='settingsPage')renderOrder();updateDeviceSelectors();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String((isDark()?themePrefs().dark:themePrefs().light)===b.dataset.leatherChoice));}
+for(const [id,key] of [['uxThemeLight','light'],['uxThemeDark','dark'],['uxIconStyle','icon']])by(id).onchange=()=>{const patch={[key]:by(id).value};if(key!=='icon')patch.manual=false;if(saveDeviceTheme(displayKind,patch))refreshDesign();};
+by('uxManual').onchange=()=>{if(saveDeviceTheme(displayKind,{manual:by('uxManual').checked}))refreshDesign();};
+window.etReloadDeviceThemes=()=>{const next={mobile:readDeviceTheme('mobile'),desktop:readDeviceTheme('desktop')};if(JSON.stringify(next)!==JSON.stringify(deviceThemes)){deviceThemes=next;refreshDesign();}};
+const viewport=matchMedia('(max-width:1080px)'),onViewport=()=>{const kind=deviceKind();if(kind!==displayKind){displayKind=kind;refreshDesign();}};if(viewport.addEventListener)viewport.addEventListener('change',onViewport);else viewport.addListener?.(onViewport);
 by('uxMode').onchange=()=>{if((by('uxMode').value==='dark')!==isDark())by('themeToggleBtn').click();};
 by('uxFontShortcut').onchange=()=>{let v=by('uxFontShortcut').value;by(isDark()?'appearanceDark':'appearanceLight').click();let el=by('appearanceFont');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));};
-by('appearancePrimary')?.addEventListener('input',()=>{prefs.manual=true;savePrefs();applyPalette();});
-by('appearanceReset')?.addEventListener('click',()=>{prefs.manual=false;savePrefs();refreshDesign();});
+by('appearancePrimary')?.addEventListener('input',()=>{if(saveDeviceTheme(displayKind,{manual:true}))applyPalette();});
+by('appearanceReset')?.addEventListener('click',()=>{if(saveDeviceTheme(displayKind,{manual:false}))refreshDesign();});
 by('appearanceFont')?.addEventListener('input',()=>queueMicrotask(()=>by('uxFontShortcut').value=body.dataset.appearanceFont||'normal'));
-by('uxRestore').onclick=()=>{if(!confirm('فقط تم، سبک آیکن و ترتیب منو به حالت پیشنهادی برگردد؟'))return;prefs=basePrefs();savePrefs();reorderSidebar();refreshDesign();};
+by('uxRestore').onclick=()=>{if(!confirm('فقط تم، سبک آیکن و ترتیب منو به حالت پیشنهادی برگردد؟'))return;prefs=basePrefs();savePrefs();saveDeviceTheme(displayKind,normalizeDeviceTheme(null,prefs));reorderSidebar();refreshDesign();};
 const origDashboard=window.renderDashboard;
 if(typeof origDashboard==='function')window.renderDashboard=function(){origDashboard.apply(this,arguments);if(!dash.classList.contains('hidden'))renderHome();};
 new MutationObserver(()=>{if(lastMode!==isDark())refreshDesign();}).observe(body,{attributes:true,attributeFilter:['class']});
@@ -7238,6 +7255,8 @@ const AssistantChatCore=(()=>{
    try{commit(C.append(data,id,String(q),answer,new Date().toISOString(),ctx.invoiceKey));active=id;drawChat();drawList();status('');}
    catch(e){bubble('user',q);bubble('bot',answer);chat.scrollTop=chat.scrollHeight;status('پاسخ نمایش داده شد، اما در تاریخچه ذخیره نشد: '+e.message,true);}
  };
+ // Reload the conversation cache after another device's shared snapshot has been safely received.
+ window.etReloadSharedChats=()=>{try{data=C.read(JSON.parse(ETStorage.getItem(C.key)||'null'));blocked=false;if(active&&!data.chats.some(c=>c.id===active&&!c.deleted))active=null;drawChat();drawList();status('');}catch(e){blocked=true;status('بارگذاری گفتگوهای مشترک انجام نشد: '+e.message,true);}};
  input.maxLength=2000;
  drawChat();drawList();if(initialError)status(initialError,true);
 })();
@@ -8505,6 +8524,7 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
 @media(prefers-reduced-motion:reduce){.et-leather-theme-choice{transition:none!important}}
 }
 </style>
+<style id="et-device-theme-style">@media(min-width:1081px){body[data-ux-leather=true] .glass{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body[data-ux-leather=true] .layout>.sidebar{background-attachment:local!important}}.ux-device-themes{margin:8px 0 16px;padding:12px;border:1px solid var(--ux-rim,var(--line));border-radius:14px;background:var(--ux-panel,var(--panel-strong));color:var(--ux-text,var(--text))}.ux-device-themes h4{margin:0 0 10px}.ux-device-themes .ux-config-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-device-themes select{min-width:0;width:100%}@media(max-width:600px){.ux-device-themes .ux-config-grid{grid-template-columns:1fr}}</style>
 <style id="et-floating-assistant-style">
 @media screen{
  #etAssistantLaunch{position:fixed;left:14px;bottom:calc(147px + env(safe-area-inset-bottom));z-index:1105;width:49px;height:49px;display:grid;place-items:center;padding:0;border:1px solid var(--ux-rim,var(--line,#b9c9dd));border-radius:15px;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#20374c));box-shadow:0 5px 15px #0003;cursor:pointer}
@@ -8607,6 +8627,29 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
  try{if(parent!==window){const pdoc=parent.document;parentBefore=()=>{if(opened&&!control.hasDraft())restore({focus:false});};pdoc.addEventListener('click',parentBefore,true);window.addEventListener('pagehide',()=>pdoc.removeEventListener('click',parentBefore,true),{once:true});}}catch{}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)control.stopVoice();});
  window.addEventListener('pagehide',()=>control.stopVoice(),{once:true});
+})();
+</script>
+<script id="et-safe-receive-runtime">
+(()=>{'use strict';
+ const by=id=>document.getElementById(id);
+ const currentPage=()=>[...document.querySelectorAll('.layout .page')].find(p=>!p.classList.contains('hidden'))?.id||'dashboardPage';
+ const assistantVisible=()=>!by('assistantPage')?.classList.contains('hidden')||!!by('etAssistantFloatDialog')?.open;
+ const modalVisible=()=>!!document.querySelector('dialog[open],.modal-backdrop.show,.etv-modal:not(.hidden)');
+ const editingReminder=()=>!!String(by('reminderText')?.value||'').trim()||!!String(by('reminderFinanceAmount')?.value||'').trim();
+ window.etSafeReceiveView=(live=false)=>{
+  if(document.readyState!=='complete'||assistantVisible()||modalVisible())return null;
+  const page=currentPage(),el=document.activeElement;
+  if(page==='calendarPage'&&(editingReminder()||el?.matches('input,textarea,select,[contenteditable=true]')))return null;
+  if(!live&&(page!=='dashboardPage'&&page!=='calendarPage'||el?.matches('input,textarea,select,[contenteditable=true]')||by('etCalc')&&!by('etCalc').hidden))return null;
+  return {page,date:typeof selectedCalKey==='string'?selectedCalKey:null};
+ };
+ // A note-only sync replaces no products, financial records, private archives or local form fields.
+ window.etReceiveLiveShared=(data)=>{
+  if(data.notes){if(!Array.isArray(data.notes.reminders)||!Array.isArray(data.notes.history))throw Error('یادداشت مشترک نامعتبر است.');state.reminders=data.notes.reminders;state.history=data.notes.history;renderHomeReminders();if(currentPage()==='dashboardPage')window.renderDashboard?.();if(currentPage()==='calendarPage'||by('calendarGrid'))renderCalendar();try{window.etRefreshNoteNotices?.();}catch{}if(by('historyBackdrop')?.classList.contains('show'))renderHistory();}
+  if(data.chats)window.etReloadSharedChats?.();
+  if(data.themes)window.etReloadDeviceThemes?.();
+ };
+ window.etRestoreReceiveView=view=>{if(view?.page==='calendarPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage('calendarPage');}};
 })();
 </script>
 </body>

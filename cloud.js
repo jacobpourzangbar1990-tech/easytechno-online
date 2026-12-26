@@ -93,7 +93,9 @@ const DARK={
  const read=(key)=>{try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}};
  let dark=false;try{dark=storage.getItem("productsWindows11Theme")==="dark";}catch{}
  const mode=dark?"dark":"light", raw=read("shopEasyTechnoDesignV2"), appearance=read("productsShopTheme14AppearanceV1");
- const prefs=raw?.version===1?raw:null;
+ const kind=typeof matchMedia==='function'&&matchMedia('(max-width:1080px)').matches?'mobile':'desktop';
+ const devicePref=read(kind==='mobile'?'shopEasyTechnoThemeMobileV1':'shopEasyTechnoThemeDesktopV1');
+ const prefs=devicePref?.version===1?devicePref:raw?.version===1?raw:null;
  const key=dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05","17","18","19","20"].includes(prefs?.light)?prefs.light:"01");
  let p=PALETTES[key].leather?{...PALETTES[key]}:dark?{...PALETTES["06"],...DARK[key]}:{...PALETTES[key]};
  const defaultPrimary=dark?"#ff7800":"#ff3434", oldPrimary=dark?"#ffd84d":"#1f5eff";
@@ -121,7 +123,7 @@ function dashboardReady(doc){
  if(!opened||dashboard.contentDocument!==doc||doc.body?.dataset.uxReady!=="true")return;
  dashboard.style.visibility="visible";
 }
-function frame(open){
+function frame(open,view=null){
  const dashboard=$("dashboard");
  opened=open;
  // Never paint the partially parsed legacy dashboard while late theme scripts run.
@@ -132,12 +134,73 @@ function frame(open){
  dashboard.onload=()=>{
   if(!opened)return;
   try{if(dashboard.contentDocument?.URL==="about:blank")return;}catch{}
+  try{if(view)dashboard.contentWindow?.etRestoreReceiveView?.(view);}catch{}
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=assistant-note1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=device-sync1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
+// Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
+// or a copy whose unsent changes are exclusively disjoint appearance settings.
+const appearanceKeys=new Set(['shopEasyTechnoThemeMobileV1','shopEasyTechnoThemeDesktopV1','shopEasyTechnoDesignV2','productsWindows11Theme','productsShopTheme14AppearanceV1']);
+const liveThemeKeys=new Set(['shopEasyTechnoThemeMobileV1','shopEasyTechnoThemeDesktopV1']);
+const noteKey='shopCalendarReminders_v1',mainKey='productsWindows11RTL_v1',chatKey='shopAssistantConversations_v1';
+function changedStorageKeys(a,b){return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]);}
+function planLiveShared(local,next,lf,nf){
+ // The old independently encrypted private mirror and attachment store must be unchanged.
+ if([...new Set([...Object.keys(lf),...Object.keys(nf)])].some(k=>!k.startsWith('key:')&&lf[k]!==nf[k]))return null;
+ const changes=changedStorageKeys(local.storage,next.storage);if(!changes.length)return null;
+ if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&!liveThemeKeys.has(k)))return null;
+ let notes=null;
+ try{
+  if(changes.includes(mainKey)||changes.includes(noteKey)){
+   const before=JSON.parse(local.storage[mainKey]||'null'),after=JSON.parse(next.storage[mainKey]||'null');if(!before||!after)return null;
+   const removeNotes=o=>Object.fromEntries(Object.entries(o).filter(([k])=>k!=='reminders'&&k!=='history'));
+   if(JSON.stringify(removeNotes(before))!==JSON.stringify(removeNotes(after)))return null;
+   const reminders=next.storage[noteKey]!==undefined?JSON.parse(next.storage[noteKey]):after.reminders;
+   if(!Array.isArray(reminders)||!Array.isArray(after.history)||reminders.some(r=>!r||typeof r.id!=='string'||typeof r.text!=='string'||typeof r.date!=='string')||new Set(reminders.map(r=>r.id)).size!==reminders.length)return null;
+   if(changes.includes(mainKey)&&changes.includes(noteKey)&&Array.isArray(after.reminders)&&JSON.stringify(after.reminders)!==JSON.stringify(reminders))return null;
+   notes={reminders,history:after.history};
+  }
+  if(changes.includes(chatKey)&&next.storage[chatKey]!==undefined){const c=JSON.parse(next.storage[chatKey]);if(c?.version!==1||!Array.isArray(c.chats))return null;}
+ }catch{return null;}
+ return {changes,notes,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k))};
+}
+function mergeAppearanceOnly(local,remote,lf,rf,clean){
+ if(clean)return remote;if(!baseline)return null;
+ const changed=[...new Set([...Object.keys(baseline),...Object.keys(lf)])].filter(k=>baseline[k]!==lf[k]);
+ if(!changed.length||changed.some(k=>!k.startsWith('key:')||!appearanceKeys.has(k.slice(4))||(baseline[k]!==rf[k]&&lf[k]!==rf[k])))return null;
+ const next={...remote,storage:{...remote.storage}};for(const k of changed){const name=k.slice(4);if(Object.hasOwn(local.storage,name))next.storage[name]=local.storage[name];else delete next.storage[name];}return next;
+}
+async function safelyReceiveRemote(local,localDigest,remote,writeStart){
+ if(!remote?.payload||!Number.isSafeInteger(Number(remote.revision))||Number(remote.revision)<revision)return 'conflict';
+ const payload=validate(remote.payload),rr=Number(remote.revision),serverHash=await digest(payload);
+ const [lf,rf]=await Promise.all([fingerprint(local),fingerprint(payload)]),next=mergeAppearanceOnly(local,payload,lf,rf,localDigest===syncedDigest);
+ if(!next)return 'conflict';validate(next);
+ const merged=next!==payload,nf=merged?await fingerprint(next):rf,live=planLiveShared(local,next,lf,nf),dashboard=$('dashboard');
+ let view=null;try{view=dashboard.contentWindow?.etSafeReceiveView?.(!!live);}catch{}
+ if(!view||writeGeneration!==writeStart)return 'deferred';
+ dashboard.inert=true;
+ try{
+  // Recheck, after blocking interaction, that nothing was written while fetching the server.
+  const fresh=await snapshot(),freshHash=await digest(fresh);if(writeGeneration!==writeStart||freshHash!==localDigest)return 'deferred';
+  try{if(!dashboard.contentWindow?.etSafeReceiveView?.(!!live))return 'deferred';}catch{return 'deferred';}
+  if(live){
+   const old=live.changes.map(k=>[k,storage.getItem(k)]);receivingShared=true;
+   try{for(const k of live.changes){if(Object.hasOwn(next.storage,k))storage.setItem(k,next.storage[k]);else storage.removeItem(k);if(storage.getItem(k)!==(Object.hasOwn(next.storage,k)?next.storage[k]:null))throw Error('دریافت یادداشت تأیید نشد.');}}
+   catch(e){for(const [k,v] of old)try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw e;}finally{receivingShared=false;}
+   // Update the live state before yielding to background scripts.
+   try{dashboard.contentWindow.etReceiveLiveShared(live);}catch(e){console.warn('Live receive view refresh failed',e);frame(true,view);}
+   await acknowledge(payload,rr,serverHash);
+  }else{
+   // Only the dashboard/calendar read view is eligible for a full refresh; no form is discarded.
+   frame(false);try{await apply(next,fresh);await acknowledge(payload,rr,serverHash);}finally{frame(true,view);}
+  }
+  if(merged){dirtyCount=-1;schedulePending();}
+  msg('اطلاعات جدید دستگاه دیگر دریافت شد • نسخه '+revision,'good');return 'received';
+ }finally{dashboard.inert=false;}
+}
 async function refresh(force=false,duringRestore=false){
  if(busy||(!duringRestore&&restoring)||!session||!opened)return false;
  if(conflicted||needsAuth||navigator.onLine===false){
@@ -147,12 +210,19 @@ async function refresh(force=false,duringRestore=false){
  busy=true;updateOfflineUi();
  try{
   msg("در حال بررسی اطلاعات مشترک…");
-  const writeStart=writeGeneration;const [p,remote]=await Promise.all([snapshot(),cloudRevision()]);
+  const writeStart=writeGeneration;
+  // Most polls require only a tiny revision query; periodically audit storage in full.
+  let remote;
+  if(!force&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000){remote=await cloudRevision();if(Number(remote?.revision||0)===revision&&writeGeneration===writeStart&&dirtyCount===0){knownOffline=false;lastSyncAt=new Date().toISOString();msg("همگام • نسخه "+revision,"good");return true;}}
+  const [p,checked]=await Promise.all([snapshot(),remote?Promise.resolve(remote):cloudRevision()]);remote=checked;lastFullAudit=Date.now();
   let resnapshot=false,d=await digest(p),rr=Number(remote?.revision||0);knownOffline=false;
   if(rr!==revision){
    const full=await cloud();
    // An exact snapshot or the immediately acknowledged attempt may be confirmed safely.
    if(!(await reconcileRemote(p,d,full))){
+    const received=await safelyReceiveRemote(p,d,full,writeStart);
+    if(received==='received'){await inspectPending();return true;}
+    if(received==='deferred'){msg('نسخه جدید در ابر آماده است؛ پس از پایان ویرایش یا بازگشت به خانه دریافت می‌شود.');return false;}
     showConflict(d!==syncedDigest?"این دستگاه و سرور هر دو تغییر کرده‌اند. تغییرات دستگاه محفوظ است؛ پیش از انتخاب نسخه دیگر، پشتیبان رمزگذاری‌شده بگیرید.":"نسخه جدیدتری در دستگاه دیگر ثبت شده است. بدون تأیید شما جایگزین نمی‌شود.");
     await inspectPending(p,d);return false;
    }
@@ -181,12 +251,17 @@ async function init(){
   if(Number(first?.revision||0)===meta.revision){
    frame(true);
    if(hash!==meta.digest){msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
-   await acknowledge(local,revision,hash);msg("همگام • نسخه "+revision,"good");return;
+   if(!baseline)await acknowledge(local,revision,hash);else{lastSyncAt=new Date().toISOString();dirtyCount=0;lastFullAudit=Date.now();setMeta();try{await rememberCloudDocuments(local);}catch{}}
+   msg("همگام • نسخه "+revision,"good");return;
   }
  }
  const remote=known?await cloud():first;
  if(known&&remote&&await reconcileRemote(local,hash,remote)){
   frame(true);if(hash!==syncedDigest){msg("در حال ارسال تغییرات بعدی دستگاه…");await refresh();}else msg("همگام • نسخه "+revision,"good");return;
+ }
+ if(known&&hash!==meta.digest&&remote?.payload){
+  const payload=validate(remote.payload),[lf,rf]=await Promise.all([fingerprint(local),fingerprint(payload)]),merged=mergeAppearanceOnly(local,payload,lf,rf,false);
+  if(merged){await apply(validate(merged),local);await acknowledge(payload,Number(remote.revision));frame(true);msg('نسخه مشترک دریافت شد؛ تنظیمات جداگانه دستگاه در انتظار ارسال است.');await refresh();return;}
  }
  if(known&&hash!==meta.digest){
   frame(true);showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. اطلاعات محلی محفوظ است؛ پیش از بارگذاری نسخه ابری پشتیبان بگیرید.");return;
@@ -570,9 +645,10 @@ async function inspectPending(p=null,d=null){
  try{p=p||await snapshot();d=d||await digest(p);let count=d===syncedDigest?0:baselineDifference(baseline,await fingerprint(p));if(count===null)count=-1;if(generation!==dirtyGeneration||!opened||account!==prefix)return;dirtyCount=count;updateOfflineUi();}
  catch{if(generation===dirtyGeneration){dirtyCount=-1;updateOfflineUi();}}
 }
+let receivingShared=false,lastFullAudit=0;
 function schedulePending(){
- if(!opened)return;writeGeneration++;dirtyGeneration++;dirtyCount=-1;updateOfflineUi();clearTimeout(dirtyTimer);
- dirtyTimer=setTimeout(()=>{if(opened&&!restoring)inspectPending();},800);
+ if(!opened||receivingShared)return;writeGeneration++;dirtyGeneration++;dirtyCount=-1;updateOfflineUi();clearTimeout(dirtyTimer);
+ dirtyTimer=setTimeout(()=>{if(opened&&!restoring){if(!busy&&!conflicted&&!needsAuth&&navigator.onLine!==false)void refresh();else void inspectPending();}},1000);
 }
 async function acknowledge(p,rr,d){
  const hash=d||await digest(p),fp=await fingerprint(p);
@@ -636,7 +712,7 @@ async function beginOffline(pass){
  msg('نسخه محلی باز شد؛ تغییرات روی دستگاه ذخیره می‌شوند.');if(!knownOffline&&!needsAuth)void refresh();
 }
 function resetSession(){
- clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
+ clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;lastFullAudit=0;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
  $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
 }
 function openDeviceDialog(){const p=getProfile(),enabled=p?.userId===session?.user?.id;
