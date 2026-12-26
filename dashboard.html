@@ -2138,7 +2138,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
     <div id="etcDetailMeta" class="debt-meta"></div><div id="etcDetailStats" class="etc-metrics"></div><div id="etcDebtDetailInfo"></div><h4>پرداخت، افزایش یا اصلاح بدهی</h4>
     <form id="etcDebtEventForm">
       <div class="etc-fields">
-        <div class="field"><label for="etcEventType">نوع ثبت</label><select id="etcEventType"><option value="payment">پرداخت مشتری</option><option value="waive">بخشیدن کارمزد</option><option value="rate">تغییر نرخ از امروز</option><option value="increase">افزایش بدهی (طلب جدید)</option><option value="adjustment">اصلاح مانده اصل بدهی</option></select></div>
+        <div class="field"><label for="etcEventType">نوع ثبت</label><select id="etcEventType"><option value="payment">پرداخت مشتری</option><option value="waive">بخشیدن کارمزد</option><option value="rate">تغییر نرخ از امروز</option><option value="increase">افزایش بدهی همین پرونده</option><option value="adjustment">اصلاح مانده اصل بدهی</option></select></div>
         <div class="field"><label id="etcEventAmountLabel" for="etcEventAmount">مبلغ (تومان)</label><input id="etcEventAmount" data-etc-money inputmode="numeric" required></div>
         <div class="field"><label for="etcEventDate">تاریخ شمسی</label><input id="etcEventDate" inputmode="numeric" required></div>
         <div class="field"><label for="etcEventNote">توضیحات</label><input id="etcEventNote" maxlength="300"></div>
@@ -5532,7 +5532,7 @@ const CommerceCore=(()=>{
    if(d.serviceId!==undefined&&(!text(d.serviceId,80,true)||d.tradeId!==null))throw Error('پیوند بدهی خدمات نامعتبر است.');
    ids.add(d.id);
    for(const e of d.events){if(!e||!text(e.id,80,true)||eventIds.has(e.id)||!canonical(e.date)||e.date<d.date||!text(e.note,300)||!['payment','waive','rate','adjustment'].includes(e.type)||(e.type==='rate'?(!Number.isInteger(e.amount)||e.amount<0||e.amount>10000):e.type==='adjustment'?(!Number.isSafeInteger(e.amount)||e.amount===0||Math.abs(e.amount)>MAX||!e.note.trim()):!isMoney(e.amount,false)))throw Error('سابقه بدهی نامعتبر است.');eventIds.add(e.id);}
-   const latest=d.events.reduce((a,e)=>a>e.date?a:e.date,asOf>d.date?asOf:d.date);debt(d,latest);
+   const latest=d.events.reduce((a,e)=>a>e.date?a:e.date,asOf>d.date?asOf:d.date);const calculated=debt(d,latest);if(d.mergedInto!==undefined&&(!text(d.mergedInto,80,true)||d.mergedInto===d.id||!d.archived||d.tradeId||d.serviceId||calculated.total!==0))throw Error('پرونده ادغام‌شده باید با مانده صفر در بایگانی باقی بماند.');
   }
   for(const t of v.trades){
    if(!t||!text(t.id,80,true)||tradeIds.has(t.id)||!['sale','purchase'].includes(t.type)||!text(t.productId,150,true)||!text(t.productName,300,true)||!text(t.code,100)||!text(t.name,120)||!text(t.phone,60)||!text(t.note,500)||!canonical(t.date)||!Number.isFinite(t.qty)||t.qty<=0||!isMoney(t.unit)||!isMoney(t.total)||!isMoney(t.paid)||t.paid>t.total||!Number.isSafeInteger(t.profit)||!Number.isFinite(t.beforeQty)||!Number.isFinite(t.afterQty)||!Number.isFinite(t.beforeCost)||!Number.isFinite(t.afterCost)||typeof t.voided!=='boolean'||!(t.debtId===null||text(t.debtId,80,true)))throw Error('ساختار یک معامله نامعتبر است.');
@@ -5572,7 +5572,32 @@ const CommerceCore=(()=>{
   const profit=type==='sale'?total-Math.round(n*oldCost):0;if(!Number.isSafeInteger(profit)||!Number.isFinite(afterCost)||afterCost<0)throw Error('قیمت یا سود خارج از محدوده محاسبه است.');
   return {gross,discount,discountMode:options.mode,discountValue:options.value,total,beforeQty:oldQty,beforeCost:oldCost,afterQty,afterCost,profit};
  }
- return {seed,day,debt,validate,qty,trade,discountAmount,MAX};
+ function increase(v,id,amount,date,reason,eventId,today){
+  validate(v,today);const d=v.debts.find(x=>x.id===id&&!x.archived&&!x.mergedInto);if(!d)throw Error('پرونده عادی مشتری را انتخاب کنید.');
+  if(!isMoney(amount,false)||date!==today||date<d.date||!text(eventId,80,true))throw Error('مبلغ مثبت و تاریخ امروز را برای افزایش بدهی وارد کنید.');
+  const before=debt(d,today),event={id:eventId,type:'adjustment',kind:'increase',date,amount,note:(reason||'افزایش بدهی').slice(0,300)},updated={...d,events:[...d.events,event]};
+  const next=validate({...v,debts:v.debts.map(x=>x.id===id?updated:x)},today),after=debt(updated,today);
+  return {next,before,after,updated,event};
+ }
+ const customerName=v=>C.digits(String(v||'')).normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+ function canMerge(target,source,today){
+  if(!target||!source||target.id===source.id||target.archived||source.archived||target.mergedInto||source.mergedInto||target.date>today||source.date>today)return false;
+  if(customerName(target.name)!==customerName(source.name)||String(target.phone||'').trim()!==String(source.phone||'').trim())return false;
+  // A clean standalone source may be moved, never a separate paid, interest-bearing or linked invoice.
+  if(source.tradeId||source.serviceId||source.events.length||source.rate!==0||target.rate!==0||target.events.some(e=>e.type==='rate')||target.due!==source.due)return false;
+  const a=debt(target,today),b=debt(source,today);return a.fee===0&&b.total===source.principal&&a.principal+b.principal<=MAX;
+ }
+ function merge(v,targetId,sourceId,today,inId,outId){
+  validate(v,today);const target=v.debts.find(d=>d.id===targetId),source=v.debts.find(d=>d.id===sourceId);
+  if(!canMerge(target,source,today))throw Error('ادغام امن ممکن نیست: نام و شماره، سررسید و شرایط دو پرونده باید مطابق باشند و پرونده انتقالی نباید فاکتور، کارمزد یا سابقه پرداخت داشته باشد.');
+  const before=debt(target,today),amount=debt(source,today).principal;
+  const received={...target,events:[...target.events,{id:inId,type:'adjustment',kind:'merge-in',date:today,amount,note:('انتقال مانده پرونده '+source.id+' | بابت: '+(source.reason||'—')).slice(0,300)}]};
+  const moved={...source,archived:true,mergedInto:target.id,events:[...source.events,{id:outId,type:'adjustment',kind:'merge-out',date:today,amount:-amount,note:('انتقال کامل مانده به پرونده '+target.id+'؛ بدون پرداخت وجه').slice(0,300)}]};
+  const next=validate({...v,debts:v.debts.map(d=>d.id===targetId?received:d.id===sourceId?moved:d)},today),after=debt(received,today);
+  if(debt(moved,today).total!==0||after.total!==before.total+amount)throw Error('جمع مانده پس از ادغام تأیید نشد.');
+  return {next,before,after,amount,received,moved};
+ }
+ return {seed,day,debt,validate,qty,trade,discountAmount,increase,canMerge,merge,MAX};
 })();
 
 const InvoiceCore=(()=>{
@@ -5719,7 +5744,7 @@ function openDebtForm(){
 }
 function closeDebtForm(){resetDebt();show(by('etcDebtForm'),false);}
 function editDebt(input){
- const d=currentDebt(input);if(!d||!ready)return;
+ const d=currentDebt(input);if(!d||!ready||d.mergedInto)return;
  resetDebt();editing=d.id;editingOriginal=JSON.stringify(d);
  for(const [field,key] of Object.entries({Name:'name',Phone:'phone',Principal:'principal',Date:'date',Due:'due',Reason:'reason',Note:'note',Method:'method'}))set('etcD'+field,key==='principal'?money(d[key]):d[key]);
  set('etcDRate',d.rate/100);debtEditFields(true);by('etcDebtFormTitle').textContent='ویرایش '+d.name;by('etcDebtForm').querySelector('button[type=submit]').textContent='ذخیره تغییرات';
@@ -5752,7 +5777,7 @@ by('etcDebtForm').onsubmit=e=>{
  }catch(e){debtFeedback(e.message,true,'form');}
 };
 function removeDebt(input){
- const d=currentDebt(input);if(!d||!ready)return;
+ const d=currentDebt(input);if(!d||!ready)return;if(d.mergedInto){debtFeedback('سابقه ادغام برای حفظ ردپا حذف نمی‌شود.',true);return;}
  if(d.tradeId||d.serviceId){debtFeedback('این بدهی به فاکتور متصل است. برای حذف از فهرست آن را بایگانی کنید؛ برای ابطال اصل معامله از بایگانی فاکتورها اقدام کنید.',true);return;}
  const a=K.debt(d,today());
  const warning=d.events.length?'\nاین بدهی '+money(d.events.length)+' سابقه پرداخت، بخشودگی یا تغییر نرخ دارد. تمام این سوابق در سطل بازیافت قابل بازگردانی هستند. اگر فقط قصد پنهان‌کردن پرونده را دارید، گزینه بایگانی را انتخاب کنید.':'';
@@ -5770,7 +5795,7 @@ window.etRestoreManualDebt=(d,office)=>{
 };
 window.etOpenOfficeDebt=id=>{load();const d=currentDebt(id);if(d)openDebt(d);};
 function archiveDebt(input){
- const d=currentDebt(input);if(!d||!ready)return;const next=!d.archived;
+ const d=currentDebt(input);if(!d||!ready)return;if(d.mergedInto){debtFeedback('این پرونده در حساب دیگر ادغام شده و فقط برای مشاهده سوابق نگهداری می‌شود.',true);return;}const next=!d.archived;
  const question=next?'پرونده «'+d.name+'» از فهرست عادی به بایگانی منتقل شود؟ مانده بدهی و سوابق مالی باقی می‌ماند.':'پرونده «'+d.name+'» به فهرست عادی بازگردد؟';
  if(!confirm(question))return;
  try{
@@ -5786,7 +5811,7 @@ function openDebt(input,mode='payment'){
 function eventMode(){
  const type=val('etcEventType'),r=type==='rate',adj=type==='adjustment',inc=type==='increase';by('etcEventAmountLabel').textContent=r?'نرخ جدید روزانه (%)':adj?'مانده جدید اصل بدهی (تومان)':inc?'مبلغ بدهی اضافی (تومان)':'مبلغ (تومان)';
  by('etcEventAmount').toggleAttribute('data-etc-money',!r);by('etcEventAmount').inputMode=r?'decimal':'numeric';by('etcEventDate').readOnly=r||adj||inc;if(r||adj||inc)set('etcEventDate',today());set('etcEventAmount',adj&&currentDebt(active)?money(K.debt(currentDebt(active),today()).principal):'');
- by('etcEventNote').required=adj;by('etcDebtAdjustmentHint').textContent=adj?'مبلغ جدید اصلِ باقی‌مانده را وارد کنید؛ اختلاف در سابقه امروز ثبت می‌شود. کارمزد قبلی، فاکتور، پرداخت‌ها و صندوق تغییر نمی‌کنند. دلیل اصلاح الزامی است.':inc?'مبلغ اضافه به صورت طلب مستقل جدید با کارمزد صفر برای همین مشتری ثبت می‌شود؛ فاکتور و سوابق قبلی تغییر نمی‌کنند.':'';
+ by('etcEventNote').required=adj;by('etcDebtAdjustmentHint').textContent=adj?'مبلغ جدید اصلِ باقی‌مانده را وارد کنید؛ اختلاف در سابقه امروز ثبت می‌شود. کارمزد قبلی، فاکتور، پرداخت‌ها و صندوق تغییر نمی‌کنند. دلیل اصلاح الزامی است.':inc?'مبلغ به اصل مانده همین پرونده اضافه می‌شود؛ فاکتور و پرداخت‌های قبلی بدون تغییر می‌مانند. نرخ فعلی و سررسید همین پرونده از امروز روی مبلغ اضافه اعمال می‌شوند.':'';
  show(by('etcDebtAdjustmentHint'),adj||inc);
  by('etcSaveDebtEvent').textContent=({rate:'ثبت نرخ جدید',waive:'ثبت بخشودگی',increase:'افزودن بدهی',adjustment:'ثبت اصلاح مانده',payment:'ثبت پرداخت'})[type];
 }
@@ -5794,14 +5819,15 @@ by('etcEventType').onchange=eventMode;by('etcCloseDetail').onclick=()=>{active=n
 by('etcDebtEventForm').onsubmit=e=>{
  e.preventDefault();
  try{
-  const d=currentDebt(active);if(!d)throw Error('بدهی یافت نشد.');
+  const d=currentDebt(active);if(!d)throw Error('بدهی یافت نشد.');if(d.mergedInto)throw Error('پرونده ادغام‌شده فقط برای مشاهده سوابق است.');
   const type=val('etcEventType'),date=['rate','increase','adjustment'].includes(type)?today():C.cleanDate(val('etcEventDate')),amount=type==='rate'?C.bp(val('etcEventAmount')):C.amount(val('etcEventAmount'),{zero:type==='adjustment'});
   if(type==='increase'){
    if(d.archived)throw Error('ابتدا پرونده را از بایگانی بازگردانید.');
-   const next={id:makeRecordId(),name:d.name,phone:d.phone,reason:(val('etcEventNote')||'بدهی جدید مشتری').slice(0,180),note:'افزایش بدهی؛ پرونده قبلی '+d.id,date,due:date,principal:amount,rate:0,method:'principal',events:[],tradeId:null};
-   if(!confirm(money(amount)+' تومان طلب جدید برای '+d.name+' ثبت شود؟ بدهی‌های قبلی بدون تغییر می‌مانند.'))return;
-   commit({...data,debts:[...data.debts,next]},state.products,debtHistory(d,'افزایش بدهی',money(amount)+' تومان؛ طلب مستقل جدید بدون دریافت وجه'));
-   set('etcDebtSearch',d.name);set('etcDebtFilter','open');openDebt(next);drawDebt();debtFeedback('طلب جدید ثبت شد؛ همه پرونده‌های فعال این مشتری در فهرست نمایش داده می‌شوند.',false,'detail');return;
+   const increase=K.increase(data,d.id,amount,date,val('etcEventNote'),makeRecordId(),today());
+   const rateText=increase.before.rate?' نرخ روزانه '+money(increase.before.rate/100)+'٪ از امروز (پس از سررسید) بر مبلغ افزوده نیز اعمال می‌شود.':' کارمزد صفر است.';
+   if(!confirm('مانده همین پرونده «'+d.name+'»: '+money(increase.before.total)+' + '+money(amount)+' = '+money(increase.after.total)+' تومان. پرونده دیگری ایجاد نمی‌شود.'+rateText))return;
+   commit(increase.next,state.products,debtHistory(d,'افزایش بدهی',money(increase.before.total)+' + '+money(amount)+' = '+money(increase.after.total)+' تومان؛ همان پرونده؛ بدون ورود وجه'+(val('etcEventNote')?' | '+val('etcEventNote'):'')));
+   set('etcDebtSearch',d.name);set('etcDebtFilter','open');set('etcEventAmount','');set('etcEventNote','');drawDebt();debtFeedback('بدهی به همان پرونده اضافه شد. مانده جدید: '+money(increase.after.total)+' تومان.',false,'detail');return;
   }
   if(type==='adjustment'){
    if(d.archived)throw Error('ابتدا پرونده را از بایگانی بازگردانید.');
@@ -5816,10 +5842,11 @@ by('etcDebtEventForm').onsubmit=e=>{
   set('etcEventAmount','');set('etcEventNote','');drawDebt();debtFeedback('سابقه '+(type==='payment'?'پرداخت':type==='waive'?'بخشودگی':'تغییر نرخ')+' ذخیره شد.',false,'detail');
  }catch(e){debtFeedback(e.message,true,'detail');}
 };
-function debtStatus(d,a){return a.total===0?['تسویه‌شده','settled']:a.late?['سررسید گذشته','late']:['در انتظار پرداخت','open'];}
+function debtStatus(d,a){return d.mergedInto?['ادغام‌شده','settled']:a.total===0?['تسویه‌شده','settled']:a.late?['سررسید گذشته','late']:['در انتظار پرداخت','open'];}
 function debtTag(d,a){const [label,cls]=debtStatus(d,a);return node('span',label,'debt-tag debt-'+cls);}
 function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
+ if(d.mergedInto){if(!detail)el.append(btn('مشاهده سابقه ادغام',()=>openDebt(d)));if(currentDebt(d.mergedInto))el.append(btn('مشاهده پرونده مقصد',()=>openDebt(d.mergedInto)));return el;}
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
  if(!d.archived)el.append(btn('+ افزایش بدهی',()=>openDebt(d,'increase')),btn('اصلاح مبلغ',()=>openDebt(d,'adjustment')));
  if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
@@ -5841,11 +5868,22 @@ function drawDetail(){
  by('etcDebtDetailInfo').replaceChildren(row('اصل بدهی اولیه',money(d.principal)+' تومان'),row('تاریخ بدهی',d.date),row('سررسید',d.due),row('نرخ فعلی روزانه',money(a.rate/100)+'%'),row('اولویت کسر پرداخت',d.method==='fee'?'کارمزد':'اصل بدهی'));
  if(d.note)by('etcDebtDetailInfo').append(row('توضیحات',d.note));if(d.tradeId)by('etcDebtDetailInfo').append(node('p','این بدهی از فاکتور فروش ثبت شده است و نمی‌توان آن را مستقل از فاکتور حذف کرد.','hint'));
  const actions=by('etcDebtDetailActions');actions.replaceChildren(debtActions(d,a,true));
+ show(by('etcDebtEventForm'),!d.mergedInto);
+ if(!d.archived){const candidates=data.debts.filter(x=>K.canMerge(d,x,today()));if(candidates.length){
+  const box=node('div',undefined,'etc-box');box.append(node('h4','ادغام پرونده جداشده در همین حساب'),node('p','برای پرونده‌های قبلی که اشتباهاً جدا ثبت شده‌اند، پرونده انتقالی را انتخاب کنید. مانده آن به این حساب منتقل و سابقه آن با مانده صفر بایگانی می‌شود.','hint'));
+  const select=node('select');select.setAttribute('aria-label','پرونده انتقالی');const empty=node('option','انتخاب پرونده انتقالی');empty.value='';select.append(empty);
+  for(const x of candidates){const option=node('option',money(K.debt(x,today()).total)+' تومان | '+(x.reason||'بدون بابت')+' | '+x.date);option.value=x.id;select.append(option);}
+  const mergeButton=btn('بررسی و ادغام',()=>{try{if(!select.value)throw Error('پرونده انتقالی را انتخاب کنید.');const source=currentDebt(select.value),target=currentDebt(d.id),result=K.merge(data,target?.id,source?.id,today(),makeRecordId(),makeRecordId());
+   if(!confirm('مانده '+money(result.amount)+' تومان از پرونده انتخابی به همین پرونده منتقل شود؟ مانده جدید حساب '+money(result.after.total)+' تومان؛ مجموع مطالبات تغییری نمی‌کند و پرونده انتقالی با سابقه و مانده صفر بایگانی می‌شود.'))return;
+   commit(result.next,state.products,debtHistory(target,'ادغام پرونده مشتری','پرونده '+source.id+' → '+target.id+' | '+money(result.amount)+' تومان؛ مانده جدید '+money(result.after.total)+'؛ بدون وصول وجه'));
+   set('etcDebtSearch',target.name);set('etcDebtFilter','open');openDebt(target);drawDebt();debtFeedback('ادغام انجام شد؛ مانده جدید '+money(result.after.total)+' تومان. نسخه اصلی پرونده انتقالی در بایگانی محفوظ است.',false,'detail');
+  }catch(e){debtFeedback(e.message,true,'detail');}});box.append(select,mergeButton);actions.append(box);
+ }}else if(d.mergedInto)actions.append(node('p','مانده این پرونده به حساب دیگر منتقل شده است؛ این سابقه پرداخت نقدی نیست و برای پیگیری در بایگانی باقی مانده است.','hint'));
  const events=by('etcDebtEvents');events.replaceChildren();
  if(!d.events.length)events.append(node('p','هنوز پرداخت یا اصلاحی ثبت نشده است.','etc-empty'));
  for(const e of [...d.events].sort((a,b)=>a.date.localeCompare(b.date)).reverse()){
   const entry=node('article',undefined,'debt-event'),r=a.timeline?.find(x=>x.id===e.id);
-  const title=node('strong',({payment:'پرداخت',waive:'بخشودگی',rate:'نرخ جدید',adjustment:'اصلاح اصل مانده'}[e.type])+' · '+(e.type==='rate'?money(e.amount/100)+'%':money(e.amount)+' تومان'));
+  const title=node('strong',(e.type==='adjustment'&&e.kind==='increase'?'افزایش بدهی':e.type==='adjustment'&&e.kind==='merge-in'?'انتقال مانده از پرونده دیگر':e.type==='adjustment'&&e.kind==='merge-out'?'انتقال مانده به پرونده دیگر':{payment:'پرداخت',waive:'بخشودگی',rate:'نرخ جدید',adjustment:'اصلاح اصل مانده'}[e.type])+' · '+(e.type==='rate'?money(e.amount/100)+'%':money(e.amount)+' تومان'));
   entry.append(title,node('small',e.date+(r?' | مانده: '+money(r.total)+' تومان':'')));if(e.note)entry.append(node('p',e.note));events.append(entry);
  }
 }
@@ -7908,11 +7946,11 @@ const ETAssistantActions=(()=>{
  }
  const draft=(type,d)=>({type,...d});
  // A constrained semantic layer. Synonyms and learned slot patterns produce drafts only.
- const labels={debt:'بدهی جدید',debtAdd:'افزودن به مجموع بدهی مشتری',payment:'وصول بدهی',note:'یادداشت معمولی تقویم',reminder:'یادآوری تاریخ‌دار',expense:'هزینه مغازه',income:'درآمد مغازه',personalExpense:'هزینه شخصی',personalIncome:'درآمد شخصی',service:'فاکتور خدمات',purchase:'فاکتور خرید',sale:'فاکتور فروش',stock:'ورود انبار',mixed:'فاکتور کالا و خدمات',prices:'تغییر قیمت'};
+ const labels={debt:'بدهی جدید',debtAdd:'افزایش بدهی همان پرونده',payment:'وصول بدهی',note:'یادداشت معمولی تقویم',reminder:'یادآوری تاریخ‌دار',expense:'هزینه مغازه',income:'درآمد مغازه',personalExpense:'هزینه شخصی',personalIncome:'درآمد شخصی',service:'فاکتور خدمات',purchase:'فاکتور خرید',sale:'فاکتور فروش',stock:'ورود انبار',mixed:'فاکتور کالا و خدمات',prices:'تغییر قیمت'};
  const blocked=q=>/حذف|پاک کن|پاک کردن|ابطال|لغو کن|انتقال وجه|رمز عبور|گاوصندوق|کارت ملی|مدارک شخصی|شماره کارت|کلمه عبور|تغییر نرخ بدهی|بخشودگی|تسویه کامل کن|ثبت نکن|ایجاد نکن|انجام نده|اضافه نکن|نمی (?:خواهم|خوام)|نفروش|نخر|بدهکار نیست|ثبت نشده/.test(q);
  const variants=v=>n(v).replace(/(?:لطفا|لطفاً)\s*/g,'').replace(/(?:اضافه کنید|اضافه بکن|اضافه بفرما|بیفزا|افزایش بده|زیاد کن|بیشتر کن)/g,'اضافه کن').replace(/(?:ثبت کنید|ثبت بکن|ثبتش کن|بنویسید|بنویسش)/g,'ثبت کن').replace(/تومان دیگه/g,'تومان دیگر').trim();
  const cleanWho=v=>n(v).replace(/^(?:آقای|خانم|مشتری|به نام|از|به|برای)\s+/,'').replace(/\s+(?:رو|را|مبلغ|دیگه|دیگر|هم|بدهکار شد|اضافه کن|ثبت کن|بابت)$/g,'').replace(/[،؛:.؟?!]+$/g,'').trim();
- function debtHits(s,query,today){const q=plain(cleanWho(query));if(!q)return [];const all=(s.etCommerce?.debts||[]).filter(d=>!d.archived&&K.debt(d,today).total>0);const exact=all.filter(d=>plain(d.name)===q||plain(d.phone)===q);return exact.length?exact:all.filter(d=>plain(d.name).includes(q));}
+ function debtHits(s,query,today,includeSettled=false){const q=plain(cleanWho(query));if(!q)return [];const all=(s.etCommerce?.debts||[]).filter(d=>!d.archived&&!d.mergedInto&&(includeSettled||K.debt(d,today).total>0));const exact=all.filter(d=>plain(d.name)===q||plain(d.phone)===q),matches=exact.length?exact:all.filter(d=>plain(d.name).includes(q));const active=matches.filter(d=>K.debt(d,today).total>0);return active.length?active:matches;}
  // Extract the payload of an explicitly requested ordinary note, independently of
  // financial keywords inside that payload. Repeated spoken framing is discarded,
  // while meaningful dates/verbs within the remaining note are kept as text.
@@ -7982,7 +8020,7 @@ const ETAssistantActions=(()=>{
   const distinct=[...new Set(known.map(x=>x.name))];const who=cleanWho(slots['نام']||customer?.name|| (distinct.length===1?distinct[0]:''));
   const date=dateFrom(slots['تاریخ']||q,today,today),due=dateFrom(q.match(/سررسید\s+(.+)$/)?.[1]||'',today,date),account=/بانک|کارتخوان|کارت خوان/.test(q)?'shop-bank':'shop-cash',txt=slots['متن']||slots['عنوان']||(type==='service'?customer?.reason||reasonFrom(q,m):'')||'',reason=slots['بابت']||customer?.reason||reasonFrom(q,m)||'';
   if(type==='debt')return draft(type,{name:who,phone:'',amount,date,due,reason,note:''});
-  if(type==='debtAdd'||type==='payment'){const hits=debtHits(s,who,today);return draft(type,{query:who,debtId:hits.length===1?hits[0].id:'',amount,date,due,reason,account});}
+  if(type==='debtAdd'||type==='payment'){const hits=debtHits(s,who,today,type==='debtAdd');return draft(type,{query:who,debtId:hits.length===1?hits[0].id:'',amount,date,due,reason,account});}
   if(type==='note'){const part=noteParts(raw,today,true);return draft(type,{title:slots['متن']!==undefined?slots['متن']:slots['عنوان']!==undefined?slots['عنوان']:part.title,date:slots['تاریخ']!==undefined?dateFrom(slots['تاریخ'],today,''):(slots['متن']!==undefined||slots['عنوان']!==undefined)?date:part.date});}
   if(type==='reminder')return draft(type,{title:txt,date:dateFrom(slots['تاریخ']||q,today,'')});
   if(['expense','income','personalExpense','personalIncome'].includes(type)){const financeType={expense:'shopExpense',income:'business',personalExpense:'personalExpense',personalIncome:'personal'}[type];return draft('finance',{financeType,title:txt,amount,date,account:type.startsWith('personal')?(account==='shop-bank'?'personal-bank':'personal-cash'):account,note:''});}
@@ -7999,7 +8037,7 @@ const ETAssistantActions=(()=>{
   if(blocked(q)||isQuestion(q))return null;
   // Notes are recognized before other intents; financial words in note text remain plain text.
   const note=noteParts(raw,today);if(note)return draft('note',note);
-  // Do not change the principal or terms of an earlier invoice. Add a new independent zero-fee claim.
+  // Increase the selected existing debt through an event; never create a second claim here.
   if(!customerParts(q,m)&&/بدهی|طلب|بدهکار/.test(q)&&/اضافه کن|بدهکار شد|بدهکار شده|بدهکارتر|طلبم.*بیشتر/.test(q)&&!/خدمات|فروختم|خریدم|فاکتور|وصول|گرفتم|پرداخت کرد/.test(q)){
    let who='';
    const lead=q.match(/^(?:به\s+)?(?:بدهی|طلب(?:م| مان)?)\s+(?:از\s+)?(.+)$/);
@@ -8072,7 +8110,7 @@ const ETAssistantActions=(()=>{
   const explicit=q.match(/^(?:بابت|علت)\s+(.+)$/);if(explicit&&['debt','debtAdd'].includes(d.type)){d.reason=explicit[1];return true;}
   const next=nextField(d);if(!next)return false;const key=next[0];
   if(key==='amount'||key==='value'||key==='serviceAmount'){const a=amounts(q);if(a.length!==1||a[0].amount===null||a[0].amount<=0||a[0].amount<1000&&/تومن/.test(a[0].raw))return false;d[key]=String(a[0].amount);}
-  else if(key==='debtId'){const hits=debtHits(s,q,today);if(hits.length!==1)return false;d.debtId=hits[0].id;d.query=hits[0].name;}
+  else if(key==='debtId'){const hits=debtHits(s,q,today,d.type==='debtAdd');if(hits.length!==1)return false;d.debtId=hits[0].id;d.query=hits[0].name;}
   else if(key==='productId'){const hits=resolveProduct(q,s.products||[]);if(hits.length!==1)return false;d.productId=String(hits[0].id);d.query=hits[0].name;}
   else if(key==='qty'){const v=numberText(q.replace(/\s*(?:عدد|تا|دستگاه)$/,''));if(!v||v<=0)return false;d.qty=String(v);}
   else if(key==='priceMode'){if(/هر عدد|واحد|دانه/.test(q))d.priceMode='unit';else if(/کل|جمع/.test(q))d.priceMode='total';else return false;}
@@ -8199,13 +8237,10 @@ const ETAssistantActions=(()=>{
     set('etCommerce',K.validate({...c,debts:[...c.debts,debt]},today));
     record('ثبت بدهی مستقل',name,'اصل بدهی '+money(amount)+'؛ بدون فاکتور و بدون ورود وجه','debtPage',[['مشتری',name],['تماس',phone||'ثبت نشده'],['اصل بدهی',money(amount)],['بابت',reason||'ثبت نشده'],['تاریخ',date],['سررسید',due],['کارمزد','صفر'],['اثر مالی','صرفاً ثبت طلب؛ بدون فروش و دریافت وجه']],{debtId:id});
    }else if(d.type==='debtAdd'){
-    const c=commerce(),old=c.debts.find(x=>x.id===d.debtId&&!x.archived&&K.debt(x,today).total>0);if(!old)throw Error('پرونده فعال مشتری را انتخاب کنید؛ برای مشتری جدید از گزینه بدهی جدید استفاده کنید.');
-    const amount=int(d.amount,'مبلغ افزایش بدهی'),date=day(d.date,today),due=day(d.due||d.date,today,true),reason=text(d.reason,'بابت',180,false);if(due<date)throw Error('سررسید قبل از تاریخ بدهی است.');
-    const same=x=>!x.archived&&plain(x.name)===plain(old.name)&&String(x.phone||'')===String(old.phone||'');
-    const before=c.debts.filter(same).reduce((sum,x)=>sum+K.debt(x,today).total,0),id=makeId();if(!Number.isSafeInteger(before+amount))throw Error('مبلغ مجموع خارج از محدوده است.');
-    const next={id,name:old.name,phone:old.phone,date,due,reason:reason||'افزایش بدهی از دستیار',note:'ثبت طلب جدید؛ پرونده و فاکتورهای قبلی محفوظ است.',principal:amount,rate:0,method:'principal',events:[],tradeId:null};
-    set('etCommerce',K.validate({...c,debts:[...c.debts,next]},today));
-    record('افزودن بدهی مشتری',old.name,money(amount)+' | مجموع '+money(before+amount),'debtPage',[['مشتری',old.name],['تماس',old.phone||'ثبت نشده'],['مانده پرونده‌های هم‌نام و هم‌شماره',money(before)],['طلب جدید',money(amount)],['مانده پس از ثبت',money(before+amount)],['بابت',next.reason],['سررسید',due],['اثر مالی','طلب مستقل با کارمزد صفر؛ فاکتور و سوابق قبلی بدون تغییر']],{debtId:id});
+    const c=commerce(),old=c.debts.find(x=>x.id===d.debtId&&!x.archived&&!x.mergedInto);if(!old)throw Error('پرونده قبلی مشتری را انتخاب کنید؛ برای مشتری‌ای که پرونده ندارد از بدهی جدید استفاده کنید.');
+    const amount=int(d.amount,'مبلغ افزایش بدهی'),date=day(d.date,today),reason=text(d.reason,'بابت',180,false)||'افزایش بدهی از دستیار',r=K.increase(c,old.id,amount,date,reason,makeId(),today);
+    set('etCommerce',r.next);
+    record('افزایش بدهی همان پرونده',old.name,money(r.before.total)+' + '+money(amount)+' = '+money(r.after.total),'debtPage',[['مشتری',old.name],['تماس',old.phone||'ثبت نشده'],['پرونده',old.reason||old.date],['مانده قبل',money(r.before.total)],['افزایش',money(amount)],['مانده جدید همین پرونده',money(r.after.total)],['بابت',reason],['سررسید همان پرونده',old.due],['کارمزد روزانه از امروز',r.before.rate?num(r.before.rate/100)+'٪ پس از سررسید':'صفر'],['اثر مالی','بدون ایجاد پرونده، بدون دریافت وجه و بدون تغییر فاکتور قبلی']],{debtId:old.id});
    }else if(d.type==='payment'){
     const c=commerce(),old=c.debts.find(x=>x.id===d.debtId&&!x.archived);if(!old)throw Error('پرونده بدهی فعال را انتخاب کنید.');
     const amount=int(d.amount,'مبلغ وصول'),date=day(d.date,today),account=acct(d.account),id=makeId(),before=K.debt(old,today).total;
@@ -8287,7 +8322,7 @@ const ETAssistantActions=(()=>{
  const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!==undefined)a.textContent=String(t);if(cl)a.className=cl;return a;};
  const button=(t,fn,cl='btn-ghost')=>{const b=node('button',t,cl);b.type='button';b.onclick=fn;return b;};
  const today=()=>calTodayKey(),makeId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():uid(),priceOf=(p,s)=>InventoryCost.prices(p,InventoryCost.latest(p,s.etCommerce?.trades||[])).sale;
- const titleMap={debt:'ثبت بدهی مستقل',debtAdd:'افزودن بدهی مشتری',note:'ثبت یادداشت معمولی',payment:'وصول بدهی',finance:'ثبت درآمد یا هزینه',service:'فاکتور خدمات',mixed:'فاکتور ترکیبی کالا و خدمات',purchase:'فاکتور خرید کالا',sale:'فاکتور فروش کالا',stock:'ورود مستقیم انبار',prices:'تغییر قیمت فروش',reminder:'ثبت یادآوری'};
+ const titleMap={debt:'ثبت بدهی مستقل',debtAdd:'افزایش بدهی همان پرونده',note:'ثبت یادداشت معمولی',payment:'وصول بدهی',finance:'ثبت درآمد یا هزینه',service:'فاکتور خدمات',mixed:'فاکتور ترکیبی کالا و خدمات',purchase:'فاکتور خرید کالا',sale:'فاکتور فروش کالا',stock:'ورود مستقیم انبار',prices:'تغییر قیمت فروش',reminder:'ثبت یادآوری'};
  const accountOptions=Object.entries(ETFinanceCore.accounts),payOptions=[['','انتخاب روش پرداخت'],['cash','تسویه کامل / نقدی'],['credit','تمام مبلغ نسیه'],['mixed','بخشی نقد و بخشی نسیه']];
  const toolbar=node('div',undefined,'et-pro-toolbar'),indicator=node('span','آفلاین · فرمان‌های اجرایی','et-pro-indicator'),examples=node('details',undefined,'et-pro-examples'),heading=node('summary','فرمان‌های آماده');
  const templateList=node('div',undefined,'et-pro-chip-list');
@@ -8364,7 +8399,7 @@ const ETAssistantActions=(()=>{
    const f=(k,t,opts)=>field(grid,d,k,t,opts),m=(k,t)=>f(k,t,{numeric:'numeric',max:20,placeholder:'تومان'}),date=(k,t)=>f(k,t,{numeric:'numeric',max:10,placeholder:'1405/10/03'});
    const account=()=>f('account','حساب دریافت یا پرداخت',{options:accountOptions}),payment=()=>{f('payment','روش پرداخت',{options:payOptions});m('paid','دریافتی در حالت ترکیبی');};
    if(d.type==='debt'){if(d.fromService&&drafts.length===1){const choice=node('div',undefined,'et-pro-result');choice.append(node('p','این مسیر فقط بدهی را ثبت می‌کند و فاکتور یا درآمد خدمات ایجاد نمی‌کند.','hint'),button('ثبت به صورت فاکتور خدمات',()=>{drawForm(q,[{type:'service',title:d.reason,name:d.name,phone:d.phone,amount:d.amount,date:d.date,due:d.due,account:d.account||'shop-cash',payment:'',paid:'',note:d.note,offerIndependentDebt:true}]);},'btn-soft'));card.insertBefore(choice,grid);}contact(grid,d,'name');m('amount','اصل بدهی (تومان)');date('date','تاریخ ثبت (شمسی)');date('due','تاریخ سررسید');f('reason','بابت',{max:180});f('note','توضیحات',{max:800,multiline:true});card.append(node('p','بدهی مستقل با کارمزد صفر ثبت می‌شود؛ فروش یا دریافت وجه ایجاد نمی‌کند.','hint'));}
-   else if(d.type==='payment'||d.type==='debtAdd'){const ds=(state.etCommerce?.debts||[]).filter(x=>!x.archived&&CommerceCore.debt(x,today()).total>0);f('debtId','پرونده بدهی موردنظر',{options:[['','انتخاب پرونده'],...ds.map(x=>[x.id,x.name+' · '+(x.phone||'بدون تماس')+' · '+(x.reason||x.date)+' · مانده '+CommerceCore.debt(x,today()).total.toLocaleString('en-US')]) ]});if(d.query)card.append(node('p','نام تشخیص‌داده‌شده: '+d.query,'hint'));m('amount',d.type==='payment'?'مبلغ وصول (تومان)':'مبلغ بدهی جدید (تومان)');date('date','تاریخ ثبت');if(d.type==='payment')account();else{date('due','تاریخ سررسید');f('reason','بابت',{max:180});card.append(node('p','این مبلغ به صورت طلب جدید ثبت می‌شود و اصل بدهی و فاکتورهای قبلی تغییر نمی‌کند.','hint'));}}
+   else if(d.type==='payment'||d.type==='debtAdd'){const ds=(state.etCommerce?.debts||[]).filter(x=>!x.archived&&!x.mergedInto&&(d.type==='debtAdd'||CommerceCore.debt(x,today()).total>0));f('debtId','پرونده بدهی موردنظر',{options:[['','انتخاب پرونده'],...ds.map(x=>[x.id,x.name+' · '+(x.phone||'بدون تماس')+' · '+(x.reason||x.date)+' · مانده '+CommerceCore.debt(x,today()).total.toLocaleString('en-US')]) ]});if(d.query)card.append(node('p','نام تشخیص‌داده‌شده: '+d.query,'hint'));m('amount',d.type==='payment'?'مبلغ وصول (تومان)':'مبلغ افزایش همین بدهی (تومان)');date('date','تاریخ ثبت');if(d.type==='payment')account();else{f('reason','بابت',{max:180});card.append(node('p','مبلغ به مانده اصل همین پرونده در تاریخ امروز افزوده می‌شود. سررسید و نرخ فعلی آن باقی می‌ماند؛ هیچ پرونده جدیدی ایجاد نمی‌شود.','hint'));}}
    else if(d.type==='finance'){f('financeType','نوع گردش',{options:[['shopExpense','هزینه مغازه'],['business','سایر درآمد مغازه'],['personalExpense','هزینه شخصی'],['personal','درآمد شخصی']]});f('title','عنوان',{max:160});m('amount','مبلغ (تومان)');date('date','تاریخ (شمسی)');account();f('note','توضیحات',{max:500,multiline:true});}
    else if(d.type==='service'){if(d.offerIndependentDebt&&drafts.length===1){const choice=node('div',undefined,'et-pro-result');choice.append(node('p','پیشنهاد: فاکتور خدمات. اگر پول دریافت نشده، روش «تمام مبلغ نسیه» را انتخاب کنید؛ بدهی مشتری به‌طور خودکار ثبت می‌شود. اگر فقط طلب را می‌خواهید، گزینه زیر را بزنید.','hint'),button('فقط ثبت بدهی مشتری',()=>{drawForm(q,[{type:'debt',name:d.name,phone:d.phone,amount:d.amount,date:d.date,due:d.due,reason:d.title,note:d.note,fromService:true,account:d.account}]);},'btn-soft'));card.insertBefore(choice,grid);}f('title','عنوان خدمت',{max:120});contact(grid,d,'name');m('amount','مبلغ کل خدمت (تومان)');payment();account();date('date','تاریخ فاکتور');date('due','سررسید در صورت نسیه');f('note','توضیحات',{max:500});}
    else if(d.type==='mixed'){f('productId','کالای فاکتور',{options:optProducts()});f('qty','تعداد کالا',{numeric:'decimal',max:16});m('amount','مبلغ کالا (تومان)');f('priceMode','مبنای مبلغ کالا',{options:[['unit','قیمت هر واحد'],['total','مبلغ کل کالا']]});f('serviceTitle','عنوان خدمت',{max:120});m('serviceAmount','مبلغ خدمت (تومان)');m('discount','تخفیف کل فاکتور');contact(grid,d,'customer');payment();account();date('date','تاریخ فاکتور');date('due','سررسید در صورت نسیه');f('note','توضیحات',{max:500});}
