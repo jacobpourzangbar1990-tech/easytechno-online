@@ -1661,7 +1661,7 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 
 <style id="calendar-design-one">
 /* Dashboard gallery: compact image area, theme-aware card and equal-width desktop dashboard panels. */
-#homeTopCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start;min-width:0}
+#homeTopCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start;min-width:0}
 #homeTopCards>*{min-width:0}
 #homeGallery{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong);color:var(--text);--home-gallery-auto-height:clamp(190px,22vw,285px)}
 #homeGallery>.ux-head{margin:0 0 8px}
@@ -1679,8 +1679,9 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 #homeGallery .cal-hero-tools{display:flex;gap:6px;position:absolute;top:10px;left:10px;z-index:5;direction:ltr}
 #homeGallery .cal-hero-tools button{font-size:17px}
 #homeGallery .cal-hero-one [hidden]{display:none!important}
-body[data-ux-mask=true] #homeTopCards{grid-template-columns:1fr}
-@media(max-width:720px){#homeTopCards{grid-template-columns:1fr;gap:10px}#homeGallery{--home-gallery-auto-height:clamp(180px,54vw,270px)}}
+body[data-ux-mask=true] #homeTopCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1150px){#homeTopCards{grid-template-columns:repeat(2,minmax(0,1fr))}#homeCalendar{grid-column:1/-1}body[data-ux-mask=true] #homeCalendar{grid-column:auto}}
+@media(max-width:720px){#homeTopCards,body[data-ux-mask=true] #homeTopCards{grid-template-columns:1fr;gap:10px}#homeCalendar{grid-column:auto}#homeGallery{--home-gallery-auto-height:clamp(180px,54vw,270px)}}
 .cal-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #calendarPage .calendar-toolbar.cal-hero-toolbar{display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:13px;margin:0 0 12px!important;background:var(--panel)}
 #calendarPage .cal-hero-toolbar .calendar-month-heading{justify-content:center;text-align:center}
@@ -1897,6 +1898,13 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
  <div id="homeTopCards">
   <section id="officeUpcoming"><div class="ux-head"><h4>امروز و ۷ روز آینده</h4><small id="officeUpcomingCount"></small></div><p class="hint" id="officeUpcomingRange"></p><div id="officeUpcomingList"></div><button type="button" class="btn-ghost hidden" id="officeUpcomingMore">نمایش همه</button></section>
   <section id="homeGallery" aria-label="گالری عکس"><div class="ux-head"><h4>گالری عکس</h4></div><div class="cal-hero-one"></div></section>
+  <section id="homeCalendar" aria-label="تقویم ماهانه">
+   <div class="ux-head"><h4>تقویم ماهانه</h4><button type="button" class="ux-plain" id="homeCalToday">امروز</button></div>
+   <div class="home-cal-toolbar"><button type="button" class="btn-ghost" id="homeCalPrev" aria-label="ماه قبل">❯</button><strong id="homeCalMonthTitle" aria-live="polite"></strong><button type="button" class="btn-ghost" id="homeCalNext" aria-label="ماه بعد">❮</button></div>
+   <div id="homeCalendarGrid" class="calendar-grid" aria-label="روزهای ماه"></div>
+   <div id="homeCalSelectedNotes"><div class="home-cal-note-head"><strong id="homeCalSelectedDate"></strong><small id="homeCalSelectedCount"></small></div><div id="homeCalNotes" aria-live="polite"></div></div>
+   <button type="button" class="btn-soft" id="homeCalOpen">مدیریت یادآوری‌ها</button>
+  </section>
  </div>
  <div class="ux-metrics" id="uxMetrics"></div>
  <div class="ux-quick">
@@ -3576,24 +3584,58 @@ const jalaliMonths=['فروردین','اردیبهشت','خرداد','تیر','�
 const calTodayKey=()=>{const j=todayJalali();return makeJalaliString(j.y,j.m,j.d);};
 const dateKey=d=>{const j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());return makeJalaliString(...j);};
 let calMonthYear=todayJalali().y,calMonthNum=todayJalali().m,selectedCalKey=calTodayKey();
-function calMove(n){calMonthNum+=n;if(calMonthNum>12){calMonthNum=1;calMonthYear++;}if(calMonthNum<1){calMonthNum=12;calMonthYear--;}renderCalendar();}
+function calMove(n){calMonthNum+=n;if(calMonthNum>12){calMonthNum=1;calMonthYear++;}if(calMonthNum<1){calMonthNum=12;calMonthYear--;}selectedCalKey=makeJalaliString(calMonthYear,calMonthNum,1);renderCalendar();}
 function calMonthStart(y,m){const approx=new Date(y+621,0,1,12);for(let i=0;i<420;i++){const d=new Date(approx);d.setDate(approx.getDate()+i);if(dateKey(d)===makeJalaliString(y,m,1))return d;}return null;}
+// Calendar geometry is immutable for a given month. Both views use the same geometry, shared reminder records and selected date.
+let etCalendarMonthCache=null;
+function etCalendarMonthData(){
+ const cacheKey=calMonthYear+'/'+calMonthNum;
+ if(etCalendarMonthCache?.key===cacheKey)return etCalendarMonthCache;
+ const start=calMonthStart(calMonthYear,calMonthNum);
+ if(!start)return null;
+ const days=[];for(let i=0;i<32;i++){const d=new Date(start);d.setDate(start.getDate()+i);const j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());if(j[0]!==calMonthYear||j[1]!==calMonthNum)break;days.push({day:j[2],key:makeJalaliString(...j)});}
+ return etCalendarMonthCache={key:cacheKey,offset:(start.getDay()+1)%7,days};
+}
+function etCalendarMonthView(){
+ const title=jalaliMonths[calMonthNum-1]+' '+fmtDateNumber(calMonthYear),today=calTodayKey(),month=etCalendarMonthData(),byDate=new Map();
+ for(const r of state.reminders){let list=byDate.get(r.date);if(!list)byDate.set(r.date,list=[]);list.push(r);}
+ const rows=byDate.get(selectedCalKey)||[];
+ if(!month)return {title,html:'نمایش این ماه ممکن نیست.',rows};
+ const week=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+ let html=week.map(w=>`<div class="calendar-weekday" title="${w}">${w}</div>`).join('')+'<span></span>'.repeat(month.offset);
+ for(const d of month.days){const rem=byDate.get(d.key)||[],pending=rem.some(r=>!r.done);html+=`<button type="button" class="calendar-day ${d.key===today?'today':''} ${d.key===selectedCalKey?'selected':''}" data-cal-date="${d.key}" aria-label="${d.key}${rem.length?'، '+fmt(rem.length)+' یادآوری':''}" title="${d.key}${rem.length?'، '+fmt(rem.length)+' یادآوری':''}" aria-pressed="${d.key===selectedCalKey}"><span class="cal-num">${fmt(d.day)}</span><span class="cal-count">${rem.length?`<i class="cal-rem-dot ${pending?'':'done'}"></i><span class="cal-count-number">${fmt(rem.length)}</span><span class="cal-count-label"> مورد</span>`:' '}</span></button>`;}
+ return {title,html,rows};
+}
+function etPaintCalendarGrid(id,titleId,view){
+ const g=document.getElementById(id),t=document.getElementById(titleId);if(!g||!t)return;
+ if(t.textContent!==view.title)t.textContent=view.title;
+ if(g._etCalendarHtml!==view.html){g.innerHTML=view.html;g._etCalendarHtml=view.html;}
+}
+function renderHomeMonth(view=etCalendarMonthView()){
+ const grid=document.getElementById('homeCalendarGrid');if(!grid)return;
+ etPaintCalendarGrid('homeCalendarGrid','homeCalMonthTitle',view);
+ document.getElementById('homeCalSelectedDate').textContent=selectedCalKey;
+ document.getElementById('homeCalSelectedCount').textContent=fmt(view.rows.length)+' یادآوری';
+ const notes=document.getElementById('homeCalNotes'),html=view.rows.length?view.rows.map(r=>`<div class="home-cal-note ${r.done?'is-done':''}"><span class="home-cal-note-state" aria-label="${r.done?'انجام‌شده':'در انتظار'}">${r.done?'✓':'○'}</span><div><span class="home-cal-note-text">${esc(r.text)}</span>${r.kind==='financial'&&r.finance?`<small>مالی · مانده: ${fmt(Math.max(0,(Number(r.finance.amount)||0)-(Number(r.finance.paid)||0)))} تومان</small>`:''}</div></div>`).join(''):'<p class="hint">برای این روز یادآوری ثبت نشده است.</p>';
+ if(notes._etCalendarHtml!==html){notes.innerHTML=html;notes._etCalendarHtml=html;}
+}
 function renderCalendar(){const grid=$('#calendarGrid');if(!grid)return;
  const todayKey=calTodayKey(),allToday=state.reminders.filter(r=>r.date===todayKey),doneToday=allToday.filter(r=>r.done);
  const byId=id=>document.getElementById(id);
  if(byId('referenceTodayCount'))byId('referenceTodayCount').textContent=fmt(allToday.length);
  if(byId('referenceDoneCount'))byId('referenceDoneCount').textContent=fmt(doneToday.length);
  if(byId('referenceOverdueCount'))byId('referenceOverdueCount').textContent=fmt(state.reminders.filter(r=>!r.done&&r.date<todayKey).length);
-$('#calMonthTitle').textContent=jalaliMonths[calMonthNum-1]+' '+fmtDateNumber(calMonthYear);const start=calMonthStart(calMonthYear,calMonthNum);if(!start){grid.textContent='نمایش این ماه ممکن نیست.';return;}
- const offset=(start.getDay()+1)%7,week=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];let html=week.map(w=>`<div class="calendar-weekday">${w}</div>`).join('');
- for(let i=0;i<offset;i++)html+='<span></span>';
- const next=new Date(start);next.setDate(start.getDate()+1);let length=0;for(let i=0;i<32;i++){const d=new Date(start);d.setDate(start.getDate()+i);const j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());if(j[0]!==calMonthYear||j[1]!==calMonthNum)break;length++;const key=makeJalaliString(...j);const rem=state.reminders.filter(r=>r.date===key),pending=rem.filter(r=>!r.done).length;html+=`<button type="button" class="calendar-day ${key===calTodayKey()?'today':''} ${key===selectedCalKey?'selected':''}" data-cal-date="${key}" aria-label="${key}"><span class="cal-num">${fmt(j[2])}</span><span class="cal-count">${rem.length?`<i class="cal-rem-dot ${pending===0?'done':''}"></i>`+fmt(rem.length)+' مورد':' '}</span></button>`;}
- grid.innerHTML=html;renderSelectedDay();}
+ const view=etCalendarMonthView();etPaintCalendarGrid('calendarGrid','calMonthTitle',view);renderHomeMonth(view);renderSelectedDay();
+}
 function renderSelectedDay(){const title=$('#selectedDayTitle'),list=$('#selectedReminderList');if(!title||!list)return;title.textContent='یادآوری‌های '+selectedCalKey;const rows=state.reminders.filter(r=>r.date===selectedCalKey);const progress=$('#calendarTaskProgress');if(progress){const completed=rows.filter(r=>r.done).length;const percent=rows.length?Math.round(100*completed/rows.length):0;progress.innerHTML=`<div class="calendar-progress-top"><span>${fmt(completed)} از ${fmt(rows.length)} انجام‌شده</span><span>${fmt(percent)}٪</span></div><div class="calendar-progress-track"><div class="calendar-progress-fill" style="width:${percent}%"></div></div>`;}list.innerHTML=rows.length?rows.map(r=>`<div class="reminder-item ${r.done?'done':''}"><input type="checkbox" data-rem-check="${esc(r.id)}" ${r.done?'checked':''} aria-label="انجام شد"><span class="rem-desc">${esc(r.text)}${r.kind==='financial'&&r.finance?`<small class="finance-rem-tag">${esc(({ 'check-pay':'چک پرداختنی','check-get':'چک دریافتنی','debt':'بدهی','claim':'طلب','installment':'قسط پرداختنی','other-pay':'سایر پرداختنی','other-get':'سایر دریافتنی'})[r.finance.type]||'مالی')} • ${fmt(Number(r.finance.amount)||0)} تومان | تسویه: ${fmt(Number(r.finance.paid)||0)} | مانده: ${fmt(Math.max(0,(Number(r.finance.amount)||0)-(Number(r.finance.paid)||0)))} تومان ${r.finance.person?' | '+esc(r.finance.person):''}</small>`:''}</span><button type="button" class="action-btn action-edit" data-docs-open="reminder:${esc(r.id)}">📎 اسناد</button><button type="button" class="action-btn action-edit" data-rem-edit="${esc(r.id)}">ویرایش</button><button type="button" class="action-btn action-del" data-rem-delete="${esc(r.id)}">حذف</button></div>`).join(''):'<p class="hint">برای این روز یادآوری ثبت نشده است.</p>';}
-function renderHomeReminders(){const a=new Date(),b=new Date();b.setDate(a.getDate()+1);[['homeTodayDate','homeTodayList',dateKey(a)],['homeTomorrowDate','homeTomorrowList',dateKey(b)]].forEach(([dateEl,listEl,key])=>{const d=$('#'+dateEl),l=$('#'+listEl);if(!d||!l)return;d.textContent='('+key+')';const rows=state.reminders.filter(r=>r.date===key);l.innerHTML=rows.length?rows.map(r=>`<label class="rem-mini ${r.done?'done':''}"><input type="checkbox" data-home-rem="${esc(r.id)}" ${r.done?'checked':''}><span>${esc(r.text)}</span></label>`).join(''):'<span class="hint">یادآوری‌ای ثبت نشده است.</span>';});}
+function renderHomeReminders(){const a=new Date(),b=new Date();b.setDate(a.getDate()+1);[['homeTodayDate','homeTodayList',dateKey(a)],['homeTomorrowDate','homeTomorrowList',dateKey(b)]].forEach(([dateEl,listEl,key])=>{const d=$('#'+dateEl),l=$('#'+listEl);if(!d||!l)return;d.textContent='('+key+')';const rows=state.reminders.filter(r=>r.date===key);l.innerHTML=rows.length?rows.map(r=>`<label class="rem-mini ${r.done?'done':''}"><input type="checkbox" data-home-rem="${esc(r.id)}" ${r.done?'checked':''}><span>${esc(r.text)}</span></label>`).join(''):'<span class="hint">یادآوری‌ای ثبت نشده است.</span>';});renderHomeMonth();}
 function updateReminderDone(id,checked){const r=state.reminders.find(x=>x.id===id);if(r){r.done=checked;saveState();renderHomeReminders();renderCalendar();}}
-$('#calendarGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cal-date]');if(b){selectedCalKey=b.dataset.calDate;renderCalendar();}});
-$('#calPrev').addEventListener('click',()=>calMove(-1));$('#calNext').addEventListener('click',()=>calMove(1));$('#calToday').addEventListener('click',()=>{const t=todayJalali();calMonthYear=t.y;calMonthNum=t.m;selectedCalKey=calTodayKey();renderCalendar();});
+for(const id of ['calendarGrid','homeCalendarGrid'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-cal-date]');if(b){selectedCalKey=b.dataset.calDate;renderCalendar();}});
+function calGoToday(){const t=todayJalali();calMonthYear=t.y;calMonthNum=t.m;selectedCalKey=calTodayKey();renderCalendar();}
+for(const id of ['calPrev','homeCalPrev'])$('#'+id).addEventListener('click',()=>calMove(-1));
+for(const id of ['calNext','homeCalNext'])$('#'+id).addEventListener('click',()=>calMove(1));
+for(const id of ['calToday','homeCalToday'])$('#'+id).addEventListener('click',calGoToday);
+$('#homeCalOpen').addEventListener('click',()=>{switchPage('calendarPage');document.querySelector('#calendarPage .calendar-reminders-panel')?.scrollIntoView({block:'start',behavior:'smooth'});});
 $('#reminderForm').addEventListener('submit',e=>{e.preventDefault();const text=$('#reminderText').value.trim();if(!text)return;
  const financial=$('#reminderMode').value==='financial';let finance=null;
  if(financial){
@@ -8583,7 +8625,7 @@ html body[data-ux-ready=true][data-ux-leather=true] #uxHome>.ux-hero :is(h3,.ux-
  color:var(--ux-shellText)!important;text-shadow:0 1px 2px #0009
 }
 html body[data-ux-ready=true][data-ux-leather=true] #uxHome>.ux-head h4{padding-inline:7px;border-inline-start:3px solid var(--ux-rim)}
-html body[data-ux-ready=true][data-ux-leather=true] :is(.ux-metric,.ux-tile,.ux-transaction,.ux-details,.ux-settings,.ux-order-row,.dash-box,.dash-metric,.stat-card,.mini-card,.mini-row,.product-shop-card,.extra-box,.etc-box,.etc-cart-box,.etc-cart-row,.etc-invoice-card,.etc-invoice-detail,.debt-card,.debt-balance,.etcap-box,.etcap-card,.etcap-metrics>div,.etv-card,.etv-editor,.etv-lock-panel,.etv-notice,.etv-filter,.account-person,.account-entry,.account-form,.account-detail,.account-photo-card,.account-filters,.docs-card,.docs-modal,.office-record,.office-upcoming-row,.ets-card,.ets-preview,.et-chat-main,.et-chat-history,.et-chat-row,.et-pro-panel,.et-pro-draft,.et-pro-result,.et-pro-examples,.finance-suite-item,.finance-suite-kpi,.finance-edit-card,.modal,.extra-lock-card,#officeUpcoming,#homeGallery){
+html body[data-ux-ready=true][data-ux-leather=true] :is(.ux-metric,.ux-tile,.ux-transaction,.ux-details,.ux-settings,.ux-order-row,.dash-box,.dash-metric,.stat-card,.mini-card,.mini-row,.product-shop-card,.extra-box,.etc-box,.etc-cart-box,.etc-cart-row,.etc-invoice-card,.etc-invoice-detail,.debt-card,.debt-balance,.etcap-box,.etcap-card,.etcap-metrics>div,.etv-card,.etv-editor,.etv-lock-panel,.etv-notice,.etv-filter,.account-person,.account-entry,.account-form,.account-detail,.account-photo-card,.account-filters,.docs-card,.docs-modal,.office-record,.office-upcoming-row,.ets-card,.ets-preview,.et-chat-main,.et-chat-history,.et-chat-row,.et-pro-panel,.et-pro-draft,.et-pro-result,.et-pro-examples,.finance-suite-item,.finance-suite-kpi,.finance-edit-card,.modal,.extra-lock-card,#officeUpcoming,#homeGallery,#homeCalendar){
  background:var(--et-leather-card)!important;color:var(--ux-text)!important;border-color:var(--ux-rim)!important;box-shadow:var(--et-leather-shadow)!important
 }
 html body[data-ux-ready=true][data-ux-leather=true] #financeHubPage :is(.ef-summary-box,.ef-card,.ef-transaction-card,.ef-period-box,.ef-balance-box,.ef-entry-box,.ef-transactions){
@@ -8802,7 +8844,7 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
   if(data.chats)window.etReloadSharedChats?.();
   if(data.themes)window.etReloadDeviceThemes?.();
  };
- window.etRestoreReceiveView=view=>{if(view?.page==='debtPage'){switchPage('debtPage');window.etRestoreDebtView?.(view.debt);return;}if(view?.page==='calendarPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage('calendarPage');}};
+ window.etRestoreReceiveView=view=>{if(view?.page==='debtPage'){switchPage('debtPage');window.etRestoreDebtView?.(view.debt);return;}if(view?.page==='calendarPage'||view?.page==='dashboardPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage(view.page);}};
 })();
 </script>
 <style id="et-mobile-fast-paint">
@@ -8907,6 +8949,38 @@ html body #etInventoryDetails[open]{position:fixed;inset:0;margin:auto;display:b
 #etInventoryDetails .et-detail-grid b{font-size:13px;font-variant-numeric:tabular-nums}
 #etInventoryDetails .et-detail-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 #etInventoryDetails .et-detail-actions button{flex:1 1 92px;min-height:42px}
+</style>
+<style id="et-home-calendar-v1">
+#homeCalendar{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong);color:var(--text);display:grid;gap:8px;align-content:start}
+#homeCalendar>.ux-head{margin:0;gap:5px}
+#homeCalendar #homeCalToday{min-height:32px;padding:4px 10px;font-size:12px}
+#homeCalendar .home-cal-toolbar{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:5px;align-items:center;text-align:center;min-width:0}
+#homeCalendar #homeCalMonthTitle{font-size:clamp(14px,1.3vw,20px);color:var(--ux-text,var(--text));white-space:nowrap}
+#homeCalendar .home-cal-toolbar button{min-width:0;min-height:34px;padding:3px!important;font-size:16px;box-shadow:none!important}
+#homeCalendarGrid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;direction:rtl;min-width:0}
+html body #homeCalendar .calendar-weekday{display:grid;place-items:center;min-width:0;padding:3px 1px!important;font-size:10px!important;font-weight:800;line-height:1.35;color:var(--ux-muted,var(--muted))!important;overflow-wrap:anywhere}
+html body #homeCalendar .calendar-day{width:100%;min-width:0!important;min-height:39px!important;height:39px!important;display:flex;flex-direction:column;align-items:center!important;justify-content:center!important;gap:2px!important;padding:2px 0!important;overflow:hidden;border:1px solid var(--ux-line,var(--line))!important;border-radius:7px!important;background:var(--ux-panel,var(--panel))!important;color:var(--ux-text,var(--text))!important;box-shadow:none!important;line-height:1.1!important}
+html body #homeCalendar .calendar-day .cal-num{font-size:13px!important;font-weight:900;line-height:1.1}
+html body #homeCalendar .calendar-day .cal-count{display:flex;align-items:center;justify-content:center;gap:2px;min-height:10px;font-size:9px!important;line-height:1.1;margin:0!important;color:var(--ux-muted,var(--muted))!important;white-space:nowrap}
+#homeCalendar .cal-count-label{display:none}
+#homeCalendar .cal-rem-dot{display:inline-block;width:5px;height:5px;background:var(--ux-accent,var(--primary));border-radius:50%;flex:none}
+#homeCalendar .cal-rem-dot.done{background:var(--green,#1c9964)}
+html body #homeCalendar .calendar-day.today:not(.selected){border:2px solid var(--ux-accent,var(--primary))!important;background:var(--ux-soft,var(--panel-strong))!important}
+html body #homeCalendar .calendar-day.selected{background:var(--ux-gradient,var(--primary))!important;color:var(--ux-foreground,#fff)!important;border-color:var(--ux-accent,var(--primary))!important;outline:0!important}
+html body #homeCalendar .calendar-day.selected .cal-count{color:inherit!important}
+#homeCalendar .calendar-day:focus-visible{outline:2px solid var(--ux-accent,var(--primary))!important;outline-offset:1px}
+#homeCalSelectedNotes{border-top:1px solid var(--ux-line,var(--line));padding-top:7px;min-width:0;display:grid;gap:5px}
+.home-cal-note-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:var(--ux-muted,var(--muted))}
+.home-cal-note-head strong{font-variant-numeric:tabular-nums;color:var(--ux-text,var(--text))}
+#homeCalNotes{display:grid;max-height:112px;overflow:auto;gap:4px;min-width:0;overscroll-behavior:contain}
+#homeCalNotes .hint{font-size:11px;margin:0;line-height:1.55}
+.home-cal-note{display:grid;grid-template-columns:15px minmax(0,1fr);align-items:start;gap:5px;padding:5px;border:1px solid var(--ux-line,var(--line));border-radius:6px;color:var(--ux-text,var(--text));font-size:11px;overflow-wrap:anywhere}
+.home-cal-note small{display:block;color:var(--ux-muted,var(--muted));margin-top:4px}
+.home-cal-note.is-done .home-cal-note-text{text-decoration:line-through;opacity:.72}
+.home-cal-note.is-done .home-cal-note-state{color:var(--green,#1c9964)}
+#homeCalendar #homeCalOpen{min-height:34px;padding:6px;font-size:11px;white-space:normal}
+body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
+@media(max-width:720px){html body #homeCalendar .calendar-day{height:44px!important;min-height:44px!important}html body #homeCalendar .calendar-day .cal-num{font-size:14px!important}#homeCalendar #homeCalToday,#homeCalendar #homeCalOpen{min-height:40px}}
 </style>
 </body>
 </html>
