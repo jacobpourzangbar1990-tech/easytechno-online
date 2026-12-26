@@ -36,13 +36,32 @@ async function apply(p,previous=null){validate(p);const old=previous??await snap
 try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(p.storage))storage.setItem(k,v);await replaceDocs(incoming);await writeMirror(p.privateBackup??null);showMirrorStatus();}catch(e){try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(old.storage))storage.setItem(k,v);await replaceDocs(old.documents.map(({data,...d})=>({...d,blob:new Blob([unb64(data)],{type:d.type||"application/octet-stream"})})));await writeMirror(old.privateBackup??null);}catch{}throw Error("بارگذاری روی این دستگاه ممکن نشد. نسخه سرور سالم است. "+e.message);}}
 async function raw(path,opts={},token){
  if(navigator.onLine===false)throw offlineError();
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),opts.method==='POST'?90000:25000);
- try{
- const res=await fetch(base+path,{...opts,cache:'no-store',signal:controller.signal,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});
- if(!res.ok){const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;throw e;}return res.status===204?null:await res.json();
- }finally{clearTimeout(timeout);}
+ const method=String(opts.method||"GET").toUpperCase();
+ const {retryNetwork,retries,timeoutMs,onRetry,...fetchOpts}=opts;
+ const retryableStatuses=[408,425,429,500,502,503,504];
+ // GET requests are safe to retry. POST requests retry only when the caller explicitly opts in.
+ const maxAttempts=(method==="GET"||retryNetwork===true)?Math.max(1,Math.min(3,Number.isInteger(retries)?retries+1:2)):1;
+ let lastError=null;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),Number.isFinite(timeoutMs)&&timeoutMs>0?timeoutMs:(method==="POST"?90000:30000));
+  let retry=false;
+  try{
+   const res=await fetch(base+path,{...fetchOpts,cache:'no-store',signal:controller.signal,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(fetchOpts.headers||{})}});
+   if(!res.ok){
+    const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;
+    if(attempt+1<maxAttempts&&retryableStatuses.includes(res.status)){lastError=e;retry=true;}
+    else throw e;
+   }else return res.status===204?null:await res.json();
+  }catch(e){
+   const transient=e?.name==='TypeError'||e?.name==='AbortError'||retryableStatuses.includes(e?.status);
+   if(attempt+1<maxAttempts&&transient){lastError=e;retry=true;}else throw e;
+  }finally{clearTimeout(timeout);}
+  if(retry){try{onRetry?.(attempt+1,lastError);}catch{}await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));}
+ }
+ throw lastError||Error("ارتباط با سرویس برقرار نشد.");
 }
-async function auth(email,password){const r=await raw("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});if(!r.access_token||!r.user?.id)throw Error("ورود تأیید نشد");session=r;session.until=Date.now()+Number(r.expires_in||3600)*1000;return r;}
+async function auth(email,password){const r=await raw("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password}),timeoutMs:30000,retryNetwork:true,retries:1,onRetry:()=>{$("loginMessage").textContent="اتصال به سرور کند است؛ در حال تلاش دوباره…";}});if(!r.access_token||!r.user?.id)throw Error("ورود تأیید نشد");session=r;session.until=Date.now()+Number(r.expires_in||3600)*1000;return r;}
 async function api(path,opts){
  if(!session)throw Error("وارد حساب شوید");if(navigator.onLine===false)throw offlineError();
  if(needsAuth)throw Error("برای ارسال تغییرات دوباره آنلاین وارد شوید.");
@@ -138,7 +157,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=bilingual-polish2";showMirrorStatus();
+ dashboard.src="dashboard.html?v=mobile-network-v1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -253,34 +272,35 @@ async function refresh(force=false,duringRestore=false){
 }
 async function init(){
  const meta=readMeta(),known=!!(meta&&Number.isSafeInteger(meta.revision)&&meta.revision>=0&&/^[a-f0-9]{64}$/.test(meta.digest));
- const [first,local]=await Promise.all([known?cloudRevision():cloud(),snapshot()]);const hash=await digest(local);
- if(known){revision=meta.revision;syncedDigest=meta.digest;baseline=meta.fingerprints||null;lastSyncAt=meta.lastSyncAt||null;
-  if(Number(first?.revision||0)===meta.revision){
-   frame(true);
-   if(hash!==meta.digest){msg("در حال ارسال تغییرات ثبت‌نشده دستگاه…");await refresh();return;}
-   if(!baseline)await acknowledge(local,revision,hash);else{lastSyncAt=new Date().toISOString();dirtyCount=0;lastFullAudit=Date.now();setMeta();try{await rememberCloudDocuments(local);}catch{}}
-   msg("همگام • نسخه "+revision,"good");return;
-  }
+ // Read the local copy first. A previously synchronized device should not wait for a
+ // mobile carrier or the cloud API before its dashboard becomes usable.
+ const local=await snapshot(),hash=await digest(local);
+ if(known){
+  revision=meta.revision;syncedDigest=meta.digest;baseline=meta.fingerprints||null;lastSyncAt=meta.lastSyncAt||null;
+  dirtyCount=hash===meta.digest?0:-1;lastFullAudit=0;
+  frame(true);
+  msg("نسخه ذخیره‌شده این دستگاه آماده است؛ در حال بررسی اطلاعات مشترک…");
+  return true;
  }
- const remote=known?await cloud():first;
- if(known&&remote&&await reconcileRemote(local,hash,remote)){
-  frame(true);if(hash!==syncedDigest){msg("در حال ارسال تغییرات بعدی دستگاه…");await refresh();}else msg("همگام • نسخه "+revision,"good");return;
+ const hasLocal=Object.keys(local.storage).length>0||local.documents.length>0;
+ if(!hasLocal){
+  revision=0;syncedDigest=hash;baseline=await fingerprint(local);lastSyncAt=null;dirtyCount=0;lastFullAudit=0;
+  frame(true);
+  msg("برنامه باز شد؛ در حال دریافت اطلاعات مشترک…");
+  return true;
  }
- if(known&&hash!==meta.digest&&remote?.payload){
-  const payload=validate(remote.payload),[lf,rf]=await Promise.all([fingerprint(local),fingerprint(payload)]),merged=mergeAppearanceOnly(local,payload,lf,rf,false);
-  if(merged){await apply(validate(merged),local);await acknowledge(payload,Number(remote.revision));frame(true);msg('نسخه مشترک دریافت شد؛ تنظیمات جداگانه دستگاه در انتظار ارسال است.');await refresh();return;}
- }
- if(known&&hash!==meta.digest){
-  frame(true);showConflict("در این دستگاه تغییرات ارسال‌نشده وجود دارد و نسخه ابری جدیدتر است. اطلاعات محلی محفوظ است؛ پیش از بارگذاری نسخه ابری پشتیبان بگیرید.");return;
- }
+ // An unrecognized local store is not silently replaced. Keep the original guarded
+ // first-sync behavior for devices that have data but no synchronization checkpoint.
+ const remote=await cloud();
  if(remote){
   const payload=validate(remote.payload),remoteHash=await digest(payload);
   if(hash!==remoteHash)await apply(payload,local);
   await acknowledge(payload,Number(remote.revision),remoteHash);
- }else if(Object.keys(local.storage).length||local.documents.length){
-  frame(true);showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");return;
- }else await acknowledge(local,0,hash);
- frame(true);msg(remote?"همگام • نسخه "+revision:"پایگاه داده آماده است؛ برای انتقال فایل قدیمی، بازیابی را انتخاب کنید.","good");
+ }else{
+  frame(true);showConflict("اطلاعات محلی بدون سابقه همگام‌سازی پیدا شد. قبل از ادامه، پشتیبان بگیرید.");
+  return false;
+ }
+ frame(true);msg("همگام • نسخه "+revision,"good");return false;
 }
 // The private mirror contains only the existing independently encrypted envelopes.
 // It never unlocks either store or syncs their plaintext into a different device.
@@ -603,7 +623,7 @@ const pendingKey=()=>prefix+'__pendingCommit';
 function readPending(){try{return JSON.parse(localStorage.getItem(pendingKey())||'null');}catch{return null;}}
 function clearPending(){try{localStorage.removeItem(pendingKey());}catch{}}
 function writePending(entry){const raw=JSON.stringify(entry);localStorage.setItem(pendingKey(),raw);if(localStorage.getItem(pendingKey())!==raw)throw Error('ثبت وضعیت ارسال ممکن نشد.');}
-function networkError(err){return navigator.onLine===false||err?.name==='TypeError'||err?.name==='AbortError'||err?.code==='ET_OFFLINE';}
+function networkError(err){return navigator.onLine===false||err?.name==='TypeError'||err?.name==='AbortError'||err?.code==='ET_OFFLINE'||[408,425,429,500,502,503,504].includes(err?.status);}
 function offlineError(){const e=Error('اتصال اینترنت در دسترس نیست.');e.code='ET_OFFLINE';return e;}
 function getProfile(){
  try{const p=JSON.parse(localStorage.getItem(OFFLINE_KEY)||'null');if(p?.version===1&&typeof p.userId==='string'&&p.userId.length>0&&typeof p.salt==='string'&&typeof p.iv==='string'&&typeof p.cipher==='string')return p;}catch{}
@@ -705,8 +725,10 @@ function attachSession(){
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
- $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)void refresh();},5000);
- updateOfflineUi();if(opened&&!(typeof matchMedia==="function"&&matchMedia("(max-width:1080px)").matches&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000))inspectPending();
+ $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);
+ const mobile=typeof matchMedia==="function"&&matchMedia("(max-width:1080px)").matches;
+ timer=setInterval(()=>{if(!document.hidden)void refresh();},mobile?10000:5000);
+ updateOfflineUi();if(opened&&!(mobile&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000))inspectPending();
 }
 async function beginOffline(pass){
  const p=getProfile();if(!p)throw Error('ابتدا در حالت آنلاین قابلیت آفلاین را فعال کنید.');
@@ -768,7 +790,7 @@ $("login").addEventListener("submit",async e=>{
  if(session)return;$("signIn").disabled=true;$("offlineSignIn").disabled=true;$("loginMessage").textContent="";
  try{
   const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";
-  await acquireTab();attachSession();$("signIn").textContent="در حال آماده‌سازی برنامه…";await init();exposeWorkspace();
+  await acquireTab();attachSession();$("signIn").textContent="در حال آماده‌سازی برنامه…";const backgroundSync=await init();exposeWorkspace();if(backgroundSync)void refresh(true);
  }catch(e){if(opened)frame(false);if(releaseLock){releaseLock();releaseLock=null;}session=null;prefix="";delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent=(networkError(e)?"ارتباط اینترنت برقرار نشد. اگر آفلاین فعال است از ورود محلی استفاده کنید. ":"ورود یا بارگذاری اطلاعات مشترک ممکن نشد. ")+e.message;updateOfflineUi();}
  finally{$("password").value="";$("signIn").disabled=false;$("offlineSignIn").disabled=false;$("signIn").textContent="ورود امن";}
 });
