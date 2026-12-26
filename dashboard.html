@@ -1661,7 +1661,7 @@ body.dark #productsPage .product-card-price.sale-price b,body.dark #productsPage
 
 <style id="calendar-design-one">
 /* Dashboard gallery: compact image area, theme-aware card and equal-width desktop dashboard panels. */
-#homeTopCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start;min-width:0}
+#homeTopCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:stretch;min-width:0}
 #homeTopCards>*{min-width:0}
 #homeGallery{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong);color:var(--text);--home-gallery-auto-height:clamp(190px,22vw,285px)}
 #homeGallery>.ux-head{margin:0 0 8px}
@@ -8981,6 +8981,24 @@ html body #homeCalendar .calendar-day.selected .cal-count{color:inherit!importan
 #homeCalendar #homeCalOpen{min-height:34px;padding:6px;font-size:11px;white-space:normal}
 body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){html body #homeCalendar .calendar-day{height:44px!important;min-height:44px!important}html body #homeCalendar .calendar-day .cal-num{font-size:14px!important}#homeCalendar #homeCalToday,#homeCalendar #homeCalOpen{min-height:40px}}
+</style>
+<style id="et-home-equal-cards-v1">
+/* Equal width grid columns and shared row height. Gallery grows without distorting the photo. */
+@media(min-width:721px){
+ #homeTopCards>section{box-sizing:border-box;align-self:stretch;min-width:0}
+ #homeGallery,#officeUpcoming,#homeCalendar{display:flex;flex-direction:column;min-height:0}
+ #homeGallery>.ux-head,#officeUpcoming>.ux-head,#officeUpcomingRange,#homeCalendar>.ux-head,#homeCalendar .home-cal-toolbar,#homeCalSelectedNotes,#homeCalOpen{flex:none}
+ #homeGallery .cal-hero-one{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+ #homeGallery .cal-gallery-box{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+ #homeGallery .cal-photo-open{flex:1 1 auto;min-height:var(--cal-photo-height,var(--home-gallery-auto-height));max-height:none!important}
+ #officeUpcomingList{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr);max-height:440px;overflow-y:auto;overscroll-behavior:contain}
+ #officeUpcomingList>.office-upcoming-row{height:100%;min-height:0}
+ #officeUpcomingMore:not(.hidden){margin-top:8px;flex:none}
+ #homeCalendarGrid{flex:1 1 auto;align-content:space-between}
+ #homeCalendar #homeCalOpen{margin-top:auto}
+}
+/* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
+@media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 </body>
 </html>
