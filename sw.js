@@ -1,13 +1,13 @@
 /* EasyTechno offline app shell. Only public, explicitly listed same-origin static files.
    No API, authenticated requests, business records, or user documents enter CacheStorage. */
-const CACHE='easytechno-shell-offline-v27';
+const CACHE='easytechno-shell-offline-v28';
 const scope=new URL(self.registration.scope);
-const core=['index.html','dashboard.html','cloud.js','config.js'];
+const core=['index.html','dashboard.html','cloud.js','config.js','et-language.js','et-image-search.js'];
 const optional=['easytechno.webmanifest','easytechno-vazir-regular.woff2','easytechno-vazir-bold.woff2','easytechno-icons-atlas.webp','easytechno-leather-grain-lite-v1.webp','easytechno-leather-gold-lite-v1.webp','easytechno-leather-chrome-lite-v1.webp','easytechno-calendar-banner.jpg','easytechno-06-192.png','easytechno-06-512.png','easytechno-06-maskable.png','easytechno-06-apple.png','easytechno-06.ico'];
 const allowed=new Set([...core,...optional]);
 // Versioned artwork is immutable: no network request on repeat launch once cached.
-const release='home-equal1';
-const releaseShell=new Set(['dashboard.html','cloud.js']);
+const release='bilingual-image1';
+const releaseShell=new Set(['dashboard.html','cloud.js','et-language.js','et-image-search.js']);
 const immutableArt=new Set(['easytechno-leather-grain-lite-v1.webp','easytechno-leather-gold-lite-v1.webp','easytechno-leather-chrome-lite-v1.webp']);
 const canonical=name=>new URL(name,scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
