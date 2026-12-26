@@ -7849,6 +7849,43 @@ const ETAssistantActions=(()=>{
  const variants=v=>n(v).replace(/(?:لطفا|لطفاً)\s*/g,'').replace(/(?:اضافه کنید|اضافه بکن|اضافه بفرما|بیفزا|افزایش بده|زیاد کن|بیشتر کن)/g,'اضافه کن').replace(/(?:ثبت کنید|ثبت بکن|ثبتش کن|بنویسید|بنویسش)/g,'ثبت کن').replace(/تومان دیگه/g,'تومان دیگر').trim();
  const cleanWho=v=>n(v).replace(/^(?:آقای|خانم|مشتری|به نام|از|به|برای)\s+/,'').replace(/\s+(?:رو|را|مبلغ|دیگه|دیگر|هم|بدهکار شد|اضافه کن|ثبت کن|بابت)$/g,'').replace(/[،؛:.؟?!]+$/g,'').trim();
  function debtHits(s,query,today){const q=plain(cleanWho(query));if(!q)return [];const all=(s.etCommerce?.debts||[]).filter(d=>!d.archived&&K.debt(d,today).total>0);const exact=all.filter(d=>plain(d.name)===q||plain(d.phone)===q);return exact.length?exact:all.filter(d=>plain(d.name).includes(q));}
+ // Extract the payload of an explicitly requested ordinary note, independently of
+ // financial keywords inside that payload. Repeated spoken framing is discarded,
+ // while meaningful dates/verbs within the remaining note are kept as text.
+ function noteParts(raw,today,force=false){
+  const q=n(raw).replace(/^(?:لطفا|لطفاً)\s+/,'').trim();if(!q)return force?{title:'',date:today}:null;
+  const dayToken='(?:پس فردا|پریروز|دیروز|امروز|فردا|\\d{4}[/-]\\d{1,2}[/-]\\d{1,2})';
+  const label='(?:یادداشت(?:\\s+(?:معمولی|عادی|ساده))?|یادآوری\\s+(?:معمولی|عادی|ساده))';
+  const place='(?:(?:برای|تو|توی|در|داخل|به)\\s+)?(?:(?:قسمت|بخش|دفتر|دفترچه)\\s+)';
+  const frame='(?:'+place+'|(?:(?:برای|تو|توی|در|داخل|به)\\s+))?'+label;
+  const frameLead=new RegExp('^'+frame+'(?!\\s+(?:ها|های|هایم|هایت)(?:\\s|$))(?=\\s|[:：،]|$)');
+  const directLead=new RegExp('^(?:ثبت\\s+'+label+'|یادداشت(?:\\s+معمولی)?\\s+(?:کن|کنید|بکن|بنویس|بنویسید))(?=\\s|[:：،]|$)');
+  const dateLead=new RegExp('^(?:(?:برای|در تاریخ|مورخ|به تاریخ|تاریخ)\\s+)?('+dayToken+')(?=\\s|[:：،]|$)');
+  const dateTail='(?:(?:\\s+(?:برای|در تاریخ|مورخ|به تاریخ|تاریخ))?\\s+('+dayToken+'))?';
+  const suffixFrame=new RegExp('(?:^|\\s)(?:(?:را|رو)\\s+)?(?:(?:برای|تو|توی|در|داخل|به)\\s+)(?:(?:قسمت|بخش|دفتر|دفترچه)\\s+)?'+label+dateTail+'\\s*$');
+  const commandTail=/(?:^|\s)(?:(?:را|رو)\s+)?(اضافه\s+(?:کن|کنید|بکن|بفرما)|ثبت\s+(?:کن|کنید|بکن|بفرما)|ثبتش\s+کن|بنویس(?:ید|ش)?|وارد\s+(?:کن|کنید)|درج\s+(?:کن|کنید)|یادداشت\s+(?:کن|کنید|بکن)|بذار|بگذار)[.!،\s]*$/;
+  let body=q,seen=false,direct=false,colon=false;const dates=[];
+  const takeDate=value=>{const d=dateFrom(value||'',today,'');if(d)dates.push(d);};
+  // The final command delimiter is removed before looking at the note's context.
+  const ending=body.match(commandTail);if(ending){body=body.slice(0,ending.index).trim();if(/^یادداشت\s/.test(ending[1])){seen=true;direct=true;}}
+  // Accept date/location scaffolding before and after the content, including repeated voice transcripts.
+  for(let i=0;i<16;i++){
+   const gap=body.match(/^[\s:：،]+/);if(gap){if(/[:：]/.test(gap[0]))colon=true;body=body.slice(gap[0].length).trim();continue;}
+   const lead=body.match(directLead);if(lead){seen=true;direct=true;body=body.slice(lead[0].length).trim();continue;}
+   const f=body.match(frameLead);if(f){seen=true;body=body.slice(f[0].length).trim();continue;}
+   const date=body.match(dateLead);if(date){takeDate(date[1]);body=body.slice(date[0].length).trim();continue;}
+   const verbLead=seen&&body.match(/^(?:اضافه\s+(?:کن|کنید|بکن)|ثبت\s+(?:کن|کنید|بکن)|بنویس(?:ید|ش)?|وارد\s+(?:کن|کنید)|درج\s+(?:کن|کنید))(?=\s|[:：،]|$)/);if(verbLead){direct=true;body=body.slice(verbLead[0].length).trim();continue;}
+   const textMarker=seen&&body.match(/^(?:متن|موضوع)(?:\s+یادداشت)?\s*[:：]\s*/);if(textMarker){colon=true;body=body.slice(textMarker[0].length).trim();continue;}
+   break;
+  }
+  const tail=body.match(suffixFrame);if(tail){seen=true;takeDate(tail[1]);body=body.slice(0,tail.index).trim();}
+  if(!force&&(!seen||(!ending&&!direct&&!colon)))return null;
+  // A phrase consisting only of framing has no payload: ask, rather than fabricating one.
+  if(!seen&&force){body=ending?q.slice(0,ending.index).trim():q;}
+  body=body.replace(/^[\s:：،]+|[\s،:：]+$/g,'').trim();
+  if(/^(?:را|رو|برای|در|تو|توی|داخل|به|قسمت|بخش|معمولی|عادی|ساده|متن|موضوع|یادداشت|یادآوری)$/.test(body))body='';
+  const uniqueDates=[...new Set(dates)];return {title:body,date:uniqueDates.length>1?'':uniqueDates[0]||today};
+ }
  function guided(type,raw,today,s,slots={}){
   const q=n(raw),am=amounts(q),m=am.length===1?am[0]:null;
   const amSlot=slots['مبلغ']!==undefined?amounts(slots['مبلغ'])[0]:m;const amount=amSlot&&amSlot.amount!==null&&amSlot.amount<1000&&/تومن/.test(amSlot.raw)?'':valueOf(amSlot?.amount);
@@ -7857,7 +7894,8 @@ const ETAssistantActions=(()=>{
   const date=dateFrom(slots['تاریخ']||q,today,today),due=dateFrom(q.match(/سررسید\s+(.+)$/)?.[1]||'',today,date),account=/بانک|کارتخوان|کارت خوان/.test(q)?'shop-bank':'shop-cash',txt=slots['متن']||slots['عنوان']||'',reason=slots['بابت']||'';
   if(type==='debt')return draft(type,{name:who,phone:'',amount,date,due,reason,note:''});
   if(type==='debtAdd'||type==='payment'){const hits=debtHits(s,who,today);return draft(type,{query:who,debtId:hits.length===1?hits[0].id:'',amount,date,due,reason,account});}
-  if(type==='note'||type==='reminder')return draft(type,{title:txt,date:type==='note'?date:dateFrom(slots['تاریخ']||q,today,'')});
+  if(type==='note'){const part=noteParts(raw,today,true);return draft(type,{title:slots['متن']!==undefined?slots['متن']:slots['عنوان']!==undefined?slots['عنوان']:part.title,date:slots['تاریخ']!==undefined?dateFrom(slots['تاریخ'],today,''):(slots['متن']!==undefined||slots['عنوان']!==undefined)?date:part.date});}
+  if(type==='reminder')return draft(type,{title:txt,date:dateFrom(slots['تاریخ']||q,today,'')});
   if(['expense','income','personalExpense','personalIncome'].includes(type)){const financeType={expense:'shopExpense',income:'business',personalExpense:'personalExpense',personalIncome:'personal'}[type];return draft('finance',{financeType,title:txt,amount,date,account:type.startsWith('personal')?(account==='shop-bank'?'personal-bank':'personal-cash'):account,note:''});}
   const products=s.products||[],pname=slots['کالا']||'',hits=resolveProduct(pname,products),qty=valueOf(slots['تعداد']===undefined?null:numberText(slots['تعداد'])),payment=/نسیه|پرداخت نکرد/.test(q)?'credit':/نقدی|نقد|گرفتم|دریافت کردم/.test(q)?'cash':'';
   const base={productId:hits.length===1?String(hits[0].id):'',query:pname,qty,amount,priceMode:'',discount:'0',date,due,customer:who,phone:'',account,payment,paid:'',note:''};
@@ -7870,11 +7908,8 @@ const ETAssistantActions=(()=>{
  function semantic(raw,today,s){
   const q=variants(raw),a=amounts(q),m=a.length===1?a[0]:null;
   if(blocked(q)||isQuestion(q))return null;
-  // Ordinary notes use the existing normal calendar reminder record; dates default to today.
-  const nm=q.match(/^(?:(?:تو|در|داخل|به)\s+(?:قسمت|بخش)\s+)?(?:یادداشت|یادآوری)\s+(?:معمولی|عادی|ساده)\s*(?:[:：]\s*)?(.+?)\s*(?:را\s+|رو\s+)?(?:اضافه کن|ثبت کن|بنویس)$/);
-  const nm2=q.match(/^(.+?)\s+(?:را\s+|رو\s+)?(?:تو|در|داخل|به)\s+(?:قسمت\s+|بخش\s+)?(?:یادداشت|یادآوری)\s+(?:معمولی|عادی|ساده)\s*(?:اضافه کن|ثبت کن|بنویس)$/);
-  const nm3=q.match(/^(?:یادداشت کن|یادداشت بنویس|ثبت یادداشت)\s*[:：]?\s*(.+)$/);
-  if(nm||nm2||nm3)return guided('note',q,today,s,{'متن':trimDate((nm||nm2||nm3)[1])});
+  // Notes are recognized before other intents; financial words in note text remain plain text.
+  const note=noteParts(raw,today);if(note)return draft('note',note);
   // Do not change the principal or terms of an earlier invoice. Add a new independent zero-fee claim.
   if(/بدهی|طلب|بدهکار/.test(q)&&/اضافه کن|بدهکار شد|بدهکار شده|بدهکارتر|طلبم.*بیشتر/.test(q)&&!/خدمات|فروختم|خریدم|فاکتور|وصول|گرفتم|پرداخت کرد/.test(q)){
    let who='';
@@ -7962,6 +7997,7 @@ const ETAssistantActions=(()=>{
   const q=n(raw).replace(/^(?:لطفا|لطفاً)\s+/,'');if(!q)return null;
   if(/ثبت نکن|انجام نده|حذف نکن|نمی (?:خواهم|خوام)|نفروش|نخر|ثبت نشود|بدهکار نیست|ثبت نشده/.test(q))return {error:'دستور منفی یا نامشخص است؛ هیچ تغییری انجام نمی‌دهم.'};
   if(isQuestion(q))return null;
+  const explicitNote=blocked(q)?null:noteParts(q,today);if(explicitNote)return draft('note',explicitNote);
   const learned=matchLearned(q,today,s);if(learned)return learned;const sem=semantic(q,today,s);if(sem)return sem;
   if(blocked(q)&&/حذف کن|پاک کن|ابطال کن|لغو کن|ثبت کن|بنویس|اضافه|انتقال وجه|تغییر نرخ|بخشودگی|ثبت نکن|انجام نده|نفروش|نخر/.test(q))return {error:'این فرمان نیاز به بررسی در فرم اصلی دارد؛ هیچ تغییری انجام نشد.'};
   if(/^(?:گزارش|خلاصه|مقایسه|تحلیل|لیست|فهرست)\s/.test(q)&&!/ثبت کن|بنویس|افزایش بده|کاهش بده/.test(q))return null;
@@ -8122,7 +8158,7 @@ const ETAssistantActions=(()=>{
     const map=new Map(changes.map(x=>[x.id,x]));set('products',products.map(p=>map.has(String(p.id))?{...p,manualPrice:map.get(String(p.id)).after}:p));
     record('تغییر قیمت فروش دستی',matches.length+' کالا',changes.map(x=>x.code+': '+x.before+' ← '+x.after).join(' | ').slice(0,6000),'productsPage',[['تعداد کالا',num(matches.length)],['مبنای تغییر','قیمت فروش نهایی ← قیمت دستی جدید'],...changes.map(x=>[x.name+' · '+x.code,num(x.before)+' ← '+money(x.after)])]);
    }else if(d.type==='reminder'||d.type==='note'){
-    const title=text(d.title,'متن یادآوری',500),date=day(d.date,today,true),id=makeId();set('reminders',[...(work.reminders||[]),{id,text:title,date,kind:'normal',finance:null,done:false,createdAt:at}]);
+    const title=text(d.title,d.type==='note'?'متن یادداشت':'متن یادآوری',500),date=day(d.date,today,true),id=makeId();set('reminders',[...(work.reminders||[]),{id,text:title,date,kind:'normal',finance:null,done:false,createdAt:at}]);
     record(d.type==='note'?'ثبت یادداشت معمولی':'ثبت یادآوری',title,date,'calendarPage',[['متن',title],['تاریخ',date]],{date});
    }else throw Error('فرمان خارج از فهرست مجاز است.');
   }
@@ -8233,7 +8269,7 @@ const ETAssistantActions=(()=>{
    else if(d.type==='mixed'){f('productId','کالای فاکتور',{options:optProducts()});f('qty','تعداد کالا',{numeric:'decimal',max:16});m('amount','مبلغ کالا (تومان)');f('priceMode','مبنای مبلغ کالا',{options:[['unit','قیمت هر واحد'],['total','مبلغ کل کالا']]});f('serviceTitle','عنوان خدمت',{max:120});m('serviceAmount','مبلغ خدمت (تومان)');m('discount','تخفیف کل فاکتور');contact(grid,d,'customer');payment();account();date('date','تاریخ فاکتور');date('due','سررسید در صورت نسیه');f('note','توضیحات',{max:500});}
    else if(['purchase','sale','stock'].includes(d.type)){f('productId','کالای موردنظر',{options:optProducts()});if(d.query)card.append(node('p','نام کالا در فرمان: '+d.query,'hint'));f('qty','تعداد جدید',{numeric:'decimal',max:16});m('amount','قیمت (تومان)');f('priceMode','مبنای مبلغ',{options:[['','مشخص کنید'],['unit','قیمت هر واحد قبل از تخفیف'],['total','مبلغ کل قبل از تخفیف']]});m('discount','تخفیف کل (تومان)');date('date','تاریخ (شمسی)');if(d.type!=='stock'){contact(grid,d,'customer');account();if(d.type==='sale'){payment();date('due','سررسید در صورت نسیه');}f('note','توضیحات',{max:500});}else card.append(node('p','ورود انبار بدون فاکتور یا پرداخت مالی؛ میانگین خرید به‌روزرسانی می‌شود.','hint'));}
    else if(d.type==='prices'){f('bulk','دامنه',{options:[['no','یک کالا'],['yes','چند کالا / دسته']]});f('productId','کالا (برای تغییر تکی)',{options:optProducts()});f('scope','نام گروه یا بخشی از نام کالا (برای همه: *)',{max:120});f('mode','نوع تغییر',{options:[['set','قیمت نهایی مشخص'],['increase','افزایش درصدی'],['decrease','کاهش درصدی']]});f('value','مبلغ به تومان یا درصد مطابق نوع تغییر',{numeric:'decimal'});card.append(node('p','قیمت‌های جدید به عنوان قیمت فروش دستی ثبت می‌شوند؛ قیمت خرید تغییر نمی‌کند.','hint'));}
-   else if(d.type==='reminder'||d.type==='note'){f('title',d.type==='note'?'متن یادداشت':'متن یادآوری',{max:500,multiline:true});date('date','تاریخ یادآوری (شمسی)');}
+   else if(d.type==='reminder'||d.type==='note'){f('title',d.type==='note'?'متن یادداشت':'متن یادآوری',{max:500,multiline:true,placeholder:d.type==='note'?'مثلاً قیمت SSD از فروشنده پیگیری شود':'متن یادآوری را وارد کنید'});date('date',d.type==='note'?'تاریخ یادداشت (شمسی)':'تاریخ یادآوری (شمسی)');}
   });
   const results=node('div',undefined,'et-pro-results');results.id='etProSummary';host.append(results);
   const actions=node('div',undefined,'et-pro-actions'),check=button('بررسی پیش‌نمایش',buildPreview,'btn'),apply=button('تأیید نهایی و ثبت',applyPreview,'btn-success');apply.id='etProCommit';apply.disabled=true;actions.append(check,apply,button('لغو',cancel));host.append(actions);
