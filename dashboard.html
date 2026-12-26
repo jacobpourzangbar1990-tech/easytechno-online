@@ -2135,17 +2135,17 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
   </div>
   <div class="etc-box hidden" id="etcDebtDetail">
     <div class="etc-head"><h4 id="etcDetailTitle"></h4><button type="button" class="btn-ghost" id="etcCloseDetail">بستن</button></div>
-    <div id="etcDetailMeta" class="debt-meta"></div><div id="etcDetailStats" class="etc-metrics"></div><div id="etcDebtDetailInfo"></div><h4>ثبت پرداخت یا تغییر شرایط</h4>
+    <div id="etcDetailMeta" class="debt-meta"></div><div id="etcDetailStats" class="etc-metrics"></div><div id="etcDebtDetailInfo"></div><h4>پرداخت، افزایش یا اصلاح بدهی</h4>
     <form id="etcDebtEventForm">
       <div class="etc-fields">
-        <div class="field"><label for="etcEventType">نوع ثبت</label><select id="etcEventType"><option value="payment">پرداخت مشتری</option><option value="waive">بخشیدن کارمزد</option><option value="rate">تغییر نرخ از امروز</option></select></div>
+        <div class="field"><label for="etcEventType">نوع ثبت</label><select id="etcEventType"><option value="payment">پرداخت مشتری</option><option value="waive">بخشیدن کارمزد</option><option value="rate">تغییر نرخ از امروز</option><option value="increase">افزایش بدهی (طلب جدید)</option><option value="adjustment">اصلاح مانده اصل بدهی</option></select></div>
         <div class="field"><label id="etcEventAmountLabel" for="etcEventAmount">مبلغ (تومان)</label><input id="etcEventAmount" data-etc-money inputmode="numeric" required></div>
         <div class="field"><label for="etcEventDate">تاریخ شمسی</label><input id="etcEventDate" inputmode="numeric" required></div>
         <div class="field"><label for="etcEventNote">توضیحات</label><input id="etcEventNote" maxlength="300"></div>
       </div>
-      <button class="btn" id="etcSaveDebtEvent" type="submit">ثبت پرداخت</button><p id="etcDebtEventStatus" class="etc-status hidden" role="status"></p>
+      <p id="etcDebtAdjustmentHint" class="hint hidden"></p><button class="btn" id="etcSaveDebtEvent" type="submit">ثبت پرداخت</button><p id="etcDebtEventStatus" class="etc-status hidden" role="status"></p>
     </form>
-    <h4>سابقه پرداخت و تغییر نرخ</h4><div id="etcDebtEvents" class="etc-list"></div><div id="etcDebtDetailActions" style="margin-top:12px"></div>
+    <h4>سوابق پرداخت و تغییر بدهی</h4><div id="etcDebtEvents" class="etc-list"></div><div id="etcDebtDetailActions" style="margin-top:12px"></div>
   </div>
   <div class="etc-box" id="etcDebtListBox">
     <div class="etc-head"><h4>لیست مشتریان</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
@@ -2737,6 +2737,7 @@ function officeCommitPatch(patch){
    throw Error(rolledBack?'ذخیره انجام نشد؛ اطلاعات قبلی محفوظ است.':'ذخیره ناقص است؛ دیگر تغییر ندهید و پشتیبان را بررسی کنید.');
  }
  Object.assign(state,patch);
+ if(Object.hasOwn(patch,'etCommerce')||Object.hasOwn(patch,'etFinance'))try{window.etRefreshCommerceViews?.();window.etRefreshFinancialViews?.();window.etRefreshServiceViews?.();}catch(e){console.warn('Financial view refresh',e);}
 }
 function officeMove(type,record,label,patch){
  try{
@@ -5502,6 +5503,9 @@ const CommerceCore=(()=>{
   const timeline=[];
   for(const e of items){const at=day(e.date);if(at>end)break;if(at<day(d.date))throw Error('تاریخ ثبت قبل از ایجاد بدهی است.');advance(at);
    if(e.type==='rate'){rate=e.amount;}
+   else if(e.type==='adjustment'){
+    const next=principal+e.amount;if(!Number.isSafeInteger(next)||next<0||next>MAX)throw Error('اصلاح اصل مانده خارج از محدوده است.');principal=next;
+   }
    else{
     let fee=rounded(feeUnits);
     if(!Number.isSafeInteger(principal+fee))throw Error('بدهی بیش از محدوده دقیق محاسبه است.');
@@ -5527,7 +5531,7 @@ const CommerceCore=(()=>{
    if(!d||!text(d.id,80,true)||ids.has(d.id)||!text(d.name,120,true)||!text(d.phone,60)||!text(d.reason,180)||!text(d.note,800)||!canonical(d.date)||!canonical(d.due)||d.due<d.date||!isMoney(d.principal,false)||!Number.isInteger(d.rate)||d.rate<0||d.rate>10000||!['fee','principal'].includes(d.method)||!Array.isArray(d.events)||!(d.tradeId===null||text(d.tradeId,80,true)))throw Error('اطلاعات یک بدهی نامعتبر است.');
    if(d.serviceId!==undefined&&(!text(d.serviceId,80,true)||d.tradeId!==null))throw Error('پیوند بدهی خدمات نامعتبر است.');
    ids.add(d.id);
-   for(const e of d.events){if(!e||!text(e.id,80,true)||eventIds.has(e.id)||!canonical(e.date)||e.date<d.date||!text(e.note,300)||!['payment','waive','rate'].includes(e.type)||(e.type==='rate'?(!Number.isInteger(e.amount)||e.amount<0||e.amount>10000):!isMoney(e.amount,false)))throw Error('سابقه بدهی نامعتبر است.');eventIds.add(e.id);}
+   for(const e of d.events){if(!e||!text(e.id,80,true)||eventIds.has(e.id)||!canonical(e.date)||e.date<d.date||!text(e.note,300)||!['payment','waive','rate','adjustment'].includes(e.type)||(e.type==='rate'?(!Number.isInteger(e.amount)||e.amount<0||e.amount>10000):e.type==='adjustment'?(!Number.isSafeInteger(e.amount)||e.amount===0||Math.abs(e.amount)>MAX||!e.note.trim()):!isMoney(e.amount,false)))throw Error('سابقه بدهی نامعتبر است.');eventIds.add(e.id);}
    const latest=d.events.reduce((a,e)=>a>e.date?a:e.date,asOf>d.date?asOf:d.date);debt(d,latest);
   }
   for(const t of v.trades){
@@ -5680,7 +5684,7 @@ const row=(label,text)=>{let e=node('div',undefined,'etc-row');e.append(node('sp
 const metrics=(id,arr)=>by(id).replaceChildren(...arr.map(([k,v])=>{const e=node('div',undefined,'etc-metric');e.append(node('small',k),node('strong',money(v)+' تومان'));return e;}));
 const cell=(tr,label,v,wide=false)=>{let td=node('td');td.dataset.label=label;if(wide)td.dataset.wide='true';if(v instanceof Node)td.append(v);else td.textContent=v;tr.append(td);};
 const msg=(section,t='',error=false)=>{let e=by('etc'+section+'Status');e.textContent=t;e.dataset.error=String(error);};
-let data=K.seed(),active=null,editing=null,view='cards',ready=false,filteredTrades=[];
+let data=K.seed(),active=null,editing=null,editingOriginal=null,view='cards',ready=false,filteredTrades=[];
 function load(){try{data=K.validate(state.etCommerce??K.seed(),today());ready=true;set('etcDefaultRate',data.defaultRate/100);}catch(e){ready=false;msg('Debt',e.message,true);msg('Trade',e.message,true);}for(const f of ['etcDebtForm','etcDebtEventForm','etcTradeForm'])for(const el of by(f).querySelectorAll('input,select,textarea,button'))el.disabled=!ready;}
 function commit(next,products=state.products,history=state.history,office=state.etOffice){
  if(!ready)throw Error('اطلاعات قابل ذخیره نیست. ابتدا مشکل ذخیره‌سازی را برطرف کنید.');
@@ -5701,10 +5705,12 @@ function debtFeedback(t='',error=false,target='list'){
 function currentDebt(d){return data.debts.find(x=>x.id===(typeof d==='string'?d:d?.id));}
 function debtHistory(d,action,detail){return [{id:makeRecordId(),at:new Date().toISOString(),jalali:today(),code:'',name:d.name,action,detail},...state.history];}
 function debtEditFields(on){
- for(const id of ['etcDPrincipal','etcDDate','etcDDue','etcDRate','etcDMethod'])by(id).disabled=!ready||on;
+ const d=on?currentDebt(editing):null;
+ for(const id of ['etcDDate','etcDDue','etcDRate','etcDMethod'])by(id).disabled=!ready||on;
+ by('etcDPrincipal').disabled=!ready||on&&(!d||!!d.tradeId||!!d.serviceId||d.events.length>0);
 }
 function resetDebt(){
- editing=null;by('etcDebtForm').reset();set('etcDDate',today());set('etcDDue',today());set('etcDRate',data.defaultRate/100);set('etcDMethod','fee');debtEditFields(false);
+ editing=null;editingOriginal=null;by('etcDebtForm').reset();set('etcDDate',today());set('etcDDue',today());set('etcDRate',data.defaultRate/100);set('etcDMethod','fee');debtEditFields(false);
  by('etcDebtFormTitle').textContent='ثبت بدهی جدید';by('etcDebtForm').querySelector('button[type=submit]').textContent='ثبت بدهی';by('etcDebtToggle').textContent='افزودن بدهی';by('etcDebtToggle').setAttribute('aria-expanded','false');
 }
 function openDebtForm(){
@@ -5714,9 +5720,9 @@ function openDebtForm(){
 function closeDebtForm(){resetDebt();show(by('etcDebtForm'),false);}
 function editDebt(input){
  const d=currentDebt(input);if(!d||!ready)return;
- resetDebt();editing=d.id;
+ resetDebt();editing=d.id;editingOriginal=JSON.stringify(d);
  for(const [field,key] of Object.entries({Name:'name',Phone:'phone',Principal:'principal',Date:'date',Due:'due',Reason:'reason',Note:'note',Method:'method'}))set('etcD'+field,key==='principal'?money(d[key]):d[key]);
- set('etcDRate',d.rate/100);debtEditFields(true);by('etcDebtFormTitle').textContent='ویرایش مشخصات '+d.name;by('etcDebtForm').querySelector('button[type=submit]').textContent='ذخیره مشخصات';
+ set('etcDRate',d.rate/100);debtEditFields(true);by('etcDebtFormTitle').textContent='ویرایش '+d.name;by('etcDebtForm').querySelector('button[type=submit]').textContent='ذخیره تغییرات';
  debtFeedback();openDebtForm();
 }
 by('etcDebtToggle').onclick=()=>{if(!ready)return;if(!by('etcDebtForm').classList.contains('hidden')){closeDebtForm();debtFeedback();return;}resetDebt();debtFeedback();openDebtForm();};
@@ -5731,8 +5737,10 @@ by('etcDebtForm').onsubmit=e=>{
   if(!common.name)throw Error('نام مشتری الزامی است.');
   const wasEditing=editing;let id=editing;
   if(wasEditing){
-   if(!currentDebt(id))throw Error('این بدهی دیگر وجود ندارد.');
-   commit({...data,debts:data.debts.map(d=>d.id===id?{...d,...common}:d)},state.products,debtHistory({...currentDebt(id),...common},'ویرایش بدهی','ویرایش مشخصات پرونده'));
+   const old=currentDebt(id);if(!old)throw Error('این بدهی دیگر وجود ندارد.');if(editingOriginal!==JSON.stringify(old))throw Error('این پرونده پس از شروع ویرایش تغییر کرده است؛ فرم را ببندید و دوباره باز کنید.');
+   const canEdit=!old.tradeId&&!old.serviceId&&!old.events.length,principal=canEdit?C.amount(val('etcDPrincipal')):old.principal;
+   if(principal!==old.principal&&!confirm('اصل بدهی اولیه از '+money(old.principal)+' به '+money(principal)+' تومان اصلاح شود؟ این تغییر در تاریخچه ثبت می‌شود و دریافت وجه نیست.'))return;
+   commit({...data,debts:data.debts.map(d=>d.id===id?{...d,...common,principal}:d)},state.products,debtHistory({...old,...common},'ویرایش بدهی',principal!==old.principal?'اصلاح اصل اولیه از '+money(old.principal)+' به '+money(principal)+' تومان؛ بدون دریافت وجه':'ویرایش مشخصات پرونده'));
   }else{
    const date=C.cleanDate(val('etcDDate')),due=C.cleanDate(val('etcDDue')),rate=C.bp(val('etcDRate')),principal=C.amount(val('etcDPrincipal'));
    if(date>today()||due<date)throw Error('تاریخ بدهی یا سررسید صحیح نیست.');if(!rateCheck(rate))return;
@@ -5771,21 +5779,38 @@ function archiveDebt(input){
   drawDebt();debtFeedback(next?'پرونده «'+d.name+'» بایگانی شد؛ از فیلتر «بایگانی» قابل مشاهده است.':'پرونده «'+d.name+'» بازگردانده شد.');
  }catch(e){debtFeedback(e.message,true);}
 }
-function openDebt(input){
+function openDebt(input,mode='payment'){
  const d=currentDebt(input);if(!d||!ready)return;
- active=d.id;by('etcDebtEventForm').reset();set('etcEventDate',today());eventMode();debtFeedback();drawDetail();by('etcDebtDetail').scrollIntoView({behavior:'smooth',block:'start'});
+ active=d.id;by('etcDebtEventForm').reset();set('etcEventType',mode);set('etcEventDate',today());eventMode();debtFeedback();drawDetail();by('etcDebtDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function eventMode(){
- const type=val('etcEventType'),r=type==='rate';by('etcEventAmountLabel').textContent=r?'نرخ جدید روزانه (%)':'مبلغ (تومان)';
- by('etcEventAmount').toggleAttribute('data-etc-money',!r);by('etcEventAmount').inputMode=r?'decimal':'numeric';by('etcEventDate').readOnly=r;if(r)set('etcEventDate',today());set('etcEventAmount','');
- by('etcSaveDebtEvent').textContent=type==='rate'?'ثبت نرخ جدید':type==='waive'?'ثبت بخشودگی':'ثبت پرداخت';
+ const type=val('etcEventType'),r=type==='rate',adj=type==='adjustment',inc=type==='increase';by('etcEventAmountLabel').textContent=r?'نرخ جدید روزانه (%)':adj?'مانده جدید اصل بدهی (تومان)':inc?'مبلغ بدهی اضافی (تومان)':'مبلغ (تومان)';
+ by('etcEventAmount').toggleAttribute('data-etc-money',!r);by('etcEventAmount').inputMode=r?'decimal':'numeric';by('etcEventDate').readOnly=r||adj||inc;if(r||adj||inc)set('etcEventDate',today());set('etcEventAmount',adj&&currentDebt(active)?money(K.debt(currentDebt(active),today()).principal):'');
+ by('etcEventNote').required=adj;by('etcDebtAdjustmentHint').textContent=adj?'مبلغ جدید اصلِ باقی‌مانده را وارد کنید؛ اختلاف در سابقه امروز ثبت می‌شود. کارمزد قبلی، فاکتور، پرداخت‌ها و صندوق تغییر نمی‌کنند. دلیل اصلاح الزامی است.':inc?'مبلغ اضافه به صورت طلب مستقل جدید با کارمزد صفر برای همین مشتری ثبت می‌شود؛ فاکتور و سوابق قبلی تغییر نمی‌کنند.':'';
+ show(by('etcDebtAdjustmentHint'),adj||inc);
+ by('etcSaveDebtEvent').textContent=({rate:'ثبت نرخ جدید',waive:'ثبت بخشودگی',increase:'افزودن بدهی',adjustment:'ثبت اصلاح مانده',payment:'ثبت پرداخت'})[type];
 }
 by('etcEventType').onchange=eventMode;by('etcCloseDetail').onclick=()=>{active=null;debtFeedback();drawDetail();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
 by('etcDebtEventForm').onsubmit=e=>{
  e.preventDefault();
  try{
   const d=currentDebt(active);if(!d)throw Error('بدهی یافت نشد.');
-  const type=val('etcEventType'),date=type==='rate'?today():C.cleanDate(val('etcEventDate')),amount=type==='rate'?C.bp(val('etcEventAmount')):C.amount(val('etcEventAmount'));
+  const type=val('etcEventType'),date=['rate','increase','adjustment'].includes(type)?today():C.cleanDate(val('etcEventDate')),amount=type==='rate'?C.bp(val('etcEventAmount')):C.amount(val('etcEventAmount'),{zero:type==='adjustment'});
+  if(type==='increase'){
+   if(d.archived)throw Error('ابتدا پرونده را از بایگانی بازگردانید.');
+   const next={id:makeRecordId(),name:d.name,phone:d.phone,reason:(val('etcEventNote')||'بدهی جدید مشتری').slice(0,180),note:'افزایش بدهی؛ پرونده قبلی '+d.id,date,due:date,principal:amount,rate:0,method:'principal',events:[],tradeId:null};
+   if(!confirm(money(amount)+' تومان طلب جدید برای '+d.name+' ثبت شود؟ بدهی‌های قبلی بدون تغییر می‌مانند.'))return;
+   commit({...data,debts:[...data.debts,next]},state.products,debtHistory(d,'افزایش بدهی',money(amount)+' تومان؛ طلب مستقل جدید بدون دریافت وجه'));
+   set('etcDebtSearch',d.name);set('etcDebtFilter','open');openDebt(next);drawDebt();debtFeedback('طلب جدید ثبت شد؛ همه پرونده‌های فعال این مشتری در فهرست نمایش داده می‌شوند.',false,'detail');return;
+  }
+  if(type==='adjustment'){
+   if(d.archived)throw Error('ابتدا پرونده را از بایگانی بازگردانید.');
+   const before=K.debt(d,today()),delta=amount-before.principal,reason=val('etcEventNote');if(!reason)throw Error('دلیل اصلاح را وارد کنید.');if(!delta)throw Error('مانده اصل تغییر نکرده است.');
+   if(!confirm('اصل مانده از '+money(before.principal)+' به '+money(amount)+' تومان اصلاح شود؟ این عملیات دریافت وجه یا اصلاح فروش نیست.'))return;
+   const event={id:makeRecordId(),type,date,amount:delta,note:reason};
+   commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,events:[...x.events,event]}:x)},state.products,debtHistory(d,'اصلاح مانده اصل بدهی',money(before.principal)+' ← '+money(amount)+' تومان؛ '+reason));
+   set('etcEventNote','');eventMode();drawDebt();debtFeedback('اصلاح بدهی ثبت شد؛ سوابق قبلی محفوظ است.',false,'detail');return;
+  }
   if(date<d.date||date>today())throw Error('تاریخ باید از ایجاد بدهی تا امروز باشد.');if(type==='rate'&&!rateCheck(amount))return;
   const event={id:makeRecordId(),type,date,amount,note:val('etcEventNote')};commit({...data,debts:data.debts.map(x=>x.id===d.id?{...x,events:[...x.events,event]}:x)},state.products,debtHistory(d,type==='payment'?'پرداخت بدهی':type==='waive'?'بخشودگی کارمزد':'تغییر نرخ بدهی',type==='rate'?money(amount/100)+'%':money(amount)+' تومان'));
   set('etcEventAmount','');set('etcEventNote','');drawDebt();debtFeedback('سابقه '+(type==='payment'?'پرداخت':type==='waive'?'بخشودگی':'تغییر نرخ')+' ذخیره شد.',false,'detail');
@@ -5796,6 +5821,7 @@ function debtTag(d,a){const [label,cls]=debtStatus(d,a);return node('span',label
 function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
+ if(!d.archived)el.append(btn('+ افزایش بدهی',()=>openDebt(d,'increase')),btn('اصلاح مبلغ',()=>openDebt(d,'adjustment')));
  if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
   const archive=btn(d.archived?'بازگردانی':'بایگانی',()=>archiveDebt(d));archive.className='btn-ghost debt-archive';el.append(archive);
  }
@@ -5816,10 +5842,10 @@ function drawDetail(){
  if(d.note)by('etcDebtDetailInfo').append(row('توضیحات',d.note));if(d.tradeId)by('etcDebtDetailInfo').append(node('p','این بدهی از فاکتور فروش ثبت شده است و نمی‌توان آن را مستقل از فاکتور حذف کرد.','hint'));
  const actions=by('etcDebtDetailActions');actions.replaceChildren(debtActions(d,a,true));
  const events=by('etcDebtEvents');events.replaceChildren();
- if(!d.events.length)events.append(node('p','هنوز پرداخت یا تغییر نرخی ثبت نشده است.','etc-empty'));
+ if(!d.events.length)events.append(node('p','هنوز پرداخت یا اصلاحی ثبت نشده است.','etc-empty'));
  for(const e of [...d.events].sort((a,b)=>a.date.localeCompare(b.date)).reverse()){
   const entry=node('article',undefined,'debt-event'),r=a.timeline?.find(x=>x.id===e.id);
-  const title=node('strong',({payment:'پرداخت',waive:'بخشودگی',rate:'نرخ جدید'}[e.type])+' · '+(e.type==='rate'?money(e.amount/100)+'%':money(e.amount)+' تومان'));
+  const title=node('strong',({payment:'پرداخت',waive:'بخشودگی',rate:'نرخ جدید',adjustment:'اصلاح اصل مانده'}[e.type])+' · '+(e.type==='rate'?money(e.amount/100)+'%':money(e.amount)+' تومان'));
   entry.append(title,node('small',e.date+(r?' | مانده: '+money(r.total)+' تومان':'')));if(e.note)entry.append(node('p',e.note));events.append(entry);
  }
 }
@@ -5828,6 +5854,7 @@ function drawDebt(){
  if(!ready)return;
  const all=data.debts.map(d=>({d,a:K.debt(d,today())})),sum=(arr,k)=>arr.reduce((s,{a})=>s+a[k],0),visible=all.filter(({d})=>!d.archived),archived=all.filter(({d})=>d.archived);
  metrics('etcDebtMetrics',[['کل مطالبات',sum(all,'total')],['اصل باقی‌مانده',sum(all,'principal')],['کارمزد باقی‌مانده',sum(all,'fee')],['دریافت‌شده',sum(all,'paid')]]);
+ const customerTotals=new Map();for(const x of visible){const k=searchText(x.d.name)+'|'+String(x.d.phone||''),v=customerTotals.get(k)||{count:0,total:0};v.count++;v.total+=x.a.total;customerTotals.set(k,v);}
  const archivedBalance=sum(archived,'total');
  by('etcDebtArchiveInfo').textContent=archived.length?'مانده '+money(archivedBalance)+' تومان در '+money(archived.length)+' پرونده بایگانی‌شده، در مجموع مطالبات بالا لحاظ شده است.':'';
  show(by('etcDebtArchiveInfo'),!!archived.length);
@@ -5844,7 +5871,8 @@ function drawDebt(){
   if(view==='cards'){
    const card=node('article',undefined,'debt-card'),head=node('div',undefined,'debt-card-head'),identity=node('div',undefined,'debt-identity'),avatar=node('span',d.name.trim().slice(0,1)||'؟','debt-avatar'),text=node('div');
    text.append(node('h4',d.name),node('small',d.phone||'بدون شماره تماس'));identity.append(avatar,text);head.append(identity,debtTag(d,a));
-   const balance=node('div',undefined,'debt-balance');balance.append(node('small','مانده قابل دریافت'),node('strong',money(a.total)+' تومان'));
+   const balance=node('div',undefined,'debt-balance');balance.append(node('small','مانده این پرونده'),node('strong',money(a.total)+' تومان'));
+   const sameCustomer=customerTotals.get(searchText(d.name)+'|'+String(d.phone||''));if(!d.archived&&sameCustomer?.count>1)balance.append(node('small','مجموع پرونده‌های این مشتری: '+money(sameCustomer.total)+' تومان'));
    const fields=node('div',undefined,'debt-card-fields');fields.append(row('اصل باقی‌مانده',money(a.principal)),row('کارمزد ('+money(a.rate/100)+'%)',money(a.fee)),row('دریافتی',money(a.paid)),row('سررسید',d.due));
    card.append(head,balance,fields);if(d.reason)card.append(node('p',d.reason,'debt-reason'));
    if(d.tradeId||d.archived){const badge=node('p',d.archived?'بایگانی‌شده'+(d.tradeId?' · مرتبط با فاکتور':''):'مرتبط با فاکتور','debt-link-note');card.append(badge);}
@@ -5858,7 +5886,7 @@ function drawDebt(){
 }
 for(const id of ['etcDebtSearch','etcDebtFilter'])by(id).addEventListener('input',()=>{debtFeedback();drawDebt();});
 for(const [id,v] of [['etcDebtCardsBtn','cards'],['etcDebtTableBtn','table']])by(id).onclick=()=>{view=v;by('etcDebtCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etcDebtTableBtn').setAttribute('aria-pressed',String(view==='table'));drawDebt();};
-window.openDebtSearch=(id,q)=>{const d=currentDebt(id);set('etcDebtFilter',d?.archived?'archived':'all');set('etcDebtSearch',q||'');drawDebt();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
+window.openDebtSearch=(id,q)=>{load();const d=currentDebt(id);set('etcDebtFilter',d?.archived?'archived':'all');set('etcDebtSearch',q||'');drawDebt();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
 
 const selected=()=>state.products.find(p=>String(p.id)===val('etcTProduct'));
 const searchText=v=>C.digits(String(v??'')).normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ـ\u064b-\u065f]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
@@ -6199,6 +6227,11 @@ for(const id of ['etcTradeSearch','etcTradeFilter','etcTradeMonth'])by(id).addEv
 by('etcTradeHistory').addEventListener('toggle',drawTrade);
 by('etcTradeCSV').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';let rows=[['شماره فاکتور','تاریخ','نوع','کالا','طرف معامله','تعداد','قیمت واحد','قبل از تخفیف','تخفیف','مبلغ نهایی','دریافتی','سود ناخالص','وضعیت'],...filteredTrades.map(t=>[InvoiceCore.number(t),t.date,t.lineKind==='service'?'خدمات':t.type==='sale'?'فروش':'خرید',t.productName,t.name,t.qty,t.unit,t.gross??t.total,t.discount??0,t.total,t.paid,t.profit,t.voided?'باطل':'ثبت‌شده'])];let url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download='EasyTechno-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 for(const id of ['debtPage','tradePage'])by(id).addEventListener('input',e=>{let el=e.target;if(el.matches('input[data-etc-money]')){const s=C.digits(el.value).replace(/[,٬\s]/g,'');if(/^\d*$/.test(s))el.value=s.replace(/\B(?=(\d{3})+(?!\d))/g,',');}},true);
+window.etTradeViewBusy=()=>hasTradeDraft();
+window.etDebtViewBusy=()=>!by('etcDebtForm').classList.contains('hidden')||!by('etcDebtDetail').classList.contains('hidden')&&!!(val('etcEventAmount')||val('etcEventNote'));
+window.etDebtViewState=()=>({search:val('etcDebtSearch'),filter:val('etcDebtFilter'),active});
+window.etRestoreDebtView=v=>{if(!v)return;set('etcDebtSearch',v.search||'');if(['open','late','settled','all','archived'].includes(v.filter))set('etcDebtFilter',v.filter);drawDebt();if(v.active&&currentDebt(v.active))openDebt(v.active);};
+window.etRefreshCommerceViews=()=>{try{data=K.validate(state.etCommerce??K.seed(),today());if(!ready)load();if(!by('debtPage').classList.contains('hidden'))drawDebt();if(!by('tradePage').classList.contains('hidden')){drawTrade();drawArchive();drawDaily();}}catch(e){console.warn('Commerce reload',e);}};
 load();resetDebt();writeInvoiceFormatForm();resetTradeForm();set('etcReportDate',today());drawDebt();drawTrade();drawArchive();drawDaily();
 new MutationObserver(()=>{if(!by('settingsPage').classList.contains('hidden'))writeInvoiceFormatForm();}).observe(by('settingsPage'),{attributes:true,attributeFilter:['class']});
 for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage'){debtEditFields(!!editing);drawDebt();}else{products();drawCart();preview();drawTrade();drawArchive();drawDaily();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
@@ -6949,7 +6982,19 @@ const SmartAssistant=(()=>{
   const v=voidInfo(g,history);
   return 'فاکتور '+g.number+' | '+(g.type==='sale'?'فروش':'خرید')+' | '+label(g)+'\nتاریخ ثبت: '+g.date+(v.date?' | تاریخ ابطال: '+v.date:'')+'\nطرف معامله: '+(g.name||'بدون نام')+(g.phone?' | '+g.phone:'')+'\n'+g.lines.map(t=>'• '+t.productName+' × '+num(t.qty)+' | '+cash(t.total)+(t.voided?' (باطل)':'')).join('\n')+'\nمبلغ اولیه فاکتور: '+cash(g.original.total)+' | تخفیف: '+cash(g.original.discount)+(g.type==='sale'?'\nدریافتی هنگام ثبت: '+cash(g.original.paid)+' | نسیه هنگام ثبت: '+cash(g.original.credit):'')+(g.status!=='active'?'\nمبلغ فعال: '+cash(g.totals.total)+'؛ ردیف‌های باطل در فروش و سود محاسبه نمی‌شوند.':'')+(g.note?'\nمرجع / توضیحات: '+g.note:'');
  }
+ function productPrice(raw,state){
+  const q=norm(raw);if(/آخرین قیمت خرید|آخرین خرید|قیمت خرید قبلی/.test(q)||!/قیمت|استعلام/.test(q)||!/چند|چقد|چنده|بگو|نمایش|نشون|چیه|چیست|استعلام/.test(q)||/جمع|مجموع|ارزش موجودی|فاکتور|تغییر|افزایش|کاهش|ثبت کن|اضافه کن|ویرایش/.test(q))return null;
+  // Persian words have no ASCII word boundary in JS; use whitespace token filtering.
+  const ignored=new Set('قیمت استعلام استعلامی بازار کالا محصول چنده چند چقدر چقدره چقد چیه چیست بگو نشون نمایش بده برام بهم لطفا لطفاً هست است هستش آخرین ثبت شده خرید فروش میشه می شود'.split(' '));
+  const key=q.replace(/استعلامی?\s+(?:یک|یه)\s+(?=چند)/g,' ').split(' ').filter(x=>!ignored.has(x)).join(' ').trim();
+  if(!key)return null;
+  const rows=(state.products||[]).filter(p=>{const h=norm([p.name,p.code,p.category,p.desc].join(' '));return key.split(' ').every(t=>h.includes(t));});
+  if(!rows.length)return {text:'کالایی مطابق «'+key+'» در اطلاعات ثبت‌شده پیدا نشد. نام کوتاه‌تر یا کد کالا را وارد کنید؛ قیمت بازار به‌صورت زنده استعلام نمی‌شود.'};
+  const text=rows.slice(0,8).map(p=>{const v=InventoryCost.prices(p,InventoryCost.latest(p,state.etCommerce?.trades||[]));const date=p.lastQuoteAt&&Number.isFinite(Date.parse(p.lastQuoteAt))?new Date(p.lastQuoteAt).toLocaleDateString('fa-IR-u-ca-persian-nu-latn'):'';return '• '+p.name+(p.code?' ('+p.code+')':'')+'\nآخرین استعلام ثبت‌شده: '+(v.quote>0?cash(v.quote)+(date?' | '+date:''):'ثبت نشده')+'\nقیمت فروش: '+cash(v.sale)+' | میانگین خرید: '+cash(v.avg)+' | موجودی: '+num(p.qty||0);}).join('\n\n');
+  return {text:text+(rows.length>1?'\n'+rows.length+' کالای مطابق؛ برای انتخاب دقیق، مدل یا کد کالا را بنویسید.':'')+'\nمبالغ از سوابق ذخیره‌شده‌اند، نه استعلام زنده بازار.'};
+ }
  function answer(raw,state,today,ctx={}){
+  const quote=productPrice(raw,state);if(quote)return quote;
   const q=norm(raw),d=state.etCommerce||{},trades=Array.isArray(d.trades)?d.trades:[],debts=Array.isArray(d.debts)?d.debts:[],history=state.history||[],groups=InvoiceCore.groups(trades);
   const recent=groups.slice().reverse(),explicitPeriod=period(q,today);
   const invoiceWord=/فاکتور|صورتحساب|صورت حساب|invoice/.test(q),voidWord=/حذف|باطل|ابطال|لغو/.test(q);
@@ -7371,7 +7416,7 @@ const ETFinanceCore=(()=>{
  by('efOpening').onsubmit=e=>{e.preventDefault();try{const f=C.read(state.etFinance),d=clean(value('efOpenDate')),amount=EtMoneyInput.parseInteger(value('efOpenAmount')),a=value('efOpenAccount');if(!d||!Number.isSafeInteger(amount)||amount<0||amount>1e12)throw Error('مانده و تاریخ معتبر وارد کنید.');if(f.opening[a]&&!confirm('مانده اولیه قبلی این حساب جایگزین شود؟'))return;save({...f,opening:{...f.opening,[a]:{date:d,amount}}});status('مانده اولیه ذخیره شد.');}catch(err){status(err.message,true);}};
  by('efMonth').onclick=setPeriod;by('efAll').onclick=()=>{by('efFrom').value='';by('efTo').value='';draw();};['efFrom','efTo','efSearch','efFilter','efView'].forEach(id=>by(id).addEventListener(id==='efSearch'?'input':'change',draw));
  by('efExport').onclick=()=>{const csv=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const lines=[['تاریخ','عنوان','نوع','حساب','مبلغ','ورود/خروج وجه'],...visibleRows.map(r=>[r.date,r.title,C.labels[r.type],C.accounts[r.account],r.amount,r.flow])].map(r=>r.map(csv).join(',')).join('\r\n'),a=node('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'}));a.download='EasyTechno-Finance.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
- new MutationObserver(()=>{if(!page.classList.contains('hidden')){draw();openAccount();}}).observe(page,{attributes:true,attributeFilter:['class']});setPeriod();openAccount();
+ window.etRefreshFinancialViews=()=>{if(!page.classList.contains('hidden'))draw();};new MutationObserver(()=>{if(!page.classList.contains('hidden')){draw();openAccount();}}).observe(page,{attributes:true,attributeFilter:['class']});setPeriod();openAccount();
 })();
 
 const ETCalcCore=(()=>{
@@ -7782,7 +7827,7 @@ const ETServiceCore=(()=>{
  by('efServiceJump').onclick=by('etsTradeJump').onclick=()=>switchPage('servicesPage');by('etMixArchiveJump').onclick=()=>{switchPage('tradePage');requestAnimationFrame(()=>{const e=by('etcInvoiceFilter');e.value='mixed';e.dispatchEvent(new Event('input',{bubbles:true}));by('etcInvoiceArchive').scrollIntoView({block:'start'});});};by('etMixNewJump').onclick=()=>{switchPage('tradePage');requestAnimationFrame(()=>by('etcTradeForm').scrollIntoView({block:'start'}));};
  window.etOpenServiceInvoice=id=>{switchPage('servicesPage');by('etsSearch').value='';draw();requestAnimationFrame(()=>by('ets-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}));};
  ['etsAmount','etsPaid'].forEach(id=>{EtMoneyInput.bind(by(id));by(id).addEventListener('input',preview);});by('etsMode').onchange=preview;by('etsSearch').oninput=draw;
- new MutationObserver(()=>{if(!page.classList.contains('hidden'))draw();}).observe(page,{attributes:true,attributeFilter:['class']});reset();
+ window.etRefreshServiceViews=()=>{if(!page.classList.contains('hidden'))draw();};new MutationObserver(()=>{if(!page.classList.contains('hidden'))draw();}).observe(page,{attributes:true,attributeFilter:['class']});reset();
 })();
 (function(){
  // Clear browser credential autofill, never deliberately entered search terms.
@@ -8350,7 +8395,7 @@ const ETAssistantActions=(()=>{
   if(r.date&&r.target==='calendarPage'){selectedCalKey=r.date;calMonthYear=+r.date.slice(0,4);calMonthNum=+r.date.slice(5,7);switchPage('calendarPage');renderCalendar();return;}
   switchPage(r.target);
  }
- function refresh(){for(const f of [renderProductViews,renderStats,renderReports,renderValueReports,renderHomeReminders,renderCalendar,renderHistory,window.renderDashboard,window.etRenderOffice])if(typeof f==='function')try{f();}catch(e){console.warn('Assistant refresh',e);}}
+ function refresh(){for(const f of [window.etRefreshCommerceViews,window.etRefreshFinancialViews,window.etRefreshServiceViews,renderStats,renderHomeReminders,renderCalendar,renderHistory,window.renderDashboard,window.etRenderOffice])if(typeof f==='function')try{f();}catch(e){console.warn('Assistant refresh',e);}try{if(!by('productsPage')?.classList.contains('hidden'))renderProductViews();if(!by('reportsPage')?.classList.contains('hidden')){renderReports();renderValueReports();}}catch(e){console.warn('Visible view refresh',e);}}
  function applyPreview(){
   if(confirming||!preview||!current)return;confirming=true;const apply=by('etProCommit');apply.disabled=true;
   try{
@@ -8671,22 +8716,30 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
  const by=id=>document.getElementById(id);
  const currentPage=()=>[...document.querySelectorAll('.layout .page')].find(p=>!p.classList.contains('hidden'))?.id||'dashboardPage';
  const assistantVisible=()=>!by('assistantPage')?.classList.contains('hidden')||!!by('etAssistantFloatDialog')?.open;
- const modalVisible=()=>!!document.querySelector('dialog[open],.modal-backdrop.show,.etv-modal:not(.hidden)');
+ const modalVisible=()=>!!document.querySelector('dialog[open]:not(#etAssistantFloatDialog),.modal-backdrop.show,.etv-modal:not(.hidden)');
  const editingReminder=()=>!!String(by('reminderText')?.value||'').trim()||!!String(by('reminderFinanceAmount')?.value||'').trim();
  window.etSafeReceiveView=(live=false)=>{
-  if(document.readyState!=='complete'||assistantVisible()||modalVisible())return null;
+  if(document.readyState!=='complete'||modalVisible())return null;
+  if(assistantVisible()&&(!live||window.etAssistantFloatControl?.hasDraft()||String(by('assistantQuestion')?.value||'').trim()))return null;
   const page=currentPage(),el=document.activeElement;
   if(page==='calendarPage'&&(editingReminder()||el?.matches('input,textarea,select,[contenteditable=true]')))return null;
-  if(!live&&(page!=='dashboardPage'&&page!=='calendarPage'||el?.matches('input,textarea,select,[contenteditable=true]')||by('etCalc')&&!by('etCalc').hidden))return null;
-  return {page,date:typeof selectedCalKey==='string'?selectedCalKey:null};
+  if((live?.financial||!live)&&page==='debtPage'&&window.etDebtViewBusy?.())return null;
+  if(!live&&(!['dashboardPage','calendarPage','debtPage'].includes(page)||el?.matches('input,textarea,select,[contenteditable=true]')||by('etCalc')&&!by('etCalc').hidden))return null;
+  if(live?.financial&&page==='tradePage'&&window.etTradeViewBusy?.())return null;
+  if(live?.financial&&page==='financeHubPage'&&!by('efForm')?.classList.contains('hidden'))return null;
+  if(live?.financial&&page==='servicesPage'&&['etsTitle','etsName','etsAmount','etsPaid','etsNote'].some(id=>String(by(id)?.value||'').trim()))return null;
+  if(live?.financial&&page==='debtPage'&&el?.matches('#etcDebtEventForm input,#etcDebtEventForm select,#etcDebtForm input,#etcDebtForm textarea'))return null;
+  return {page,date:typeof selectedCalKey==='string'?selectedCalKey:null,debt:page==='debtPage'?window.etDebtViewState?.():null};
  };
- // A note-only sync replaces no products, financial records, private archives or local form fields.
+ // Apply validated financial state without discarding local drafts or rebuilding the iframe.
+ window.etValidateLiveShared=data=>{if(data.financial){const next={...state,...data.financial};CommerceCore.validate(next.etCommerce||CommerceCore.seed(),calTodayKey());ETFinanceCore.read(next.etFinance);const records=next.etFinance?.serviceInvoices||[];for(const r of records){if(!r.voided&&r.debtId&&!next.etCommerce?.debts?.some(d=>d.id===r.debtId&&d.serviceId===r.id&&d.principal===r.amount-r.paid))throw Error('پیوند فاکتور و بدهی معتبر نیست.');}ETFinanceCore.build(next);}return true;};
  window.etReceiveLiveShared=(data)=>{
+  if(data.financial){window.etValidateLiveShared(data);Object.assign(state,data.financial);window.etRefreshCommerceViews?.();window.etRefreshFinancialViews?.();window.etRefreshServiceViews?.();if(currentPage()==='dashboardPage')window.renderDashboard?.();window.etRefreshNoteNotices?.();}
   if(data.notes){if(!Array.isArray(data.notes.reminders)||!Array.isArray(data.notes.history))throw Error('یادداشت مشترک نامعتبر است.');state.reminders=data.notes.reminders;state.history=data.notes.history;renderHomeReminders();if(currentPage()==='dashboardPage')window.renderDashboard?.();if(currentPage()==='calendarPage'||by('calendarGrid'))renderCalendar();try{window.etRefreshNoteNotices?.();}catch{}if(by('historyBackdrop')?.classList.contains('show'))renderHistory();}
   if(data.chats)window.etReloadSharedChats?.();
   if(data.themes)window.etReloadDeviceThemes?.();
  };
- window.etRestoreReceiveView=view=>{if(view?.page==='calendarPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage('calendarPage');}};
+ window.etRestoreReceiveView=view=>{if(view?.page==='debtPage'){switchPage('debtPage');window.etRestoreDebtView?.(view.debt);return;}if(view?.page==='calendarPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage('calendarPage');}};
 })();
 </script>
 </body>

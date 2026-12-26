@@ -138,7 +138,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=customer-command1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=debt-live1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -152,12 +152,18 @@ function planLiveShared(local,next,lf,nf){
  if([...new Set([...Object.keys(lf),...Object.keys(nf)])].some(k=>!k.startsWith('key:')&&lf[k]!==nf[k]))return null;
  const changes=changedStorageKeys(local.storage,next.storage);if(!changes.length)return null;
  if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&!liveThemeKeys.has(k)))return null;
- let notes=null;
+ let notes=null,financial=null;
  try{
   if(changes.includes(mainKey)||changes.includes(noteKey)){
    const before=JSON.parse(local.storage[mainKey]||'null'),after=JSON.parse(next.storage[mainKey]||'null');if(!before||!after)return null;
-   const removeNotes=o=>Object.fromEntries(Object.entries(o).filter(([k])=>k!=='reminders'&&k!=='history'));
-   if(JSON.stringify(removeNotes(before))!==JSON.stringify(removeNotes(after)))return null;
+   // Only debt/service/financial records may be refreshed live. Inventory and trade changes
+   // use the established safe full refresh, never a partial application.
+   const permitted=new Set(['reminders','history','etCommerce','etFinance']),other=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!permitted.has(k)));
+   if(JSON.stringify(other(before))!==JSON.stringify(other(after)))return null;
+   if(JSON.stringify(before.etCommerce??null)!==JSON.stringify(after.etCommerce??null)||JSON.stringify(before.etFinance??null)!==JSON.stringify(after.etFinance??null)){
+    if(JSON.stringify(before.etCommerce?.trades||[])!==JSON.stringify(after.etCommerce?.trades||[]))return null;
+    financial={etCommerce:after.etCommerce??null,etFinance:after.etFinance??null};
+   }
    const reminders=next.storage[noteKey]!==undefined?JSON.parse(next.storage[noteKey]):after.reminders;
    if(!Array.isArray(reminders)||!Array.isArray(after.history)||reminders.some(r=>!r||typeof r.id!=='string'||typeof r.text!=='string'||typeof r.date!=='string')||new Set(reminders.map(r=>r.id)).size!==reminders.length)return null;
    if(changes.includes(mainKey)&&changes.includes(noteKey)&&Array.isArray(after.reminders)&&JSON.stringify(after.reminders)!==JSON.stringify(reminders))return null;
@@ -165,12 +171,12 @@ function planLiveShared(local,next,lf,nf){
   }
   if(changes.includes(chatKey)&&next.storage[chatKey]!==undefined){const c=JSON.parse(next.storage[chatKey]);if(c?.version!==1||!Array.isArray(c.chats))return null;}
  }catch{return null;}
- return {changes,notes,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k))};
+ return {changes,notes,financial,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k))};
 }
 function mergeAppearanceOnly(local,remote,lf,rf,clean){
  if(clean)return remote;if(!baseline)return null;
  const changed=[...new Set([...Object.keys(baseline),...Object.keys(lf)])].filter(k=>baseline[k]!==lf[k]);
- if(!changed.length||changed.some(k=>!k.startsWith('key:')||!appearanceKeys.has(k.slice(4))||(baseline[k]!==rf[k]&&lf[k]!==rf[k])))return null;
+ if(!changed.length||changed.some(k=>!k.startsWith('key:')||!appearanceKeys.has(k.slice(4))&&k!=='key:'+chatKey||(baseline[k]!==rf[k]&&lf[k]!==rf[k])))return null;
  const next={...remote,storage:{...remote.storage}};for(const k of changed){const name=k.slice(4);if(Object.hasOwn(local.storage,name))next.storage[name]=local.storage[name];else delete next.storage[name];}return next;
 }
 async function safelyReceiveRemote(local,localDigest,remote,writeStart){
@@ -179,16 +185,17 @@ async function safelyReceiveRemote(local,localDigest,remote,writeStart){
  const [lf,rf]=await Promise.all([fingerprint(local),fingerprint(payload)]),next=mergeAppearanceOnly(local,payload,lf,rf,localDigest===syncedDigest);
  if(!next)return 'conflict';validate(next);
  const merged=next!==payload,nf=merged?await fingerprint(next):rf,live=planLiveShared(local,next,lf,nf),dashboard=$('dashboard');
- let view=null;try{view=dashboard.contentWindow?.etSafeReceiveView?.(!!live);}catch{}
+ let view=null;try{view=dashboard.contentWindow?.etSafeReceiveView?.(live||false);}catch{}
  if(!view||writeGeneration!==writeStart)return 'deferred';
  dashboard.inert=true;
  try{
   // Recheck, after blocking interaction, that nothing was written while fetching the server.
   const fresh=await snapshot(),freshHash=await digest(fresh);if(writeGeneration!==writeStart||freshHash!==localDigest)return 'deferred';
-  try{if(!dashboard.contentWindow?.etSafeReceiveView?.(!!live))return 'deferred';}catch{return 'deferred';}
+  try{if(!dashboard.contentWindow?.etSafeReceiveView?.(live||false))return 'deferred';}catch{return 'deferred';}
   if(live){
+   if(live.financial&&dashboard.contentWindow?.etValidateLiveShared?.(live)!==true)return 'deferred';
    const old=live.changes.map(k=>[k,storage.getItem(k)]);receivingShared=true;
-   try{for(const k of live.changes){if(Object.hasOwn(next.storage,k))storage.setItem(k,next.storage[k]);else storage.removeItem(k);if(storage.getItem(k)!==(Object.hasOwn(next.storage,k)?next.storage[k]:null))throw Error('دریافت یادداشت تأیید نشد.');}}
+   try{for(const k of live.changes){if(Object.hasOwn(next.storage,k))storage.setItem(k,next.storage[k]);else storage.removeItem(k);if(storage.getItem(k)!==(Object.hasOwn(next.storage,k)?next.storage[k]:null))throw Error('دریافت اطلاعات مشترک تأیید نشد.');}}
    catch(e){for(const [k,v] of old)try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw e;}finally{receivingShared=false;}
    // Update the live state before yielding to background scripts.
    try{dashboard.contentWindow.etReceiveLiveShared(live);}catch(e){console.warn('Live receive view refresh failed',e);frame(true,view);}
@@ -209,7 +216,7 @@ async function refresh(force=false,duringRestore=false){
  }
  busy=true;updateOfflineUi();
  try{
-  msg("در حال بررسی اطلاعات مشترک…");
+  if(force||dirtyCount!==0||!baseline||Date.now()-lastFullAudit>=60000)msg("در حال بررسی اطلاعات مشترک…");
   const writeStart=writeGeneration;
   // Most polls require only a tiny revision query; periodically audit storage in full.
   let remote;
@@ -648,7 +655,8 @@ async function inspectPending(p=null,d=null){
 let receivingShared=false,lastFullAudit=0;
 function schedulePending(){
  if(!opened||receivingShared)return;writeGeneration++;dirtyGeneration++;dirtyCount=-1;updateOfflineUi();clearTimeout(dirtyTimer);
- dirtyTimer=setTimeout(()=>{if(opened&&!restoring){if(!busy&&!conflicted&&!needsAuth&&navigator.onLine!==false)void refresh();else void inspectPending();}},1000);
+ const send=()=>{if(!opened||restoring)return;if(conflicted||needsAuth||navigator.onLine===false){void inspectPending();return;}if(busy){dirtyTimer=setTimeout(send,900);return;}void refresh();};
+ dirtyTimer=setTimeout(send,700);
 }
 async function acknowledge(p,rr,d){
  const hash=d||await digest(p),fp=await fingerprint(p);
@@ -697,7 +705,7 @@ function attachSession(){
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
- $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);timer=setInterval(()=>refresh(),15000);
+ $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)void refresh();},5000);
  updateOfflineUi();if(opened)inspectPending();
 }
 async function beginOffline(pass){
