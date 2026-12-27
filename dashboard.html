@@ -1859,6 +1859,24 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
 #etDebtDateDialog .et-date-footer button{flex:1;min-height:42px}
 </style>
 
+<style id="et-debt-sms-style">
+#debtPage .debt-actions .et-debt-sms-btn{flex:1 1 100%;min-height:44px;background:var(--ux-gradient,var(--primary));color:var(--ux-foreground,#fff);font-weight:800}
+#etDebtSmsDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:94vw;max-height:88dvh;overflow:auto;padding:17px;border-radius:20px;border:1px solid var(--border,#be955a);background:var(--panel-strong,var(--bg2,#fff5de));color:var(--text,#332612);box-shadow:0 15px 55px #0006;z-index:2147483640}
+#etDebtSmsDialog::backdrop{background:rgba(0,0,0,.62)}
+#etDebtSmsDialog h3{margin:0 0 8px;font-size:19px}
+#etDebtSmsDialog .et-sms-customer{display:block;overflow-wrap:anywhere;margin:11px 0;font-size:17px}
+#etDebtSmsDialog label{display:block;font-weight:700;margin:11px 0 5px}
+#etDebtSmsDialog input,#etDebtSmsDialog select,#etDebtSmsDialog textarea{box-sizing:border-box;width:100%;max-width:100%;min-width:0;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--border,#be955a);background:var(--bg2,#fff9e9);color:var(--text,#332612)}
+#etDebtSmsDialog input,#etDebtSmsDialog select{min-height:44px}
+#etDebtSmsDialog textarea{line-height:1.75;resize:vertical;min-height:150px;max-height:42dvh}
+#etDebtSmsDialog .hint{display:block;margin:6px 0;line-height:1.5;font-size:12px}
+#etDebtSmsDialog .et-sms-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#etDebtSmsDialog .et-sms-actions>*{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;flex:1 1 auto;padding:10px 12px}
+#etDebtSmsDialog .et-sms-link{flex-basis:100%;text-decoration:none;background:var(--ux-gradient,var(--primary));color:var(--ux-foreground,#fff);font-weight:800;border-radius:12px}
+#etDebtSmsDialog .et-sms-link[aria-disabled=true]{opacity:.48;cursor:default}
+#etDebtSmsDialog #etDebtSmsStatus{white-space:normal;overflow-wrap:anywhere;margin:8px 0}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -5858,6 +5876,44 @@ const ETDebtTerms=(()=>{
  return {canEdit,prepare,monthDays,monthCells};
 })();
 
+const ETDebtSmsCore=(()=>{
+ const C=CapitalCore,K=CommerceCore;
+ const cleanText=v=>String(v??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
+ const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+ function phone(raw){
+  const n=C.digits(raw).replace(/[\s\u200e\u200f().\-]/g,'');
+  if(!/^\+?\d{7,15}$/.test(n))throw Error('یک شماره موبایل معتبر و کامل وارد کنید.');
+  return n;
+ }
+ function snapshot(d,asOf){
+  if(!d||d.archived||d.mergedInto)throw Error('این پرونده برای اطلاع‌رسانی بدهی فعال نیست.');
+  const a=K.debt(d,asOf);
+  if(a.total<=0)throw Error('این پرونده مانده قابل پرداخت ندارد.');
+  return {id:d.id,name:cleanText(d.name),phone:d.phone||'',reason:cleanText(d.reason),date:d.date,due:d.due,asOf,initial:d.principal,principal:a.principal,paid:a.paid,fee:a.fee,rate:a.rate,total:a.total};
+ }
+ function message(s,language='fa'){
+  const en=language==='en',l=[];
+  if(en){
+   l.push('Dear '+s.name+',','EasyTechno debt notice (this record)', 'Debt date (Solar Hijri): '+s.date,'For: '+(s.reason||'Not specified'),'Original debt: '+fmt(s.initial)+' toman');
+   if(s.principal!==s.initial)l.push('Remaining principal: '+fmt(s.principal)+' toman');
+   if(s.paid>0)l.push('Payments received: '+fmt(s.paid)+' toman');
+   l.push('Fee: '+fmt(s.fee)+' toman ('+fmt(s.rate/100)+'% current daily rate; fee start '+s.due+')','Balance on '+s.asOf+': '+fmt(s.total)+' toman','Thank you, EasyTechno');
+  }else{
+   l.push(s.name+' عزیز، سلام','اطلاع‌رسانی بدهی ایزی تکنو (این پرونده)','تاریخ بدهی: '+s.date,'بابت: '+(s.reason||'ثبت نشده'),'اصل بدهی اولیه: '+fmt(s.initial)+' تومان');
+   if(s.principal!==s.initial)l.push('اصل باقی‌مانده: '+fmt(s.principal)+' تومان');
+   if(s.paid>0)l.push('دریافتی: '+fmt(s.paid)+' تومان');
+   l.push('کارمزد: '+fmt(s.fee)+' تومان ('+fmt(s.rate/100)+'٪ نرخ فعلی روزانه؛ شروع کارمزد '+s.due+')','مانده قابل پرداخت تا '+s.asOf+': '+fmt(s.total)+' تومان','با تشکر، ایزی تکنو');
+  }
+  return l.join('\n');
+ }
+ function uri(raw,body){
+  const n=phone(raw),b=String(body??'').trim();
+  if(!b||b.length>1500)throw Error('متن پیامک باید بین ۱ تا ۱۵۰۰ نویسه باشد.');
+  return 'sms:'+n+'?body='+encodeURIComponent(b);
+ }
+ return {phone,snapshot,message,uri};
+})();
+
 (() => {
 'use strict';
 const C=CapitalCore,K=CommerceCore,by=id=>document.getElementById(id),show=(el,on)=>el.classList.toggle('hidden',!on);
@@ -6102,11 +6158,74 @@ by('etcDebtEventForm').onsubmit=e=>{
 };
 function debtStatus(d,a){return d.mergedInto?['ادغام‌شده','settled']:a.total===0?['تسویه‌شده','settled']:a.late?['سررسید گذشته','late']:['در انتظار پرداخت','open'];}
 function debtTag(d,a){const [label,cls]=debtStatus(d,a);return node('span',label,'debt-tag debt-'+cls);}
+// Local SMS draft only: no SMS provider, network request, automatic dispatch or financial writes.
+const debtSmsDialog=node('dialog',undefined,'et-debt-sms-dialog');
+debtSmsDialog.id='etDebtSmsDialog';debtSmsDialog.setAttribute('aria-labelledby','etDebtSmsTitle');
+const smsTitle=node('h3','اطلاع‌رسانی بدهی با پیامک');smsTitle.id='etDebtSmsTitle';smsTitle.tabIndex=-1;smsTitle.setAttribute('autofocus','');
+const smsIntro=node('p','متن مربوط به همین پرونده است. شماره و متن را بررسی کنید؛ ارسال نهایی در برنامه پیامک گوشی انجام می‌شود.','hint');
+const smsCustomer=node('strong',undefined,'et-sms-customer');smsCustomer.setAttribute('data-et-user','');
+const smsNumberLabel=node('label','شماره موبایل گیرنده');smsNumberLabel.htmlFor='etDebtSmsNumber';
+const smsNumber=node('input');smsNumber.id='etDebtSmsNumber';smsNumber.type='tel';smsNumber.inputMode='tel';smsNumber.dir='ltr';smsNumber.autocomplete='tel';smsNumber.maxLength=60;smsNumber.placeholder='09xxxxxxxxx';
+const smsNumberHint=node('small','اگر شماره ثبت نشده است، اینجا وارد کنید. شماره در پرونده ذخیره نمی‌شود.','hint');
+const smsLangLabel=node('label','زبان پیامک');smsLangLabel.htmlFor='etDebtSmsLanguage';
+const smsLang=node('select');smsLang.id='etDebtSmsLanguage';for(const [v,t] of [['fa','فارسی'],['en','English']]){const opt=node('option',t);opt.value=v;smsLang.append(opt);}
+const smsBodyLabel=node('label','متن پیامک (قابل ویرایش)');smsBodyLabel.htmlFor='etDebtSmsBody';
+const smsBody=node('textarea');smsBody.id='etDebtSmsBody';smsBody.rows=9;smsBody.maxLength=1500;smsBody.spellcheck=false;smsBody.setAttribute('data-et-user','');
+const smsHint=node('small','اگر متن در برنامه پیامک درج نشد، آن را با دکمه کپی متن بردارید. هزینه پیامک طبق تعرفه سیم‌کارت است و پیام فارسی طولانی ممکن است چند پیامک محسوب شود.','hint');
+const smsStatus=node('p',undefined,'etc-status');smsStatus.setAttribute('role','status');smsStatus.id='etDebtSmsStatus';
+const smsActions=node('div',undefined,'et-sms-actions');
+const smsLink=node('a','باز کردن برنامه پیامک','btn et-sms-link');smsLink.id='etDebtSmsOpen';smsLink.target='_top';
+const smsCopy=btn('کپی متن پیامک',async()=>{
+ if(!smsBody.value.trim())return;
+ try{assertSmsCurrent();}catch(err){smsStatus.textContent=err.message;return;}
+ try{await navigator.clipboard.writeText(smsBody.value);smsStatus.textContent='متن پیامک کپی شد.';}
+ catch{smsBody.focus();smsBody.select();smsStatus.textContent='متن انتخاب شد؛ آن را به‌صورت دستی کپی کنید.';}
+});smsCopy.id='etDebtSmsCopy';
+const smsClose=btn('بستن',()=>debtSmsDialog.close());
+smsActions.append(smsLink,smsCopy,smsClose);
+debtSmsDialog.append(smsTitle,smsIntro,smsCustomer,smsNumberLabel,smsNumber,smsNumberHint,smsLangLabel,smsLang,smsBodyLabel,smsBody,smsHint,smsStatus,smsActions);document.body.append(debtSmsDialog);
+let smsSnapshot=null;
+function assertSmsCurrent(){
+ if(!smsSnapshot)throw Error('ابتدا پرونده بدهی را انتخاب کنید.');
+ const latest=ETDebtSmsCore.snapshot((state.etCommerce?.debts||[]).find(d=>d.id===smsSnapshot.id),today());
+ if(JSON.stringify(latest)!==JSON.stringify(smsSnapshot))throw Error('اطلاعات بدهی تغییر کرده است. پیامک را ببندید و دوباره باز کنید.');
+}
+function smsRefreshLink(){
+ smsLink.setAttribute('aria-disabled','true');smsLink.removeAttribute('href');
+ try{const href=ETDebtSmsCore.uri(smsNumber.value,smsBody.value);smsLink.href=href;smsLink.setAttribute('aria-disabled','false');}catch{}
+ smsCopy.disabled=!smsBody.value.trim();
+}
+function smsWriteDraft(){
+ if(!smsSnapshot)return;
+ smsBody.value=ETDebtSmsCore.message(smsSnapshot,smsLang.value);smsBody.dir=smsLang.value==='en'?'ltr':'rtl';smsStatus.textContent='';smsRefreshLink();
+}
+smsLang.onchange=smsWriteDraft;
+for(const el of [smsNumber,smsBody])el.addEventListener('input',()=>{smsStatus.textContent='';smsRefreshLink();});
+smsLink.onclick=e=>{
+ try{
+  // Compare to the current account state before handing off any customer data.
+  assertSmsCurrent();
+  smsLink.href=ETDebtSmsCore.uri(smsNumber.value,smsBody.value);
+  smsStatus.textContent='شماره و متن را در برنامه پیامک بررسی و سپس ارسال کنید.';
+ }catch(err){e.preventDefault();smsStatus.textContent=err.message;return false;}
+};
+debtSmsDialog.addEventListener('close',()=>{if(!debtSmsDialog.open){smsSnapshot=null;smsNumber.value='';smsBody.value='';smsCustomer.textContent='';smsStatus.textContent='';smsRefreshLink();}});
+debtSmsDialog.addEventListener('click',e=>{if(e.target===debtSmsDialog){const r=debtSmsDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)debtSmsDialog.close();}});
+function openDebtSms(input){
+ try{
+  const d=currentDebt(input);smsSnapshot=ETDebtSmsCore.snapshot(d,today());
+  smsCustomer.textContent=d.name;smsNumber.value=d.phone||'';smsLang.value='fa';smsWriteDraft();
+  try{ETDebtSmsCore.phone(smsNumber.value);}catch{smsStatus.textContent='برای باز کردن پیامک ابتدا یک شماره موبایل معتبر وارد کنید.';}
+  if(!debtSmsDialog.open)debtSmsDialog.showModal();
+ }catch(e){debtFeedback(e.message,true);}
+}
+
 function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
  if(d.mergedInto){if(!detail)el.append(btn('مشاهده سابقه ادغام',()=>openDebt(d)));if(currentDebt(d.mergedInto))el.append(btn('مشاهده پرونده مقصد',()=>openDebt(d.mergedInto)));return el;}
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
  if(!d.archived&&a.total>0)el.append(btn('تنظیم کارمزد',()=>openFeeSettings(d)));
+ if(!d.archived&&a.total>0){const send=btn('ارسال پیامک بدهی',()=>openDebtSms(d));send.classList.add('et-debt-sms-btn');el.append(send);}
  if(!d.archived)el.append(btn('+ افزایش بدهی',()=>openDebt(d,'increase')),btn('اصلاح مبلغ',()=>openDebt(d,'adjustment')));
  if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
   const archive=btn(d.archived?'بازگردانی':'بایگانی',()=>archiveDebt(d));archive.className='btn-ghost debt-archive';el.append(archive);
@@ -9158,8 +9277,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=debt-fee-edit-v1"></script>
-<script src="et-language.js?v=debt-fee-edit-v1"></script>
+<script src="et-image-search.js?v=debt-sms-v1"></script>
+<script src="et-language.js?v=debt-sms-v1"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
