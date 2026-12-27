@@ -1,0 +1,2 @@
+Tesseract.js 7.0.0, Tesseract.js Core 7.0.0, Tesseract English traineddata (Tesseract 5 distribution).
+Local browser OCR; Apache-2.0 licenses are included. These assets are loaded only when OCR is requested.
