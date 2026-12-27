@@ -9000,8 +9000,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=tablet-toolbar-v1"></script>
-<script src="et-language.js?v=tablet-toolbar-v1"></script>
+<script src="et-image-search.js?v=debt-import-v1"></script>
+<script src="et-language.js?v=debt-import-v1"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -9151,6 +9151,246 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
  // Wait for the chosen UI font, since Persian and English labels have different widths.
  document.fonts?.ready?.then(()=>schedule(true)).catch(()=>{});
  schedule(true);
+})();
+</script>
+<style id="et-debt-import-v1">
+/* Local debt import preview, matching the existing EasyTechno theme. */
+html body #etDebtImportDialog:not([open]){display:none!important}
+html body #etDebtImportDialog[open]{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:min(940px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--ux-rim,var(--line));border-radius:16px;background:var(--ux-panel,var(--panel-strong));color:var(--ux-text,var(--text));box-shadow:0 12px 40px #0005;text-align:start}
+#etDebtImportDialog::backdrop{background:#12151c88}
+#etDebtImportDialog [hidden]{display:none!important}
+#etDebtImportDialog .et-di-head,#etDebtImportDialog .et-di-filebar,#etDebtImportDialog .et-di-actions,#etDebtImportDialog .et-di-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#etDebtImportDialog .et-di-head{justify-content:space-between}
+#etDebtImportDialog .et-di-head h3{margin:0;font-size:17px}
+#etDebtImportDialog .et-di-file{min-width:0;overflow-wrap:anywhere;flex:1}
+#etDebtImportDialog p{margin:0;line-height:1.55}
+#etDebtImportDialog .et-di-preview{min-width:0;display:grid;gap:10px}
+#etDebtImportDialog .et-di-date{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:7px}
+#etDebtImportDialog .et-di-date p{grid-column:1/-1}
+#etDebtImportDialog .et-di-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#etDebtImportDialog .et-di-stat{display:grid;gap:3px;padding:8px;border:1px solid var(--ux-line,var(--line));border-radius:9px;background:var(--ux-soft,var(--panel));color:var(--ux-text,var(--text))}
+#etDebtImportDialog .et-di-stat small{font-size:11px;color:var(--ux-muted,var(--muted));line-height:1.4}
+#etDebtImportDialog .et-di-stat strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:15px}
+#etDebtImportDialog .et-di-list{display:grid;gap:7px;min-width:0;max-height:min(44vh,440px);overflow:auto;overscroll-behavior:contain;padding:2px}
+#etDebtImportDialog .et-di-row{display:grid;grid-template-columns:minmax(155px,1fr) minmax(100px,130px) minmax(95px,115px) minmax(90px,130px);gap:8px;align-items:center;border:1px solid var(--ux-line,var(--line));border-radius:10px;padding:8px;min-width:0}
+#etDebtImportDialog .et-di-identity{display:flex;align-items:flex-start;gap:6px;min-width:0}
+#etDebtImportDialog .et-di-identity input{flex:0 0 20px;width:20px;height:20px;margin-top:3px;accent-color:var(--ux-accent,var(--primary))}
+#etDebtImportDialog .et-di-identity>div{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+#etDebtImportDialog .et-di-identity small{font-size:11px;line-height:1.5;color:var(--ux-muted,var(--muted))}
+#etDebtImportDialog .et-di-field{display:grid;gap:4px;min-width:0;font-size:11px;color:var(--ux-muted,var(--muted))}
+html body #etDebtImportDialog input[type=text]{min-width:0;max-width:100%;width:100%;min-height:42px;padding:6px 8px;box-sizing:border-box;background:var(--ux-panel,var(--panel-strong))!important;color:var(--ux-text,var(--text))!important;border:1px solid var(--ux-line,var(--line));border-radius:8px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+#etDebtImportDialog .et-di-badge{grid-column:1/-1;font-size:11px;padding:5px 7px;border-radius:6px;background:var(--ux-soft,var(--panel));overflow-wrap:anywhere}
+#etDebtImportDialog .et-di-badge[data-kind=ready]{color:var(--ux-text,var(--text))}
+#etDebtImportDialog .et-di-badge[data-kind=invalid],#etDebtImportDialog .et-di-badge[data-kind=review],#etDebtImportDialog .et-di-status[data-error=true]{color:var(--ux-text,var(--text));border:1px solid #d99a31;background:color-mix(in srgb,var(--ux-panel,var(--panel-strong)) 88%,#d99a31)}
+#etDebtImportDialog .et-di-badge[data-kind=duplicate]{opacity:.85}
+#etDebtImportDialog .et-di-status:empty{display:none}
+#etDebtImportDialog .et-di-status:not(:empty){padding:8px;border:1px solid var(--ux-line,var(--line));border-radius:8px}
+#etDebtImportDialog button{min-height:42px;white-space:normal!important;line-height:1.4}
+#etDebtImportDialog button:disabled{opacity:.52;cursor:not-allowed}
+#etDebtImportDialog .et-di-footer>*{flex:1 1 155px}
+#debtPage #etDebtImportOpen{min-height:40px;white-space:normal}
+@media(max-width:700px){
+ html body #etDebtImportDialog[open]{padding:12px;gap:9px}
+ #etDebtImportDialog .et-di-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #etDebtImportDialog .et-di-identity{grid-column:1/-1}
+ #etDebtImportDialog .et-di-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #etDebtImportDialog .et-di-date{grid-template-columns:1fr}
+ #etDebtImportDialog .et-di-list{max-height:42vh}
+}
+</style>
+<script id="et-debt-import-core-v1">
+/* Generic, local, append-only customer debt import. No customer data embedded. */
+const ETDebtImportCore=(()=>{
+ "use strict";
+ const MAX=1e12,FMT='EasyTechno-Debt-Import',C=CapitalCore,K=CommerceCore;
+ const str=(v,max,required=false)=>{if(typeof v!=='string'||v.length>max||required&&!v.trim())throw Error('متن یا نام یکی از ردیف‌ها نامعتبر است.');return v.trim();};
+ const norm=v=>C.digits(String(v??'')).normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ـ\u064b-\u065f]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
+ function parse(v){
+  if(!v||v.format!==FMT||v.version!==1||v.currency!=='toman'||!Array.isArray(v.rows)||!v.rows.length||v.rows.length>1000)throw Error('فایل ورود گروهی معتبر نیست. فایل JSON مخصوص ورود بدهی را انتخاب کنید.');
+  const ids=new Set();
+  return v.rows.map(r=>{
+   if(!r||typeof r.sourceId!=='string'||!/^imp-debt-[a-f0-9]{36}$/.test(r.sourceId)||ids.has(r.sourceId)||!Number.isSafeInteger(r.sourceRow)||r.sourceRow<1)throw Error('شناسه یکی از ردیف‌ها نامعتبر یا تکراری است.');
+   ids.add(r.sourceId);
+   if(r.amount!==null&&(!Number.isSafeInteger(r.amount)||r.amount<=0||r.amount>MAX))throw Error('مبلغ فایل باید عدد صحیح مثبت به تومان یا خالی باشد.');
+   if(r.sourceAmountRial!==null&&(!Number.isSafeInteger(r.sourceAmountRial)||r.sourceAmountRial<=0||r.sourceAmountRial>MAX*10))throw Error('مبلغ ریالی منبع نامعتبر است.');
+   const date=r.date===null?null:C.cleanDate(str(r.date,16,true));
+   return {sourceId:r.sourceId,sourceRow:r.sourceRow,name:str(r.name,120,true),description:str(r.description??'',180),phone:str(r.phone??'',60),date,
+    otherDateField:str(r.otherDateField??'',120),amount:r.amount,sourceAmountRial:r.sourceAmountRial};
+  });
+ }
+ function existing(state){
+  const c=state.etCommerce??K.seed(),trash=state.etOffice?.trash||[];
+  return {debts:c.debts,deleted:trash.filter(x=>x.type==='debt'&&x.record&&typeof x.record.id==='string').map(x=>x.record)};
+ }
+ function snapshot(state){const e=existing(state);return JSON.stringify([e.debts,e.deleted]);}
+ function assess(d,{state,defaultDate,today,prior=[],others=[]}){
+  const e=existing(state),all=[...e.debts,...e.deleted];
+  if(all.some(x=>x.id===d.row.sourceId))return {kind:'duplicate',message:'قبلاً وارد شده یا در سطل بازیافت است.'};
+  let amount,date,phone;
+  try{amount=C.amount(d.amountText);}catch{return {kind:'invalid',message:d.amountText.trim()?'مبلغ نامعتبر است.':'مبلغ نیاز به تکمیل دارد.'};}
+  try{date=C.cleanDate(d.dateText.trim()||defaultDate);if(date>today)throw Error();}catch{return {kind:'invalid',message:'تاریخ شمسی نامعتبر یا در آینده است.'};}
+  try{phone=str(d.phoneText,60);}catch{return {kind:'invalid',message:'شماره تماس نامعتبر است.'};}
+  const name=norm(d.row.name),same=all.filter(x=>norm(x.name)===name);
+  if(same.some(x=>x.principal===amount)||prior.some(x=>norm(x.name)===name&&x.principal===amount))return {kind:'duplicate',message:'پرونده با نام و مبلغ یکسان وجود دارد.'};
+  const repeated=others.some(x=>x!==d&&norm(x.row.name)===name);
+  return {kind:same.length||repeated?'review':'ready',message:same.length||repeated?'نام مشابه وجود دارد؛ فقط اگر بدهی جداگانه است انتخاب کنید.':'آماده ثبت',amount,date,phone};
+ }
+ function plan(state,drafts,{defaultDate,today,makeId,at}){
+  const base=K.validate(state.etCommerce??K.seed(),today),added=[],audit=[];
+  const selected=drafts.filter(d=>d.selected);
+  if(!selected.length)throw Error('هیچ ردیف قابل ثبتی انتخاب نشده است.');
+  const fallback=C.cleanDate(defaultDate);if(fallback>today)throw Error('تاریخ پیش‌فرض نباید در آینده باشد.');
+  for(const d of selected){
+   const a=assess(d,{state,defaultDate:fallback,today,prior:added,others:drafts});
+   if(!['ready','review'].includes(a.kind))throw Error('یکی از ردیف‌های انتخاب‌شده قابل ثبت نیست؛ انتخاب‌ها را بررسی کنید.');
+   if(a.kind==='review'&&!d.confirmedSame)throw Error('پرونده هم‌نام باید جداگانه تأیید شود.');
+   const r=d.row;
+   const note=['ورود گروهی از فهرست قبلی؛ ردیف '+r.sourceRow+'.',
+    r.sourceAmountRial!==null?'مبلغ درج‌شده در منبع: '+r.sourceAmountRial.toLocaleString('en-US')+' ریال.':'مبلغ در منبع خالی بود؛ در پیش‌نمایش تکمیل شد.',
+    !r.date?'تاریخ اصلی نامشخص؛ تاریخ ثبت‌شده در پیش‌نمایش تعیین شد.':a.date!==r.date?'تاریخ منبع '+r.date+' در پیش‌نمایش اصلاح شد.':'',
+    r.otherDateField?'مقدار غیرتاریخی در ستون تاریخ منبع: '+r.otherDateField+'.':'',
+    'سررسید در منبع مشخص نبود؛ تاریخ ورود استفاده شد.'].filter(Boolean).join(' ');
+   const debt={id:r.sourceId,name:r.name,phone:a.phone,reason:r.description,note,date:a.date,due:today,principal:a.amount,rate:0,method:'principal',events:[],tradeId:null};
+   added.push(debt);audit.push({id:makeId(),at,jalali:today,code:'',name:debt.name,action:'ورود گروهی بدهی',detail:'ثبت اصل بدهی '+a.amount.toLocaleString('en-US')+' تومان؛ بدون دریافت وجه، فاکتور یا کارمزد'});
+  }
+  const next=K.validate({...base,debts:[...base.debts,...added]},today);
+  return {etCommerce:next,history:[...audit,...(state.history||[])],added,total:added.reduce((s,d)=>s+d.principal,0)};
+ }
+ return {parse,assess,plan,snapshot,norm};
+})();
+</script>
+<script id="et-debt-import-ui-v1">
+(()=>{
+ "use strict";
+ const core=ETDebtImportCore,C=CapitalCore,by=id=>document.getElementById(id);
+ const target=by('etcDebtToggle')?.parentElement;if(!target)return;
+ const e=(tag,cls='',text='')=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
+ const button=(label,cls='btn-soft')=>{const b=e('button',cls,label);b.type='button';return b;};
+ const trigger=button('ورود گروهی بدهی‌ها');trigger.id='etDebtImportOpen';target.append(trigger);
+ const dialog=e('dialog');dialog.id='etDebtImportDialog';dialog.setAttribute('aria-labelledby','etDebtImportTitle');
+ const header=e('div','et-di-head'),title=e('h3','','ورود گروهی بدهی‌ها');title.id='etDebtImportTitle';
+ const close=button('بستن');header.append(title,close);
+ const introduction=e('p','hint','فقط فایل اطلاعات بدهی را انتخاب کنید. اطلاعات قبلی حذف یا جایگزین نمی‌شوند. موارد تکراری و مبالغ خالی بدون بررسی ثبت نمی‌شوند.');
+ const file=e('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.id='etDebtImportFile';
+ const selectFile=button('انتخاب فایل JSON','btn'),fileName=e('span','et-di-file');fileName.dataset.etUser='';
+ const fileBar=e('div','et-di-filebar');fileBar.append(selectFile,fileName,file);
+ const dateBox=e('div','et-di-date'),dateLabel=e('label','','تاریخ پیش‌فرض برای ردیف‌های بدون تاریخ (شمسی)');dateLabel.htmlFor='etDebtImportDefaultDate';
+ const defaultDate=e('input');defaultDate.id='etDebtImportDefaultDate';defaultDate.type='text';defaultDate.inputMode='numeric';defaultDate.dir='ltr';defaultDate.placeholder='1405/10/06';
+ const dateHelp=e('p','hint','تاریخ‌های اصلی حفظ می‌شوند. در ردیف‌های بدون تاریخ، تاریخ پیش‌فرض ثبت می‌شود و نامشخص بودن تاریخ اصلی در توضیحات می‌آید. سررسید تاریخ ورود و کارمزد صفر است.');
+ dateBox.append(dateLabel,defaultDate,dateHelp);
+ const summary=e('div','et-di-summary');summary.setAttribute('aria-live','polite');
+ const actions=e('div','et-di-actions'),selectReady=button('انتخاب همه موارد آماده'),unselect=button('لغو انتخاب همه');actions.append(selectReady,unselect);
+ const list=e('div','et-di-list');list.id='etDebtImportRows';
+ const status=e('p','et-di-status');status.setAttribute('role','status');
+ const footer=e('div','et-di-footer'),save=button('ثبت موارد انتخاب‌شده','btn'),remaining=button('ذخیره فایل باقی‌مانده');footer.append(save,remaining);
+ const preview=e('div','et-di-preview');preview.hidden=true;preview.append(dateBox,summary,actions,list,footer);
+ dialog.append(header,introduction,fileBar,status,preview);document.body.append(dialog);
+ let drafts=[],views=[],baseline='',generation=0,busy=false;
+ const now=()=>calTodayKey(),fmt=v=>Number(v).toLocaleString('en-US');
+ const tell=(text,error=false)=>{status.textContent=text;status.dataset.error=String(error);};
+ function field(label,control){const x=e('label','et-di-field');x.append(e('span','',label),control);return x;}
+ function input(value,placeholder,mode='text'){const x=e('input');x.type='text';x.value=value;x.placeholder=placeholder;x.inputMode=mode;x.autocomplete='off';return x;}
+ function stat(label,value){const x=e('div','et-di-stat');x.append(e('small','',label),e('strong','',value));return x;}
+ function context(){return {state,defaultDate:defaultDate.value.trim(),today:now(),others:drafts};}
+ function statusFor(d){return core.assess(d,context());}
+ function refresh(){
+  let selected=0,total=0,invalid=0,duplicates=0,review=0;
+  let validDefault=true;try{validDefault=C.cleanDate(defaultDate.value)<=now();}catch{validDefault=false;}
+  for(let i=0;i<drafts.length;i++){
+   const d=drafts[i],v=views[i],a=statusFor(d),allowed=a.kind==='ready'||a.kind==='review';
+   if(!allowed){d.selected=false;d.confirmedSame=false;}
+   if(a.kind==='review'&&!d.confirmedSame)d.selected=false;
+   v.check.disabled=busy||!allowed;v.check.checked=d.selected;
+   v.badge.textContent=a.message;v.badge.dataset.kind=a.kind;v.card.dataset.kind=a.kind;
+   v.amount.disabled=v.date.disabled=v.phone.disabled=busy||a.kind==='duplicate'&&state.etCommerce?.debts?.some(x=>x.id===d.row.sourceId);
+   if(a.kind==='duplicate')duplicates++;else if(a.kind==='invalid')invalid++;else if(a.kind==='review')review++;
+   if(allowed&&d.selected){selected++;total+=a.amount;}
+  }
+  summary.replaceChildren(stat('تعداد ردیف‌ها',fmt(drafts.length)),stat('انتخاب‌شده',fmt(selected)),stat('مجموع انتخاب‌شده (تومان)',fmt(total)),stat('نیاز به تکمیل',fmt(invalid)),stat('تکراری',fmt(duplicates)),stat('نیاز به بررسی',fmt(review)));
+  save.disabled=busy||!selected||!validDefault;selectFile.disabled=busy;selectReady.disabled=busy;unselect.disabled=busy;defaultDate.disabled=busy;remaining.disabled=busy||!drafts.length;
+ }
+ function render(){
+  list.replaceChildren();views=[];
+  for(const d of drafts){
+   const card=e('div','et-di-row');
+   const identity=e('div','et-di-identity'),check=e('input');check.type='checkbox';check.setAttribute('aria-label','انتخاب ردیف');check.setAttribute('title',d.row.name);
+   const name=e('strong','',d.row.name);name.dataset.etUser='';
+   const note=e('small','',d.row.description||'—');note.dataset.etUser='';
+   const text=e('div');text.append(name,note);
+   if(d.row.otherDateField){const other=e('small','',d.row.otherDateField);other.dataset.etUser='';text.append(other);}
+   identity.append(check,text);
+   const amount=input(d.amountText,'مبلغ نامشخص','numeric');amount.dir='ltr';
+   const date=input(d.dateText,'تاریخ پیش‌فرض','numeric');date.dir='ltr';
+   const phone=input(d.phoneText,'اختیاری','tel');phone.dir='ltr';phone.maxLength=60;
+   const badge=e('p','et-di-badge');card.append(identity,field('مبلغ (تومان)',amount),field('تاریخ شمسی',date),field('تماس',phone),badge);list.append(card);
+   views.push({card,check,amount,date,phone,badge});
+   check.addEventListener('change',()=>{d.selected=check.checked;d.confirmedSame=check.checked&&statusFor(d).kind==='review';refresh();});
+   for(const [x,k] of [[amount,'amountText'],[date,'dateText'],[phone,'phoneText']])x.addEventListener('input',()=>{d[k]=x.value;d.confirmedSame=false;refresh();});
+  }
+  refresh();
+ }
+ function reset(){generation++;drafts=[];views=[];baseline='';preview.hidden=true;list.replaceChildren();file.value='';fileName.textContent='';busy=false;tell('');defaultDate.value=now();}
+ function dismiss(){if(busy)return;dialog.close();reset();}
+ close.addEventListener('click',dismiss);
+ dialog.addEventListener('cancel',ev=>{ev.preventDefault();dismiss();});
+ trigger.addEventListener('click',()=>{if(dialog.open)return;reset();dialog.showModal();});
+ selectFile.addEventListener('click',()=>{file.value='';file.click();});
+ file.addEventListener('change',async()=>{
+  const selected=file.files?.[0];if(!selected)return;
+  const id=++generation;
+  try{
+   if(selected.size>2*1024*1024)throw Error('حجم این فایل برای ورود گروهی بیش از حد است.');
+   const parsed=core.parse(JSON.parse((await selected.text()).replace(/^\uFEFF/,'')));
+   if(id!==generation||!dialog.open)return;
+   // Validate the existing database before building the preview.
+   CommerceCore.validate(state.etCommerce??CommerceCore.seed(),now());
+   drafts=parsed.map(row=>({row,amountText:row.amount===null?'':fmt(row.amount),dateText:row.date||'',phoneText:row.phone||'',selected:false,confirmedSame:false}));
+   defaultDate.value=now();baseline=core.snapshot(state);
+   for(const d of drafts)d.selected=statusFor(d).kind==='ready';
+   fileName.textContent=selected.name;preview.hidden=false;render();tell('فهرست بارگذاری شد. مبلغ و تاریخ را بررسی کنید.');
+  }catch(err){if(id===generation){drafts=[];views=[];preview.hidden=true;list.replaceChildren();fileName.textContent='';tell(err instanceof SyntaxError?'فایل JSON قابل خواندن نیست.':String(err.message||err),true);}}
+ });
+ selectReady.addEventListener('click',()=>{for(const d of drafts){d.selected=statusFor(d).kind==='ready';d.confirmedSame=false;}refresh();});
+ unselect.addEventListener('click',()=>{for(const d of drafts){d.selected=false;d.confirmedSame=false;}refresh();});
+ defaultDate.addEventListener('input',()=>refresh());
+ save.addEventListener('click',()=>{
+  if(busy)return;
+  let committed=null;
+  try{
+   if(baseline!==core.snapshot(state)){
+    baseline=core.snapshot(state);for(const d of drafts){const a=statusFor(d);if(a.kind!=='ready'){d.selected=false;d.confirmedSame=false;}}
+    refresh();throw Error('پرونده‌ها پس از پیش‌نمایش تغییر کردند؛ انتخاب‌ها را دوباره بررسی کنید.');
+   }
+   const today=now(),at=new Date().toISOString(),makeId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():'di-h-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+   const result=core.plan(state,drafts,{defaultDate:defaultDate.value.trim(),today,makeId,at});
+   const message='تعداد: '+fmt(result.added.length)+'\nمجموع اصل بدهی: '+fmt(result.total)+' تومان\nدر صورت تأیید، فقط بدهی‌های جدید ثبت می‌شوند؛ بدون کارمزد و دریافت وجه.';
+   if(!confirm(message))return;
+   busy=true;refresh();
+   // This is the application's existing transactional state writer. Never restore a full backup.
+   // Protect history as well if a second tab modified the underlying canonical state.
+   const raw=ETStorage.getItem(storageKey),prev=raw?JSON.parse(raw):null;
+   if(prev&&JSON.stringify(prev.history??[])!==JSON.stringify(state.history??[]))throw Error('تاریخچه در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
+   officeCommitPatch({etCommerce:result.etCommerce,history:result.history});committed=result;
+   baseline=core.snapshot(state);busy=false;
+   for(const d of drafts){d.selected=false;d.confirmedSame=false;}
+   refresh();
+   const search=by('etcDebtSearch'),filter=by('etcDebtFilter');if(search)search.value='';if(filter)filter.value='open';
+   window.etRefreshCommerceViews?.();window.etRefreshFinancialViews?.();
+   const el=by('etcDebtListStatus');if(el){el.textContent='ورود گروهی: '+fmt(result.added.length)+' پرونده جدید ثبت شد.';el.classList.remove('hidden');el.dataset.error='false';}
+   tell('ثبت موفق: '+fmt(result.added.length)+' پرونده، '+fmt(result.total)+' تومان. موارد باقیمانده در پیش‌نمایش محفوظ‌اند.');
+  }catch(err){busy=false;try{refresh();}catch{}if(committed)tell('بدهی‌ها ذخیره شدند؛ برای نمایش دوباره صفحه را بازخوانی کنید.');else tell(String(err.message||err),true);}
+ });
+ remaining.addEventListener('click',()=>{
+  // Save only rows that have not been imported; preserve original identifiers and original amount provenance.
+  const current=new Set([...(state.etCommerce?.debts||[]),...(state.etOffice?.trash||[]).filter(x=>x.type==='debt').map(x=>x.record)].map(x=>x.id));
+  const rows=drafts.filter(d=>!current.has(d.row.sourceId)).map(d=>{
+   let amount=null,date=null;try{amount=C.amount(d.amountText);}catch{}try{date=d.dateText.trim()?C.cleanDate(d.dateText):null;}catch{date=d.row.date;}
+   return {...d.row,amount,date,phone:d.phoneText.trim().slice(0,60)};
+  });
+  if(!rows.length){tell('هیچ ردیف باقی‌مانده‌ای وجود ندارد.');return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'EasyTechno-Debt-Import',version:1,currency:'toman',sourceCurrency:'rial',rows},null,2)],{type:'application/json'}));
+  const a=e('a');a.href=url;a.download='EasyTechno_Debtors_Remaining.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ });
 })();
 </script>
 </body>
