@@ -9000,7 +9000,158 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=image-search-v3"></script>
-<script src="et-language.js?v=image-search-v3"></script>
+<script src="et-image-search.js?v=tablet-toolbar-v1"></script>
+<script src="et-language.js?v=tablet-toolbar-v1"></script>
+<style id="et-tablet-toolbar-v1">
+/* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
+@media screen and (min-width:1081px){
+ html body .layout>.content>.topbar[data-et-tablet-compact=true]{
+  display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;
+  grid-template-rows:auto!important;align-items:center!important;align-content:center!important;justify-content:stretch!important;
+  gap:8px!important;min-height:0!important;height:auto!important;padding:8px 11px!important;
+  position:relative!important;z-index:18;overflow:visible!important;
+ }
+ html body .topbar[data-et-tablet-compact=true]>.title{display:none!important}
+ html body .topbar[data-et-tablet-compact=true]>.top-actions{
+  display:flex!important;grid-column:1;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:nowrap!important;width:auto!important;min-width:0!important;max-width:none!important;
+  gap:5px!important;padding:0!important;margin:0!important;
+ }
+ html body .topbar[data-et-tablet-compact=true]>.top-actions>.header-date{
+  flex:0 0 auto;min-width:0!important;min-height:42px!important;max-height:44px!important;margin:0!important;
+  gap:5px!important;padding:5px 8px!important;font-size:11px!important;white-space:nowrap!important
+ }
+ html body .topbar[data-et-tablet-compact=true]>.top-actions>.header-date small{display:none!important}
+ html body .topbar[data-et-tablet-compact=true]>.top-actions>.header-date .date-icon{font-size:15px!important}
+ html body .topbar[data-et-tablet-compact=true]>.top-actions>:is(button,.et-tablet-tools-wrap),
+ html body .topbar[data-et-tablet-compact=true] #etTabletToolsToggle{
+  flex:0 0 auto;min-width:0!important;min-height:42px!important;height:42px!important;padding:6px 9px!important;
+  margin:0!important;font-size:11px!important;line-height:1.35!important;white-space:nowrap!important;
+ }
+ html body .topbar[data-et-tablet-compact=true]>.et-tablet-search{
+  grid-column:2;min-width:0!important;width:100%!important;align-self:center;position:relative;
+ }
+ html body .topbar[data-et-tablet-compact=true] .et-img-search-inputs{gap:5px;min-width:0;align-items:center}
+ html body .topbar[data-et-tablet-compact=true] #globalSearch{
+  width:100%!important;min-width:0!important;min-height:42px!important;height:42px!important;
+  padding:7px 10px!important;font-size:12px!important
+ }
+ html body .topbar[data-et-tablet-compact=true] .et-img-global-trigger{
+  flex:0 0 auto;min-width:42px!important;min-height:42px!important;height:42px!important;
+  padding:6px 9px!important;white-space:nowrap!important;font-size:11px!important
+ }
+ html body .topbar[data-et-tablet-compact=true]>.et-lang-switch{
+  grid-column:3;grid-row:1;min-width:0!important;white-space:nowrap
+ }
+ html body .topbar[data-et-tablet-compact=true]>.et-tablet-search>#globalSearchResults:not(.hidden){
+  position:absolute;z-index:3;inset-inline:0;top:calc(100% + 6px);margin:0!important;
+  width:100%!important;max-height:min(50vh,320px);overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid var(--ux-rim,var(--line));box-shadow:0 8px 22px #0004!important;
+ }
+ html body .topbar[data-et-tablet-compact=true] .et-tablet-tools-wrap{position:relative;padding:0!important}
+ html body .topbar[data-et-tablet-compact=true] #etTabletToolsPanel:not([hidden]){
+  position:absolute;z-index:5;inset-inline-end:0;top:calc(100% + 7px);
+  display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px;min-width:220px;width:max-content;
+  max-width:min(330px,90vw);max-height:min(60vh,420px);overflow:auto;overscroll-behavior:contain;
+  background:var(--ux-panel,var(--panel-strong));color:var(--ux-text,var(--text));
+  border:1px solid var(--ux-rim,var(--line));border-radius:13px;
+  padding:8px;box-shadow:0 9px 28px #0004;
+ }
+ html body .topbar[data-et-tablet-compact=true] #etTabletToolsPanel>:is(button,label){
+  display:flex!important;align-items:center;justify-content:flex-start;
+  box-sizing:border-box;width:100%!important;min-height:42px!important;max-width:100%;
+  margin:0!important;padding:8px 11px!important;font-size:12px!important;line-height:1.4!important;
+  white-space:normal!important;text-align:start!important;overflow-wrap:anywhere;cursor:pointer
+ }
+ html body .topbar[data-et-tablet-compact=true] #etTabletToolsPanel>[hidden],
+ html body .topbar[data-et-tablet-compact=true] #etTabletToolsPanel>.hidden{display:none!important}
+}
+@media screen and (min-width:1081px) and (max-width:1270px){
+ html body .topbar[data-et-tablet-compact=true] .et-img-global-trigger span{display:none!important}
+}
+#etTabletToolsWrap[hidden],#etTabletToolsPanel[hidden]{display:none!important}
+</style>
+<script id="et-tablet-toolbar-controller-v1">
+(()=>{
+ "use strict";
+ const bar=document.querySelector('.layout>.content>.topbar');
+ const actions=bar?.querySelector(':scope > .top-actions');
+ const input=document.getElementById('globalSearch');
+ const search=input?.closest('.et-img-search-inputs')?.parentElement||input?.parentElement;
+ if(!bar||!actions||!search||search.parentElement!==bar)return;
+ // Use the existing mobile breakpoint, and measure real line wraps rather than assuming
+ // a particular screen size or replacing the desktop UI on touch-capable computers.
+ const desktop=matchMedia('(min-width:1081px)');
+ const wrap=document.createElement('div');wrap.id='etTabletToolsWrap';wrap.className='et-tablet-tools-wrap';wrap.hidden=true;
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='etTabletToolsToggle';toggle.className='btn-ghost';
+ toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','etTabletToolsPanel');toggle.textContent='بیشتر';
+ const panel=document.createElement('div');panel.id='etTabletToolsPanel';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','ابزارهای بیشتر');
+ wrap.append(toggle,panel);actions.append(wrap);search.classList.add('et-tablet-search');
+ const primary=new Set(['quickLockBtn','openAddModalBtn']);
+ let moved=[],compact=false,scheduled=false,forceNext=false,lastWidth=-1,lastDesktop=null;
+ function close(focus=false){
+  panel.hidden=true;toggle.setAttribute('aria-expanded','false');
+  if(focus&&!wrap.hidden)toggle.focus({preventScroll:true});
+ }
+ function originals(){
+  return Array.from(actions.children).filter(el=>el!==wrap&&el.matches('button,label,.header-date'));
+ }
+ function visibleControls(){
+  return originals().filter(el=>!el.hidden&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0);
+ }
+ function needsCompact(){
+  if(!desktop.matches||bar.getBoundingClientRect().width<1)return false;
+  const nodes=visibleControls();if(nodes.length<5)return false;
+  const centers=nodes.map(el=>{const r=el.getBoundingClientRect();return (r.top+r.bottom)/2;});
+  // Vertically centered buttons in one flex row share a centre even if the date card is taller.
+  return Math.max(...centers)-Math.min(...centers)>16;
+ }
+ function restore(){
+  if(!compact)return;
+  close();
+  for(const entry of moved)if(entry.marker.parentNode)entry.marker.replaceWith(entry.el);
+  moved=[];wrap.hidden=true;bar.removeAttribute('data-et-tablet-compact');compact=false;
+ }
+ function activate(){
+  const controls=visibleControls();
+  const secondary=controls.filter(el=>!el.classList.contains('header-date')&&!primary.has(el.id));
+  if(!secondary.length)return;
+  for(const el of secondary){
+   const marker=document.createComment('et-tablet-tool-position');
+   el.before(marker);moved.push({el,marker});panel.append(el);
+  }
+  bar.dataset.etTabletCompact='true';wrap.hidden=false;compact=true;
+ }
+ function refresh(force=false){
+  const width=bar.getBoundingClientRect().width,isDesktop=desktop.matches;
+  if(!force&&Math.abs(width-lastWidth)<1&&isDesktop===lastDesktop)return;
+  lastWidth=width;lastDesktop=isDesktop;
+  restore();
+  if(needsCompact())activate();
+ }
+ function schedule(force=false){
+  forceNext=forceNext||force;if(scheduled)return;scheduled=true;
+  requestAnimationFrame(()=>{scheduled=false;const force=forceNext;forceNext=false;refresh(force);});
+ }
+ toggle.addEventListener('click',()=>{
+  if(!compact)return;
+  if(panel.hidden){panel.hidden=false;toggle.setAttribute('aria-expanded','true');}
+  else close();
+ });
+ panel.addEventListener('click',e=>{
+  if(e.target.closest('button,label'))setTimeout(()=>close(),0);
+ });
+ document.addEventListener('pointerdown',e=>{if(compact&&!panel.hidden&&!wrap.contains(e.target))close();});
+ document.addEventListener('keydown',e=>{if(compact&&!panel.hidden&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});
+ window.addEventListener('resize',()=>schedule());
+ window.addEventListener('orientationchange',()=>schedule(true));
+ window.addEventListener('et-language-change',()=>schedule(true));
+ desktop.addEventListener?.('change',()=>schedule(true));
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>schedule(!compact&&needsCompact())).observe(bar);
+ // Wait for the chosen UI font, since Persian and English labels have different widths.
+ document.fonts?.ready?.then(()=>schedule(true)).catch(()=>{});
+ schedule(true);
+})();
+</script>
 </body>
 </html>
