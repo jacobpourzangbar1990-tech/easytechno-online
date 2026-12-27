@@ -1832,6 +1832,33 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
 #etQuoteForm{margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--ux-line,#aaa)}#etQuoteForm .et-quote-check{display:flex;gap:8px;align-items:center;margin:10px 0}#etQuoteForm input[type=checkbox]{width:20px;min-width:20px;height:20px;accent-color:#0795a3}#etQuoteHistory p{margin:4px 0;font-size:12px}
 
 </style>
+<style id="et-debt-fee-edit-style">
+#debtPage .et-debt-date-line{display:flex;align-items:stretch;gap:7px;min-width:0}
+#debtPage .et-debt-date-line input{flex:1;min-width:0;width:100%;direction:ltr;text-align:center}
+#debtPage .et-debt-date-line button{flex:0 0 auto;padding:8px 11px;min-height:44px;font-size:12px}
+#debtPage #etcFeeFromDebtDate{width:100%;min-height:42px;font-size:12px;margin-top:5px}
+#debtPage #etcDebtFeePreview{border:1px solid var(--border,#ba965a);border-radius:15px;padding:12px;margin:12px 0;background:var(--card-bg,var(--surface,rgba(168,120,45,.09)))}
+#debtPage #etcDebtFeePreview h4{margin:0 0 8px}
+#debtPage #etcDebtFeePreview .etc-row{gap:10px;display:flex;justify-content:space-between;padding:6px 0}
+#debtPage #etcDebtFeePreview .etc-row strong{direction:ltr;font-variant-numeric:tabular-nums}
+#debtPage #etcFeePreviewError{font-weight:600}
+#etDebtDateDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,410px);max-width:94vw;max-height:88dvh;overflow:auto;padding:17px;border-radius:20px;border:1px solid var(--border,#be955a);background:var(--panel-strong,var(--bg2,#fff5de));color:var(--text,#332612);box-shadow:0 15px 55px #0006;z-index:2147483640}
+#etDebtDateDialog::backdrop{background:rgba(0,0,0,.62)}
+#etDebtDateDialog h3{margin:0 0 13px;font-size:18px}
+#etDebtDateDialog .et-date-head{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1.3fr) 38px;gap:5px;align-items:center;margin-bottom:12px}
+#etDebtDateDialog .et-date-head select{width:100%;min-width:0;padding:8px 4px;min-height:42px}
+#etDebtDateDialog .et-date-head button{padding:0;min-height:42px;font-size:24px}
+#etDebtDateDialog .et-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;direction:rtl;text-align:center}
+html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
+#etDebtDateDialog .et-date-weekday{font-size:12px;font-weight:bold;padding:3px}
+#etDebtDateDialog .et-date-day{min-width:0;padding:0;min-height:40px;border:1px solid var(--border,#c5a36d);border-radius:9px;color:inherit;background:transparent;font:inherit;cursor:pointer}
+#etDebtDateDialog .et-date-day.et-date-today{border-width:2px}
+#etDebtDateDialog .et-date-day[aria-pressed=true]{background:var(--ux-gradient,#b88131);color:var(--ux-foreground,#fff);font-weight:bold}
+#etDebtDateDialog .et-date-day:disabled{opacity:.28;cursor:default}
+#etDebtDateDialog .et-date-footer{display:flex;gap:8px;margin-top:14px}
+#etDebtDateDialog .et-date-footer button{flex:1;min-height:42px}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -2128,12 +2155,22 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
         <div class="field"><label for="etcDName">نام مشتری *</label><input id="etcDName" maxlength="120" required></div>
         <div class="field"><label for="etcDPhone">شماره موبایل</label><input id="etcDPhone" inputmode="tel" maxlength="60"></div>
         <div class="field"><label for="etcDPrincipal">مبلغ بدهی (تومان) *</label><input id="etcDPrincipal" data-etc-money inputmode="numeric" required></div>
-        <div class="field"><label for="etcDDate">تاریخ بدهی (شمسی) *</label><input id="etcDDate" inputmode="numeric" required></div>
-        <div class="field"><label for="etcDDue">شروع کارمزد / سررسید (شمسی) *</label><input id="etcDDue" inputmode="numeric" required></div>
+        <div class="field"><label for="etcDDate">تاریخ بدهی (شمسی) *</label><div class="et-debt-date-line"><input id="etcDDate" inputmode="numeric" required><button type="button" class="btn-ghost" id="etcDDatePicker" aria-label="انتخاب تاریخ شمسی">تقویم</button></div></div>
+        <div class="field"><label for="etcDDue">شروع کارمزد / سررسید (شمسی) *</label><div class="et-debt-date-line"><input id="etcDDue" inputmode="numeric" required><button type="button" class="btn-ghost" id="etcDDuePicker" aria-label="انتخاب تاریخ شمسی">تقویم</button></div><button type="button" class="btn-soft" id="etcFeeFromDebtDate">شروع کارمزد از تاریخ بدهی</button></div>
         <div class="field"><label for="etcDRate">کارمزد توافقی روزانه (%)</label><input id="etcDRate" inputmode="decimal" value="0" required></div>
         <div class="field"><label for="etcDMethod">اولویت کسر پرداخت</label><select id="etcDMethod"><option value="fee">ابتدا کارمزد</option><option value="principal">ابتدا اصل بدهی</option></select></div>
         <div class="field"><label for="etcDReason">بابت</label><input id="etcDReason" maxlength="180"></div>
         <div class="field etc-full"><label for="etcDNote">توضیحات</label><textarea id="etcDNote" maxlength="800" rows="3"></textarea></div>
+      </div>
+      <p class="hint hidden" id="etcDebtTermsHint">برای حفظ پرداخت‌ها و فاکتورها، تاریخ و نرخ اولیه پرونده دارای سابقه قفل است. از دکمه تنظیم کارمزد، نرخ را از امروز تغییر دهید.</p>
+      <div id="etcDebtFeePreview" class="hidden" aria-live="polite">
+        <h4>پیش‌نمایش کارمزد تا امروز</h4>
+        <div id="etcFeePreviewValues">
+          <div class="etc-row"><span>روزهای مشمول کارمزد</span><strong id="etcFeeDays"></strong></div>
+          <div class="etc-row" id="etcFeeBeforeRow"><span>کارمزد قبلی (تومان)</span><strong id="etcFeeBefore"></strong></div>
+          <div class="etc-row"><span>کارمزد جدید (تومان)</span><strong id="etcFeeAfter"></strong></div>
+          <div class="etc-row"><span>مانده جدید (تومان)</span><strong id="etcFeeTotal"></strong></div>
+        </div><p id="etcFeePreviewError" class="hint hidden"></p>
       </div>
       <p class="hint">کارمزد ساده فقط بر اصل باقی‌مانده محاسبه می‌شود. نرخ را تنها مطابق توافق معتبر ثبت کنید؛ 5% در روز نرخ بسیار بالایی است.</p>
       <div class="etc-actions"><button type="submit" class="btn">ثبت بدهی</button><button type="button" class="btn-ghost" id="etcDCancel">انصراف</button></div><p id="etcDebtFormStatus" class="etc-status hidden" role="status"></p>
@@ -2147,7 +2184,7 @@ body[data-ux-icon-style="simple"] #etCalcKeys button.et-calc-op{background:var(-
       <div class="etc-fields">
         <div class="field"><label for="etcEventType">نوع ثبت</label><select id="etcEventType"><option value="payment">پرداخت مشتری</option><option value="waive">بخشیدن کارمزد</option><option value="rate">تغییر نرخ از امروز</option><option value="increase">افزایش بدهی همین پرونده</option><option value="adjustment">اصلاح مانده اصل بدهی</option></select></div>
         <div class="field"><label id="etcEventAmountLabel" for="etcEventAmount">مبلغ (تومان)</label><input id="etcEventAmount" data-etc-money inputmode="numeric" required></div>
-        <div class="field"><label for="etcEventDate">تاریخ شمسی</label><input id="etcEventDate" inputmode="numeric" required></div>
+        <div class="field"><label for="etcEventDate">تاریخ شمسی</label><div class="et-debt-date-line"><input id="etcEventDate" inputmode="numeric" required><button type="button" class="btn-ghost" id="etcEventDatePicker" aria-label="انتخاب تاریخ شمسی">تقویم</button></div></div>
         <div class="field"><label for="etcEventNote">توضیحات</label><input id="etcEventNote" maxlength="300"></div>
       </div>
       <p id="etcDebtAdjustmentHint" class="hint hidden"></p><button class="btn" id="etcSaveDebtEvent" type="submit">ثبت پرداخت</button><p id="etcDebtEventStatus" class="etc-status hidden" role="status"></p>
@@ -5801,6 +5838,26 @@ const InvoiceCore=(()=>{
 
 </script>
 <script>
+const ETDebtTerms=(()=>{
+ const C=CapitalCore,K=CommerceCore;
+ const canEdit=d=>!!d&&!d.tradeId&&!d.serviceId&&!d.mergedInto&&Array.isArray(d.events)&&d.events.length===0;
+ function prepare(old,fields,asOf){
+  if(old&&!canEdit(old))throw Error('برای حفظ سوابق مالی، شرایط اولیه این پرونده قفل است.');
+  const date=C.cleanDate(fields.date),due=C.cleanDate(fields.due),rate=C.bp(fields.rate),principal=C.amount(fields.principal);
+  K.day(date);K.day(due);K.day(asOf);
+  if(date>asOf||due<date)throw Error('تاریخ بدهی یا سررسید صحیح نیست.');
+  const updated={...(old||{events:[],tradeId:null}),date,due,rate,principal};
+  const before=old?K.debt(old,asOf):null,after=K.debt(updated,asOf);
+  return {updated,before,after,termsChanged:!!old&&(old.date!==date||old.due!==due||old.rate!==rate),principalChanged:!!old&&old.principal!==principal};
+ }
+ function monthDays(y,m){if(m<=6)return 31;if(m<=11)return 30;try{K.day(y+'/12/30');return 30;}catch{return 29;}}
+ function monthCells(y,m){
+  const first=y+'/'+String(m).padStart(2,'0')+'/01',offset=((K.day(first)+5)%7+7)%7;
+  return Array(offset).fill(null).concat(Array.from({length:monthDays(y,m)},(_,i)=>y+'/'+String(m).padStart(2,'0')+'/'+String(i+1).padStart(2,'0')));
+ }
+ return {canEdit,prepare,monthDays,monthCells};
+})();
+
 (() => {
 'use strict';
 const C=CapitalCore,K=CommerceCore,by=id=>document.getElementById(id),show=(el,on)=>el.classList.toggle('hidden',!on);
@@ -5811,7 +5868,98 @@ const metrics=(id,arr)=>by(id).replaceChildren(...arr.map(([k,v])=>{const e=node
 const cell=(tr,label,v,wide=false)=>{let td=node('td');td.dataset.label=label;if(wide)td.dataset.wide='true';if(v instanceof Node)td.append(v);else td.textContent=v;tr.append(td);};
 const msg=(section,t='',error=false)=>{let e=by('etc'+section+'Status');e.textContent=t;e.dataset.error=String(error);};
 let data=K.seed(),active=null,editing=null,editingOriginal=null,view='cards',ready=false,filteredTrades=[];
-function load(){try{data=K.validate(state.etCommerce??K.seed(),today());ready=true;set('etcDefaultRate',data.defaultRate/100);}catch(e){ready=false;msg('Debt',e.message,true);msg('Trade',e.message,true);}for(const f of ['etcDebtForm','etcDebtEventForm','etcTradeForm'])for(const el of by(f).querySelectorAll('input,select,textarea,button'))el.disabled=!ready;}
+// Debt calendar and fee preview use the same validated Jalali date and accounting engines.
+const debtDateIds=['etcDDate','etcDDue','etcEventDate'];
+const feeFields=()=>({date:val('etcDDate'),due:val('etcDDue'),rate:val('etcDRate'),principal:val('etcDPrincipal')});
+const english=()=>window.ETLanguage?.get()==='en';
+const bi=(fa,en)=>english()?en:fa;
+function syncDebtDateButtons(){
+ for(const id of debtDateIds){const input=by(id);by(id+'Picker').disabled=input.disabled||input.readOnly;}
+}
+function refreshFeePreview(){
+ const box=by('etcDebtFeePreview'),hint=by('etcDebtTermsHint'),old=editing?currentDebt(editing):null,editable=ready&&(!editing||ETDebtTerms.canEdit(old));
+ show(hint,!!editing&&!editable);show(box,editable);
+ if(!editable)return;
+ try{
+  const {before,after}=ETDebtTerms.prepare(old,feeFields(),today());
+  by('etcFeeDays').textContent=money(after.days);
+  by('etcFeeBefore').textContent=before?money(before.fee):'—';
+  by('etcFeeAfter').textContent=money(after.fee);
+  by('etcFeeTotal').textContent=money(after.total);
+  show(by('etcFeeBeforeRow'),!!before);show(by('etcFeePreviewValues'),true);show(by('etcFeePreviewError'),false);
+ }catch(e){show(by('etcFeePreviewValues'),false);by('etcFeePreviewError').textContent=e.message;show(by('etcFeePreviewError'),true);}
+}
+const dateDialog=node('dialog',undefined,'et-debt-date-dialog');
+dateDialog.id='etDebtDateDialog';dateDialog.setAttribute('aria-labelledby','etDebtDateTitle');
+const dateTitle=node('h3','انتخاب تاریخ شمسی');dateTitle.id='etDebtDateTitle';
+const dateHead=node('div',undefined,'et-date-head'),dateYear=node('select'),dateMonth=node('select');
+dateYear.setAttribute('aria-label','سال');dateMonth.setAttribute('aria-label','ماه');
+for(let y=1600;y>=1200;y--){const o=node('option',String(y));o.value=String(y);dateYear.append(o);}
+const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+for(let m=1;m<=12;m++){const o=node('option',months[m-1]);o.value=String(m);dateMonth.append(o);}
+const dateDays=node('div',undefined,'et-date-days'),dateFooter=node('div',undefined,'et-date-footer');
+let dateTarget=null,selectedDate='';
+function calendarBounds(id){
+ if(id==='etcDDate')return {max:today()};
+ if(id==='etcEventDate')return {min:currentDebt(active)?.date,max:today()};
+ let min;try{min=C.cleanDate(val('etcDDate'));}catch{}
+ return {min};
+}
+function allowedCalendarDate(value){
+ if(!dateTarget||by(dateTarget).disabled||by(dateTarget).readOnly)return false;
+ const {min,max}=calendarBounds(dateTarget);return (!min||value>=min)&&(!max||value<=max);
+}
+function pickDate(value){
+ if(!allowedCalendarDate(value))return;
+ const input=by(dateTarget);input.value=value;
+ input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));dateDialog.close();
+}
+function renderDebtCalendar(){
+ const y=Number(dateYear.value),m=Number(dateMonth.value),cells=ETDebtTerms.monthCells(y,m);
+ dateDays.replaceChildren(...(english()?['Sa','Su','Mo','Tu','We','Th','Fr']:['ش','ی','د','س','چ','پ','ج']).map(x=>node('span',x,'et-date-weekday')));
+ for(const value of cells){
+  if(!value){dateDays.append(node('span'));continue;}
+  const b=btn(String(Number(value.slice(-2))),()=>pickDate(value));b.className='et-date-day';
+  b.disabled=!allowedCalendarDate(value);b.setAttribute('aria-label',value);b.setAttribute('aria-pressed',String(value===selectedDate));
+  if(value===today())b.classList.add('et-date-today');dateDays.append(b);
+ }
+ todayBtn.disabled=!allowedCalendarDate(today());
+}
+function shiftDebtCalendar(delta){
+ let y=Number(dateYear.value),m=Number(dateMonth.value)+delta;
+ if(m===13){m=1;y++;}if(m===0){m=12;y--;}if(y<1200||y>1600)return;
+ dateYear.value=String(y);dateMonth.value=String(m);renderDebtCalendar();
+}
+const prevMonth=btn('‹',()=>shiftDebtCalendar(-1)),nextMonth=btn('›',()=>shiftDebtCalendar(1));
+prevMonth.setAttribute('aria-label','ماه قبل');nextMonth.setAttribute('aria-label','ماه بعد');
+dateHead.append(prevMonth,dateYear,dateMonth,nextMonth);
+const todayBtn=btn('امروز',()=>pickDate(today())),cancelCalendar=btn('بستن',()=>dateDialog.close());
+dateFooter.append(todayBtn,cancelCalendar);dateDialog.append(dateTitle,dateHead,dateDays,dateFooter);document.body.append(dateDialog);
+dateYear.onchange=dateMonth.onchange=renderDebtCalendar;
+dateDialog.addEventListener('click',e=>{if(e.target===dateDialog){const r=dateDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dateDialog.close();}});
+dateDialog.addEventListener('close',()=>{if(!dateDialog.open)dateTarget=null;});
+function openDebtCalendar(id){
+ const input=by(id);if(input.disabled||input.readOnly)return;
+ dateTarget=id;try{selectedDate=C.cleanDate(input.value);}catch{selectedDate=today();}
+ dateYear.value=selectedDate.slice(0,4);dateMonth.value=String(Number(selectedDate.slice(5,7)));renderDebtCalendar();dateDialog.showModal();
+}
+for(const id of debtDateIds)by(id+'Picker').onclick=()=>openDebtCalendar(id);
+by('etcFeeFromDebtDate').onclick=()=>{try{set('etcDDue',C.cleanDate(val('etcDDate')));refreshFeePreview();}catch(e){debtFeedback(e.message,true,'form');}};
+for(const id of ['etcDDate','etcDDue','etcDRate','etcDPrincipal'])by(id).addEventListener('input',refreshFeePreview);
+window.addEventListener('et-language-change',()=>{if(dateDialog.open)renderDebtCalendar();refreshFeePreview();});
+function openFeeSettings(d){
+ if(ETDebtTerms.canEdit(d)){editDebt(d);by('etcDRate').scrollIntoView({block:'center',behavior:'smooth'});}
+ else{openDebt(d,'rate');set('etcEventAmount',K.debt(d,today()).rate/100);}
+}
+function feeChangeDescription(old,result){
+ const n=result.updated,a=result.after,b=result.before;
+ return bi(
+  'تاریخ بدهی: '+old.date+' ← '+n.date+'\nشروع کارمزد: '+old.due+' ← '+n.due+'\nنرخ روزانه: '+old.rate/100+'% ← '+n.rate/100+'%\nاصل اولیه: '+money(old.principal)+' ← '+money(n.principal)+' تومان\nکارمزد تا امروز: '+money(b.fee)+' ← '+money(a.fee)+' تومان\nمانده کل: '+money(b.total)+' ← '+money(a.total)+' تومان',
+  'Debt date: '+old.date+' → '+n.date+'\nFee start: '+old.due+' → '+n.due+'\nDaily rate: '+old.rate/100+'% → '+n.rate/100+'%\nOriginal principal: '+money(old.principal)+' → '+money(n.principal)+' toman\nFee to date: '+money(b.fee)+' → '+money(a.fee)+' toman\nTotal balance: '+money(b.total)+' → '+money(a.total)+' toman'
+ );
+}
+
+function load(){try{data=K.validate(state.etCommerce??K.seed(),today());ready=true;set('etcDefaultRate',data.defaultRate/100);}catch(e){ready=false;msg('Debt',e.message,true);msg('Trade',e.message,true);}for(const f of ['etcDebtForm','etcDebtEventForm','etcTradeForm'])for(const el of by(f).querySelectorAll('input,select,textarea,button'))el.disabled=!ready;debtEditFields(!!editing);}
 function commit(next,products=state.products,history=state.history,office=state.etOffice){
  if(!ready)throw Error('اطلاعات قابل ذخیره نیست. ابتدا مشکل ذخیره‌سازی را برطرف کنید.');
  K.validate(next,today());
@@ -5832,8 +5980,10 @@ function currentDebt(d){return data.debts.find(x=>x.id===(typeof d==='string'?d:
 function debtHistory(d,action,detail){return [{id:makeRecordId(),at:new Date().toISOString(),jalali:today(),code:'',name:d.name,action,detail},...state.history];}
 function debtEditFields(on){
  const d=on?currentDebt(editing):null;
- for(const id of ['etcDDate','etcDDue','etcDRate','etcDMethod'])by(id).disabled=!ready||on;
- by('etcDPrincipal').disabled=!ready||on&&(!d||!!d.tradeId||!!d.serviceId||d.events.length>0);
+ const locked=!ready||on&&!ETDebtTerms.canEdit(d);
+ for(const id of ['etcDDate','etcDDue','etcDRate','etcDPrincipal','etcFeeFromDebtDate'])by(id).disabled=locked;
+ by('etcDMethod').disabled=!ready||on;
+ syncDebtDateButtons();refreshFeePreview();
 }
 function resetDebt(){
  editing=null;editingOriginal=null;by('etcDebtForm').reset();set('etcDDate',today());set('etcDDue',today());set('etcDRate',data.defaultRate/100);set('etcDMethod','fee');debtEditFields(false);
@@ -5853,8 +6003,9 @@ function editDebt(input){
 }
 by('etcDebtToggle').onclick=()=>{if(!ready)return;if(!by('etcDebtForm').classList.contains('hidden')){closeDebtForm();debtFeedback();return;}resetDebt();debtFeedback();openDebtForm();};
 by('etcDCancel').onclick=()=>{closeDebtForm();debtFeedback();};
-by('etcDDate').onchange=()=>{if(!editing)set('etcDDue',val('etcDDate'));};
-by('etcSaveDefault').onclick=()=>{try{const r=C.bp(val('etcDefaultRate'));if(!rateCheck(r))return;commit({...data,defaultRate:r});debtFeedback('نرخ پیش‌فرض برای بدهی‌های جدید ذخیره شد.',false,'rate');if(!editing)set('etcDRate',r/100);}catch(e){debtFeedback(e.message,true,'rate');}};
+by('etcDDate').onchange=()=>{if(!editing)set('etcDDue',val('etcDDate'));refreshFeePreview();};
+by('etcDDue').onchange=refreshFeePreview;
+by('etcSaveDefault').onclick=()=>{try{const r=C.bp(val('etcDefaultRate'));if(!rateCheck(r))return;commit({...data,defaultRate:r});debtFeedback('نرخ پیش‌فرض برای بدهی‌های جدید ذخیره شد.',false,'rate');if(!editing){set('etcDRate',r/100);refreshFeePreview();}}catch(e){debtFeedback(e.message,true,'rate');}};
 by('etcDebtForm').onsubmit=e=>{
  e.preventDefault();
  try{
@@ -5864,12 +6015,18 @@ by('etcDebtForm').onsubmit=e=>{
   const wasEditing=editing;let id=editing;
   if(wasEditing){
    const old=currentDebt(id);if(!old)throw Error('این بدهی دیگر وجود ندارد.');if(editingOriginal!==JSON.stringify(old))throw Error('این پرونده پس از شروع ویرایش تغییر کرده است؛ فرم را ببندید و دوباره باز کنید.');
-   const canEdit=!old.tradeId&&!old.serviceId&&!old.events.length,principal=canEdit?C.amount(val('etcDPrincipal')):old.principal;
-   if(principal!==old.principal&&!confirm('اصل بدهی اولیه از '+money(old.principal)+' به '+money(principal)+' تومان اصلاح شود؟ این تغییر در تاریخچه ثبت می‌شود و دریافت وجه نیست.'))return;
-   commit({...data,debts:data.debts.map(d=>d.id===id?{...d,...common,principal}:d)},state.products,debtHistory({...old,...common},'ویرایش بدهی',principal!==old.principal?'اصلاح اصل اولیه از '+money(old.principal)+' به '+money(principal)+' تومان؛ بدون دریافت وجه':'ویرایش مشخصات پرونده'));
+   let updated=old,detail='ویرایش مشخصات پرونده',action='ویرایش بدهی';
+   if(ETDebtTerms.canEdit(old)){
+    const result=ETDebtTerms.prepare(old,feeFields(),today());updated=result.updated;
+    if(result.termsChanged||result.principalChanged){
+     const description=feeChangeDescription(old,result);
+     if(!confirm(bi('اصلاح شرایط بدهی «','Update debt terms for «')+old.name+'»\n'+description+'\n'+bi('این تغییر فقط مطابق توافق واقعی و بدون دریافت وجه ثبت می‌شود. تأیید می‌کنید؟','Apply the agreed terms without recording a payment?')))return;
+     action='اصلاح شرایط بدهی';detail=description.replace(/\n/g,' | ');
+    }
+   }
+   commit({...data,debts:data.debts.map(d=>d.id===id?{...updated,...common}:d)},state.products,debtHistory({...updated,...common},action,detail));
   }else{
-   const date=C.cleanDate(val('etcDDate')),due=C.cleanDate(val('etcDDue')),rate=C.bp(val('etcDRate')),principal=C.amount(val('etcDPrincipal'));
-   if(date>today()||due<date)throw Error('تاریخ بدهی یا سررسید صحیح نیست.');if(!rateCheck(rate))return;
+   const {updated:{date,due,rate,principal}}=ETDebtTerms.prepare(null,feeFields(),today());if(!rateCheck(rate))return;
    id=makeRecordId();commit({...data,debts:[...data.debts,{...common,id,date,due,principal,rate,method:val('etcDMethod'),events:[],tradeId:null}]},state.products,debtHistory(common,'ثبت بدهی','اصل بدهی '+money(principal)+' تومان'));
   }
   const d=currentDebt(id);closeDebtForm();set('etcDebtSearch','');set('etcDebtFilter',d.archived?'archived':K.debt(d,today()).total>0?'open':'settled');
@@ -5911,7 +6068,7 @@ function openDebt(input,mode='payment'){
 }
 function eventMode(){
  const type=val('etcEventType'),r=type==='rate',adj=type==='adjustment',inc=type==='increase';by('etcEventAmountLabel').textContent=r?'نرخ جدید روزانه (%)':adj?'مانده جدید اصل بدهی (تومان)':inc?'مبلغ بدهی اضافی (تومان)':'مبلغ (تومان)';
- by('etcEventAmount').toggleAttribute('data-etc-money',!r);by('etcEventAmount').inputMode=r?'decimal':'numeric';by('etcEventDate').readOnly=r||adj||inc;if(r||adj||inc)set('etcEventDate',today());set('etcEventAmount',adj&&currentDebt(active)?money(K.debt(currentDebt(active),today()).principal):'');
+ by('etcEventAmount').toggleAttribute('data-etc-money',!r);by('etcEventAmount').inputMode=r?'decimal':'numeric';by('etcEventDate').readOnly=r||adj||inc;if(r||adj||inc)set('etcEventDate',today());syncDebtDateButtons();set('etcEventAmount',adj&&currentDebt(active)?money(K.debt(currentDebt(active),today()).principal):'');
  by('etcEventNote').required=adj;by('etcDebtAdjustmentHint').textContent=adj?'مبلغ جدید اصلِ باقی‌مانده را وارد کنید؛ اختلاف در سابقه امروز ثبت می‌شود. کارمزد قبلی، فاکتور، پرداخت‌ها و صندوق تغییر نمی‌کنند. دلیل اصلاح الزامی است.':inc?'مبلغ به اصل مانده همین پرونده اضافه می‌شود؛ فاکتور و پرداخت‌های قبلی بدون تغییر می‌مانند. نرخ فعلی و سررسید همین پرونده از امروز روی مبلغ اضافه اعمال می‌شوند.':'';
  show(by('etcDebtAdjustmentHint'),adj||inc);
  by('etcSaveDebtEvent').textContent=({rate:'ثبت نرخ جدید',waive:'ثبت بخشودگی',increase:'افزودن بدهی',adjustment:'ثبت اصلاح مانده',payment:'ثبت پرداخت'})[type];
@@ -5949,6 +6106,7 @@ function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
  if(d.mergedInto){if(!detail)el.append(btn('مشاهده سابقه ادغام',()=>openDebt(d)));if(currentDebt(d.mergedInto))el.append(btn('مشاهده پرونده مقصد',()=>openDebt(d.mergedInto)));return el;}
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
+ if(!d.archived&&a.total>0)el.append(btn('تنظیم کارمزد',()=>openFeeSettings(d)));
  if(!d.archived)el.append(btn('+ افزایش بدهی',()=>openDebt(d,'increase')),btn('اصلاح مبلغ',()=>openDebt(d,'adjustment')));
  if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
   const archive=btn(d.archived?'بازگردانی':'بایگانی',()=>archiveDebt(d));archive.className='btn-ghost debt-archive';el.append(archive);
@@ -6012,7 +6170,7 @@ function drawDebt(){
    text.append(node('h4',d.name),node('small',d.phone||'بدون شماره تماس'));identity.append(avatar,text);head.append(identity,debtTag(d,a));
    const balance=node('div',undefined,'debt-balance');balance.append(node('small','مانده این پرونده'),node('strong',money(a.total)+' تومان'));
    const sameCustomer=customerTotals.get(searchText(d.name)+'|'+String(d.phone||''));if(!d.archived&&sameCustomer?.count>1)balance.append(node('small','مجموع پرونده‌های این مشتری: '+money(sameCustomer.total)+' تومان'));
-   const fields=node('div',undefined,'debt-card-fields');fields.append(row('اصل باقی‌مانده',money(a.principal)),row('کارمزد ('+money(a.rate/100)+'%)',money(a.fee)),row('دریافتی',money(a.paid)),row('سررسید',d.due));
+   const fields=node('div',undefined,'debt-card-fields');fields.append(row('اصل باقی‌مانده',money(a.principal)),row('کارمزد ('+money(a.rate/100)+'%)',money(a.fee)),row('دریافتی',money(a.paid)),row('تاریخ بدهی',d.date),row('شروع کارمزد / سررسید',d.due));
    card.append(head,balance,fields);if(d.reason)card.append(node('p',d.reason,'debt-reason'));
    if(d.tradeId||d.archived){const badge=node('p',d.archived?'بایگانی‌شده'+(d.tradeId?' · مرتبط با فاکتور':''):'مرتبط با فاکتور','debt-link-note');card.append(badge);}
    card.append(debtActions(d,a));by('etcDebtCards').append(card);
@@ -6370,7 +6528,7 @@ window.etTradeViewBusy=()=>hasTradeDraft();
 window.etDebtViewBusy=()=>!by('etcDebtForm').classList.contains('hidden')||!by('etcDebtDetail').classList.contains('hidden')&&!!(val('etcEventAmount')||val('etcEventNote'));
 window.etDebtViewState=()=>({search:val('etcDebtSearch'),filter:val('etcDebtFilter'),active});
 window.etRestoreDebtView=v=>{if(!v)return;set('etcDebtSearch',v.search||'');if(['open','late','settled','all','archived'].includes(v.filter))set('etcDebtFilter',v.filter);drawDebt();if(v.active&&currentDebt(v.active))openDebt(v.active);};
-window.etRefreshCommerceViews=()=>{try{data=K.validate(state.etCommerce??K.seed(),today());if(!ready)load();if(!by('debtPage').classList.contains('hidden'))drawDebt();if(!by('tradePage').classList.contains('hidden')){drawTrade();drawArchive();drawDaily();}}catch(e){console.warn('Commerce reload',e);}};
+window.etRefreshCommerceViews=()=>{try{data=K.validate(state.etCommerce??K.seed(),today());if(!ready)load();if(!by('debtPage').classList.contains('hidden')){debtEditFields(!!editing);drawDebt();}if(!by('tradePage').classList.contains('hidden')){drawTrade();drawArchive();drawDaily();}}catch(e){console.warn('Commerce reload',e);}};
 load();resetDebt();writeInvoiceFormatForm();resetTradeForm();set('etcReportDate',today());if(!etMobileFastView()){drawDebt();drawTrade();drawArchive();drawDaily();}
 new MutationObserver(()=>{if(!by('settingsPage').classList.contains('hidden'))writeInvoiceFormatForm();}).observe(by('settingsPage'),{attributes:true,attributeFilter:['class']});
 for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage'){debtEditFields(!!editing);drawDebt();}else{products();drawCart();preview();drawTrade();drawArchive();drawDaily();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
@@ -9000,8 +9158,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=debt-import-v1"></script>
-<script src="et-language.js?v=debt-import-v1"></script>
+<script src="et-image-search.js?v=debt-fee-edit-v1"></script>
+<script src="et-language.js?v=debt-fee-edit-v1"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
