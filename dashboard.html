@@ -9452,8 +9452,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=mind-library-simple-v3"></script>
-<script src="et-language.js?v=mind-library-simple-v3"></script>
+<script src="et-image-search.js?v=mind-library-delete-v4"></script>
+<script src="et-language.js?v=mind-library-delete-v4"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -10007,6 +10007,15 @@ const ETDebtImportCore=(()=>{
 }
 @media(max-width:360px){.et-books-shelves{grid-template-columns:repeat(2,minmax(0,1fr))}.et-books-inset .et-books-config{grid-template-columns:minmax(0,1fr)}}
 
+/* Delete mode is explicit; cover buttons remain ordinary navigation. */
+.et-books-manage-item{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:180px;min-width:0}
+#etMindHost .et-books-manage-item .et-books-cover{max-width:100%}
+#etMindHost .et-books-remove-cover{margin:0 2px;padding:7px 4px;min-height:36px;border:1px solid #a34a4a;line-height:1.35}
+.et-books-manage-fixed{text-align:center;font-size:11px;opacity:.72;padding:7px 2px}
+#etMindManageDelete[aria-pressed=true]{background:#a63a3a!important;color:#fff!important;outline:1px solid #a63a3a}
+#etMindDeleteHint{padding:7px 9px;border-inline-start:3px solid #a34a4a}
+@media(max-width:720px){.et-books-librarybar #etMindManageDelete{flex:1 1 0}.et-books-openhead #etMindDeleteBook{font-size:11px;padding:6px;min-height:34px}}
+
 </style>
 <button type="button" id="etMindLaunch" title="دفترچه ذهن" aria-label="دفترچه ذهن"><span aria-hidden="true">📝</span></button>
 <dialog id="etMindDialog" aria-label="دفترچه ذهن"><div id="etMindDialogHead"><button type="button" id="etMindDialogClose" class="btn-ghost" aria-label="بستن">×</button></div><div id="etMindDialogBody"></div></dialog>
@@ -10133,6 +10142,7 @@ const ETMindCore=(()=>{
 })();
 
 
+
 (function(){
  const M=ETMindCore,by=id=>document.getElementById(id),host=by('etMindHost'),dialog=by('etMindDialog'),launch=by('etMindLaunch');
  if(!host||!dialog||!launch)return;
@@ -10148,17 +10158,17 @@ const ETMindCore=(()=>{
  <div id="etMindStatus" class="et-books-status" role="status" aria-live="polite"></div>
  <div id="etMindUnlocked">
   <div id="etMindLibrary">
-   <div class="et-books-librarybar"><button class="btn" type="button" id="etMindQuick">✎ یادداشت سریع</button><button class="btn-ghost" type="button" id="etMindCreateBook">＋ دفترچه جدید</button><input id="etMindSearch" type="search" placeholder="جست‌وجو در دفترچه‌ها" maxlength="180" aria-label="جست‌وجو"/></div>
+   <div class="et-books-librarybar"><button class="btn" type="button" id="etMindQuick">✎ یادداشت سریع</button><button class="btn-ghost" type="button" id="etMindCreateBook">＋ دفترچه جدید</button><button class="btn-ghost et-books-danger" type="button" id="etMindManageDelete" aria-pressed="false">حذف دفترچه</button><input id="etMindSearch" type="search" placeholder="جست‌وجو در دفترچه‌ها" maxlength="180" aria-label="جست‌وجو"/></div>
    <div id="etMindBookForm" class="et-books-panel hidden"><h3 id="etMindBookFormTitle">دفترچه جدید</h3><div class="et-books-config"><div><label for="etMindBookName">نام دفترچه</label><input id="etMindBookName" maxlength="80"/></div><div><label for="etMindBookColor">رنگ جلد</label><select id="etMindBookColor"></select></div></div>
     <details id="etMindCoverMore" class="et-books-details"><summary>ظاهر جلد</summary><div class="et-books-config"><div><label for="etMindBookCover">نوع جلد</label><select id="etMindBookCover"></select></div><div><label for="etMindBookIcon">نشان جلد</label><select id="etMindBookIcon"></select></div></div><div id="etMindCoverPreview" class="et-books-preview"></div></details>
     <div class="et-books-actions"><button class="btn" id="etMindBookSave" type="button">ذخیره دفترچه</button><button class="btn-ghost" id="etMindBookCancel" type="button">انصراف</button></div></div>
-   <div id="etMindShelves" class="et-books-shelves"></div>
+   <p id="etMindDeleteHint" class="hint hidden">دفترچه موردنظر را انتخاب و حذف آن را تأیید کنید.</p><div id="etMindShelves" class="et-books-shelves"></div>
    <details id="etMindOtherBooks" class="et-books-details hidden"><summary>دفترچه‌های دیگر <span id="etMindOtherCount" data-et-user></span></summary><div id="etMindOtherShelves" class="et-books-shelves"></div></details>
    <div id="etMindSearchResults" class="et-books-panel hidden"></div>
   </div>
   <div id="etMindOpenBook" class="hidden">
-   <div class="et-books-openhead"><button id="etMindBack" class="btn-ghost" type="button">‹ دفترچه‌ها</button><div class="et-books-current"><span id="etMindCurrentIcon"></span><strong id="etMindCurrentTitle" data-et-user></strong></div><button class="btn-ghost hidden" id="etMindLockBook" type="button">قفل</button><button class="btn-ghost" id="etMindBookOptions" type="button" aria-expanded="false">بیشتر</button></div>
-   <div id="etMindBookExtras" class="et-books-panel hidden"><div class="et-books-actions"><button class="btn-ghost" id="etMindEditBook" type="button">ویرایش جلد</button><button class="btn-ghost" id="etMindProtectBook" type="button">رمزگذاری این دفترچه</button><button class="btn-ghost" id="etMindWriting" type="button" aria-pressed="false">نمای نوشتن</button><button class="btn-ghost" id="etMindFullBook" type="button">تمام صفحه</button><button class="btn-ghost" id="etMindPDF" type="button">چاپ / PDF</button><button class="btn-ghost et-books-danger" id="etMindDeleteBook" type="button">حذف دفترچه</button></div></div>
+   <div class="et-books-openhead"><button id="etMindBack" class="btn-ghost" type="button">‹ دفترچه‌ها</button><div class="et-books-current"><span id="etMindCurrentIcon"></span><strong id="etMindCurrentTitle" data-et-user></strong></div><button class="btn-ghost hidden" id="etMindLockBook" type="button">قفل</button><button class="btn-ghost et-books-danger" id="etMindDeleteBook" type="button">حذف دفترچه</button><button class="btn-ghost" id="etMindBookOptions" type="button" aria-expanded="false">بیشتر</button></div>
+   <div id="etMindBookExtras" class="et-books-panel hidden"><div class="et-books-actions"><button class="btn-ghost" id="etMindEditBook" type="button">ویرایش جلد</button><button class="btn-ghost" id="etMindProtectBook" type="button">رمزگذاری این دفترچه</button><button class="btn-ghost" id="etMindWriting" type="button" aria-pressed="false">نمای نوشتن</button><button class="btn-ghost" id="etMindFullBook" type="button">تمام صفحه</button><button class="btn-ghost" id="etMindPDF" type="button">چاپ / PDF</button></div></div>
    <div class="et-books-pagebar"><div class="et-books-actions"><button class="btn-ghost et-books-arrow" id="etMindPrev" type="button" aria-label="صفحه قبلی">‹</button><strong id="etMindPageCount" data-et-user></strong><button class="btn-ghost et-books-arrow" id="etMindNext" type="button" aria-label="صفحه بعدی">›</button></div><div class="et-books-actions"><button class="btn-ghost" id="etMindShowPages" type="button" aria-expanded="false">صفحه‌ها</button><button class="btn" id="etMindNew" type="button">＋ صفحه</button></div></div>
    <div class="et-books-spread" id="etMindSpread">
     <aside id="etMindPageIndex" class="et-books-pageindex hidden"><div id="etMindList" class="et-books-pagelist"></div></aside>
@@ -10187,7 +10197,7 @@ const ETMindCore=(()=>{
  const options=(id,v)=>{for(const [k,txt] of v){const opt=e('option',txt);opt.value=k;by(id).append(opt);}};
  options('etMindCategory',Object.entries(labels));options('etMindBookColor',Object.entries(colorNames));options('etMindBookCover',Object.entries(coverNames));options('etMindBookIcon',M.icons.map(x=>[x,x]));
  let scope='local',book=null,loadedRaw=null,key=null,salt=null,securityMode='',pendingImport=null,protectId=null,bookFormId=null;
- let movingToFull=false,shelfId=null,folderSession=null,selected=null,strokes=[],attachments=[],undo=[],dirty=false,revision=0,editEpoch=0,autoTimer=null,autoTask=null,busy=false,inkBusy=false,recognition=null,recorder=null,mediaStream=null,mediaPending=false,mediaToken=0,mediaTimer=null,erase=false,highlight=false,active=null;
+ let manageDelete=false,movingToFull=false,shelfId=null,folderSession=null,selected=null,strokes=[],attachments=[],undo=[],dirty=false,revision=0,editEpoch=0,autoTimer=null,autoTask=null,busy=false,inkBusy=false,recognition=null,recorder=null,mediaStream=null,mediaPending=false,mediaToken=0,mediaTimer=null,erase=false,highlight=false,active=null;
  const keyName=()=>scope==='local'?'mindNotebookLocalV1':'shopMindNotebookSharedV1';
  const status=(msg,err=false)=>{const a=by('etMindStatus');a.textContent=msg;a.dataset.error=String(err);};
  const autoStatus=(msg,err=false)=>{const a=by('etMindAutoStatus');a.textContent=msg;a.dataset.error=String(err);};
@@ -10243,11 +10253,12 @@ const ETMindCore=(()=>{
   finally{busy=false;refreshControls();if(dirty)schedule();}
  }
  function setMode(open){
+  if(open)manageDelete=false;
   hidden('etMindLibrary',open);hidden('etMindLibraryHead',open);hidden('etMindOpenBook',!open);if(open)fold('etMindSettings','etMindSecurity',false);fold('etMindBookOptions','etMindBookExtras',false);fold('etMindShowPages','etMindPageIndex',false);by('etMindSpread').classList.remove('with-index');host.classList.remove('et-books-focus');by('etMindBookOptions').textContent='بیشتر';by('etMindWriting').setAttribute('aria-pressed','false');by('etMindWriting').textContent='نمای نوشتن';
  }
  function exitRoom(){leaveRoom();clearTimeout(autoTimer);folderSession=null;shelfId=null;resetPage();setMode(false);drawLibrary();}
  function load(){
-  exitRoom();key=null;salt=null;book=null;securityMode='';pendingImport=null;protectId=null;loadedRaw=rawRead();by('etMindPassword').value='';
+  manageDelete=false;exitRoom();key=null;salt=null;book=null;securityMode='';pendingImport=null;protectId=null;loadedRaw=rawRead();by('etMindPassword').value='';
   try{
    if(loadedRaw){const obj=JSON.parse(loadedRaw);if(obj.format==='ETMindEncrypted'){securityMode='unlock';status('کتابخانه قفل است.');}
     else if(scope==='local'){book=M.validate(obj);status('');}else throw Error('کتابخانه مشترک باید رمزنگاری شده باشد.');}
@@ -10300,17 +10311,36 @@ const ETMindCore=(()=>{
   const grid=by('etMindShelves'),other=by('etMindOtherShelves');grid.replaceChildren();other.replaceChildren();hidden('etMindOtherBooks',true);const results=by('etMindSearchResults');results.replaceChildren();hidden('etMindSearchResults',true);if(!book)return;
   const norm=x=>ETAssistantActions.n(String(x||'')).toLowerCase(),q=norm(by('etMindSearch').value);
   const optional=new Set(['ideas','inventory','accounts']);
+  by('etMindManageDelete').textContent=manageDelete?'پایان حذف':'حذف دفترچه';
+  by('etMindManageDelete').setAttribute('aria-pressed',String(manageDelete));
+  hidden('etMindDeleteHint',!manageDelete);
   for(const f of book.shelves){
    const notes=book.notes.filter(n=>n.shelf===f.id),matching=notes.some(n=>norm(n.title+' '+n.text).includes(q));
    if(q&&!norm(f.title).includes(q)&&!matching)continue;
    const b=cover(f,notes.length);b.onclick=()=>openShelf(f.id);
-   (q||!optional.has(f.id)||notes.length||f.sealed?grid:other).append(b);
+   if(manageDelete){
+    const wrap=e('div',null,'et-books-manage-item');wrap.append(b);
+    if(f.id==='inbox')wrap.append(e('span','دفترچه ثابت','et-books-manage-fixed'));
+    else{
+     const del=e('button',f.sealed?'باز کردن و حذف':'حذف','btn-ghost et-books-danger et-books-remove-cover');del.type='button';del.setAttribute('aria-label','حذف دفترچه '+f.title);
+     del.onclick=()=>{if(f.sealed){status('برای حذف دفترچه رمزدار، ابتدا رمز آن را وارد کنید. سپس دکمه حذف دفترچه را بزنید.');openShelf(f.id);}else act(()=>deleteShelf(f.id));};
+     wrap.append(del);
+    }
+    grid.append(wrap);
+   }else (q||!optional.has(f.id)||notes.length||f.sealed?grid:other).append(b);
   }
   hidden('etMindOtherBooks',!other.children.length);by('etMindOtherCount').textContent=other.children.length?'('+other.children.length.toLocaleString('fa-IR')+')':'';
   if(!grid.children.length&&!other.children.length)grid.append(e('p','دفترچه‌ای پیدا نشد.','hint'));
   if(q){const matches=book.notes.filter(n=>norm(n.title+' '+n.text).includes(q));if(matches.length){hidden('etMindSearchResults',false);results.append(e('h4','صفحه‌های پیدا شده'));for(const n of matches){const f=book.shelves.find(x=>x.id===n.shelf),b=e('button',(f?.title||'')+' · '+(n.title||n.text.slice(0,65)||'دست‌نوشته'),'et-books-index-item');b.dataset.etUser='';b.type='button';b.onclick=()=>openShelf(n.shelf,n.id);results.append(b);}}}
  }
  by('etMindSearch').oninput=drawLibrary;
+ by('etMindManageDelete').onclick=()=>{
+  if(!book||busy||inkBusy||securityMode)return;
+  manageDelete=!manageDelete;
+  if(manageDelete){by('etMindSearch').value='';hidden('etMindBookForm',true);}
+  drawLibrary();
+ };
+
  function openRoom(fid,nid=null,blankPage=false){
   shelfId=fid;setMode(true);hidden('etMindBookForm',true);const notes=sorted();resetPage(blankPage?null:notes.find(n=>n.id===nid)||notes.at(-1)||null);drawOpen();if(selected)showSuggestions(false);requestAnimationFrame(()=>{host.scrollIntoView({block:'start'});paint();});
  }
@@ -10319,7 +10349,7 @@ const ETMindCore=(()=>{
  by('etMindBack').onclick=()=>act(async()=>{await flush();exitRoom();securityMode='';passwordPanel();});
  by('etMindProtectBook').onclick=()=>act(async()=>{await flush();protectId=shelfId;securityMode='shelfEncrypt';passwordPanel();});
  by('etMindLockBook').onclick=()=>act(async()=>{await flush();exitRoom();status('دفترچه قفل شد.');});
- by('etMindCreateBook').onclick=()=>openBookForm(null);
+ by('etMindCreateBook').onclick=()=>{if(manageDelete){manageDelete=false;drawLibrary();}openBookForm(null);};
  by('etMindEditBook').onclick=()=>act(async()=>{await flush();const f=shelf();exitRoom();openBookForm(f);});
  function openBookForm(f){
   bookFormId=f?.id||null;by('etMindCoverMore').open=false;hidden('etMindBookForm',false);by('etMindBookFormTitle').textContent=f?'ویرایش جلد':'دفترچه جدید';
@@ -10330,7 +10360,19 @@ const ETMindCore=(()=>{
  for(const i of ['etMindBookName','etMindBookColor','etMindBookCover','etMindBookIcon'])by(i).addEventListener('input',previewCover);
  by('etMindBookCancel').onclick=()=>hidden('etMindBookForm',true);
  by('etMindBookSave').onclick=()=>act(async()=>{const f=formShelf();if(!f.title)throw Error('نام دفترچه را وارد کنید.');const next=clone(book);if(bookFormId){const i=next.shelves.findIndex(x=>x.id===bookFormId);if(i<0)throw Error('دفترچه پیدا نشد.');next.shelves[i]={...f,sealed:next.shelves[i].sealed};}else next.shelves.push(f);await write(next);hidden('etMindBookForm',true);drawLibrary();status('جلد دفترچه ذخیره شد.');});
- by('etMindDeleteBook').onclick=()=>act(async()=>{await flush();const f=shelf();if(!f||f.id==='inbox')throw Error('دفترچه سریع قابل حذف نیست.');if(!confirm('تمام صفحه‌های این دفترچه و پیوست‌های آن حذف شوند؟ این کار بازگشت ندارد.'))return;await write({...book,shelves:book.shelves.filter(x=>x.id!==f.id),notes:book.notes.filter(n=>n.shelf!==f.id)});exitRoom();status('دفترچه حذف شد.');});
+ async function deleteShelf(fid){
+  await flush();const f=book?.shelves.find(x=>x.id===fid);
+  if(!f)throw Error('دفترچه پیدا نشد.');
+  if(f.id==='inbox')throw Error('دفترچه سریع قابل حذف نیست.');
+  if(f.sealed&&folderSession?.id!==fid)throw Error('ابتدا رمز دفترچه را وارد کنید.');
+  const count=f.sealed?folderSession.notes.length:book.notes.filter(n=>n.shelf===fid).length;
+  if(!confirm('دفترچه «'+f.title+'» و '+count.toLocaleString('fa-IR')+' صفحه آن به همراه پیوست‌ها حذف شوند؟ این کار بازگشت ندارد.'))return false;
+  await write({...book,shelves:book.shelves.filter(x=>x.id!==fid),notes:book.notes.filter(n=>n.shelf!==fid)});
+  if(shelfId===fid)exitRoom();else drawLibrary();
+  status('دفترچه «'+f.title+'» حذف شد.');
+  return true;
+ }
+ by('etMindDeleteBook').onclick=()=>act(()=>deleteShelf(shelfId));
  function resetPage(n=null){
   leaveRoom();clearTimeout(autoTimer);editEpoch++;revision++;selected=n?.id||null;strokes=clone(n?.strokes||[]);attachments=clone(n?.attachments||[]);undo=[];active=null;erase=false;highlight=false;by('etMindErase').setAttribute('aria-pressed','false');by('etMindHighlighter').setAttribute('aria-pressed','false');
   by('etMindTitle').value=n?.title||'';by('etMindText').value=n?.text||'';by('etMindCategory').value=n?.category||'auto';by('etMindPinned').checked=!!n?.pinned;by('etMindDone').checked=!!n?.done;by('etMindPaper').value=n?.paper||'plain';applyPaper();
@@ -10512,6 +10554,7 @@ const ETMindCore=(()=>{
  window.addEventListener('beforeunload',ev=>{if(window.etMindHasUnsaved()){ev.preventDefault();ev.returnValue='';}});
  load();
 })();
+
 
 
 </script>
