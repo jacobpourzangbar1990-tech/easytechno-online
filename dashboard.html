@@ -9093,6 +9093,159 @@ body[data-ux-atlas-ready=true]:is([data-ux-icon-style="17"],[data-ux-icon-style=
  window.addEventListener('pagehide',()=>control.stopVoice(),{once:true});
 })();
 </script>
+<style id="et-debt-quote-style">
+/* Keep the existing assistant and calculator order; reserve a third slot below calculator. */
+#etDebtQuoteLaunch{position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:1105;width:49px;height:49px;display:grid;place-items:center;padding:0;border:1px solid var(--ux-rim,var(--line,#b9c9dd));border-radius:15px;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#20374c));box-shadow:0 5px 15px #0003;cursor:pointer}
+#etCalcLaunch{bottom:calc(147px + env(safe-area-inset-bottom))!important}
+#etAssistantLaunch{bottom:calc(206px + env(safe-area-inset-bottom))!important}
+#etDebtQuoteLaunch .et-quote-coin{width:39px;height:39px;display:grid;place-items:center;box-sizing:border-box;font:900 28px/1 Tahoma,Arial,sans-serif;color:var(--ux-foreground,#fff);border-radius:12px;border:1px solid var(--ux-rim,#c4a061);background:var(--ux-gradient,linear-gradient(145deg,#ad7d32,#dabb7c));box-shadow:inset 0 2px 3px #fff7,inset 0 -3px 4px #0002,0 2px 5px #0003;text-shadow:0 1px 2px #0004}
+#etDebtQuoteLaunch:focus-visible,#etDebtQuoteDialog :is(button,input,select):focus-visible{outline:2px solid var(--ux-accent,#2369b9);outline-offset:3px}
+#etDebtQuoteDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,480px);max-width:94vw;max-height:88dvh;overflow:hidden;border:1px solid var(--ux-rim,var(--line,#c4d2e0));border-radius:20px;background:var(--ux-panel,var(--panel-strong,#fff));color:var(--ux-text,var(--text,#332612));box-shadow:0 15px 55px #0005;z-index:2147483640}
+#etDebtQuoteDialog:not([open]){display:none!important}
+#etDebtQuoteDialog[open]{display:flex;flex-direction:column}
+#etDebtQuoteDialog::backdrop{background:rgba(0,0,0,.62)}
+#etDebtQuoteDialog [hidden]{display:none!important}
+#etDebtQuoteDialog .et-quote-head{flex:none;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ux-rim,var(--line,#d0b680));background:var(--ux-gradient,var(--primary));color:var(--ux-foreground,#fff)}
+#etDebtQuoteDialog .et-quote-head h3{margin:0;font-size:17px}
+#etDebtQuoteDialog .et-quote-head button{width:37px;min-height:37px;padding:0;font-size:23px;border:1px solid var(--ux-rim,var(--line,#d9ba84));color:var(--ux-text,var(--text,#20374c));background:var(--ux-panel,var(--panel-strong,#fff));border-radius:11px}
+#etDebtQuoteDialog .et-quote-body{overflow:auto;min-height:0;padding:14px;overscroll-behavior:contain}
+#etDebtQuoteDialog .et-quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#etDebtQuoteDialog .et-quote-wide{grid-column:1/-1}
+#etDebtQuoteDialog .et-quote-field label{display:block;font-weight:700;font-size:12px;margin:0 0 5px}
+#etDebtQuoteDialog .et-quote-field :is(input,select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:45px;padding:9px 10px;border:1px solid var(--ux-rim,var(--line,#be955a));border-radius:11px;background:var(--ux-soft,var(--bg2,#fff9e9));color:var(--ux-text,var(--text,#332612));font:inherit}
+#etDebtQuoteDialog .et-quote-field input{font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+#etDebtQuoteDialog .et-quote-field select{font-size:13px}
+#etDebtQuoteDialog .et-quote-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px 0}
+#etDebtQuoteDialog .et-quote-quick button{min-width:0;padding:7px 4px;min-height:36px;font-size:12px}
+#etDebtQuoteDialog .et-quote-hint,#etDebtQuoteDialog .et-quote-status{font-size:12px;line-height:1.55;margin:9px 0;overflow-wrap:anywhere}
+#etDebtQuoteDialog .et-quote-result{border:1px solid var(--ux-rim,var(--line,#d4b776));border-radius:13px;padding:8px 11px;background:var(--ux-soft,var(--bg2,#fff9e9))}
+#etDebtQuoteDialog .et-quote-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--ux-line,var(--line,#d4b776));font-size:12px}
+#etDebtQuoteDialog .et-quote-row strong{font-size:15px;font-variant-numeric:tabular-nums;text-align:end;overflow-wrap:anywhere;min-width:0}
+#etDebtQuoteDialog .et-quote-total{font-weight:bold;font-size:15px;padding:12px 0;color:var(--ux-text,var(--text,#332612))}
+#etDebtQuoteDialog .et-quote-total strong{font-size:clamp(17px,5vw,25px)}
+#etDebtQuoteDialog .et-quote-note{font-size:11px;line-height:1.6;margin:8px 0 2px}
+#etDebtQuoteDialog .et-quote-note small{display:block;font-size:11px}
+#etDebtQuoteDialog .et-quote-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+#etDebtQuoteDialog .et-quote-actions button{flex:1 1 auto;min-height:43px;min-width:0;padding:8px 10px;font-size:12px}
+@media(max-height:360px){#etDebtQuoteLaunch,#etCalcLaunch,#etAssistantLaunch{width:43px;height:43px}#etDebtQuoteLaunch .et-quote-coin,#etCalcLaunch .et-calc-glyph{width:35px;height:35px}#etCalcLaunch{bottom:calc(139px + env(safe-area-inset-bottom))!important}#etAssistantLaunch{bottom:calc(190px + env(safe-area-inset-bottom))!important}}
+@media print{#etDebtQuoteLaunch,#etDebtQuoteDialog{display:none!important}}
+</style>
+
+<script id="et-debt-quote-runtime">
+const ETDebtQuoteCore=(()=>{
+ const C=CapitalCore,SCALE=1000000n,PERCENT=100n,MAX_DAYS=36500n;
+ const fmt=n=>n.toLocaleString('en-US');
+ const plain=v=>C.digits(v).trim();
+ function rateUnits(raw){
+  const t=plain(raw).replace(/٫/g,'.');
+  if(!/^\d{1,3}(?:\.\d{1,6})?$/.test(t))throw Error('نرخ کارمزد را از صفر تا ۱۰۰ با حداکثر شش رقم اعشار وارد کنید.');
+  const [whole,fraction='']=t.split('.'),q=BigInt(whole)*SCALE+BigInt(fraction.padEnd(6,'0'));
+  if(q>100n*SCALE)throw Error('نرخ کارمزد را از صفر تا ۱۰۰ با حداکثر شش رقم اعشار وارد کنید.');
+  return q;
+ }
+ function daysValue(raw){
+  const t=plain(raw);
+  if(!/^\d{1,5}$/.test(t))throw Error('تعداد روز باید عدد صحیح بین صفر و ۳۶۵۰۰ باشد.');
+  const n=BigInt(t);if(n>MAX_DAYS)throw Error('تعداد روز باید عدد صحیح بین صفر و ۳۶۵۰۰ باشد.');return n;
+ }
+ const divideRound=(a,b)=>(a+b/2n)/b;
+ function printRate(q){
+  const whole=q/SCALE,frac=(q%SCALE).toString().padStart(6,'0').replace(/0+$/,'');return whole.toString()+(frac?'.'+frac:'');
+ }
+ function calculate({principal,rate,period,days}){
+  if(period!=='monthly'&&period!=='daily')throw Error('نوع نرخ را انتخاب کنید.');
+  const p=BigInt(C.amount(principal)),r=rateUnits(rate),d=daysValue(days),basis=period==='monthly'?30n:1n;
+  const fee=divideRound(p*r*d,PERCENT*SCALE*basis);
+  const dailyUnits=divideRound(r,basis),monthlyUnits=period==='monthly'?r:r*30n;
+  // Existing CommerceCore stores rates as hundredths of one percent.
+  const availableBp=divideRound(r,basis*10000n);
+  const dailyForDebt=availableBp>10000n?null:printRate(availableBp*10000n);
+  const roundedRate=availableBp*10000n*basis!==r;
+  return {principal:p,fee,total:p+fee,days:d,rate:printRate(r),period,daily:printRate(dailyUnits),monthly:printRate(monthlyUnits),dailyForDebt,roundedRate};
+ }
+ function formatResult(q,language='fa'){
+  if(language==='en')return ['EasyTechno debt fee estimate','Principal: '+fmt(q.principal)+' toman','Rate: '+q.rate+'% '+(q.period==='monthly'?'monthly (30 days)':'daily'),'Days: '+fmt(q.days),'Fee: '+fmt(q.fee)+' toman','Total: '+fmt(q.total)+' toman'].join('\n');
+  return ['محاسبه کارمزد بدهی ایزی تکنو','اصل بدهی: '+fmt(q.principal)+' تومان','نرخ: '+q.rate+'٪ '+(q.period==='monthly'?'ماهانه (۳۰ روز)':'روزانه'),'تعداد روز: '+fmt(q.days),'کارمزد: '+fmt(q.fee)+' تومان','جمع کل: '+fmt(q.total)+' تومان'].join('\n');
+ }
+ return {calculate,formatResult};
+})();
+(()=>{
+ 'use strict';
+ const by=id=>document.getElementById(id);
+ const node=(tag,id,t,cl)=>{const e=document.createElement(tag);if(id)e.id=id;if(t!==undefined)e.textContent=t;if(cl)e.className=cl;return e;};
+ const button=(id,t,fn,cl='btn-ghost')=>{const b=node('button',id,t,cl);b.type='button';b.onclick=fn;return b;};
+ const lang=()=>window.ETLanguage?.get()==='en'?'en':'fa';
+ const launcher=button('etDebtQuoteLaunch','',()=>openQuote());
+ launcher.title='محاسبه کارمزد بدهی';launcher.setAttribute('aria-label','محاسبه کارمزد بدهی');launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-controls','etDebtQuoteDialog');launcher.setAttribute('aria-expanded','false');
+ const coin=node('span',null,'٪','et-quote-coin');coin.setAttribute('aria-hidden','true');launcher.append(coin);
+ const dialog=node('dialog','etDebtQuoteDialog');dialog.setAttribute('aria-labelledby','etDebtQuoteTitle');
+ const head=node('header',null,undefined,'et-quote-head'),title=node('h3','etDebtQuoteTitle','محاسبه کارمزد بدهی'),close=button('etDebtQuoteClose','×',()=>dialog.close());
+ close.setAttribute('aria-label','بستن');close.autofocus=true;head.append(title,close);
+ const body=node('div',null,undefined,'et-quote-body'),form=node('form','etDebtQuoteForm');form.noValidate=true;form.autocomplete='off';
+ const fields=node('div',null,undefined,'et-quote-fields');
+ function field(id,label,input,wide=false){
+  const container=node('div',null,undefined,'et-quote-field'+(wide?' et-quote-wide':'')),l=node('label',null,label);l.htmlFor=id;container.append(l,input);fields.append(container);return container;
+ }
+ const principal=node('input','etDebtQuotePrincipal');principal.type='text';principal.inputMode='numeric';principal.dir='ltr';principal.maxLength=25;principal.placeholder='2,000,000';
+ field(principal.id,'مبلغ بدهی (تومان)',principal,true);
+ const period=node('select','etDebtQuotePeriod');for(const [v,t] of [['monthly','ماهانه (۳۰ روز)'],['daily','روزانه']]){const opt=node('option',null,t);opt.value=v;period.append(opt);}
+ field(period.id,'نوع نرخ کارمزد',period);
+ const rate=node('input','etDebtQuoteRate');rate.type='text';rate.inputMode='decimal';rate.dir='ltr';rate.maxLength=12;
+ field(rate.id,'درصد کارمزد (%)',rate);
+ const days=node('input','etDebtQuoteDays');days.type='text';days.inputMode='numeric';days.dir='ltr';days.maxLength=5;
+ field(days.id,'تعداد روز',days,true);
+ const quick=node('div',null,undefined,'et-quote-quick');for(const n of [7,15,30,60,90])quick.append(button(null,String(n),()=>{days.value=String(n);refreshQuote();},'btn-soft'));quick.setAttribute('aria-label','انتخاب سریع تعداد روز');
+ const hint=node('p',null,'کارمزد ساده بر مبلغ بدهی، با فرض ماه ۳۰روزه محاسبه می‌شود. نتیجه در هیچ پرونده‌ای ثبت نمی‌شود.','et-quote-hint');
+ const result=node('div','etDebtQuoteResult',undefined,'et-quote-result');result.hidden=true;result.setAttribute('aria-live','polite');
+ function item(id,label,cls=''){
+  const row=node('div',null,undefined,'et-quote-row '+cls),k=node('span',null,label),v=node('strong',id);v.dir='ltr';row.append(k,v);result.append(row);return v;
+ }
+ const dailyValue=item('etDebtQuoteDaily','نرخ روزانه معادل'),monthlyValue=item('etDebtQuoteMonthly','نرخ معادل ۳۰ روزه');
+ const shownPrincipal=item('etDebtQuoteBase','اصل بدهی (تومان)'),shownFee=item('etDebtQuoteFee','مبلغ کارمزد (تومان)'),shownTotal=item('etDebtQuoteTotal','جمع کل (تومان)','et-quote-total');
+ const rateNote=node('p','etDebtQuoteRateNote',undefined,'et-quote-note');
+ const recordRate=node('strong','etDebtQuoteRecordRate');recordRate.dir='ltr';
+ const recordLabel=node('span',null,'نرخ روزانه قابل ثبت در نسخه فعلی: ');const recordDetails=node('small',null,'نرخ دو رقمی تقریبی است؛ محاسبه‌گر نرخ ماهانه را دقیق حساب می‌کند.');
+ rateNote.append(recordLabel,recordRate,recordDetails);result.append(rateNote);
+ const status=node('p','etDebtQuoteStatus',undefined,'et-quote-status');status.setAttribute('role','status');
+ const actions=node('div',null,undefined,'et-quote-actions');
+ const calc=button('etDebtQuoteCalculate','محاسبه',()=>refreshQuote(),'btn');
+ const copy=button('etDebtQuoteCopy','کپی نتیجه',async()=>{
+  if(!last)return;
+  try{await navigator.clipboard.writeText(ETDebtQuoteCore.formatResult(last,lang()));status.textContent='نتیجه کپی شد.';}
+  catch{status.textContent='کپی ممکن نشد.';}
+ });
+ const reset=button('etDebtQuoteReset','پاک کردن',()=>resetQuote());
+ actions.append(calc,copy,reset);
+ form.append(fields,quick,hint,result,status,actions);body.append(form);dialog.append(head,body);document.body.append(launcher,dialog);
+ let last=null;
+ const money=n=>n.toLocaleString('en-US');
+ function refreshQuote(){
+  status.textContent='';last=null;result.hidden=true;copy.disabled=true;
+  if(!principal.value.trim()){status.textContent='مبلغ بدهی را وارد کنید.';return;}
+  try{
+   last=ETDebtQuoteCore.calculate({principal:principal.value,period:period.value,rate:rate.value,days:days.value});
+   dailyValue.textContent=last.daily+'%';monthlyValue.textContent=last.monthly+'%';
+   shownPrincipal.textContent=money(last.principal);shownFee.textContent=money(last.fee);shownTotal.textContent=money(last.total);
+   rateNote.hidden=!last.roundedRate;recordRate.textContent=last.dailyForDebt===null?'—':last.dailyForDebt+'%';
+   result.hidden=false;copy.disabled=false;
+  }catch(e){status.textContent=e.message;}
+ }
+ function resetQuote(){principal.value='';period.value='monthly';rate.value='10';days.value='30';refreshQuote();}
+ function openQuote(){
+  const calculator=by('etCalc');if(calculator&&!calculator.hidden)by('etCalcClose')?.click();
+  if(!dialog.open){dialog.showModal();launcher.setAttribute('aria-expanded','true');close.focus({preventScroll:true});}
+  refreshQuote();
+ }
+ form.onsubmit=e=>{e.preventDefault();refreshQuote();};
+ for(const el of [principal,rate,days])el.addEventListener('input',refreshQuote);
+ period.addEventListener('change',refreshQuote);
+ principal.addEventListener('blur',()=>{try{principal.value=CapitalCore.amount(principal.value).toLocaleString('en-US');}catch{}refreshQuote();});
+ dialog.addEventListener('close',()=>{if(!dialog.open)launcher.setAttribute('aria-expanded','false');});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ resetQuote();
+})();
+</script>
+
 <script id="et-safe-receive-runtime">
 (()=>{'use strict';
  const by=id=>document.getElementById(id);
@@ -9277,8 +9430,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=debt-sms-v1"></script>
-<script src="et-language.js?v=debt-sms-v1"></script>
+<script src="et-image-search.js?v=debt-quote-v1"></script>
+<script src="et-language.js?v=debt-quote-v1"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
