@@ -2649,10 +2649,10 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
 <div class="modal-backdrop" id="importBackdrop"><div class="modal glass">
   <div class="panel-head"><div><h3>ورود گروهی محصولات</h3><p>انتخاب Excel یا CSV، بازبینی داده‌ها و ثبت نهایی</p></div><button class="btn-danger" id="closeImportBtn">✕ بستن</button></div>
   <div class="field"><label>فایل محصولات (CSV / XLSX / XLS XML)</label><input type="file" id="importFile" accept=".csv,.xlsx,.xls" /></div>
-  <p class="subtle-note">فایل‌های CSV، XLSX و XLS (با قالب XML) بدون نیاز به اینترنت خوانده می‌شوند. فایل الگو را از صفحه محصولات دریافت کنید. ستون‌های اجباری: «نام محصول». کد کالا اختیاری است.</p>
+  <p class="subtle-note">فایل‌های CSV، XLSX و XLS (با قالب XML) بدون نیاز به اینترنت خوانده می‌شوند. فایل الگو را از صفحه محصولات دریافت کنید. ستون‌های اجباری: «نام محصول». کد کالا اختیاری است. کالاهای تکراری یا مشابه را پیش از ثبت بررسی کنید. قیمت‌ها باید به تومان باشند.</p>
   <div class="field"><label>برخورد با کد تکراری</label><select id="duplicateMode"><option value="skip">نادیده گرفتن موارد تکراری (پیشنهادی)</option><option value="replace">به‌روزرسانی کالای موجود بر اساس کد</option></select></div>
   <div id="importSummary" class="subtle-note"></div>
-  <div class="import-preview"><table><thead><tr><th>کد</th><th>نام محصول</th><th>دسته</th><th>موجودی</th><th>قیمت خرید</th><th>قیمت فروش</th></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
+  <div class="actions"><button type="button" class="btn-ghost" id="importSelectReady">انتخاب موارد آماده</button><button type="button" class="btn-ghost" id="importSelectNone">لغو انتخاب همه</button></div><div class="import-preview"><table><thead><tr><th>انتخاب</th><th>نام محصول</th><th>کد</th><th>دسته</th><th>موجودی</th><th>قیمت خرید</th><th>قیمت فروش</th><th>تاریخ</th><th>وضعیت</th></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
   <div class="actions"><button class="btn" type="button" id="confirmImportBtn" disabled>✅ تأیید و ثبت محصولات</button><button class="btn-ghost" type="button" id="cancelImportBtn">انصراف</button></div>
 </div></div>
 <div class="modal-backdrop" id="lookupBackdrop"><div class="modal glass" style="width:min(740px,100%)">
@@ -3349,42 +3349,129 @@ async function readXlsxOffline(buffer){
   });
 }
 
-let pendingImport=[];
-function parseCSV(text){let rows=[],row=[],field='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(q&&text[i+1]==='"'){field+='"';i++;}else q=!q;}else if(c===','&&!q){row.push(field);field='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
-function importRows(rows){
-  if(!rows.length)throw Error('فایل خالی است');
-  const key=s=>String(s||'').trim().replace(/^\uFEFF/,'').replace(/\s+/g,' ').replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)%16));
-  const header=rows[0].map(key);
+// Local, review-first product import. No changes until confirmation.
+const ETProductImport=(()=>{
+ const clean=s=>String(s??'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const key=s=>clean(s).replace(/\s+/g,'');
+ const money=s=>{const t=String(s??'').trim();if(!t)return 0;const n=Number(t.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٬\s]/g,''));return Number.isFinite(n)&&n>=0?n:NaN;};
+ function date(s){const t=String(s??'').trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/-/g,'/');if(!t)return '';const m=t.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m||+m[1]<1200||+m[1]>1600||+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>(+m[2]<=6?31:30))return null;return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');}
+ function parse(rows){
+  if(!Array.isArray(rows)||!rows.length)throw Error('فایل خالی است');
+  if(rows.length>5001)throw Error('حداکثر ۵۰۰۰ ردیف در هر فایل مجاز است.');
+  const header=rows[0].map(x=>String(x??'').trim().replace(/^\uFEFF/,'').replace(/\s+/g,' '));
   const pick=(row,names)=>{const i=header.findIndex(h=>names.includes(h));return i<0?'':String(row[i]??'').trim();};
   if(!header.some(h=>['نام محصول','نام کالا','name'].includes(h)))throw Error('ستون «نام محصول» در فایل پیدا نشد');
-  return rows.slice(1).filter(r=>r.some(v=>String(v).trim())).map((r,i)=>({
-    code:pick(r,['کد','کد کالا','code'])||'', name:pick(r,['نام محصول','نام کالا','name']), category:pick(r,['دسته‌بندی','دسته','category']), qty:parseNum(pick(r,['موجودی','تعداد','qty'])), buyPrice:parseNum(pick(r,['قیمت خرید','buyPrice'])), profit:parseNum(pick(r,['درصد سود','profit'])), manualPrice:parseNum(pick(r,['قیمت فروش دستی','قیمت فروش','sellPrice'])),jalaliDate:pick(r,['تاریخ شمسی','تاریخ','date']),desc:pick(r,['توضیحات','desc']),lookupLink:pick(r,['لینک استعلام 1','لینک استعلام','link']),lookupLink2:pick(r,['لینک استعلام 2']),lookupLink3:pick(r,['لینک استعلام 3']),imageData:'',_row:i+2
-  }));
+  return rows.slice(1).map((r,i)=>{
+   if(!r.some(v=>String(v??'').trim()))return null;
+   const p={code:pick(r,['کد','کد کالا','code']),name:pick(r,['نام محصول','نام کالا','name']),category:pick(r,['دسته‌بندی','دسته','category']),qty:money(pick(r,['موجودی','تعداد','qty'])),buyPrice:money(pick(r,['قیمت خرید','buyPrice'])),profit:money(pick(r,['درصد سود','profit']).replace(/[%٪]$/,'')),manualPrice:money(pick(r,['قیمت فروش دستی','قیمت فروش','sellPrice'])),jalaliDate:date(pick(r,['تاریخ شمسی','تاریخ','date'])),desc:pick(r,['توضیحات','desc']),lookupLink:pick(r,['لینک استعلام 1','لینک استعلام','link']),lookupLink2:pick(r,['لینک استعلام 2']),lookupLink3:pick(r,['لینک استعلام 3']),imageData:'',_row:i+2};
+   return p;
+  }).filter(Boolean);
+ }
+ const valid=p=>!!p.name&&p.name.length<=1000&&p.code.length<=100&&p.category.length<=100&&p.desc.length<=5000&&p.jalaliDate!==null&&Number.isFinite(p.qty)&&p.qty>=0&&Number.isSafeInteger(p.buyPrice)&&p.buyPrice>=0&&Number.isFinite(p.profit)&&p.profit>=0&&Number.isSafeInteger(p.manualPrice)&&p.manualPrice>=0&&Number.isSafeInteger(Math.round(p.qty*p.buyPrice))&&Number.isSafeInteger(Math.round(p.buyPrice*(1+p.profit/100)));
+ function near(a,b){
+  const one=clean(a).split(' ').filter(Boolean),two=clean(b).split(' ').filter(Boolean),x=new Set(one),y=new Set(two);
+  if(x.size<3||y.size<3)return false;
+  const overlap=[...x].filter(k=>y.has(k)).length,union=new Set([...x,...y]).size;
+  return overlap/union>=0.76;
+ }
+ function assess(rows,products,mode){
+  const names=new Map(),codes=new Map();
+  for(const p of rows){const nk=key(p.name),ck=key(p.code);names.set(nk,(names.get(nk)||0)+1);if(ck)codes.set(ck,(codes.get(ck)||0)+1);}
+  const cMap=new Map(),nMap=new Map();
+  for(const p of products){if(key(p.code))cMap.set(key(p.code),p);if(key(p.name))nMap.set(key(p.name),p);}
+  return rows.map(p=>{
+   if(!valid(p))return {kind:'invalid',message:'نام، قیمت، تعداد یا تاریخ نامعتبر است.'};
+   const nk=key(p.name),ck=key(p.code),byCode=ck&&cMap.get(ck),byName=nMap.get(nk);
+   if(ck&&codes.get(ck)>1)return {kind:'invalid',message:'کد یکسان در چند ردیف فایل؛ کد را در فایل اصلاح کنید.'};
+   if(byCode)return mode==='replace'?{kind:'review',message:'اصلاح کالای موجود بر اساس کد: '+byCode.name,existing:byCode}:{kind:'skip',message:'این کد قبلاً در انبار ثبت شده: '+byCode.code};
+   if(byName)return {kind:'skip',message:'کالای هم‌نام از قبل وجود دارد: '+(byName.code||byName.name)};
+   if(names.get(nk)>1)return {kind:'review',message:'نام یکسان در چند ردیف فایل؛ فقط یکی را انتخاب کنید یا موجودی را جداگانه بررسی کنید.'};
+   const similar=products.find(x=>near(x.name,p.name));
+   if(similar)return {kind:'review',message:'احتمال کالای تکراری: '+similar.name+' ('+(similar.code||'')+')؛ در صورت تفاوت واقعی انتخاب کنید.'};
+   return {kind:'ready',message:!p.jalaliDate?'تاریخ اصلی ثبت نشده؛ تاریخ ورود استفاده می‌شود.':'آماده ثبت'};
+  });
+ }
+ function build(rows,selected,state,mode,today,id,at,logged){
+  const checks=assess(rows,state.products,mode);
+  const picked=rows.filter(p=>selected.has(p._row)),dup=new Set();
+  for(const p of picked){const s=checks[rows.indexOf(p)];if(!['ready','review'].includes(s.kind))throw Error('ردیف نامعتبر یا تکراری انتخاب شده است.');const nk=key(p.name);if(dup.has(nk))throw Error('دو ردیف هم‌نام را نمی‌توان هم‌زمان وارد کرد.');dup.add(nk);}
+  const old=state.products,products=[...old],categories=[...new Set(state.categories||[])],history=[...(state.history||[])],added=[],updated=[];
+  let max=Math.max(0,...products.map(p=>parseInt(String(p.code||'').replace(/\D/g,''),10)||0));const used=new Set([...products,...picked].map(p=>key(p.code)));
+  const next=()=>{let code;do{code='P'+String(++max).padStart(3,'0');}while(used.has(key(code)));used.add(key(code));return code;};
+  for(const entry of picked){
+   const check=checks[rows.indexOf(entry)],prior=check.existing,p={...entry};delete p._row;
+   p.jalaliDate=p.jalaliDate||today;
+   let item;
+   if(prior){
+    item={...prior,...p,id:prior.id,imageData:prior.imageData||'',lookupLink:p.lookupLink||prior.lookupLink||'',lookupLink2:p.lookupLink2||prior.lookupLink2||'',lookupLink3:p.lookupLink3||prior.lookupLink3||''};products[products.indexOf(prior)]=item;updated.push(item);
+   }else{
+    item={...p,id:id(),code:p.code||next(),lastQuote:0,lastQuoteAt:null,quoteHistory:[],saleBasis:'cost',quotePricing:false,stockReceipts:[]};
+    if(item.qty>0)item.stockReceipts.push({id:id(),at,date:item.jalaliDate,source:'opening',qty:item.qty,unit:item.buyPrice,total:Math.round(item.qty*item.buyPrice),average:item.buyPrice});
+    products.unshift(item);added.push(item);
+   }
+   if(item.category&&!categories.includes(item.category))categories.push(item.category);
+   history.unshift({id:id(),at,jalali:logged,code:item.code,name:item.name,action:prior?'ورود گروهی (اصلاح دستی)':'ورود گروهی',detail:'موجودی: '+item.qty+' | قیمت خرید (تومان): '+item.buyPrice});
+  }
+  return {patch:{products,categories,history},added,updated};
+ }
+ return {parse,assess,build,key,near};
+})();
+
+let pendingImport=[],importSelection=new Set(),importBaseline='',importTick=0,importBusy=false;
+function parseCSV(text){let rows=[],row=[],field='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(q&&text[i+1]==='"'){field+='"';i++;}else q=!q;}else if(c===','&&!q){row.push(field);field='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}if(q)throw Error('علامت نقل قول در فایل CSV بسته نشده است.');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+const importSnapshot=()=>JSON.stringify([state.products,state.categories,state.history]);
+function importRows(rows){return ETProductImport.parse(rows);}
+function setImportPreview(auto=false){
+ const checks=ETProductImport.assess(pendingImport,state.products,$('#duplicateMode').value);
+ if(auto)importSelection=new Set(pendingImport.filter((p,i)=>checks[i].kind==='ready').map(p=>p._row));
+ for(let i=0;i<pendingImport.length;i++)if(!['ready','review'].includes(checks[i].kind))importSelection.delete(pendingImport[i]._row);
+ const selected=pendingImport.filter(p=>importSelection.has(p._row)),count=k=>checks.filter(x=>x.kind===k).length;
+ $('#importSummary').textContent=fmt(pendingImport.length)+' ردیف · '+fmt(selected.length)+' انتخاب شده · '+fmt(count('skip'))+' تکراری · '+fmt(count('review'))+' نیاز به بررسی · '+fmt(count('invalid'))+' نامعتبر. ارزش خرید انتخاب‌شده: '+fmt(selected.reduce((n,p)=>n+p.qty*p.buyPrice,0))+' تومان';
+ $('#confirmImportBtn').disabled=importBusy||!selected.length;
+ const body=$('#importPreviewBody');body.replaceChildren();
+ for(let i=0;i<pendingImport.length;i++){
+  const p=pendingImport[i],status=checks[i],tr=document.createElement('tr');tr.dataset.kind=status.kind;
+  const add=(label,value)=>{const td=document.createElement('td');td.dataset.label=label;td.textContent=value;tr.append(td);return td;};
+  const cell=add('انتخاب',''),check=document.createElement('input');check.type='checkbox';check.checked=importSelection.has(p._row);check.disabled=importBusy||!['ready','review'].includes(status.kind);check.setAttribute('aria-label','انتخاب '+p.name);cell.append(check);
+  const name=add('نام محصول',p.name);name.dataset.etUser='';
+  add('کد',p.code||'خودکار');add('دسته',p.category);add('موجودی',fmt(p.qty));add('قیمت خرید',fmt(p.buyPrice));add('قیمت فروش',fmt(p.manualPrice||Math.round(p.buyPrice*(1+p.profit/100))));add('تاریخ',p.jalaliDate||'تاریخ ورود');const msg=add('وضعیت',status.message);msg.className='et-import-reason';msg.dataset.etUser='';
+  check.onchange=()=>{
+   if(check.checked){for(const x of pendingImport)if(x!==p&&ETProductImport.key(x.name)===ETProductImport.key(p.name))importSelection.delete(x._row);importSelection.add(p._row);}else importSelection.delete(p._row);
+   const y=$('#importPreviewBody').closest('.import-preview').scrollTop;setImportPreview();$('#importPreviewBody').closest('.import-preview').scrollTop=y;
+  };
+  body.append(tr);
+ }
 }
-function setImportPreview(){ $('#importSummary').textContent=pendingImport.length+' ردیف خوانده شد. ردیف‌های دارای نام خالی یا موجودی منفی وارد نمی‌شوند.'; $('#importPreviewBody').innerHTML=pendingImport.slice(0,60).map(p=>`<tr><td>${esc(p.code||'خودکار')}</td><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${fmt(p.qty)}</td><td>${fmt(p.buyPrice)}</td><td>${fmt(p.manualPrice||Math.round(p.buyPrice*(1+p.profit/100)))}</td></tr>`).join('');$('#confirmImportBtn').disabled=!pendingImport.length;}
-$('#importOpenBtn').addEventListener('click',()=>$('#importBackdrop').classList.add('show'));
-for(const id of ['closeImportBtn','cancelImportBtn'])$('#'+id).addEventListener('click',()=>$('#importBackdrop').classList.remove('show'));
+$('#importOpenBtn').addEventListener('click',()=>{$('#importBackdrop').classList.add('show');$('#duplicateMode').value='skip';pendingImport=[];importSelection.clear();$('#importFile').value='';setImportPreview();});
+for(const id of ['closeImportBtn','cancelImportBtn'])$('#'+id).addEventListener('click',()=>{if(!importBusy){importTick++;$('#importBackdrop').classList.remove('show');}});
+$('#duplicateMode').addEventListener('change',()=>setImportPreview(true));
+$('#importSelectReady').addEventListener('click',()=>setImportPreview(true));
+$('#importSelectNone').addEventListener('click',()=>{importSelection.clear();setImportPreview();});
 $('#importFile').addEventListener('change',async e=>{
-  pendingImport=[];$('#confirmImportBtn').disabled=true;$('#importSummary').textContent='';$('#importPreviewBody').innerHTML='';const f=e.target.files[0];if(!f)return;
-  try{let rows;if(/\.csv$/i.test(f.name)){rows=parseCSV((await f.text()).replace(/^\uFEFF/,''));}
-  else if(/\.xlsx$/i.test(f.name)){rows=await readXlsxOffline(await f.arrayBuffer());}
-   else if(/\.xls$/i.test(f.name)){rows=readExcelXmlOffline(await f.text());}
-  else throw Error('فایل باید CSV یا Excel باشد');pendingImport=importRows(rows);setImportPreview();}
-  catch(err){alert('خطا در خواندن فایل: '+err.message);}
+ const tick=++importTick;pendingImport=[];importSelection.clear();setImportPreview();const f=e.target.files[0];if(!f)return;
+ try{if(f.size>10000000)throw Error('حجم فایل بیش از حد مجاز است.');let rows;if(/\.csv$/i.test(f.name)){rows=parseCSV((await f.text()).replace(/^\uFEFF/,''));}
+ else if(/\.xlsx$/i.test(f.name)){rows=await readXlsxOffline(await f.arrayBuffer());}
+ else if(/\.xls$/i.test(f.name)){rows=readExcelXmlOffline(await f.text());}
+ else throw Error('فایل باید CSV یا Excel باشد');
+ if(tick!==importTick)return;pendingImport=importRows(rows);importBaseline=importSnapshot();setImportPreview(true);
+ }catch(err){if(tick===importTick)alert('خطا در خواندن فایل: '+err.message);}
 });
 $('#confirmImportBtn').addEventListener('click',()=>{
-  if(!pendingImport.length)return;
-  if(!confirm('ورود '+pendingImport.length+' ردیف را تأیید می‌کنید؟ قبل از ورود، یک پشتیبان تهیه کنید.'))return;
-  let added=0,replaced=0,skipped=0;
-  const mode=$('#duplicateMode').value;
-  for(const entry of pendingImport){
-    if(!entry.name||entry.qty<0||entry.buyPrice<0){skipped++;continue;}
-    let existing=entry.code?state.products.find(p=>p.code===entry.code):null;
-    if(existing){if(mode==='skip'){skipped++;continue;}const updated={...existing,...entry,id:existing.id,imageData:existing.imageData||'',lookupLink:entry.lookupLink||existing.lookupLink||''};logChange(updated,'ورود گروهی (ویرایش)',productChanges(existing,updated));Object.assign(existing,updated);replaced++;}
-    else{const p={...entry,id:uid(),code:entry.code||nextCode(),jalaliDate:entry.jalaliDate||makeJalaliString(todayJalali().y,todayJalali().m,todayJalali().d)};delete p._row;if(p.qty>0&&Number.isSafeInteger(p.buyPrice)&&p.buyPrice>=0)p.stockReceipts=[{id:uid(),at:new Date().toISOString(),date:p.jalaliDate,source:'opening',qty:p.qty,unit:p.buyPrice,total:Math.round(p.qty*p.buyPrice),average:p.buyPrice}];state.products.unshift(p);logChange(p,'ورود گروهی','موجودی: '+fmt(p.qty));added++;}
-  }
-  pendingImport=[];$('#importBackdrop').classList.remove('show');renderAll();alert(`ورود پایان یافت. جدید: ${added} | به‌روزرسانی: ${replaced} | ردشده: ${skipped}`);
+ if(importBusy||!importSelection.size)return;
+ if(importBaseline!==importSnapshot()){setImportPreview(true);importBaseline=importSnapshot();alert('انبار تغییر کرده است. پیش‌نمایش تازه را دوباره بررسی کنید.');return;}
+ const mode=$('#duplicateMode').value,checks=ETProductImport.assess(pendingImport,state.products,mode),review=pendingImport.filter((p,i)=>importSelection.has(p._row)&&checks[i].kind==='review').length;
+ if(!confirm('ثبت '+importSelection.size+' ردیف انتخاب‌شده'+(review?' شامل '+review+' مورد بررسی دستی':'')+'؟ این عملیات ورود موجودی اولیه یا اصلاح دستی است؛ فاکتور، برداشت یا پرداخت ایجاد نمی‌کند. قبل از ورود، پشتیبان تهیه کنید.'))return;
+ importBusy=true;$('#confirmImportBtn').disabled=true;let done=false;
+ try{
+  const prevRaw=ETStorage.getItem(storageKey),prev=prevRaw?JSON.parse(prevRaw):null;
+  if(prev&&(JSON.stringify(prev.history??[])!==JSON.stringify(state.history??[])||JSON.stringify(prev.categories??[])!==JSON.stringify(state.categories??[])))throw Error('اطلاعات در جای دیگری تغییر کرده‌اند؛ برنامه را بازخوانی کنید.');
+  const at=new Date().toISOString(),today=makeJalaliString(todayJalali().y,todayJalali().m,todayJalali().d),logged=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date());
+  const result=ETProductImport.build(pendingImport,importSelection,state,mode,today,uid,at,logged);officeCommitPatch(result.patch);done=true;
+  const n=result.added.length,m=result.updated.length;importSelection.clear();importBaseline=importSnapshot();$('#importBackdrop').classList.remove('show');renderAll();alert('ورود موفق: '+n+' کالای جدید، '+m+' اصلاح دستی. موارد انتخاب‌نشده وارد نشده‌اند.');
+ }catch(err){alert(done?'اطلاعات ذخیره شد؛ برای نمایش دوباره صفحه را بازخوانی کنید.':String(err.message||err));}
+ finally{importBusy=false;setImportPreview();}
 });
+
 // نسخه پشتیبان کامل با داده محصولات و عکس‌های درون آن و تاریخچه
 $('#backupBtn').replaceWith($('#backupBtn').cloneNode(true));
 $('#backupBtn').addEventListener('click',()=>{const payload={format:'products-full-backup',version:3,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(state)),preferences:{theme:ETStorage.getItem(themeStorageKey)||'light'}};dl('shop-COMPLETE-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(payload,null,2),'application/json');});
@@ -9510,8 +9597,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=mind-library-note-stickers-v8"></script>
-<script src="et-language.js?v=mind-library-note-stickers-v8"></script>
+<script src="et-image-search.js?v=products-bulk-review-v9"></script>
+<script src="et-language.js?v=products-bulk-review-v9"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -11024,5 +11111,23 @@ const ETMindCore=(()=>{
 
 
 </script>
+<style id="et-product-import-v2-style">
+html body #importBackdrop .import-preview{max-height:min(52vh,520px);overflow:auto!important}
+#importBackdrop .import-preview table{width:100%;min-width:780px}
+#importBackdrop .import-preview td{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+#importBackdrop .import-preview input[type=checkbox]{width:22px;height:22px;accent-color:var(--ux-accent,var(--primary))}
+#importBackdrop tr[data-kind=skip]{opacity:.66}
+#importBackdrop tr[data-kind=review] .et-import-reason,#importBackdrop tr[data-kind=invalid] .et-import-reason{font-weight:800;color:var(--ux-text,var(--text));border:1px solid #d99a31;background:#d99a3119}
+@media(max-width:720px){
+html body #importBackdrop .import-preview table{display:block;min-width:0!important;width:100%;table-layout:auto!important}
+#importBackdrop .import-preview thead{display:none!important}
+#importBackdrop .import-preview tbody{display:grid;gap:8px;padding:5px}
+#importBackdrop .import-preview tr{display:grid!important;grid-template-columns:1fr 1fr;width:auto;gap:4px;padding:8px;border:1px solid var(--ux-line,var(--line));border-radius:8px}
+#importBackdrop .import-preview td{display:block!important;width:auto!important;text-align:start;white-space:normal!important;border:0!important;padding:4px!important;min-width:0}
+#importBackdrop .import-preview td:before{content:attr(data-label) " ";display:block;font-size:11px;opacity:.8}
+#importBackdrop .import-preview td:nth-child(2),#importBackdrop .import-preview td:last-child{grid-column:1/-1}
+#importBackdrop .import-preview td:nth-child(2){font-weight:800}
+}
+</style>
 </body>
 </html>
