@@ -2652,7 +2652,7 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
   <p class="subtle-note">فایل‌های CSV، XLSX و XLS (با قالب XML) بدون نیاز به اینترنت خوانده می‌شوند. فایل الگو را از صفحه محصولات دریافت کنید. ستون‌های اجباری: «نام محصول». کد کالا اختیاری است. کالاهای تکراری یا مشابه را پیش از ثبت بررسی کنید. قیمت‌ها باید به تومان باشند.</p>
   <div class="field"><label>برخورد با کد تکراری</label><select id="duplicateMode"><option value="skip">نادیده گرفتن موارد تکراری (پیشنهادی)</option><option value="replace">به‌روزرسانی کالای موجود بر اساس کد</option></select></div>
   <div id="importSummary" class="subtle-note"></div>
-  <div class="actions"><button type="button" class="btn-ghost" id="importSelectReady">انتخاب موارد آماده</button><button type="button" class="btn-ghost" id="importSelectNone">لغو انتخاب همه</button></div><div class="import-preview"><table><thead><tr><th>انتخاب</th><th>نام محصول</th><th>کد</th><th>دسته</th><th>موجودی</th><th>قیمت خرید</th><th>قیمت فروش</th><th>تاریخ</th><th>وضعیت</th></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
+  <div class="actions"><button type="button" class="btn-ghost" id="importSelectAll">انتخاب همه موارد معتبر</button><button type="button" class="btn-ghost" id="importSelectReady">فقط موارد آماده</button><button type="button" class="btn-ghost" id="importSelectNone">لغو انتخاب همه</button></div><p class="subtle-note">می‌توانید هر ردیف را جداگانه انتخاب یا از انتخاب خارج کنید. برای اصلاح اطلاعات، فیلدهای هر ردیف را مستقیماً ویرایش کنید؛ تغییرات قبل از ثبت نهایی در پیش‌نمایش اعمال می‌شوند.</p><div class="import-preview"><table><thead><tr><th>انتخاب</th><th>نام محصول</th><th>کد</th><th>دسته</th><th>موجودی</th><th>قیمت خرید</th><th>درصد سود</th><th>قیمت فروش دستی</th><th>تاریخ</th><th>توضیحات و لینک‌ها</th><th>وضعیت</th></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
   <div class="actions"><button class="btn" type="button" id="confirmImportBtn" disabled>✅ تأیید و ثبت محصولات</button><button class="btn-ghost" type="button" id="cancelImportBtn">انصراف</button></div>
 </div></div>
 <div class="modal-backdrop" id="lookupBackdrop"><div class="modal glass" style="width:min(740px,100%)">
@@ -3414,7 +3414,17 @@ const ETProductImport=(()=>{
   }
   return {patch:{products,categories,history},added,updated};
  }
- return {parse,assess,build,key,near};
+ function edit(p,field,raw){
+  if(['qty','buyPrice','profit','manualPrice'].includes(field)){
+   const value=money(raw);if(!String(raw??'').trim()){p[field]=0;return;}
+   if(!Number.isFinite(value)||value<0)throw Error('مقدار عددی نامعتبر است.');
+   p[field]=value;return;
+  }
+  if(field==='jalaliDate'){const value=date(raw);if(value===null)throw Error('تاریخ باید به شکل 1405/08/01 وارد شود.');p[field]=value;return;}
+  if(['name','code','category','desc','lookupLink','lookupLink2','lookupLink3'].includes(field)){p[field]=String(raw??'').trim();return;}
+  throw Error('فیلد قابل ویرایش شناخته نشد.');
+ }
+ return {parse,assess,build,key,near,edit};
 })();
 
 let pendingImport=[],importSelection=new Set(),importBaseline='',importTick=0,importBusy=false;
@@ -3429,12 +3439,41 @@ function setImportPreview(auto=false){
  $('#importSummary').textContent=fmt(pendingImport.length)+' ردیف · '+fmt(selected.length)+' انتخاب شده · '+fmt(count('skip'))+' تکراری · '+fmt(count('review'))+' نیاز به بررسی · '+fmt(count('invalid'))+' نامعتبر. ارزش خرید انتخاب‌شده: '+fmt(selected.reduce((n,p)=>n+p.qty*p.buyPrice,0))+' تومان';
  $('#confirmImportBtn').disabled=importBusy||!selected.length;
  const body=$('#importPreviewBody');body.replaceChildren();
+ const makeField=(td,p,field,label,opts={})=>{
+  const wrap=document.createElement('label');wrap.className='et-import-edit';
+  const cap=document.createElement('small');cap.textContent=label;wrap.append(cap);
+  const input=document.createElement(opts.multiline?'textarea':'input');
+  if(!opts.multiline)input.type=opts.type||'text';
+  input.value=(field==='manualPrice'&&!p.manualPrice)?'':(p[field]??'');
+  if(opts.placeholder)input.placeholder=opts.placeholder;
+  if(opts.dir)input.dir=opts.dir;
+  if(opts.step)input.step=opts.step;
+  if(opts.min!==undefined)input.min=String(opts.min);
+  input.disabled=importBusy;input.dataset.importField=field;
+  input.setAttribute('aria-label',label+' '+p.name);
+  input.addEventListener('change',()=>{
+   try{ETProductImport.edit(p,field,input.value);const box=$('#importPreviewBody').closest('.import-preview'),y=box.scrollTop;setImportPreview();box.scrollTop=y;}
+   catch(err){alert(err.message);input.value=(field==='manualPrice'&&!p.manualPrice)?'':(p[field]??'');input.focus();}
+  });
+  wrap.append(input);td.append(wrap);return input;
+ };
  for(let i=0;i<pendingImport.length;i++){
   const p=pendingImport[i],status=checks[i],tr=document.createElement('tr');tr.dataset.kind=status.kind;
-  const add=(label,value)=>{const td=document.createElement('td');td.dataset.label=label;td.textContent=value;tr.append(td);return td;};
+  const add=(label,value)=>{const td=document.createElement('td');td.dataset.label=label;if(value!==undefined)td.textContent=value;tr.append(td);return td;};
   const cell=add('انتخاب',''),check=document.createElement('input');check.type='checkbox';check.checked=importSelection.has(p._row);check.disabled=importBusy||!['ready','review'].includes(status.kind);check.setAttribute('aria-label','انتخاب '+p.name);cell.append(check);
-  const name=add('نام محصول',p.name);name.dataset.etUser='';
-  add('کد',p.code||'خودکار');add('دسته',p.category);add('موجودی',fmt(p.qty));add('قیمت خرید',fmt(p.buyPrice));add('قیمت فروش',fmt(p.manualPrice||Math.round(p.buyPrice*(1+p.profit/100))));add('تاریخ',p.jalaliDate||'تاریخ ورود');const msg=add('وضعیت',status.message);msg.className='et-import-reason';msg.dataset.etUser='';
+  makeField(add('نام محصول',''),p,'name','نام محصول');
+  makeField(add('کد',''),p,'code','کد کالا',{placeholder:'خودکار'});
+  makeField(add('دسته',''),p,'category','دسته‌بندی');
+  makeField(add('موجودی',''),p,'qty','تعداد',{type:'number',min:0,step:'any'});
+  makeField(add('قیمت خرید',''),p,'buyPrice','قیمت خرید (تومان)',{type:'number',min:0,step:'1'});
+  makeField(add('درصد سود',''),p,'profit','درصد سود',{type:'number',min:0,step:'0.1'});
+  makeField(add('قیمت فروش دستی',''),p,'manualPrice','قیمت فروش دستی (تومان)',{type:'number',min:0,step:'1',placeholder:'خالی = محاسبه از سود'});
+  makeField(add('تاریخ',''),p,'jalaliDate','تاریخ شمسی',{placeholder:'1405/08/01',dir:'ltr'});
+  const more=add('توضیحات و لینک‌ها',''),details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='ویرایش توضیحات و لینک‌ها';details.append(summary);
+  const fields=[['desc','توضیحات','متن توضیحات'],['lookupLink','لینک استعلام ۱','https://'],['lookupLink2','لینک استعلام ۲','https://'],['lookupLink3','لینک استعلام ۳','https://']];
+  for(const [field,label,placeholder] of fields){const box=document.createElement('div');box.className='et-import-more-field';makeField(box,p,field,label,{placeholder,multiline:field==='desc'});details.append(box);}
+  more.append(details);
+  const msg=add('وضعیت',status.message);msg.className='et-import-reason';msg.dataset.etUser='';
   check.onchange=()=>{
    if(check.checked){for(const x of pendingImport)if(x!==p&&ETProductImport.key(x.name)===ETProductImport.key(p.name))importSelection.delete(x._row);importSelection.add(p._row);}else importSelection.delete(p._row);
    const y=$('#importPreviewBody').closest('.import-preview').scrollTop;setImportPreview();$('#importPreviewBody').closest('.import-preview').scrollTop=y;
@@ -3446,6 +3485,7 @@ $('#importOpenBtn').addEventListener('click',()=>{$('#importBackdrop').classList
 for(const id of ['closeImportBtn','cancelImportBtn'])$('#'+id).addEventListener('click',()=>{if(!importBusy){importTick++;$('#importBackdrop').classList.remove('show');}});
 $('#duplicateMode').addEventListener('change',()=>setImportPreview(true));
 $('#importSelectReady').addEventListener('click',()=>setImportPreview(true));
+$('#importSelectAll').addEventListener('click',()=>{const checks=ETProductImport.assess(pendingImport,state.products,$('#duplicateMode').value),seen=new Set();importSelection.clear();for(let i=0;i<pendingImport.length;i++){const p=pendingImport[i],k=ETProductImport.key(p.name);if(['ready','review'].includes(checks[i].kind)&&!seen.has(k)){importSelection.add(p._row);seen.add(k);}}setImportPreview();});
 $('#importSelectNone').addEventListener('click',()=>{importSelection.clear();setImportPreview();});
 $('#importFile').addEventListener('change',async e=>{
  const tick=++importTick;pendingImport=[];importSelection.clear();setImportPreview();const f=e.target.files[0];if(!f)return;
@@ -9597,8 +9637,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=products-bulk-review-v9"></script>
-<script src="et-language.js?v=products-bulk-review-v9"></script>
+<script src="et-image-search.js?v=products-bulk-review-v10"></script>
+<script src="et-language.js?v=products-bulk-review-v10"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -11131,3 +11171,19 @@ html body #importBackdrop .import-preview table{display:block;min-width:0!import
 </style>
 </body>
 </html>
+<style id="et-import-editable-preview">
+#importBackdrop .import-preview .et-import-edit{display:grid;gap:3px;min-width:0;width:100%;font-size:10px;font-weight:700;color:var(--ux-muted,var(--muted));}
+#importBackdrop .import-preview .et-import-edit input,
+#importBackdrop .import-preview .et-import-edit textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:36px;padding:6px 7px;border:1px solid var(--ux-line,var(--line));border-radius:7px;background:var(--ux-panel,var(--panel-strong));color:var(--ux-text,var(--text));font:inherit;font-size:12px;}
+#importBackdrop .import-preview .et-import-edit textarea{min-height:64px;resize:vertical;}
+#importBackdrop .import-preview .et-import-more-field{margin:7px 0;min-width:0;}
+#importBackdrop .import-preview details>summary{cursor:pointer;font-size:11px;font-weight:800;padding:7px;border:1px solid var(--ux-line,var(--line));border-radius:7px;}
+#importBackdrop .import-preview td:first-child input[type=checkbox]{width:22px;height:22px;}
+#importBackdrop .import-preview tr[data-kind="invalid"],#importBackdrop .import-preview tr[data-kind="skip"]{opacity:.82;}
+@media(max-width:700px){
+ #importBackdrop .import-preview tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #importBackdrop .import-preview td:nth-child(2),#importBackdrop .import-preview td:nth-child(10),#importBackdrop .import-preview td:last-child{grid-column:1/-1;}
+ #importBackdrop .import-preview td{min-width:0!important;}
+ #importBackdrop .import-preview .et-import-edit input{font-size:13px;}
+}
+</style>
