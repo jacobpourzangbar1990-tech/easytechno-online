@@ -8696,7 +8696,7 @@ const ETAssistantActions=(()=>{
  const toolbar=node('div',undefined,'et-pro-toolbar'),indicator=node('span','آفلاین · فرمان‌های اجرایی','et-pro-indicator'),examples=node('details',undefined,'et-pro-examples'),heading=node('summary','فرمان‌های آماده');
  const templateList=node('div',undefined,'et-pro-chip-list');
  for(const [label,q] of [
-  ['بدهی','علی مبلغ 100 هزار تومان بدهکار است ثبت کن'],['افزودن بدهی','به بدهی علی 50 هزار تومان اضافه کن'],['یادداشت معمولی','تو قسمت یادداشت معمولی بانک ملت نصیری اضافه کنید'],['وصول بدهی','از علی 50 هزار تومان بابت بدهی گرفتم'],['خرید','10 عدد موس با قیمت واحد 150 هزار تومان خریدم'],['فروش','به علی 2 عدد موس هر عدد 200 هزار تومان نقدی فروختم'],['خدمات','برای رضا ثبت نام کردم، 200 هزار تومان نسیه'],['مشتری جدید','برای نمونه به عنوان مشتری جدید مبلغ یک میلیون و پانصد هزار تومان بابت تعمیر کیس ایجاد کن'],['کالا و خدمات','فاکتور ترکیبی برای علی ثبت کن'],['هزینه','امروز 500 هزار تومان هزینه برق داشتم'],['درآمد','امروز 200 هزار تومان درآمد مغازه داشتم'],['موجودی','ورود به انبار 5 عدد موس با قیمت واحد 100 هزار تومان'],['قیمت گروهی','قیمت فروش تمام فلش ها را 10 درصد افزایش بده'],['یادآوری','فردا به حسن زنگ بزنم یادم بنداز'],['تحلیل فروشگاه','خلاصه مالی امروز']
+  ['بدهی','علی مبلغ 100 هزار تومان بدهکار است ثبت کن'],['افزودن بدهی','به بدهی علی 50 هزار تومان اضافه کن'],['یادداشت معمولی','تو قسمت یادداشت معمولی بانک ملت نصیری اضافه کنید'],['دفترچه ذهن','تو قسمت دفترچه ذهن قسمت خودم بنویس ساغر'],['وصول بدهی','از علی 50 هزار تومان بابت بدهی گرفتم'],['خرید','10 عدد موس با قیمت واحد 150 هزار تومان خریدم'],['فروش','به علی 2 عدد موس هر عدد 200 هزار تومان نقدی فروختم'],['خدمات','برای رضا ثبت نام کردم، 200 هزار تومان نسیه'],['مشتری جدید','برای نمونه به عنوان مشتری جدید مبلغ یک میلیون و پانصد هزار تومان بابت تعمیر کیس ایجاد کن'],['کالا و خدمات','فاکتور ترکیبی برای علی ثبت کن'],['هزینه','امروز 500 هزار تومان هزینه برق داشتم'],['درآمد','امروز 200 هزار تومان درآمد مغازه داشتم'],['موجودی','ورود به انبار 5 عدد موس با قیمت واحد 100 هزار تومان'],['قیمت گروهی','قیمت فروش تمام فلش ها را 10 درصد افزایش بده'],['یادآوری','فردا به حسن زنگ بزنم یادم بنداز'],['تحلیل فروشگاه','خلاصه مالی امروز']
  ])templateList.append(button(label,()=>{input.value=q;input.focus();},'btn-soft'));
  examples.append(heading,templateList,node('p','برای چند کار، هر دستور را در یک خط جداگانه یا با «؛» بنویسید. عملیات مالی تنها پس از تأیید ثبت می‌شوند.','hint'));
  const host=node('div',undefined,'et-pro-panel hidden');host.id='etProPanel';host.setAttribute('aria-live','polite');
@@ -8831,8 +8831,51 @@ const ETAssistantActions=(()=>{
   }catch(e){preview=null;status('ثبت تأیید نشد: '+e.message,true);by('etProSummary')?.append(node('p',e.message,'et-pro-error'));}
   finally{confirming=false;}
  }
+ function drawAssistantNotebookDraft(parsed){
+  const info=window.etMindAssistantTargets?.(parsed.target);if(!info)throw Error('دفترچه ذهن آماده نیست.');
+  const d={scope:info.scope,requested:parsed.target,targetId:info.selected,title:'',text:parsed.text};
+  current={mind:true,drafts:[d],q:''};preview=null;host.replaceChildren();host.classList.remove('hidden');
+  const top=node('div',undefined,'et-pro-panel-head');top.append(node('strong','ثبت در دفترچه ذهن'),button('انصراف',cancel));host.append(top,node('p','محل ذخیره: '+info.label,'hint'));
+  if(parsed.target){const line=node('p','دفترچه درخواستی: '+parsed.target,'et-pro-original');line.dataset.etUser='';host.append(line);}
+  const fields=node('div',undefined,'et-pro-fields');host.append(fields);
+  let sel=null;
+  if(info.ready){
+   sel=field(fields,d,'targetId','دفترچه مقصد',{options:[['','انتخاب دفترچه'],...info.shelves.map(x=>[x.id,(x.locked?'🔒 ':'')+x.title])]});
+  }else host.append(node('p','کتابخانه هنوز باز نیست؛ پیش‌نویس را به دفترچه منتقل کنید و پس از وارد کردن رمز مقصد را انتخاب کنید.','hint'));
+  field(fields,d,'title','عنوان (اختیاری)',{max:180});const textArea=field(fields,d,'text','متن یادداشت',{multiline:true,max:12000});
+  const actions=node('div',undefined,'et-pro-actions');
+  const apply=button('تأیید و ذخیره یادداشت',async()=>{
+   if(confirming||!current?.mind)return;
+   if(!d.text.trim()){status('متن یادداشت را وارد کنید.',true);return;}
+   if(info.ready&&!d.targetId){status('دفترچه مقصد را انتخاب کنید.',true);return;}
+   confirming=true;apply.disabled=true;
+   try{
+    const live=window.etMindAssistantTargets?.(d.requested);
+    if(!live||live.scope!==d.scope)throw Error('محل ذخیره تغییر کرده است؛ فرمان را دوباره بررسی کنید.');
+    const dest=live.shelves.find(x=>x.id===d.targetId);
+    if(!live.ready||dest?.locked){if(window.etMindQueueAssistantNote(d)){current=null;preview=null;host.replaceChildren();host.classList.add('hidden');status('پیش‌نویس به دفترچه منتقل شد؛ هنوز ذخیره نشده است.');}return;}
+    if(!dest)throw Error('دفترچه مقصد تغییر کرده است؛ دوباره انتخاب کنید.');
+    const r=await window.etMindCommitAssistantNote(d);current=null;preview=null;host.replaceChildren();
+    const result=node('strong','یادداشت در «'+r.title+'» ذخیره شد.','et-pro-ready');result.dataset.etUser='';host.append(result,node('p','در حالت مشترک، همگام‌سازی طبق مسیر معمول برنامه انجام می‌شود.','hint'),button('مشاهده یادداشت',()=>window.etMindOpenAssistantResult(r),'btn'),button('بستن نتیجه',cancel));
+    status('یادداشت ذخیره شد.'); // Intentionally do not save note content or command into shared assistant chat history.
+   }catch(err){status(String(err.message||err),true);}
+   finally{confirming=false;apply.disabled=false;}
+  },'btn-success');
+  function label(){const f=info.shelves.find(x=>x.id===d.targetId);apply.textContent=!info.ready||f?.locked?'انتقال پیش‌نویس و باز کردن دفترچه':'تأیید و ذخیره یادداشت';}
+  sel?.addEventListener('change',label);label();actions.append(apply,button('انصراف',cancel));host.append(actions);host.scrollIntoView({block:'nearest',behavior:'smooth'});textArea.focus();
+ }
  function route(raw){
-  const q=String(raw).trim();if(!q)return;
+  const q=String(raw).trim();if(!q||confirming||onlineBusy)return;
+  // Explicit notebook commands must never fall into the calendar or accounting parser.
+  const mind=window.etMindParseAssistantNote?.(q);
+  if(mind){
+   if(current&&!confirm('پیش‌نویس تأییدنشده قبلی کنار گذاشته شود؟'))return;
+   cancel();input.value='';try{drawAssistantNotebookDraft(mind);}catch(e){status(String(e.message||e),true);}return;
+  }
+  if(current?.mind){
+   if(/^(?:تأیید|تایید|بله|ثبت کن|انجام بده)$/.test(A.n(q))){status('برای ذخیره از دکمه تأیید استفاده کنید.');return;}
+   if(!confirm('پیش‌نویس تأییدنشده قبلی کنار گذاشته شود؟'))return;cancel();
+  }
   // A reply only edits the pending draft. Financial confirmation is never accepted as chat text.
   if(current&&current.drafts.length===1){
    const d=current.drafts[0],explicit=/^(?:پاسخ|ادامه)\s*[:：]?\s+|^بابت\s+|^علت\s+/.test(A.n(q)),candidate={...d},reply=q.replace(/^(?:پاسخ|ادامه)\s*[:：]?\s*/,'');
@@ -8849,7 +8892,7 @@ const ETAssistantActions=(()=>{
    const p=A.parse(q,today(),state);if(p?.error){chat(q,p.error);if(p.teach&&!A.blocked(A.n(q)))offerGuided(q,p.error);return;}if(p?.drafts){drawForm(q,p.drafts);return;}
    const analytics=A.analytics(q,state,today());if(analytics){chat(q,analytics);return;}
    if(/(?:باز کن|برو به|نمایش بده)/.test(A.n(q))){
-    const pages=[['مدیریت مالی','financeHubPage'],['مدیریت سرمایه','capitalPage'],['مشتریان بدهکار','debtPage'],['مدارک شخصی','privateDocsPage'],['گاوصندوق','vaultPage'],['تقویم','calendarPage'],['هزینه ها','expensesPage'],['گزارش ها','reportsPage'],['محصولات','productsPage'],['خدمات','servicesPage'],['معامله','tradePage']];
+    const pages=[['مدیریت مالی','financeHubPage'],['مدیریت سرمایه','capitalPage'],['مشتریان بدهکار','debtPage'],['مدارک شخصی','privateDocsPage'],['گاوصندوق','vaultPage'],['تقویم','calendarPage'],['دفترچه ذهن','mindPage'],['هزینه ها','expensesPage'],['گزارش ها','reportsPage'],['محصولات','productsPage'],['خدمات','servicesPage'],['معامله','tradePage']];
     const hits=pages.filter(([label])=>A.n(q).includes(label));if(hits.length===1&&!/فاکتور/.test(q)){const [name,id]=hits[0];chat(q,'صفحه '+name+' آماده باز شدن است؛ اطلاعاتی تغییر نمی‌کند.');host.classList.remove('hidden');host.append(button('باز کردن '+name,()=>switchPage(id),'btn'));return;}
    }
    if(/راهنما|چه کارهایی می تونی|چه دستوری/.test(A.n(q))){chat(q,'می‌توانم بدهی جدید، افزایش بدهی، وصول، خدمات، خرید و فروش کالا، ورود انبار، هزینه یا درآمد، تغییر قیمت و یادداشت و یادآوری را با تأیید شما ثبت کنم. همچنین گزارش مالی و موجودی، کالاهای کم‌موجودی، فروش‌های کم‌سود و مطالبات معوق را بررسی می‌کنم. از فرمان‌های آماده استفاده کنید.');return;}
@@ -9287,7 +9330,7 @@ const ETDebtQuoteCore=(()=>{
   const mindOnly=!!(live?.mind&&live.changes?.length===1&&live.changes[0]==='shopMindNotebookSharedV1');
   const mindSafe=window.etMindCanReceiveShared?.()===true,mindView=window.etMindGetReceiveView?.();
   const view=()=>({page:currentPage(),date:typeof selectedCalKey==='string'?selectedCalKey:null,debt:currentPage()==='debtPage'?window.etDebtViewState?.():null,mind:mindView});
-  if(document.readyState!=='complete')return null;
+  if(document.readyState!=='complete'||!live&&window.etMindHasAssistantPending?.())return null;
   if(mindOnly)return mindSafe?view():null;
   if(modalVisible(!live&&mindSafe)||window.etMindHasUnsaved?.()||live?.mind&&!mindSafe)return null;
   if(assistantVisible()&&(!live||window.etAssistantFloatControl?.hasDraft()||String(by('assistantQuestion')?.value||'').trim()))return null;
@@ -9467,8 +9510,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=mind-library-shared-sync-v7"></script>
-<script src="et-language.js?v=mind-library-shared-sync-v7"></script>
+<script src="et-image-search.js?v=mind-library-note-stickers-v8"></script>
+<script src="et-language.js?v=mind-library-note-stickers-v8"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -10080,6 +10123,20 @@ const ETDebtImportCore=(()=>{
 #etMindHost .et-books-syncbar button{font-size:12px;min-height:34px;padding:5px 9px}
 #etMindHost #etMindSyncStatus{font-size:11px;opacity:.85;flex:1;min-width:110px;line-height:1.55}
 @media(max-width:480px){#etMindHost #etMindSyncStatus{flex:1 0 100%}}
+
+/* One compact sticker control on the title row; the picker stays closed until requested. */
+#etMindHost .et-books-editorhead{display:flex;align-items:center;flex-wrap:nowrap;gap:7px;min-width:0}
+#etMindHost .et-books-editorhead #etMindTitle{width:0;min-width:0;flex:1 1 0}
+#etMindHost #etMindSticker{position:relative;display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;min-height:44px;padding:0!important;background:transparent!important;box-shadow:none!important;border:1px solid var(--books-line)!important;border-radius:12px;color:inherit!important;text-shadow:none!important;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:33px}
+#etMindHost #etMindSticker[data-empty="true"]{font-size:27px;opacity:.65}
+#etMindHost #etMindSticker[aria-expanded="true"]{outline:2px solid #ca9545;outline-offset:1px}
+#etMindHost .et-books-sticker-panel{display:grid;gap:8px;padding:8px;border:1px solid var(--books-line);border-radius:11px;background:var(--books-panel)}
+#etMindHost .et-books-sticker-tools{display:flex;gap:5px;flex-wrap:wrap}
+#etMindHost .et-books-sticker-tools button{flex:1 1 auto;padding:5px 7px;min-height:34px;font-size:11px}
+#etMindHost .et-books-sticker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(41px,1fr));gap:4px;max-height:min(37dvh,260px);overflow-y:auto;overscroll-behavior:contain}
+#etMindHost button.et-books-sticker-tile{min-width:0;display:grid;place-items:center;min-height:40px;height:43px;padding:0!important;color:inherit!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:27px;line-height:1;text-shadow:none!important}
+#etMindHost button.et-books-sticker-tile[aria-pressed="true"]{background:#c6964820!important;border-color:#b78a42!important}
+@media(max-width:480px){#etMindHost #etMindSticker{width:45px;height:45px;flex-basis:45px;font-size:30px}#etMindHost .et-books-sticker-tile{height:42px;font-size:25px}}
 </style>
 <button type="button" id="etMindLaunch" title="دفترچه ذهن" aria-label="دفترچه ذهن"><span aria-hidden="true">📝</span></button>
 <dialog id="etMindDialog" aria-label="دفترچه ذهن"><div id="etMindDialogHead"><button type="button" id="etMindDialogClose" class="btn-ghost" aria-label="بستن">×</button></div><div id="etMindDialogBody"></div></dialog>
@@ -10109,6 +10166,56 @@ const ETMindCore=(()=>{
 
  const covers=['leather','linen','classic'];
  const papers=['plain','ruled','grid','dots'];
+ // Small offline native emoji stickers. An omitted sticker is a legacy note, while "" means deliberately hidden.
+ const stickerCatalog=[["🌻","آفتابگردان"],["🌷","گل"],["🌿","برگ"],["🍀","شبدر"],["🦋","پروانه"],["🐱","گربه"],["🐶","سگ"],["🐼","پاندا"],["🐝","زنبور"],["🐢","لاک‌پشت"],["⭐","ستاره"],["🌙","ماه"],["☀️","خورشید"],["🌈","رنگین‌کمان"],["🎈","بادکنک"],["🎁","هدیه"],["💎","الماس"],["🍎","سیب"],["🍋","لیمو"],["🍉","هندوانه"],["🍓","توت‌فرنگی"],["🍒","گیلاس"],["🍇","انگور"],["🥑","آووکادو"],["🍊","پرتقال"],["☕","قهوه"],["🍰","کیک"],["💡","ایده"],["🧠","فکر"],["📝","یادداشت"],["📚","کتاب"],["📌","سنجاق"],["📅","تقویم"],["⏰","ساعت"],["🔔","یادآوری"],["🛒","خرید"],["🛍️","خرید شخصی"],["💰","پول"],["🧾","حساب"],["💳","کارت بانکی"],["💼","کار"],["📦","کالا"],["🔌","برق"],["💻","رایانه"],["📱","تلفن"],["🎧","هدفون"],["🛠️","تعمیر"],["🏠","خانه"],["🧳","سفر"],["👕","لباس"],["👜","کیف"],["👟","کفش"],["🍽️","غذا"],["🎵","موسیقی"],["🎨","هنر"],["🎯","هدف"],["🚗","خودرو"],["🧹","نظافت"],["✅","انجام شد"],["☁️","ابر"]];
+ const stickers=stickerCatalog.map(([emoji])=>emoji),neutralStickers=stickers.slice(0,27);
+ const validSticker=v=>v===''||stickers.includes(v);
+ function randomSticker(previous='',pool=neutralStickers){
+  const choices=pool.filter(x=>x!==previous);return choices[Math.floor(Math.random()*choices.length)]||neutralStickers[0];
+ }
+ function stickerFor(note){
+  if(note&&note.sticker!==undefined&&validSticker(note.sticker))return note.sticker;
+  // Stable fallback for old records: same notebook note ID means same sticker on all devices.
+  let hash=2166136261;for(const c of String(note?.id||''))hash=Math.imul(hash^c.codePointAt(0),16777619);
+  return neutralStickers[(hash>>>0)%neutralStickers.length];
+ }
+ function suggestSticker(text,category='auto',previous=''){
+  const q=String(text||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLowerCase();
+  const patterns=[
+   [/بدهکار|بدهی|طلب|کارمزد|debt|creditor/,'🧾'],[/یادآوری|قرار ملاقات|وقت دکتر|فردا|پس فردا|appointment|reminder/,'📅'],
+   [/کیف|کوله|bag|handbag/,'👜'],[/کفش|کتانی|shoe/,'👟'],[/لباس|مانتو|پیراهن|اسکی یقه|تیشرت|شلوار|clothes/,'👕'],
+   [/هزینه|درآمد|حقوق|اجاره|حساب|پرداخت|money|expense|income/,'💰'],[/خرید|فروش|سفارش|shopping|purchase/,'🛒'],
+   [/انبار|موجودی|کالا|stock|inventory/,'📦'],[/ایده|طرح|طراحی|پیشنهاد|idea|design/,'💡'],[/سفر|بلیط|مسافرت|travel/,'🧳'],
+   [/تعمیر|سرویس|repair/,'🛠️'],[/رایانه|کامپیوتر|لپ تاپ|computer|laptop/,'💻'],[/شارژر|کابل|برق|charger/,'🔌'],[/تلفن|موبایل|گوشی|phone/,'📱'],
+   [/مطالعه|درس|کتاب|آموزش|study|book/,'📚'],[/خانه|خانواده|منزل|home|family/,'🏠'],[/غذا|ناهار|شام|صبحانه|food/,'🍽️'],[/قهوه|چای|coffee/,'☕'],[/هدیه|تولد|gift|birthday/,'🎁'],[/هدف|برنامه ریزی|goal/,'🎯']
+  ];
+  const hit=patterns.find(([re])=>re.test(q));
+  if(hit)return hit[1];
+  const byCategory={debt:'🧾',trade:'🛒',stock:'📦',finance:'💰',service:'🛠️',calendar:'📅',personal:'🌻'};
+  return byCategory[category]||randomSticker(previous);
+ }
+
+ // Explicit notebook-destination commands are kept separate from calendar and financial intents.
+ const normNotebook=v=>String(v||'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200d]/g,' ').replace(/\s+/g,' ').trim();
+ function parseAssistantNote(raw){
+  const q=String(raw||'').trim();
+  if(!q||q.length>14000||/^(?:آیا|چرا|چگونه|چطور|چه جوری)\s/.test(normNotebook(q)))return null;
+  const marker=/(?:دفترچه[\s\u200c]*(?:ی[\s\u200c]*)?ذهن(?:ی)?)/u.exec(q);
+  if(!marker)return null;
+  const tail=q.slice(marker.index+marker[0].length);
+  const verb=/(?:^|[\s،,:：])(?:بنویس(?:ید)?|یادداشت\s+کن(?:ید)?|ثبت\s+کن(?:ید)?|اضافه\s+کن(?:ید)?|درج\s+کن(?:ید)?|بذار|بزار|بگذار)(?=$|[\s،,:：])/u.exec(tail);
+  if(!verb)return null;
+  let dest=normNotebook(tail.slice(0,verb.index)).replace(/^[\s،,:：«»"']+/,'').replace(/^(?:(?:تو|در|داخل|قسمت|بخش|دفترچه|دفتر)\s+)+/,'').replace(/\s+(?:را|رو|لطفا|لطفاً)$/,'').replace(/[\s،,:：«»"']+$/,'').trim();
+  let text=tail.slice(verb.index+verb[0].length).replace(/^[\s،,:：]+/,'').trim();
+  if(!text){text=q.slice(0,marker.index).replace(/\s*(?:را|رو)?\s*(?:تو|در|داخل|به)\s*(?:قسمت\s*)?$/,'').trim();}
+  return {target:dest.slice(0,80),text:text.slice(0,12000)};
+ }
+ function resolveNotebook(shelves,target){
+  const q=normNotebook(target);if(!q)return shelves.find(x=>x.id==='inbox')?.id||'';
+  const exact=shelves.filter(x=>normNotebook(x.title)===q);if(exact.length===1)return exact[0].id;if(exact.length>1)return '';
+  const aliases={خودم:'private',شخصی:'private','یادداشت شخصی':'private','کارهای شخصی':'private',سریع:'inbox','یادداشت سریع':'inbox',روزانه:'day',ایده:'ideas','ایده ها':'ideas',کارها:'tasks',یادآوری:'tasks',خرید:'trades','خرید و فروش':'trades',بدهی:'debts',انبار:'inventory',حساب:'accounts'};
+  const alias=aliases[q];return shelves.some(x=>x.id===alias)?alias:'';
+ }
  const cats=['auto','personal','debt','trade','stock','finance','service','calendar'];
  const defaults=[
  ['inbox','هرچه به ذهنم می‌رسد','cognac','✦'],['day','روزانه','navy','☀'],['debts','مشتریان و بدهی‌ها','emerald','₮'],['ideas','ایده‌های من','violet','✎'],['trades','خرید و فروش','burgundy','▦'],['inventory','کالاها و انبار','slate','◆'],['tasks','کارها و یادآوری','olive','☑'],['private','یادداشت شخصی','ochre','◈'],['accounts','حساب و کتاب','navy','▣']
@@ -10123,7 +10230,7 @@ const ETMindCore=(()=>{
   if(!Array.isArray(notes)||notes.length>MAX_NOTES)throw Error('تعداد یا ساختار صفحه‌ها معتبر نیست.');
   const ids=new Set();
   for(const n of notes){
-   if(!n||!validId(n.id)||ids.has(n.id)||typeof n.title!=='string'||n.title.length>180||typeof n.text!=='string'||n.text.length>12000||!cats.includes(n.category)||typeof n.created!=='string'||typeof n.updated!=='string'||!Number.isFinite(Date.parse(n.updated))||!Array.isArray(n.strokes)||n.strokes.length>500||typeof n.pinned!=='boolean'||typeof n.done!=='boolean'||!allowed.has(n.shelf)||!papers.includes(n.paper)||!Array.isArray(n.attachments)||n.attachments.length>MAX_ATTACH||!n.attachments.every(validAttachment))throw Error('صفحه نامعتبر است.');
+   if(!n||!validId(n.id)||ids.has(n.id)||typeof n.title!=='string'||n.title.length>180||typeof n.text!=='string'||n.text.length>12000||!cats.includes(n.category)||typeof n.created!=='string'||typeof n.updated!=='string'||!Number.isFinite(Date.parse(n.updated))||!Array.isArray(n.strokes)||n.strokes.length>500||typeof n.pinned!=='boolean'||typeof n.done!=='boolean'||!allowed.has(n.shelf)||!papers.includes(n.paper)||!Array.isArray(n.attachments)||n.attachments.length>MAX_ATTACH||!n.attachments.every(validAttachment)||(n.sticker!==undefined&&!validSticker(n.sticker)))throw Error('صفحه نامعتبر است.');
    const aIds=new Set(n.attachments.map(a=>a.id));if(aIds.size!==n.attachments.length)throw Error('پیوست تکراری است.');
    ids.add(n.id);let count=0;
    for(const s of n.strokes){if(!validColor(s.color)||![2,4,8,16].includes(s.width)||!Array.isArray(s.points)||!s.points.length||!(s.alpha===undefined||s.alpha===1||s.alpha===0.3))throw Error('دست‌نوشته نامعتبر است.');count+=s.points.length;if(count>MAX_POINTS)throw Error('دست‌نوشته بیش از حد طولانی است.');for(const p of s.points)if(!Array.isArray(p)||p.length!==3||p.some(x=>!Number.isFinite(x))||p[0]<0||p[0]>1000||p[1]<0||p[1]>1000||p[2]<0)throw Error('نقطه دست‌نوشته نامعتبر است.');}
@@ -10243,7 +10350,7 @@ const ETMindCore=(()=>{
   if(x&&'amount' in x&&parser.amounts(short).length!==1)x.amount='';
   return x;
  }
- return {LIMIT,MAX_NOTES,MAX_POINTS,MAX_SHELVES,MAX_ATTACH,MAX_ATTACHMENT,palette,icons,iconCatalog,normalizeIcon,validIcon,covers,papers,blank,validate,random,derive,seal,unseal,unsealWithKey,sealShelf,unsealShelf,mergeBooks,suggest,validAttachment,shelfByKind,manualTypes,manualDraft};
+ return {LIMIT,MAX_NOTES,MAX_POINTS,MAX_SHELVES,MAX_ATTACH,MAX_ATTACHMENT,palette,icons,iconCatalog,normalizeIcon,validIcon,covers,papers,stickers,stickerCatalog,validSticker,randomSticker,stickerFor,suggestSticker,parseAssistantNote,resolveNotebook,blank,validate,random,derive,seal,unseal,unsealWithKey,sealShelf,unsealShelf,mergeBooks,suggest,validAttachment,shelfByKind,manualTypes,manualDraft};
 })();
 
 
@@ -10260,6 +10367,7 @@ const ETMindCore=(()=>{
  <div id="etMindSecurity" class="et-books-panel hidden"><div class="et-books-actions"><label for="etMindScope">محل ذخیره</label><select id="etMindScope"><option value="local">فقط همین دستگاه</option><option value="shared">مشترک و رمزنگاری‌شده</option></select><button type="button" class="btn-ghost" id="etMindSecure">رمزگذاری کل کتابخانه</button><button type="button" class="btn-ghost hidden" id="etMindLock">قفل کل کتابخانه</button></div><div class="et-books-actions"><button type="button" class="btn-ghost" id="etMindExport">خروجی پشتیبان</button><button type="button" class="btn-ghost" id="etMindImport">بازیابی پشتیبان</button><button class="btn-ghost hidden" type="button" id="etMindCopyLocal">کپی یادداشت‌های محلی به مشترک</button><input id="etMindFile" type="file" accept=".json,application/json" hidden /></div><p class="hint">دفترچه محلی و مشترک جدا هستند؛ برای مشاهده مشترک روی دستگاه دیگر با همان حساب و رمز دفترچه وارد شوید.</p></div>
  <div id="etMindUnlockArea" class="et-books-panel hidden"><h3 id="etMindPasswordTitle">رمز دفترچه</h3><input id="etMindPassword" type="password" maxlength="160" autocomplete="off" placeholder="رمز دفترچه" aria-label="رمز دفترچه"/><div class="et-books-actions"><button class="btn" type="button" id="etMindUnlock">تأیید رمز</button><button class="btn-ghost" type="button" id="etMindPasswordCancel">انصراف</button></div><p class="hint">رمز حداقل ۸ نویسه و غیرقابل بازیابی است.</p></div>
  <div id="etMindSyncBar" class="et-books-syncbar"><button class="btn-ghost" type="button" id="etMindModeToggle" aria-label="تغییر محل ذخیره">فقط همین دستگاه</button><button class="btn-ghost hidden" type="button" id="etMindSyncNow">↻ همگام‌سازی دفترچه</button><span id="etMindSyncStatus" role="status" aria-live="polite"></span></div>
+ <div id="etMindAssistantPending" class="et-books-panel hidden"></div>
  <div id="etMindStatus" class="et-books-status" role="status" aria-live="polite"></div>
  <div id="etMindUnlocked">
   <div id="etMindLibrary">
@@ -10279,7 +10387,8 @@ const ETMindCore=(()=>{
    <div class="et-books-spread" id="etMindSpread">
     <aside id="etMindPageIndex" class="et-books-pageindex hidden"><div id="etMindList" class="et-books-pagelist"></div></aside>
     <div id="etMindLeaf" class="et-books-leaf">
-     <div class="et-books-editorhead"><input id="etMindTitle" maxlength="180" placeholder="عنوان (اختیاری)" aria-label="عنوان صفحه"/></div>
+     <div class="et-books-editorhead"><button id="etMindSticker" class="et-books-sticker-button" type="button" aria-expanded="false" aria-label="تغییر استیکر یادداشت" title="تغییر استیکر یادداشت"><span id="etMindStickerFace" data-et-user></span></button><input id="etMindTitle" maxlength="180" placeholder="عنوان (اختیاری)" aria-label="عنوان صفحه"/></div>
+     <div id="etMindStickerPanel" class="et-books-sticker-panel hidden"><div class="et-books-sticker-tools"><button class="btn-ghost" type="button" id="etMindStickerRandom">تصادفی</button><button class="btn-ghost" type="button" id="etMindStickerSuggest">متناسب با متن</button><button class="btn-ghost" type="button" id="etMindStickerNone">بدون استیکر</button></div><div id="etMindStickerGrid" class="et-books-sticker-grid" role="group" aria-label="انتخاب استیکر"></div></div>
      <div class="et-books-tools et-books-primary"><button class="btn-ghost" type="button" id="etMindPenToggle" aria-expanded="false">✎ قلم</button><button class="btn-ghost" type="button" id="etMindVoice">گفتار به متن</button><button class="btn-ghost" type="button" id="etMindPhoto">عکس</button><input id="etMindPhotoFile" type="file" accept="image/*" hidden/></div>
      <div id="etMindInk" class="hidden">
       <div class="et-books-tools"><select id="etMindColor" aria-label="رنگ قلم"><option value="#31281f">مشکی</option><option value="#155bab">آبی</option><option value="#a52e38">قرمز</option><option value="#1c7655">سبز</option><option value="#eebc23">زرد</option><option value="#b35bd2">بنفش</option><option value="#ffffff">سفید</option></select><button class="btn-ghost" type="button" id="etMindErase" aria-pressed="false">پاک‌کن</button><button class="btn-ghost" type="button" id="etMindUndo">واگرد</button><button class="btn-ghost et-books-compact" type="button" id="etMindInkOptions" aria-expanded="false">بیشتر</button></div>
@@ -10307,6 +10416,7 @@ const ETMindCore=(()=>{
  const priorScope=ETStorage.getItem(prefKey);
  let scopePreference=['local','shared'].includes(priorScope)?priorScope:null;
  let scope=scopePreference||(ETStorage.getItem(sharedKey)&&!ETStorage.getItem(localKey)?'shared':'local'),book=null,loadedRaw=null,key=null,salt=null,securityMode='',pendingImport=null,protectId=null,bookFormId=null;
+ let pageSticker=M.randomSticker(),assistantPending=null;
  let iconUploadEpoch=0,iconPending=false,syncChecking=false,remoteReceiving=false,syncEpoch=0;
  let manageDelete=false,movingToFull=false,shelfId=null,folderSession=null,selected=null,strokes=[],attachments=[],undo=[],dirty=false,revision=0,editEpoch=0,autoTimer=null,autoTask=null,busy=false,inkBusy=false,recognition=null,recorder=null,mediaStream=null,mediaPending=false,mediaToken=0,mediaTimer=null,erase=false,highlight=false,active=null;
  const keyName=()=>scope==='local'?localKey:sharedKey;
@@ -10331,6 +10441,7 @@ const ETMindCore=(()=>{
  window.etMindHasUnsaved=()=>dirty||busy||!!autoTask||inkBusy||!!recognition||isMediaBusy()||iconPending||remoteReceiving;
  window.etMindCanReceiveShared=()=>!window.etMindHasUnsaved()&&active===null&&by('etMindBookForm').classList.contains('hidden')&&!String(by('etMindPassword').value||'').trim()&&!pendingImport;
  window.etMindGetReceiveView=()=>({modal:!!dialog.open,scope});
+ window.etMindHasAssistantPending=()=>!!assistantPending;
 
  function mark(){dirty=true;revision++;autoStatus('در انتظار ذخیره خودکار…');schedule();}
  function schedule(){clearTimeout(autoTimer);if(!dirty||!shelfId)return;autoTimer=setTimeout(()=>{if(busy||inkBusy||recognition||isMediaBusy()||active!==null||autoTask){schedule();return;}autoTask=savePage(false).catch(err=>{autoStatus(String(err.message||err),true);status('ذخیره خودکار انجام نشد؛ صفحه را نبندید.',true);}).finally(()=>{autoTask=null;});},1300);}
@@ -10349,6 +10460,7 @@ const ETMindCore=(()=>{
   if(!busy&&!book){by('etMindExport').disabled=true;by('etMindImport').disabled=true;}
   hidden('etMindCopyLocal',scope!=='shared'||!book||!key||!ETStorage.getItem(localKey));
   by('etMindSyncNow').disabled=busy||syncChecking||remoteReceiving;
+  renderAssistantPending();
  }
  async function write(next,encryptKey=key,encryptSalt=salt){
   next=M.validate(next);
@@ -10565,7 +10677,7 @@ const ETMindCore=(()=>{
   }
   hidden('etMindOtherBooks',!other.children.length);by('etMindOtherCount').textContent=other.children.length?'('+other.children.length.toLocaleString('fa-IR')+')':'';
   if(!grid.children.length&&!other.children.length)grid.append(e('p','دفترچه‌ای پیدا نشد.','hint'));
-  if(q){const matches=book.notes.filter(n=>norm(n.title+' '+n.text).includes(q));if(matches.length){hidden('etMindSearchResults',false);results.append(e('h4','صفحه‌های پیدا شده'));for(const n of matches){const f=book.shelves.find(x=>x.id===n.shelf),b=e('button',(f?.title||'')+' · '+(n.title||n.text.slice(0,65)||'دست‌نوشته'),'et-books-index-item');b.dataset.etUser='';b.type='button';b.onclick=()=>openShelf(n.shelf,n.id);results.append(b);}}}
+  if(q){const matches=book.notes.filter(n=>norm(n.title+' '+n.text).includes(q));if(matches.length){hidden('etMindSearchResults',false);results.append(e('h4','صفحه‌های پیدا شده'));for(const n of matches){const f=book.shelves.find(x=>x.id===n.shelf),b=e('button',(M.stickerFor(n)?M.stickerFor(n)+' ':'')+(f?.title||'')+' · '+(n.title||n.text.slice(0,65)||'دست‌نوشته'),'et-books-index-item');b.dataset.etUser='';b.type='button';b.onclick=()=>openShelf(n.shelf,n.id);results.append(b);}}}
  }
  by('etMindSearch').oninput=drawLibrary;
  by('etMindManageDelete').onclick=()=>{
@@ -10575,6 +10687,68 @@ const ETMindCore=(()=>{
   drawLibrary();
  };
 
+ const scopeLabel=v=>v==='shared'?'مشترک و رمزنگاری‌شده':'فقط همین دستگاه';
+ window.etMindParseAssistantNote=M.parseAssistantNote;
+ window.etMindAssistantTargets=requested=>{
+  const ready=!!book&&rawRead()===loadedRaw&&(scope!=='shared'||!!key);
+  const shelves=ready?book.shelves.map(f=>({id:f.id,title:f.title,locked:!!f.sealed&&folderSession?.id!==f.id})):[];
+  return {scope,label:scopeLabel(scope),ready,shelves,selected:M.resolveNotebook(shelves,requested)};
+ };
+ function cleanAssistantNote(d){
+  if(!d||!['local','shared'].includes(d.scope)||typeof d.text!=='string'||!d.text.trim()||d.text.length>12000)throw Error('متن یادداشت را وارد کنید.');
+  const title=String(d.title||'').trim();if(title.length>180)throw Error('عنوان یادداشت طولانی است.');
+  return {scope:d.scope,text:d.text.trim(),title,requested:String(d.requested||'').slice(0,80),targetId:String(d.targetId||'')};
+ }
+ window.etMindCommitAssistantNote=async d=>{
+  d=cleanAssistantNote(d);
+  if(d.scope!==scope)throw Error('محل ذخیره دفترچه تغییر کرده است؛ دوباره مقصد را انتخاب کنید.');
+  if(!window.etMindCanReceiveShared())throw Error('ابتدا ویرایش یا عملیات فعلی دفترچه را تمام کنید.');
+  if(!book||rawRead()!==loadedRaw||(scope==='shared'&&!key))throw Error('ابتدا کتابخانه را باز و رمز آن را وارد کنید.');
+  const f=book.shelves.find(x=>x.id===d.targetId);if(!f)throw Error('دفترچه مقصد را انتخاب کنید.');
+  if(f.sealed&&folderSession?.id!==f.id)throw Error('دفترچه مقصد قفل است.');
+  const now=new Date().toISOString(),n={id:id(),shelf:f.id,title:d.title,text:d.text,category:'auto',created:now,updated:now,pinned:false,done:false,strokes:[],paper:'plain',attachments:[],sticker:M.randomSticker()};
+  busy=true;refreshControls();
+  try{
+   const next=clone(book);
+   if(f.sealed){
+    const notes=[...clone(folderSession.notes),n];
+    next.shelves.find(x=>x.id===f.id).sealed=await M.sealShelf(notes,f.id,folderSession.key,folderSession.salt);await write(next);folderSession.notes=notes;
+   }else{next.notes.push(n);await write(next);}
+   drawLibrary();if(shelfId)drawPages();status('یادداشت در دفترچه ذخیره شد.');
+   return {id:n.id,shelfId:f.id,title:f.title,scope};
+  }finally{busy=false;refreshControls();}
+ };
+ window.etMindOpenAssistantResult=r=>{
+  if(!r||scope!==r.scope||!book?.shelves.some(f=>f.id===r.shelfId)){status('ابتدا محل ذخیره درست را انتخاب کنید.',true);switchPage('mindPage');return;}
+  switchPage('mindPage');openAssistantSavedPage(r);
+ };
+ window.etMindQueueAssistantNote=d=>{
+  const value=cleanAssistantNote(d);
+  if(assistantPending&&!confirm('پیش‌نویس دستیار قبلی با پیش‌نویس جدید جایگزین شود؟'))return false;
+  assistantPending=value;renderAssistantPending();switchPage('mindPage');return true;
+ };
+ function renderAssistantPending(){
+  const area=by('etMindAssistantPending');if(!area)return;area.replaceChildren();hidden('etMindAssistantPending',!assistantPending);if(!assistantPending)return;
+  const d=assistantPending,head=e('strong','پیش‌نویس یادداشت دستیار'),actions=e('div',null,'et-books-actions');area.append(head);
+  const btn=(label,fn,cls='btn-ghost')=>{const b=e('button',label,cls);b.type='button';b.onclick=fn;b.disabled=busy||remoteReceiving;return b;};
+  actions.append(btn('انصراف',()=>{assistantPending=null;renderAssistantPending();}));
+  if(d.scope!==scope){area.append(e('p','محل ذخیره پیش‌نویس: '+scopeLabel(d.scope),'hint'),actions);return;}
+  const info=window.etMindAssistantTargets(d.requested);
+  if(!info.ready){area.append(e('p','ابتدا کتابخانه را باز کنید؛ متن پیش‌نویس در حافظه موقت محفوظ است.','hint'),actions);return;}
+  if(!info.shelves.some(x=>x.id===d.targetId))d.targetId=info.selected;
+  const sel=e('select');sel.setAttribute('aria-label','دفترچه مقصد');let option=e('option','انتخاب دفترچه');option.value='';sel.append(option);
+  for(const f of info.shelves){option=e('option',(f.locked?'🔒 ':'')+f.title);option.value=f.id;option.dataset.etUser='';sel.append(option);}
+  sel.value=d.targetId;sel.disabled=busy||remoteReceiving;sel.onchange=()=>{d.targetId=sel.value;renderAssistantPending();};
+  const textBox=e('textarea');textBox.rows=3;textBox.maxLength=12000;textBox.value=d.text;textBox.setAttribute('aria-label','متن یادداشت');textBox.dataset.etUser='';textBox.disabled=busy||remoteReceiving;textBox.oninput=()=>{d.text=textBox.value;};
+  const dest=info.shelves.find(x=>x.id===d.targetId);
+  area.append(sel,textBox);
+  if(dest?.locked)actions.append(btn('باز کردن دفترچه',()=>openShelf(dest.id),'btn'));
+  else if(dest)actions.append(btn('تأیید و ذخیره یادداشت',async()=>{
+   try{const r=await window.etMindCommitAssistantNote(d);assistantPending=null;renderAssistantPending();openAssistantSavedPage(r);}catch(err){status(String(err.message||err),true);}
+  },'btn'));
+  area.append(actions);
+ }
+ function openAssistantSavedPage(r){if(folderSession?.id===r.shelfId){openRoom(r.shelfId,r.id);return;}openShelf(r.shelfId,r.id);}
  function openRoom(fid,nid=null,blankPage=false){
   shelfId=fid;setMode(true);hidden('etMindBookForm',true);const notes=sorted();resetPage(blankPage?null:notes.find(n=>n.id===nid)||notes.at(-1)||null);drawOpen();if(selected)showSuggestions(false);requestAnimationFrame(()=>{host.scrollIntoView({block:'start'});paint();});
  }
@@ -10606,8 +10780,26 @@ const ETMindCore=(()=>{
   return true;
  }
  by('etMindDeleteBook').onclick=()=>act(()=>deleteShelf(shelfId));
+ function drawSticker(){
+  const item=by('etMindSticker'),face=by('etMindStickerFace');
+  face.textContent=pageSticker||'☺';item.dataset.empty=String(!pageSticker);
+  for(const b of by('etMindStickerGrid').children)b.setAttribute('aria-pressed',String(b.dataset.sticker===pageSticker));
+ }
+ function setSticker(value){
+  if(busy||remoteReceiving||!shelfId||!M.validSticker(value))return;
+  const changed=pageSticker!==value;pageSticker=value;drawSticker();fold('etMindSticker','etMindStickerPanel',false);
+  // A decorative sticker alone does not create an empty saved note.
+  if(changed&&(selected||hasContent()))mark();
+ }
+ for(const [emoji,label] of M.stickerCatalog){
+  const b=e('button',emoji,'et-books-sticker-tile');b.type='button';b.dataset.sticker=emoji;b.dataset.etUser='';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed','false');b.onclick=()=>setSticker(emoji);by('etMindStickerGrid').append(b);
+ }
+ by('etMindSticker').onclick=()=>toggle('etMindSticker','etMindStickerPanel');
+ by('etMindStickerRandom').onclick=()=>setSticker(M.randomSticker(pageSticker,M.stickers));
+ by('etMindStickerSuggest').onclick=()=>setSticker(M.suggestSticker(by('etMindTitle').value+' '+by('etMindText').value,by('etMindCategory').value,pageSticker));
+ by('etMindStickerNone').onclick=()=>setSticker('');
  function resetPage(n=null){
-  leaveRoom();clearTimeout(autoTimer);editEpoch++;revision++;selected=n?.id||null;strokes=clone(n?.strokes||[]);attachments=clone(n?.attachments||[]);undo=[];active=null;erase=false;highlight=false;by('etMindErase').setAttribute('aria-pressed','false');by('etMindHighlighter').setAttribute('aria-pressed','false');
+  leaveRoom();clearTimeout(autoTimer);editEpoch++;revision++;selected=n?.id||null;pageSticker=n?M.stickerFor(n):M.randomSticker();drawSticker();fold('etMindSticker','etMindStickerPanel',false);strokes=clone(n?.strokes||[]);attachments=clone(n?.attachments||[]);undo=[];active=null;erase=false;highlight=false;by('etMindErase').setAttribute('aria-pressed','false');by('etMindHighlighter').setAttribute('aria-pressed','false');
   by('etMindTitle').value=n?.title||'';by('etMindText').value=n?.text||'';by('etMindCategory').value=n?.category||'auto';by('etMindPinned').checked=!!n?.pinned;by('etMindDone').checked=!!n?.done;by('etMindPaper').value=n?.paper||'plain';applyPaper();
   fold('etMindPenToggle','etMindInk',!!strokes.length);fold('etMindInkOptions','etMindInkExtras',false);fold('etMindPageOptions','etMindPageExtras',false);hidden('etMindDelete',!selected);by('etMindSuggestions').replaceChildren();inkStatus('');mediaStatus('');dirty=false;autoStatus(selected?'صفحه ذخیره شده است.':'ذخیره خودکار فعال است.');drawAttachments();requestAnimationFrame(paint);
  }
@@ -10619,7 +10811,7 @@ const ETMindCore=(()=>{
  function drawPages(){
   const list=by('etMindList'),ns=sorted(),i=ns.findIndex(x=>x.id===selected);list.replaceChildren();
   by('etMindPageCount').textContent=selected?('صفحه '+(i+1).toLocaleString('fa-IR')+' از '+ns.length.toLocaleString('fa-IR')):('صفحه جدید · '+ns.length.toLocaleString('fa-IR')+' صفحه ذخیره‌شده');
-  for(let j=0;j<ns.length;j++){const n=ns[j],b=e('button',null,'et-books-index-item');b.type='button';b.setAttribute('aria-current',String(n.id===selected));const t=e('strong',(j+1).toLocaleString('fa-IR')+' · '+(n.title||n.text.slice(0,42)||'دست‌نوشته'));t.dataset.etUser='';const p=e('small',(n.pinned?'📌 ':'')+(n.done?'✓ ':'')+(n.strokes.length?'✎ ':'')+(n.attachments.length?'◈ ':'')+new Date(n.updated).toLocaleDateString('fa-IR'));b.append(t,p);b.onclick=()=>turn(n.id);list.append(b);}
+  for(let j=0;j<ns.length;j++){const n=ns[j],b=e('button',null,'et-books-index-item');b.type='button';b.setAttribute('aria-current',String(n.id===selected));const sticker=M.stickerFor(n),t=e('strong',(sticker?sticker+' ':'')+(n.title||n.text.slice(0,42)||'دست‌نوشته'));t.dataset.etUser='';const p=e('small',(n.pinned?'📌 ':'')+(n.done?'✓ ':'')+(n.strokes.length?'✎ ':'')+(n.attachments.length?'◈ ':'')+new Date(n.updated).toLocaleDateString('fa-IR'));b.append(t,p);b.onclick=()=>turn(n.id);list.append(b);}
   if(!ns.length)list.append(e('p','هنوز صفحه‌ای نیست.','hint'));hidden('etMindDelete',!selected);refreshControls();
  }
  const hasContent=()=>!!(by('etMindTitle').value.trim()||by('etMindText').value.trim()||strokes.length||attachments.length);
@@ -10632,7 +10824,7 @@ const ETMindCore=(()=>{
   if(!book||!shelfId||(!dirty&&!explicit))return;
   if(!selected&&!hasContent()){if(explicit)throw Error('ابتدا چیزی بنویسید.');dirty=false;autoStatus('ذخیره خودکار فعال است.');return;}
   const rev=revision,epoch=editEpoch,ns=clone(currentNotes()),old=ns.find(n=>n.id===selected),now=new Date().toISOString();
-  const n={id:old?.id||id(),shelf:shelfId,title:by('etMindTitle').value.trim(),text:by('etMindText').value.trim(),category:by('etMindCategory').value,created:old?.created||now,updated:now,pinned:by('etMindPinned').checked,done:by('etMindDone').checked,strokes:clone(strokes),paper:by('etMindPaper').value,attachments:clone(attachments)};
+  const n={id:old?.id||id(),shelf:shelfId,title:by('etMindTitle').value.trim(),text:by('etMindText').value.trim(),category:by('etMindCategory').value,created:old?.created||now,updated:now,pinned:by('etMindPinned').checked,done:by('etMindDone').checked,strokes:clone(strokes),paper:by('etMindPaper').value,attachments:clone(attachments),sticker:pageSticker};
   if(old)ns[ns.findIndex(x=>x.id===old.id)]=n;else ns.push(n);
   await persistNotes(ns);
   if(editEpoch===epoch){selected=n.id;if(revision===rev)dirty=false;drawPages();if(!dirty){autoStatus('ذخیره شد · '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}));showSuggestions(false);}else schedule();}
@@ -10810,7 +11002,7 @@ const ETMindCore=(()=>{
     const d=win.document;d.documentElement.lang='fa';d.documentElement.dir='rtl';const st=d.createElement('style');st.textContent='@page{size:A4;margin:16mm}body{font-family:Tahoma,Arial,sans-serif;color:#211b16;line-height:1.75;max-width:850px;margin:auto;padding:16px}article{break-before:page;border-top:2px solid #8a653d;padding-top:12px;margin-bottom:20px}article:first-of-type{break-before:auto}img{display:block;max-width:100%;max-height:230mm;object-fit:contain;break-inside:avoid;margin:12px auto}h1,h2{overflow-wrap:anywhere}p{white-space:pre-wrap;overflow-wrap:anywhere}.print-button{padding:10px 20px;margin:12px 0}@media print{.print-button{display:none}body{padding:0}}';d.head.append(st);
     const add=(parent,tag,t)=>{const x=d.createElement(tag);if(t!=null)x.textContent=t;parent.append(x);return x;};
     const pbtn=add(d.body,'button','چاپ / ذخیره به‌صورت PDF');pbtn.className='print-button';pbtn.onclick=()=>win.print();add(d.body,'h1',shelf().title);
-    for(const n of ns){const a=add(d.body,'article');add(a,'h2',n.title||'صفحه بدون عنوان');add(a,'small',new Date(n.updated).toLocaleDateString('fa-IR'));if(n.text)add(a,'p',n.text);if(n.strokes.length){const img=add(a,'img');img.src=printInk(n);img.alt='دست‌نوشته';}for(const m of n.attachments){if(m.kind==='image'){const img=add(a,'img');img.src=m.data;img.alt='عکس پیوست';}else add(a,'small','پیوست صوتی در دفترچه اصلی محفوظ است.');}}
+    for(const n of ns){const a=add(d.body,'article');add(a,'h2',(M.stickerFor(n)?M.stickerFor(n)+' ':'')+(n.title||'صفحه بدون عنوان'));add(a,'small',new Date(n.updated).toLocaleDateString('fa-IR'));if(n.text)add(a,'p',n.text);if(n.strokes.length){const img=add(a,'img');img.src=printInk(n);img.alt='دست‌نوشته';}for(const m of n.attachments){if(m.kind==='image'){const img=add(a,'img');img.src=m.data;img.alt='عکس پیوست';}else add(a,'small','پیوست صوتی در دفترچه اصلی محفوظ است.');}}
     status('نمای چاپ باز شد؛ در پنجره جدید گزینه ذخیره PDF را انتخاب کنید.');
    }catch(err){win.close();throw err;}});
  };
@@ -10824,7 +11016,7 @@ const ETMindCore=(()=>{
  const oldSwitch=window.switchPage||switchPage;
  if(typeof oldSwitch==='function')switchPage=function(pid,...args){if(pid!=='mindPage'){leaveRoom();if(dirty)schedule();else if(shelf()?.sealed&&!busy&&!autoTask)exitRoom();}else if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead()){if(scope==='shared')void window.etMindReceiveShared();else load();}return oldSwitch.call(this,pid,...args);};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecording(true);if(dirty)schedule();}else if(scope==='shared'){void refreshMindSyncStatus();}});
- window.addEventListener('beforeunload',ev=>{if(window.etMindHasUnsaved()){ev.preventDefault();ev.returnValue='';}});
+ window.addEventListener('beforeunload',ev=>{if(window.etMindHasUnsaved()||assistantPending){ev.preventDefault();ev.returnValue='';}});
  load();
 })();
 
