@@ -9281,30 +9281,37 @@ const ETDebtQuoteCore=(()=>{
  const by=id=>document.getElementById(id);
  const currentPage=()=>[...document.querySelectorAll('.layout .page')].find(p=>!p.classList.contains('hidden'))?.id||'dashboardPage';
  const assistantVisible=()=>!by('assistantPage')?.classList.contains('hidden')||!!by('etAssistantFloatDialog')?.open;
- const modalVisible=()=>!!document.querySelector('dialog[open]:not(#etAssistantFloatDialog),.modal-backdrop.show,.etv-modal:not(.hidden)');
+ const modalVisible=(ignoreMind=false)=>!!document.querySelector((ignoreMind?'dialog[open]:not(#etAssistantFloatDialog):not(#etMindDialog)':'dialog[open]:not(#etAssistantFloatDialog)')+',.modal-backdrop.show,.etv-modal:not(.hidden)');
  const editingReminder=()=>!!String(by('reminderText')?.value||'').trim()||!!String(by('reminderFinanceAmount')?.value||'').trim();
  window.etSafeReceiveView=(live=false)=>{
-  if(document.readyState!=='complete'||modalVisible()||window.etMindHasUnsaved?.())return null;
+  const mindOnly=!!(live?.mind&&live.changes?.length===1&&live.changes[0]==='shopMindNotebookSharedV1');
+  const mindSafe=window.etMindCanReceiveShared?.()===true,mindView=window.etMindGetReceiveView?.();
+  const view=()=>({page:currentPage(),date:typeof selectedCalKey==='string'?selectedCalKey:null,debt:currentPage()==='debtPage'?window.etDebtViewState?.():null,mind:mindView});
+  if(document.readyState!=='complete')return null;
+  if(mindOnly)return mindSafe?view():null;
+  if(modalVisible(!live&&mindSafe)||window.etMindHasUnsaved?.()||live?.mind&&!mindSafe)return null;
   if(assistantVisible()&&(!live||window.etAssistantFloatControl?.hasDraft()||String(by('assistantQuestion')?.value||'').trim()))return null;
   const page=currentPage(),el=document.activeElement;
   if(page==='calendarPage'&&(editingReminder()||el?.matches('input,textarea,select,[contenteditable=true]')))return null;
   if((live?.financial||!live)&&page==='debtPage'&&window.etDebtViewBusy?.())return null;
-  if(!live&&(!['dashboardPage','calendarPage','debtPage'].includes(page)||el?.matches('input,textarea,select,[contenteditable=true]')||by('etCalc')&&!by('etCalc').hidden))return null;
+  if(!live&&(!['dashboardPage','calendarPage','debtPage','mindPage'].includes(page)||page==='mindPage'&&!mindSafe||el?.matches('input,textarea,select,[contenteditable=true]')&&!(mindSafe&&el.closest('#etMindHost'))||by('etCalc')&&!by('etCalc').hidden))return null;
+  if(!live&&(mindView?.modal||page==='mindPage')&&!mindSafe)return null;
   if(live?.financial&&page==='tradePage'&&window.etTradeViewBusy?.())return null;
   if(live?.financial&&page==='financeHubPage'&&!by('efForm')?.classList.contains('hidden'))return null;
   if(live?.financial&&page==='servicesPage'&&['etsTitle','etsName','etsAmount','etsPaid','etsNote'].some(id=>String(by(id)?.value||'').trim()))return null;
   if(live?.financial&&page==='debtPage'&&el?.matches('#etcDebtEventForm input,#etcDebtEventForm select,#etcDebtForm input,#etcDebtForm textarea'))return null;
-  return {page,date:typeof selectedCalKey==='string'?selectedCalKey:null,debt:page==='debtPage'?window.etDebtViewState?.():null};
+  return view();
  };
  // Apply validated financial state without discarding local drafts or rebuilding the iframe.
  window.etValidateLiveShared=data=>{if(data.financial){const next={...state,...data.financial};CommerceCore.validate(next.etCommerce||CommerceCore.seed(),calTodayKey());ETFinanceCore.read(next.etFinance);const records=next.etFinance?.serviceInvoices||[];for(const r of records){if(!r.voided&&r.debtId&&!next.etCommerce?.debts?.some(d=>d.id===r.debtId&&d.serviceId===r.id&&d.principal===r.amount-r.paid))throw Error('پیوند فاکتور و بدهی معتبر نیست.');}ETFinanceCore.build(next);}return true;};
- window.etReceiveLiveShared=(data)=>{
+ window.etReceiveLiveShared=async(data)=>{
   if(data.financial){window.etValidateLiveShared(data);Object.assign(state,data.financial);window.etRefreshCommerceViews?.();window.etRefreshFinancialViews?.();window.etRefreshServiceViews?.();if(currentPage()==='dashboardPage')window.renderDashboard?.();window.etRefreshNoteNotices?.();}
   if(data.notes){if(!Array.isArray(data.notes.reminders)||!Array.isArray(data.notes.history))throw Error('یادداشت مشترک نامعتبر است.');state.reminders=data.notes.reminders;state.history=data.notes.history;renderHomeReminders();if(currentPage()==='dashboardPage')window.renderDashboard?.();if(currentPage()==='calendarPage'||!etMobileFastView()&&by('calendarGrid'))renderCalendar();try{window.etRefreshNoteNotices?.();}catch{}if(by('historyBackdrop')?.classList.contains('show'))renderHistory();}
   if(data.chats)window.etReloadSharedChats?.();
   if(data.themes)window.etReloadDeviceThemes?.();
+  if(data.mind)await window.etMindReceiveShared?.();
  };
- window.etRestoreReceiveView=view=>{if(view?.page==='debtPage'){switchPage('debtPage');window.etRestoreDebtView?.(view.debt);return;}if(view?.page==='calendarPage'||view?.page==='dashboardPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage(view.page);}};
+ window.etRestoreReceiveView=view=>{if(view?.page==='debtPage'){switchPage('debtPage');window.etRestoreDebtView?.(view.debt);}else if(view?.page==='calendarPage'||view?.page==='dashboardPage'){if(/^\d{4}\/\d{2}\/\d{2}$/.test(view.date||'')){selectedCalKey=view.date;calMonthYear=+view.date.slice(0,4);calMonthNum=+view.date.slice(5,7);}switchPage(view.page);}else if(view?.page==='mindPage')switchPage('mindPage');if(view?.mind?.modal&&!by('etMindDialog')?.open)by('etMindLaunch')?.click();};
 })();
 </script>
 <style id="et-mobile-fast-paint">
@@ -9460,8 +9467,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=mind-library-icon-only-v6"></script>
-<script src="et-language.js?v=mind-library-icon-only-v6"></script>
+<script src="et-image-search.js?v=mind-library-shared-sync-v7"></script>
+<script src="et-language.js?v=mind-library-shared-sync-v7"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -10068,6 +10075,11 @@ const ETDebtImportCore=(()=>{
 @media(min-width:730px){#etMindHost .et-books-shelves{gap:18px 14px}}
 @media(max-width:720px){#etMindHost .et-books-notebook-icon{width:clamp(60px,19vw,84px);height:clamp(60px,19vw,84px);font-size:clamp(42px,13vw,60px)}#etMindHost button.et-books-notebook{min-height:96px;gap:6px;padding:6px 2px}}
 @media(prefers-reduced-motion:reduce){#etMindHost button.et-books-notebook{transition:none}}
+
+#etMindHost .et-books-syncbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--books-line);padding:3px 0 7px}
+#etMindHost .et-books-syncbar button{font-size:12px;min-height:34px;padding:5px 9px}
+#etMindHost #etMindSyncStatus{font-size:11px;opacity:.85;flex:1;min-width:110px;line-height:1.55}
+@media(max-width:480px){#etMindHost #etMindSyncStatus{flex:1 0 100%}}
 </style>
 <button type="button" id="etMindLaunch" title="دفترچه ذهن" aria-label="دفترچه ذهن"><span aria-hidden="true">📝</span></button>
 <dialog id="etMindDialog" aria-label="دفترچه ذهن"><div id="etMindDialogHead"><button type="button" id="etMindDialogClose" class="btn-ghost" aria-label="بستن">×</button></div><div id="etMindDialogBody"></div></dialog>
@@ -10150,6 +10162,14 @@ const ETMindCore=(()=>{
  async function decrypt(raw,password,format,aad){try{const {x,salt,iv}=parseEnvelope(raw,format),key=await derive(password,salt);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:bytes(aad)},key,un64(x.cipher));return {value:JSON.parse(new TextDecoder().decode(plain)),key,salt};}catch{throw Error('رمز نادرست است یا داده قابل خواندن نیست.');}}
  const seal=(b,k,s)=>encrypt(validate(b),k,s,'ETMindEncrypted','EasyTechno-Mind-v1');
  async function unseal(raw,password){const r=await decrypt(raw,password,'ETMindEncrypted','EasyTechno-Mind-v1');return {book:validate(r.value),key:r.key,salt:r.salt};}
+ // Refresh an already unlocked library only when the remote envelope uses the same key salt.
+ async function unsealWithKey(raw,key,salt){
+  const r=parseEnvelope(raw,'ETMindEncrypted');
+  if(!key||!salt||r.salt.length!==salt.length||!r.salt.every((v,i)=>v===salt[i]))throw Error('رمز کتابخانه تغییر کرده است.');
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv,additionalData:bytes('EasyTechno-Mind-v1')},key,un64(r.x.cipher));
+  return validate(JSON.parse(new TextDecoder().decode(plain)));
+ }
+
  async function sealShelf(notes,id,k,s){validateNotes(notes,new Set([id]));return encrypt(notes,k,s,'ETMindShelfEncrypted','EasyTechno-Mind-shelf-v1:'+id);}
  async function unsealShelf(raw,id,password){const r=await decrypt(raw,password,'ETMindShelfEncrypted','EasyTechno-Mind-shelf-v1:'+id);validateNotes(r.value,new Set([id]));return {notes:r.value,key:r.key,salt:r.salt};}
  function mergeBooks(current,imported){
@@ -10223,7 +10243,7 @@ const ETMindCore=(()=>{
   if(x&&'amount' in x&&parser.amounts(short).length!==1)x.amount='';
   return x;
  }
- return {LIMIT,MAX_NOTES,MAX_POINTS,MAX_SHELVES,MAX_ATTACH,MAX_ATTACHMENT,palette,icons,iconCatalog,normalizeIcon,validIcon,covers,papers,blank,validate,random,derive,seal,unseal,sealShelf,unsealShelf,mergeBooks,suggest,validAttachment,shelfByKind,manualTypes,manualDraft};
+ return {LIMIT,MAX_NOTES,MAX_POINTS,MAX_SHELVES,MAX_ATTACH,MAX_ATTACHMENT,palette,icons,iconCatalog,normalizeIcon,validIcon,covers,papers,blank,validate,random,derive,seal,unseal,unsealWithKey,sealShelf,unsealShelf,mergeBooks,suggest,validAttachment,shelfByKind,manualTypes,manualDraft};
 })();
 
 
@@ -10237,8 +10257,9 @@ const ETMindCore=(()=>{
  const labels={auto:'تشخیص خودکار',personal:'شخصی و ایده‌ها',debt:'مشتریان بدهکار',trade:'خرید و فروش',stock:'کالاها و انبار',finance:'مدیریت مالی',service:'خدمات کامپیوتری',calendar:'تقویم و یادآوری‌ها'};
  host.innerHTML=`
  <div id="etMindLibraryHead" class="et-books-head"><h2>دفترچه ذهن</h2><div class="et-books-actions"><button type="button" class="btn-ghost" id="etMindFull">تمام صفحه</button><button type="button" class="btn-ghost" id="etMindSettings" aria-expanded="false">تنظیمات</button></div></div>
- <div id="etMindSecurity" class="et-books-panel hidden"><div class="et-books-actions"><label for="etMindScope">محل ذخیره</label><select id="etMindScope"><option value="local">فقط همین دستگاه</option><option value="shared">مشترک و رمزنگاری‌شده</option></select><button type="button" class="btn-ghost" id="etMindSecure">رمزگذاری کل کتابخانه</button><button type="button" class="btn-ghost hidden" id="etMindLock">قفل کل کتابخانه</button></div><div class="et-books-actions"><button type="button" class="btn-ghost" id="etMindExport">خروجی پشتیبان</button><button type="button" class="btn-ghost" id="etMindImport">بازیابی پشتیبان</button><input id="etMindFile" type="file" accept=".json,application/json" hidden /></div><p class="hint">دفترچه محلی و مشترک جدا هستند.</p></div>
+ <div id="etMindSecurity" class="et-books-panel hidden"><div class="et-books-actions"><label for="etMindScope">محل ذخیره</label><select id="etMindScope"><option value="local">فقط همین دستگاه</option><option value="shared">مشترک و رمزنگاری‌شده</option></select><button type="button" class="btn-ghost" id="etMindSecure">رمزگذاری کل کتابخانه</button><button type="button" class="btn-ghost hidden" id="etMindLock">قفل کل کتابخانه</button></div><div class="et-books-actions"><button type="button" class="btn-ghost" id="etMindExport">خروجی پشتیبان</button><button type="button" class="btn-ghost" id="etMindImport">بازیابی پشتیبان</button><button class="btn-ghost hidden" type="button" id="etMindCopyLocal">کپی یادداشت‌های محلی به مشترک</button><input id="etMindFile" type="file" accept=".json,application/json" hidden /></div><p class="hint">دفترچه محلی و مشترک جدا هستند؛ برای مشاهده مشترک روی دستگاه دیگر با همان حساب و رمز دفترچه وارد شوید.</p></div>
  <div id="etMindUnlockArea" class="et-books-panel hidden"><h3 id="etMindPasswordTitle">رمز دفترچه</h3><input id="etMindPassword" type="password" maxlength="160" autocomplete="off" placeholder="رمز دفترچه" aria-label="رمز دفترچه"/><div class="et-books-actions"><button class="btn" type="button" id="etMindUnlock">تأیید رمز</button><button class="btn-ghost" type="button" id="etMindPasswordCancel">انصراف</button></div><p class="hint">رمز حداقل ۸ نویسه و غیرقابل بازیابی است.</p></div>
+ <div id="etMindSyncBar" class="et-books-syncbar"><button class="btn-ghost" type="button" id="etMindModeToggle" aria-label="تغییر محل ذخیره">فقط همین دستگاه</button><button class="btn-ghost hidden" type="button" id="etMindSyncNow">↻ همگام‌سازی دفترچه</button><span id="etMindSyncStatus" role="status" aria-live="polite"></span></div>
  <div id="etMindStatus" class="et-books-status" role="status" aria-live="polite"></div>
  <div id="etMindUnlocked">
   <div id="etMindLibrary">
@@ -10281,10 +10302,14 @@ const ETMindCore=(()=>{
  </div>`;
  const options=(id,v)=>{for(const [k,txt] of v){const opt=e('option',txt);opt.value=k;by(id).append(opt);}};
  options('etMindCategory',Object.entries(labels));
- let scope='local',book=null,loadedRaw=null,key=null,salt=null,securityMode='',pendingImport=null,protectId=null,bookFormId=null;
- let iconUploadEpoch=0,iconPending=false;
+ const sharedKey='shopMindNotebookSharedV1',localKey='mindNotebookLocalV1',prefKey='mindNotebookScopeV1';
+ const bridge=()=>typeof parent!=='undefined'?parent.EasyTechnoSession:null;
+ const priorScope=ETStorage.getItem(prefKey);
+ let scopePreference=['local','shared'].includes(priorScope)?priorScope:null;
+ let scope=scopePreference||(ETStorage.getItem(sharedKey)&&!ETStorage.getItem(localKey)?'shared':'local'),book=null,loadedRaw=null,key=null,salt=null,securityMode='',pendingImport=null,protectId=null,bookFormId=null;
+ let iconUploadEpoch=0,iconPending=false,syncChecking=false,remoteReceiving=false,syncEpoch=0;
  let manageDelete=false,movingToFull=false,shelfId=null,folderSession=null,selected=null,strokes=[],attachments=[],undo=[],dirty=false,revision=0,editEpoch=0,autoTimer=null,autoTask=null,busy=false,inkBusy=false,recognition=null,recorder=null,mediaStream=null,mediaPending=false,mediaToken=0,mediaTimer=null,erase=false,highlight=false,active=null;
- const keyName=()=>scope==='local'?'mindNotebookLocalV1':'shopMindNotebookSharedV1';
+ const keyName=()=>scope==='local'?localKey:sharedKey;
  const status=(msg,err=false)=>{const a=by('etMindStatus');a.textContent=msg;a.dataset.error=String(err);};
  const autoStatus=(msg,err=false)=>{const a=by('etMindAutoStatus');a.textContent=msg;a.dataset.error=String(err);};
  const inkStatus=(msg,err=false)=>{const a=by('etMindInkStatus');a.textContent=msg;a.dataset.error=String(err);};
@@ -10303,7 +10328,10 @@ const ETMindCore=(()=>{
  const currentNotes=()=>!shelf()?[]:shelf().sealed?(folderSession?.id===shelfId?folderSession.notes:[]):book.notes.filter(n=>n.shelf===shelfId);
  const sorted=()=>[...currentNotes()].sort((a,b)=>a.created.localeCompare(b.created)||a.id.localeCompare(b.id));
  const isMediaBusy=()=>!!recorder||mediaPending;
- window.etMindHasUnsaved=()=>dirty||busy||!!autoTask||inkBusy||!!recognition||isMediaBusy();
+ window.etMindHasUnsaved=()=>dirty||busy||!!autoTask||inkBusy||!!recognition||isMediaBusy()||iconPending||remoteReceiving;
+ window.etMindCanReceiveShared=()=>!window.etMindHasUnsaved()&&active===null&&by('etMindBookForm').classList.contains('hidden')&&!String(by('etMindPassword').value||'').trim()&&!pendingImport;
+ window.etMindGetReceiveView=()=>({modal:!!dialog.open,scope});
+
  function mark(){dirty=true;revision++;autoStatus('در انتظار ذخیره خودکار…');schedule();}
  function schedule(){clearTimeout(autoTimer);if(!dirty||!shelfId)return;autoTimer=setTimeout(()=>{if(busy||inkBusy||recognition||isMediaBusy()||active!==null||autoTask){schedule();return;}autoTask=savePage(false).catch(err=>{autoStatus(String(err.message||err),true);status('ذخیره خودکار انجام نشد؛ صفحه را نبندید.',true);}).finally(()=>{autoTask=null;});},1300);}
  function stopVoice(){if(recognition){const r=recognition;recognition=null;try{r.abort();}catch{}by('etMindVoice').textContent='گفتار به متن';}}
@@ -10314,11 +10342,13 @@ const ETMindCore=(()=>{
  }
  const leaveRoom=()=>{stopVoice();stopRecording(true);};
  function refreshControls(){
-  hidden('etMindUnlocked',!book);hidden('etMindSecure',!book||!!key||scope==='shared');hidden('etMindLock',!book||!key);hidden('etMindUnlockArea',!securityMode);
+  hidden('etMindUnlocked',!book);hidden('etMindSecure',!book||!!key||scope==='shared');hidden('etMindLock',!book||!key);hidden('etMindUnlockArea',!securityMode||securityMode==='waitShared');
   if(!book)hidden('etMindSecurity',false);
   for(const a of host.querySelectorAll('button,input,textarea,select'))a.disabled=busy;
   if(!busy&&book&&shelfId){const c=sorted(),i=c.findIndex(n=>n.id===selected);by('etMindPrev').disabled=i<=0&&!(selected===null&&c.length);by('etMindNext').disabled=i<0||i>=c.length-1;by('etMindDelete').disabled=!selected;}
   if(!busy&&!book){by('etMindExport').disabled=true;by('etMindImport').disabled=true;}
+  hidden('etMindCopyLocal',scope!=='shared'||!book||!key||!ETStorage.getItem(localKey));
+  by('etMindSyncNow').disabled=busy||syncChecking||remoteReceiving;
  }
  async function write(next,encryptKey=key,encryptSalt=salt){
   next=M.validate(next);
@@ -10328,10 +10358,10 @@ const ETMindCore=(()=>{
   if(rawRead()!==loadedRaw)throw Error('کتابخانه هم‌زمان تغییر کرده؛ ذخیره انجام نشد.');
   try{ETStorage.setItem(keyName(),raw);}catch{throw Error('حافظه دستگاه کافی نیست. خروجی بگیرید و حجم پیوست‌ها را کاهش دهید.');}
   if(rawRead()!==raw)throw Error('ذخیره کتابخانه تأیید نشد.');
-  loadedRaw=raw;book=next;
+  loadedRaw=raw;book=next;if(scope==='shared')void refreshMindSyncStatus();
  }
  async function act(fn,{allowMedia=false}={}){
-  if(busy||inkBusy||(!allowMedia&&isMediaBusy())){if(isMediaBusy())mediaStatus('ابتدا ضبط صدا یا افزودن عکس را تمام کنید.',true);return;}
+  if(busy||remoteReceiving||inkBusy||(!allowMedia&&isMediaBusy())){if(isMediaBusy())mediaStatus('ابتدا ضبط صدا یا افزودن عکس را تمام کنید.',true);return;}
   if(active!==null)return;
   stopVoice();clearTimeout(autoTimer);busy=true;refreshControls();
   try{if(autoTask)await autoTask;await fn();}
@@ -10344,25 +10374,62 @@ const ETMindCore=(()=>{
  }
  function exitRoom(){leaveRoom();clearTimeout(autoTimer);folderSession=null;shelfId=null;resetPage();setMode(false);drawLibrary();}
  function load(){
-  manageDelete=false;resetIconUpload();hidden('etMindBookForm',true);exitRoom();key=null;salt=null;book=null;securityMode='';pendingImport=null;protectId=null;loadedRaw=rawRead();by('etMindPassword').value='';
+  syncEpoch++;manageDelete=false;resetIconUpload();hidden('etMindBookForm',true);exitRoom();key=null;salt=null;book=null;securityMode='';pendingImport=null;protectId=null;loadedRaw=rawRead();by('etMindPassword').value='';
   try{
    if(loadedRaw){const obj=JSON.parse(loadedRaw);if(obj.format==='ETMindEncrypted'){securityMode='unlock';status('کتابخانه قفل است.');}
     else if(scope==='local'){book=M.validate(obj);status('');}else throw Error('کتابخانه مشترک باید رمزنگاری شده باشد.');}
-   else if(scope==='shared'){securityMode='create';status('برای ساخت کتابخانه مشترک، رمز انتخاب کنید.');}
+   else if(scope==='shared'){securityMode='waitShared';status('در انتظار بررسی نسخه مشترک؛ ابتدا همگام‌سازی انجام شود.');}
    else{book=M.blank();status('');}
   }catch(err){status(String(err.message||err),true);}
-  passwordPanel();drawLibrary();refreshControls();
+  passwordPanel();drawLibrary();refreshControls();renderScope();void refreshMindSyncStatus();
  }
  function passwordPanel(){
-  const titles={unlock:'رمز کتابخانه',create:'رمز جدید کتابخانه مشترک',encrypt:'رمز جدید کل کتابخانه',import:'رمز فایل پشتیبان',shelfUnlock:'رمز این دفترچه',shelfEncrypt:'رمز جدید این دفترچه'};
+  const titles={unlock:'رمز کتابخانه',create:'رمز جدید کتابخانه مشترک',encrypt:'رمز جدید کل کتابخانه',import:'رمز فایل پشتیبان',shelfUnlock:'رمز این دفترچه',shelfEncrypt:'رمز جدید این دفترچه',copyLocal:'رمز کتابخانه محلی'};
   by('etMindPasswordTitle').textContent=titles[securityMode]||'رمز دفترچه';refreshControls();
-  if(securityMode)requestAnimationFrame(()=>{by('etMindUnlockArea').scrollIntoView({block:'nearest'});by('etMindPassword').focus();});
+  if(securityMode&&securityMode!=='waitShared')requestAnimationFrame(()=>{by('etMindUnlockArea').scrollIntoView({block:'nearest'});by('etMindPassword').focus();});
  }
  by('etMindSettings').onclick=()=>toggle('etMindSettings','etMindSecurity');
- by('etMindScope').onchange=()=>{const v=by('etMindScope').value;by('etMindScope').value=scope;act(async()=>{await flush();scope=v;by('etMindScope').value=scope;load();});};
+  function renderScope(){
+  by('etMindScope').value=scope;by('etMindModeToggle').textContent=scope==='shared'?'مشترک و رمزنگاری‌شده':'فقط همین دستگاه';
+  hidden('etMindSyncNow',scope!=='shared');
+  if(scope==='local')by('etMindSyncStatus').textContent='محلی؛ با دستگاه دیگر مشترک نیست';
+ }
+ function setPreference(v){scope=v;scopePreference=v;ETStorage.setItem(prefKey,v);by('etMindScope').value=v;}
+ async function chooseScope(v){
+  if(v===scope||!['local','shared'].includes(v))return;
+  await act(async()=>{await flush();setPreference(v);load();});
+  if(scope==='shared')void syncNotebookNow();
+ }
+ by('etMindScope').onchange=()=>{const v=by('etMindScope').value;by('etMindScope').value=scope;void chooseScope(v);};
+ by('etMindModeToggle').onclick=()=>chooseScope(scope==='local'?'shared':'local');
+ const syncLabels={waiting:'در انتظار بررسی نسخه سرور',deferred:'نسخه جدید آماده است؛ ویرایش را تمام کنید و در صفحه اصلی همگام‌سازی بزنید.',checking:'در حال همگام‌سازی…',offline:'آفلاین؛ تغییرات محلی محفوظ است.',login:'برای همگام‌سازی دوباره آنلاین وارد شوید.',conflict:'اختلاف نسخه؛ ابتدا از دفترچه خروجی بگیرید.',pending:'در انتظار تأیید سرور',empty:'هنوز دفترچه مشترک ایجاد نشده است.',synced:'همگام‌سازی تأیید شد'};
+ async function refreshMindSyncStatus(result=null){
+  if(scope!=='shared')return;const epoch=syncEpoch;
+  try{
+   const api=bridge();if(!api?.getMindSyncState){by('etMindSyncStatus').textContent='برای همگام‌سازی نسخه جدید برنامه را بارگذاری کنید.';return;}
+   const r=result||await api.getMindSyncState();if(scope!=='shared'||epoch!==syncEpoch)return;
+   by('etMindSyncStatus').textContent=(syncLabels[r.status]||syncLabels.waiting)+(r.status==='synced'?' • '+r.revision:'');
+   if(r.canCreate&&!rawRead()&&securityMode==='waitShared'&&!busy&&!remoteReceiving){securityMode='create';status('نسخه مشترک هنوز وجود ندارد. فقط یک بار رمز جدید بسازید.');passwordPanel();}
+   else if(!r.canCreate&&securityMode==='create'&&rawRead()&&window.etMindCanReceiveShared())load();
+  }catch{if(scope==='shared'&&epoch===syncEpoch)by('etMindSyncStatus').textContent='وضعیت همگام‌سازی تأیید نشد.';}
+ }
+ async function syncNotebookNow(){
+  if(scope!=='shared'||syncChecking||busy||remoteReceiving)return;
+  if(dirty){await act(()=>flush());if(dirty)return;}
+  syncChecking=true;by('etMindSyncNow').disabled=true;by('etMindSyncStatus').textContent=syncLabels.checking;
+  try{const api=bridge();if(!api?.syncMindShared)throw Error('برای همگام‌سازی نسخه جدید برنامه را بارگذاری کنید.');
+   const result=await api.syncMindShared();await refreshMindSyncStatus(result);
+   if(scope==='shared'&&!busy&&!dirty&&!remoteReceiving&&rawRead()!==loadedRaw&&window.etMindCanReceiveShared())await window.etMindReceiveShared();
+  }catch(err){if(scope==='shared')by('etMindSyncStatus').textContent=String(err.message||err);}
+  finally{syncChecking=false;refreshControls();void refreshMindSyncStatus();}
+ }
+ by('etMindSyncNow').onclick=syncNotebookNow;
+ // Keep the receiver responsive while the notebook is open, but avoid network polling from the iframe.
+ if(typeof setInterval==='function')setInterval(()=>{if(scope==='shared'&&!document.hidden)void refreshMindSyncStatus();},1800);
+
  by('etMindSecure').onclick=()=>act(async()=>{await flush();securityMode='encrypt';passwordPanel();});
  by('etMindLock').onclick=()=>act(async()=>{await flush();load();});
- by('etMindPasswordCancel').onclick=()=>{if(busy)return;by('etMindPassword').value='';if(['unlock','create'].includes(securityMode)){if(scope==='shared'){scope='local';by('etMindScope').value=scope;load();}else passwordPanel();return;}securityMode='';protectId=null;pendingImport=null;passwordPanel();};
+ by('etMindPasswordCancel').onclick=()=>{if(busy)return;by('etMindPassword').value='';if(['unlock','create','waitShared'].includes(securityMode)){if(scope==='shared'){setPreference('local');load();}else passwordPanel();return;}securityMode='';protectId=null;pendingImport=null;passwordPanel();};
  by('etMindUnlock').onclick=()=>act(async()=>{
   const password=by('etMindPassword').value;by('etMindPassword').value='';
   if(securityMode==='unlock'){
@@ -10370,6 +10437,10 @@ const ETMindCore=(()=>{
    const r=await M.unseal(loadedRaw,password);book=r.book;key=r.key;salt=r.salt;drawLibrary();
   }else if(securityMode==='create'||securityMode==='encrypt'){
    if(password.length<8)throw Error('رمز حداقل ۸ نویسه داشته باشد.');
+   if(scope==='shared'&&securityMode==='create'){
+    if(rawRead()!==null){load();throw Error('نسخه مشترک اکنون دریافت شد؛ رمز قبلی را وارد کنید.');}
+    const api=bridge();if(!await api?.confirmMindCreation?.()){securityMode='waitShared';passwordPanel();setTimeout(()=>{if(scope==='shared')void syncNotebookNow();},100);throw Error('ابتدا همگام‌سازی با سرور تأیید شود؛ رمز جدید نسازید.');}
+   }
    await flush();const s=M.random(16),k=await M.derive(password,s);await write(book||M.blank(),k,s);key=k;salt=s;drawLibrary();
   }else if(securityMode==='shelfUnlock'){
    const f=book.shelves.find(x=>x.id===protectId);if(!f?.sealed)throw Error('دفترچه پیدا نشد.');
@@ -10383,9 +10454,49 @@ const ETMindCore=(()=>{
    await write(next);folderSession={id:f.id,key:k,salt:s,notes};drawOpen();
   }else if(securityMode==='import'){
    const r=await M.unseal(pendingImport,password);await mergeImport(r.book);pendingImport=null;
+  }else if(securityMode==='copyLocal'){
+   if(scope!=='shared'||!book||!key||!pendingImport)throw Error('ابتدا دفترچه مشترک را باز کنید.');
+   const raw=pendingImport,r=await M.unseal(raw,password);if(ETStorage.getItem(localKey)!==raw)throw Error('دفترچه محلی تغییر کرده است؛ دوباره کپی کنید.');
+   await copyLocalBook(r.book);pendingImport=null;securityMode='';passwordPanel();return;
   }else return;
-  securityMode='';protectId=null;passwordPanel();status('عملیات رمزگذاری با موفقیت انجام شد.');
+  securityMode='';protectId=null;passwordPanel();status('عملیات رمزگذاری با موفقیت انجام شد.');void refreshMindSyncStatus();
  });
+  async function copyLocalBook(src){
+  await flush();if(scope!=='shared'||!key||!book)throw Error('ابتدا دفترچه مشترک را باز کنید.');
+  const r=M.mergeBooks(book,src);await write(r.book);exitRoom();
+  status('کپی انجام شد؛ '+r.added.toLocaleString('fa-IR')+' صفحه جدید؛ موارد تکراری یا قفل‌شده متعارض: '+r.skipped.toLocaleString('fa-IR')+' . نسخه محلی محفوظ است.');
+ }
+ by('etMindCopyLocal').onclick=()=>act(async()=>{
+  if(scope!=='shared'||!key||!book)throw Error('ابتدا دفترچه مشترک را باز کنید.');
+  const raw=ETStorage.getItem(localKey);if(!raw)throw Error('یادداشت محلی پیدا نشد.');
+  if(!confirm('یادداشت‌های محلی به کتابخانه مشترک رمزگذاری‌شده کپی شوند؟ نسخه محلی حذف نمی‌شود.'))return;
+  const obj=JSON.parse(raw);if(obj.format==='ETMindEncrypted'){pendingImport=raw;securityMode='copyLocal';passwordPanel();return;}
+  await copyLocalBook(M.validate(obj));
+ });
+ // The cloud receiver calls this only after checking that no notebook draft is being edited.
+ window.etMindReceiveShared=async()=>{
+  if(scope!=='shared'){
+   // An untouched new device automatically selects the existing shared library.
+   if(!scopePreference&&!ETStorage.getItem(localKey)&&ETStorage.getItem(sharedKey)&&window.etMindCanReceiveShared()){
+    scope='shared';load();
+   }
+   return;
+  }
+  if(rawRead()===loadedRaw){void refreshMindSyncStatus();return;}
+  if(!window.etMindCanReceiveShared())return;
+  const raw=rawRead(),oldKey=key,oldSalt=salt,fid=shelfId,nid=selected;
+  remoteReceiving=true;syncEpoch++;
+  try{
+   if(raw&&oldKey&&oldSalt&&book){
+    try{
+     const next=await M.unsealWithKey(raw,oldKey,oldSalt);if(raw!==rawRead())throw Error('نسخه عوض شد.');
+     exitRoom();book=next;loadedRaw=raw;key=oldKey;salt=oldSalt;securityMode='';passwordPanel();drawLibrary();
+     const f=book.shelves.find(x=>x.id===fid);if(f&&!f.sealed)openRoom(fid,nid,nid===null);
+     status('یادداشت‌های مشترک از دستگاه دیگر دریافت شدند.');
+    }catch{load();status('نسخه مشترک جدید دریافت شد؛ رمز دفترچه را وارد کنید.');}
+   }else{load();if(raw)status('نسخه مشترک دریافت شد؛ همان رمز دفترچه را وارد کنید.');}
+  }finally{remoteReceiving=false;refreshControls();void refreshMindSyncStatus();}
+ };
  by('etMindPassword').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();by('etMindUnlock').click();}});
  // The local atlas ships with EasyTechno; a fallback is visible if artwork is unavailable.
  if(typeof Image==='function'){const atlas=new Image();atlas.onload=()=>{host.dataset.mindAtlas='ready';};atlas.src='./easytechno-leather-gold-lite-v1.webp';}
@@ -10703,7 +10814,7 @@ const ETMindCore=(()=>{
     status('نمای چاپ باز شد؛ در پنجره جدید گزینه ذخیره PDF را انتخاب کنید.');
    }catch(err){win.close();throw err;}});
  };
- launch.onclick=()=>{if(dialog.open)return;if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead())load();by('etMindDialogBody').append(host);dialog.showModal();requestAnimationFrame(paint);};
+ launch.onclick=()=>{if(dialog.open)return;if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead()){if(scope==='shared')void window.etMindReceiveShared();else load();}by('etMindDialogBody').append(host);dialog.showModal();requestAnimationFrame(paint);if(scope==='shared')void syncNotebookNow();};
  function closeDialog(){if(!dialog.open)return;act(async()=>{await flush();if(shelf()?.sealed)exitRoom();dialog.close();});}
  by('etMindDialogClose').onclick=closeDialog;
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeDialog();});
@@ -10711,8 +10822,8 @@ const ETMindCore=(()=>{
  dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeDialog();}});
  by('etMindFull').onclick=()=>act(async()=>{await flush();if(dialog.open){movingToFull=true;dialog.close();}switchPage('mindPage');requestAnimationFrame(paint);});
  const oldSwitch=window.switchPage||switchPage;
- if(typeof oldSwitch==='function')switchPage=function(pid,...args){if(pid!=='mindPage'){leaveRoom();if(dirty)schedule();else if(shelf()?.sealed&&!busy&&!autoTask)exitRoom();}else if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead())load();return oldSwitch.call(this,pid,...args);};
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecording(true);if(dirty)schedule();}});
+ if(typeof oldSwitch==='function')switchPage=function(pid,...args){if(pid!=='mindPage'){leaveRoom();if(dirty)schedule();else if(shelf()?.sealed&&!busy&&!autoTask)exitRoom();}else if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead()){if(scope==='shared')void window.etMindReceiveShared();else load();}return oldSwitch.call(this,pid,...args);};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecording(true);if(dirty)schedule();}else if(scope==='shared'){void refreshMindSyncStatus();}});
  window.addEventListener('beforeunload',ev=>{if(window.etMindHasUnsaved()){ev.preventDefault();ev.returnValue='';}});
  load();
 })();

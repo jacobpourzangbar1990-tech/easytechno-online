@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const cfg=window.ET_CONFIG, base=String(cfg.supabaseUrl||"").replace(/\/$/,"");
 let session=null, prefix="", revision=0, syncedDigest="", busy=false, conflicted=false, timer=null, opened=false, releaseLock=null, restoring=false;
+const mindKey="shopMindNotebookSharedV1";let mindCheckedAt=0,mindReceiveDeferred=false,mindFingerprintCache=null;
 const MAX=24*1024*1024, enc=new TextEncoder(),dec=new TextDecoder();
 const ready=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)&&cfg.publishableKey&&!cfg.publishableKey.includes("YOUR-")&&!cfg.publishableKey.startsWith("sb_secret_");
 const msg=(s,c="")=>{$("status").textContent=s;$("status").className=c;};
@@ -23,8 +24,16 @@ async function replaceDocs(rows){const d=await db();return new Promise((resolve,
 function b64(blob){return new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.onerror=()=>rej(f.error);f.readAsDataURL(blob);});}
 function unb64(s){const binary=atob(s),a=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)a[i]=binary.charCodeAt(i);return a;}
 async function snapshot(autoPrivate=true){const local={};for(const k of keys().filter(canSync))local[k]=storage.getItem(k);const rows=await documents(),docs=[];for(const r of rows.sort((a,b)=>String(a.id).localeCompare(String(b.id)))){if(!(r.blob instanceof Blob))throw Error("سند محلی نامعتبر است");docs.push({id:r.id,owner:r.owner,name:r.name,type:r.type,created:r.created,data:await b64(r.blob)});}return attachMirror({format:"easytechno-cloud-v1",storage:local,documents:docs},{auto:autoPrivate});}
+function mindEnvelopeOK(raw){
+ if(raw==null)return true;
+ try{
+  if(typeof raw!=='string'||raw.length>6000000)return false;const x=JSON.parse(raw),b64=/^[A-Za-z0-9+/]+={0,2}$/;
+  return x.format==='ETMindEncrypted'&&x.version===1&&typeof x.salt==='string'&&typeof x.iv==='string'&&typeof x.cipher==='string'&&b64.test(x.salt)&&b64.test(x.iv)&&b64.test(x.cipher)&&unb64(x.salt).length===16&&unb64(x.iv).length===12&&x.cipher.length>=24&&x.cipher.length<=5500000&&x.cipher.length%4===0;
+ }catch{return false;}
+}
 function validate(p){if(!p||p.format!=="easytechno-cloud-v1"||!p.storage||typeof p.storage!=="object"||Array.isArray(p.storage)||!Array.isArray(p.documents))throw Error("ساختار نسخه معتبر نیست");
 const ks=Object.keys(p.storage);for(const k of ks){if(!canSync(k)||typeof p.storage[k]!=="string")throw Error("کلید نامعتبر در پشتیبان");}for(const k of ["productsWindows11RTL_v1","shopCalendarReminders_v1","shopIndependentAccounts_v1"]){if(p.storage[k])JSON.parse(p.storage[k]);}
+if(!mindEnvelopeOK(p.storage[mindKey]))throw Error('کتابخانه مشترک باید رمزگذاری شده باشد.');
 const seen=new Set();for(const d of p.documents){if(!d||!d.id||!d.owner||typeof d.data!=="string"||seen.has(String(d.id)))throw Error("سند نامعتبر یا تکراری");seen.add(String(d.id));}
 if(p.privateBackup!==undefined)privateBundleOK(p.privateBackup,true);if(enc.encode(JSON.stringify(p)).length>MAX)throw Error("حجم نسخه بیش از ۲۴ مگابایت است. اسناد حجیم را پیش از ادامه کاهش دهید.");return p;}
 function normalize(p){const local={};for(const k of Object.keys(p.storage).sort())local[k]=p.storage[k];return {format:p.format,storage:local,documents:[...p.documents].sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(d=>({id:d.id,owner:d.owner,name:d.name,type:d.type,created:d.created,data:d.data})),...(p.privateBackup?{privateBackup:privateBundleOK(p.privateBackup,true)}:{})};}
@@ -157,7 +166,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=debt-quote-v1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=mind-library-shared-sync-v7";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -170,7 +179,7 @@ function planLiveShared(local,next,lf,nf){
  // The old independently encrypted private mirror and attachment store must be unchanged.
  if([...new Set([...Object.keys(lf),...Object.keys(nf)])].some(k=>!k.startsWith('key:')&&lf[k]!==nf[k]))return null;
  const changes=changedStorageKeys(local.storage,next.storage);if(!changes.length)return null;
- if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&!liveThemeKeys.has(k)))return null;
+ if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&k!==mindKey&&!liveThemeKeys.has(k)))return null;
  let notes=null,financial=null;
  try{
   if(changes.includes(mainKey)||changes.includes(noteKey)){
@@ -190,12 +199,23 @@ function planLiveShared(local,next,lf,nf){
   }
   if(changes.includes(chatKey)&&next.storage[chatKey]!==undefined){const c=JSON.parse(next.storage[chatKey]);if(c?.version!==1||!Array.isArray(c.chats))return null;}
  }catch{return null;}
- return {changes,notes,financial,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k))};
+ if(changes.includes(mindKey)&&!mindEnvelopeOK(next.storage[mindKey]))return null;
+ return {changes,notes,financial,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k)),mind:changes.includes(mindKey)};
 }
 function mergeAppearanceOnly(local,remote,lf,rf,clean){
  if(clean)return remote;if(!baseline)return null;
+ // If the server changed ONLY the encrypted notebook, disjoint local changes may
+ // stay intact. Never choose between two independently changed encrypted notebooks.
+ const remoteChanges=[...new Set([...Object.keys(baseline),...Object.keys(rf)])].filter(k=>baseline[k]!==rf[k]);
+ const mk='key:'+mindKey;
+ if(remoteChanges.length===1&&remoteChanges[0]===mk){
+  if(lf[mk]!==baseline[mk]&&lf[mk]!==rf[mk])return null;
+  const next={...local,storage:{...local.storage}};
+  if(Object.hasOwn(remote.storage,mindKey))next.storage[mindKey]=remote.storage[mindKey];else delete next.storage[mindKey];
+  return next;
+ }
  const changed=[...new Set([...Object.keys(baseline),...Object.keys(lf)])].filter(k=>baseline[k]!==lf[k]);
- if(!changed.length||changed.some(k=>!k.startsWith('key:')||!appearanceKeys.has(k.slice(4))&&k!=='key:'+chatKey||(baseline[k]!==rf[k]&&lf[k]!==rf[k])))return null;
+ if(!changed.length||changed.some(k=>!k.startsWith('key:')||!appearanceKeys.has(k.slice(4))&&k!=='key:'+chatKey&&k!=='key:'+mindKey||(baseline[k]!==rf[k]&&lf[k]!==rf[k])))return null;
  const next={...remote,storage:{...remote.storage}};for(const k of changed){const name=k.slice(4);if(Object.hasOwn(local.storage,name))next.storage[name]=local.storage[name];else delete next.storage[name];}return next;
 }
 async function safelyReceiveRemote(local,localDigest,remote,writeStart){
@@ -217,7 +237,7 @@ async function safelyReceiveRemote(local,localDigest,remote,writeStart){
    try{for(const k of live.changes){if(Object.hasOwn(next.storage,k))storage.setItem(k,next.storage[k]);else storage.removeItem(k);if(storage.getItem(k)!==(Object.hasOwn(next.storage,k)?next.storage[k]:null))throw Error('دریافت اطلاعات مشترک تأیید نشد.');}}
    catch(e){for(const [k,v] of old)try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw e;}finally{receivingShared=false;}
    // Update the live state before yielding to background scripts.
-   try{dashboard.contentWindow.etReceiveLiveShared(live);}catch(e){console.warn('Live receive view refresh failed',e);frame(true,view);}
+   try{await dashboard.contentWindow.etReceiveLiveShared(live);}catch(e){console.warn('Live receive view refresh failed',e);frame(true,view);}
    await acknowledge(payload,rr,serverHash);
   }else{
    // Only the dashboard/calendar read view is eligible for a full refresh; no form is discarded.
@@ -239,7 +259,7 @@ async function refresh(force=false,duringRestore=false){
   const writeStart=writeGeneration;
   // Most polls require only a tiny revision query; periodically audit storage in full.
   let remote;
-  if(!force&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000){remote=await cloudRevision();if(Number(remote?.revision||0)===revision&&writeGeneration===writeStart&&dirtyCount===0){knownOffline=false;lastSyncAt=new Date().toISOString();msg("همگام • نسخه "+revision,"good");return true;}}
+  if(!force&&dirtyCount===0&&baseline&&Date.now()-lastFullAudit<60000){remote=await cloudRevision();if(Number(remote?.revision||0)===revision&&writeGeneration===writeStart&&dirtyCount===0){knownOffline=false;lastSyncAt=new Date().toISOString();mindCheckedAt=Date.now();mindReceiveDeferred=false;msg("همگام • نسخه "+revision,"good");return true;}}
   const [p,checked]=await Promise.all([snapshot(),remote?Promise.resolve(remote):cloudRevision()]);remote=checked;lastFullAudit=Date.now();
   let resnapshot=false,d=await digest(p),rr=Number(remote?.revision||0);knownOffline=false;
   if(rr!==revision){
@@ -248,7 +268,7 @@ async function refresh(force=false,duringRestore=false){
    if(!(await reconcileRemote(p,d,full))){
     const received=await safelyReceiveRemote(p,d,full,writeStart);
     if(received==='received'){await inspectPending();return true;}
-    if(received==='deferred'){msg('نسخه جدید در ابر آماده است؛ پس از پایان ویرایش یا بازگشت به خانه دریافت می‌شود.');return false;}
+    if(received==='deferred'){mindReceiveDeferred=true;msg('نسخه جدید در ابر آماده است؛ پس از پایان ویرایش یا بازگشت به خانه دریافت می‌شود.');return false;}
     showConflict(d!==syncedDigest?"این دستگاه و سرور هر دو تغییر کرده‌اند. تغییرات دستگاه محفوظ است؛ پیش از انتخاب نسخه دیگر، پشتیبان رمزگذاری‌شده بگیرید.":"نسخه جدیدتری در دستگاه دیگر ثبت شده است. بدون تأیید شما جایگزین نمی‌شود.");
     await inspectPending(p,d);return false;
    }
@@ -261,7 +281,7 @@ async function refresh(force=false,duringRestore=false){
    if(pending&&pending.expected===rr)clearPending();
    if(!baseline)await acknowledge(p,revision,d);else{lastSyncAt=new Date().toISOString();setMeta();dirtyCount=0;}msg("همگام • نسخه "+revision,"good");
   }
-  if(resnapshot||writeStart!==writeGeneration)await inspectPending();else updateOfflineUi();return true;
+  if(resnapshot||writeStart!==writeGeneration)await inspectPending();else updateOfflineUi();mindCheckedAt=Date.now();mindReceiveDeferred=false;return true;
  }catch(e){
   knownOffline=networkError(e);
   if(needsAuth)msg("ارتباط حساب منقضی شده است؛ تغییرات محلی محفوظ‌اند. دوباره آنلاین وارد شوید.","error");
@@ -680,7 +700,7 @@ function schedulePending(){
 }
 async function acknowledge(p,rr,d){
  const hash=d||await digest(p),fp=await fingerprint(p);
- revision=rr;syncedDigest=hash;baseline=fp;lastSyncAt=new Date().toISOString();
+ revision=rr;syncedDigest=hash;baseline=fp;lastSyncAt=new Date().toISOString();mindCheckedAt=Date.now();mindReceiveDeferred=false;
  setMeta();clearPending();knownOffline=false;needsAuth=false;dirtyCount=0;updateOfflineUi();try{await rememberCloudDocuments(p);}catch{}
 }
 // A failed response can mean the server already committed the snapshot. Compare exact
@@ -720,8 +740,33 @@ async function interpretAssistant(text){
  if(!result||!['command','answer','clarify'].includes(result.kind)||typeof result.text!=='string'||!result.text.trim()||result.text.length>4000)throw Error('پاسخ سرویس آنلاین نامعتبر است.');
  return {kind:result.kind,text:result.text};
 }
+async function getMindSyncState(){
+ const account=prefix,raw=storage.getItem(mindKey);
+ let fp;
+ if(raw!==null){if(mindFingerprintCache?.account===account&&mindFingerprintCache.raw===raw)fp=mindFingerprintCache.fp;else{fp=await hashText(raw);if(account===prefix&&raw===storage.getItem(mindKey))mindFingerprintCache={account,raw,fp};}}
+ const sameAccount=account===prefix&&!!session&&opened,remote=baseline?.['key:'+mindKey];
+ const online=sameAccount&&!needsAuth&&!knownOffline&&navigator.onLine!==false;
+ const checked=!!mindCheckedAt&&Date.now()-mindCheckedAt<60000;
+ const synchronized=!!baseline&&fp===remote&&!!mindCheckedAt;
+ const canCreate=online&&checked&&!mindReceiveDeferred&&!busy&&!restoring&&!conflicted&&raw===null&&!!baseline&&remote===undefined;
+ return {canCreate,synchronized,hasLocal:raw!==null,hasRemote:remote!==undefined,revision,online,checked,
+  status:!sameAccount?'waiting':conflicted?'conflict':needsAuth?'login':!online?'offline':busy||restoring?'checking':mindReceiveDeferred?'deferred':!checked?'waiting':!synchronized?'pending':raw===null?'empty':'synced'};
+}
+async function confirmMindCreation(){
+ const r=await getMindSyncState();if(!r.canCreate)return false;
+ const account=prefix,expected=revision;
+ try{
+  const remote=await cloudRevision();
+  if(prefix!==account||revision!==expected||busy||restoring||conflicted||Number(remote?.revision||0)!==expected||storage.getItem(mindKey)!==null)return false;
+  mindCheckedAt=Date.now();return true;
+ }catch{return false;}
+}
+async function syncMindShared(){
+ if(!busy&&!restoring&&opened&&session)await refresh(true);
+ return getMindSyncState();
+}
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
@@ -742,7 +787,7 @@ async function beginOffline(pass){
  msg('نسخه محلی باز شد؛ تغییرات روی دستگاه ذخیره می‌شوند.');if(!knownOffline&&!needsAuth)void refresh();
 }
 function resetSession(){
- clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;lastFullAudit=0;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
+ clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;lastFullAudit=0;mindCheckedAt=0;mindReceiveDeferred=false;mindFingerprintCache=null;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
  $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
 }
 function openDeviceDialog(){const p=getProfile(),enabled=p?.userId===session?.user?.id;
