@@ -1879,6 +1879,15 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
 
 
 <style id="et-two-way-ledger-quote-styles">
+.et-ledger-quick{display:grid;gap:8px;margin:10px 0 15px;padding:12px;border:1px solid var(--ux-line,var(--line));border-radius:14px;background:var(--ux-soft,var(--panel-strong))}
+.et-ledger-quick-results,.et-ledger-case-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.et-ledger-quick-results:empty{display:none}
+.et-ledger-quick-results button,.et-ledger-case-list button{white-space:normal!important;text-align:start;min-height:44px}
+.et-ledger-selected{display:grid;gap:8px}
+.et-ledger-selected.hidden{display:none!important}
+.et-ledger-case-list small{flex:1 1 100%}
+.et-ledger-balances>div:first-child{border-inline-start:4px solid #bc5b38}
+.et-ledger-balances>div:last-child{border-inline-start:4px solid #568c69}
 .et-ledger-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
 .et-ledger-card{border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);padding:13px;display:grid;gap:8px;min-width:0}
 .et-ledger-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -2190,6 +2199,11 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
   <p id="etcDebtArchiveInfo" class="hint hidden"></p><p id="etcDebtStatus" class="etc-status" role="status" aria-live="polite"></p>
   <section class="etc-box" id="etcCustomerLedgerBox">
     <div class="etc-head"><div><h4>دفتر حساب دوطرفه مشتریان</h4><p class="hint">ثبت طلب مشتری از فروشگاه و بدهی مشتری به فروشگاه؛ گزارش ریزگردش قابل چاپ. مانده‌های دو طرف جدا هستند و خالص صفر به‌تنهایی به معنی تسویه نیست.</p></div></div>
+    <div class="et-ledger-quick">
+      <div class="field"><label for="etcLedgerQuickSearch">انتخاب سریع مشتری</label><input id="etcLedgerQuickSearch" type="search" autocomplete="off" placeholder="نام یا شماره موبایل مشتری را جست‌وجو کنید"></div>
+      <div id="etcLedgerQuickResults" class="et-ledger-quick-results"></div>
+      <div id="etcLedgerQuickSelected" class="et-ledger-selected hidden"></div>
+    </div>
     <form id="etcLedgerForm" autocomplete="off">
       <div class="etc-fields">
         <div class="field"><label for="etcLedgerName">نام مشتری *</label><input id="etcLedgerName" maxlength="120" required placeholder="نام و نام خانوادگی"></div>
@@ -2197,11 +2211,14 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
         <div class="field"><label for="etcLedgerType">نوع گردش حساب</label><select id="etcLedgerType"><option value="receivable">مشتری به فروشگاه بدهکار شد (+ طلب فروشگاه)</option><option value="payable">فروشگاه به مشتری بدهکار شد (+ طلب مشتری)</option><option value="receipt">دریافت وجه از مشتری (کاهش بدهی مشتری)</option><option value="payout">پرداخت وجه به مشتری (کاهش بدهی فروشگاه)</option></select></div>
         <div class="field"><label for="etcLedgerAmount">مبلغ (تومان) *</label><input id="etcLedgerAmount" data-etc-money inputmode="numeric" required placeholder="مثلاً 1,000,000"></div>
         <div class="field"><label for="etcLedgerDate">تاریخ شمسی *</label><input id="etcLedgerDate" inputmode="numeric" required placeholder="1405/10/10"></div>
+        <div class="field" id="etcLedgerRateWrap"><label for="etcLedgerRate">کارمزد توافقی روزانه (%)</label><input id="etcLedgerRate" inputmode="decimal" value="0" placeholder="0"></div>
+        <div class="field" id="etcLedgerDueWrap"><label for="etcLedgerDue">تاریخ شروع کارمزد (شمسی)</label><input id="etcLedgerDue" inputmode="numeric" placeholder="خالی = تاریخ گردش"></div>
+        <div id="etcLedgerFeeCalc" class="etc-full hint" aria-live="polite"></div>
         <div class="field"><label for="etcLedgerReason">بابت</label><input id="etcLedgerReason" maxlength="180" placeholder="مثلاً خرید کالا، برگشت کالا، تسویه"></div>
         <div class="field etc-full"><label for="etcLedgerNote">توضیحات (اختیاری)</label><textarea id="etcLedgerNote" rows="2" maxlength="500"></textarea></div>
       </div>
       <button class="btn" type="submit">ثبت گردش حساب</button>
-      <p class="hint">برای بدهی‌هایی که در فرم «افزودن بدهی» با کارمزد روزانه ثبت شده‌اند، دوباره گردش بدهکاری ثبت نکنید؛ آن پرونده‌ها خودکار در گزارش ریزحساب لحاظ می‌شوند. این دفتر برای گردش‌های دوطرفه بدون کارمزد روزانه است.</p>
+      <p class="hint">بدهی‌های قبلی خودکار در گزارش لحاظ می‌شوند؛ دوباره ثبت نکنید. کارمزد گردش جدید اختیاری و ساده روی اصل مانده است. پرداخت گردش دستی ابتدا به قدیمی‌ترین گردش باز و ابتدا به کارمزد آن اختصاص می‌یابد. پرداخت پرونده قبلی را از دکمه همان پرونده انجام دهید.</p>
       <p id="etcLedgerStatus" class="etc-status" role="status" aria-live="polite"></p>
     </form>
     <div class="etc-head" style="margin-top:16px"><h4>حساب مشتریان</h4></div>
@@ -3708,7 +3725,7 @@ function renderPersonDetail(){
  (entries.length?entries.map(t=>{const paid=settledAmount(t),remaining=remainingAmount(t),cls=entryColor(t.type),status=statusOf(t);return `<div class="account-entry ${esc(t.type)}"><div class="account-entry-head"><strong class="${cls}">${esc((accountKinds[t.type]||['نامشخص'])[0])}: ${fmt(t.amount)} تومان</strong><span>تاریخ ثبت: ${esc(t.date||'-')}</span></div><p ${t.note?'data-et-user dir="auto"':''}>${esc(t.note||'بدون توضیح')}</p><div class="account-settle"><span>تسویه‌شده: ${fmt(paid)} تومان</span><span class="${cls}">باقی‌مانده: ${fmt(remaining)} تومان</span><small>${status==='closed'?'تسویه کامل':status==='partial'?'تسویه جزئی':'تسویه‌نشده'}</small></div>${t.dueDate?`<div class="account-due ${isOverdue(t)?'overdue':''}">سررسید: ${esc(t.dueDate)} ${isOverdue(t)?'— گذشته':''}</div>`:''}${(t.settlements||[]).length?`<div class="hint">سوابق تسویه: ${(t.settlements||[]).map(x=>`${fmt(x.amount)} تومان (${esc(x.date||'-')})`).join(' | ')}</div>`:''}<div class="account-actions">${remaining>0?`<button class="action-btn action-add" data-entry-settle="${esc(t.id)}">تسویه جزئی / کامل</button>`:''}<button class="action-btn action-edit" data-docs-open="ledger:${esc(t.id)}">📎 اسناد</button><button class="action-btn action-edit" data-entry-edit="${esc(t.id)}">ویرایش</button><button class="action-btn action-del" data-entry-delete="${esc(t.id)}">حذف ثبت</button></div></div>`;}).join(''):'<p class="hint">هیچ موردی با فیلتر فعلی پیدا نشد.</p>');
 }
 function exportSelectedAccount(){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return alert('ابتدا یک شخص انتخاب کنید.');const headers=['نام شخص','تاریخ ثبت','نوع عملیات','شرح','مبلغ اصلی','تسویه‌شده','باقی‌مانده','سررسید','وضعیت'];const rows=selectedEntries().map(t=>[person.name,t.date,(accountKinds[t.type]||['نامشخص'])[0],t.note||'',t.amount,settledAmount(t),remainingAmount(t),t.dueDate||'',statusOf(t)]);const xmlEsc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const lines=[headers,...rows].map(row=>'<Row>'+row.map(val=>'<Cell><Data ss:Type="String">'+xmlEsc(val)+'</Data></Cell>').join('')+'</Row>').join('');const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Accounts"><Table>'+lines+'</Table></Worksheet></Workbook>';dl('account-'+person.name.replace(/[\\/:*?"<>|]/g,'_')+'.xls',xml,'application/vnd.ms-excel;charset=utf-8');}
-function printSelectedAccount(){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return alert('ابتدا یک شخص انتخاب کنید.');const rows=selectedEntries();$('#accountPrintView').innerHTML=`<h2>دفتر حساب ${esc(person.name)}</h2><p>${esc(person.phone||'')} — تاریخ چاپ: ${accountDateDefault()}</p><p class="account-green">طلب باقی‌مانده: ${fmt(personClaimTotal(person.id))} تومان</p><p class="account-red">بدهی باقی‌مانده: ${fmt(personDebtTotal(person.id))} تومان</p><table><thead><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مبلغ</th><th>تسویه</th><th>باقی‌مانده</th><th>سررسید</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td class="${entryColor(t.type)}">${esc((accountKinds[t.type]||['نامشخص'])[0])}</td><td>${esc(t.note||'')}</td><td>${fmt(t.amount)}</td><td>${fmt(settledAmount(t))}</td><td>${fmt(remainingAmount(t))}</td><td>${esc(t.dueDate||'-')}</td></tr>`).join('')}</tbody></table>`;window.print();}
+function printSelectedAccount(){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return alert('ابتدا یک شخص انتخاب کنید.');const rows=selectedEntries();$('#accountPrintView').innerHTML=`<style>${ETPrintBrand.fonts()}${ETPrintBrand.css} #accountPrintView{font-family:Vazir,Tahoma,Arial,sans-serif!important}</style>${ETPrintBrand.brand(state.settings?.invoiceTitle||state.settings?.appTitle||"EasyTechno")}<h2>دفتر حساب ${esc(person.name)}</h2><p>${esc(person.phone||'')} — تاریخ چاپ: ${accountDateDefault()}</p><p class="account-green">طلب باقی‌مانده: ${fmt(personClaimTotal(person.id))} تومان</p><p class="account-red">بدهی باقی‌مانده: ${fmt(personDebtTotal(person.id))} تومان</p><table><thead><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مبلغ</th><th>تسویه</th><th>باقی‌مانده</th><th>سررسید</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td class="${entryColor(t.type)}">${esc((accountKinds[t.type]||['نامشخص'])[0])}</td><td>${esc(t.note||'')}</td><td>${fmt(t.amount)}</td><td>${fmt(settledAmount(t))}</td><td>${fmt(remainingAmount(t))}</td><td>${esc(t.dueDate||'-')}</td></tr>`).join('')}</tbody></table>${ETPrintBrand.signatures()}`;void ETPrintBrand.print(window);}
 ['accountTypeFilter','accountStatusFilter','accountFromDate','accountToDate','accountNoteSearch'].forEach(id=>$('#'+id).addEventListener('input',renderAccounts));
 $('#accountClearFilters').addEventListener('click',()=>{['accountTypeFilter','accountStatusFilter','accountFromDate','accountToDate','accountNoteSearch'].forEach(id=>$('#'+id).value='');renderAccounts();});
 $('#accountExcel').addEventListener('click',exportSelectedAccount);
@@ -5832,10 +5849,20 @@ body.dark .etc-file-pdf,body.dark .etc-file-image{background:var(--panel-strong)
 
 </style>
 <script>
+const ETPrintBrand=(()=>{
+ const asset=name=>new URL('./'+name,location.href).href;
+ const fonts=()=> '@font-face{font-family:Vazir;src:url("'+esc(asset('easytechno-vazir-regular.woff2'))+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+esc(asset('easytechno-vazir-bold.woff2'))+'") format("woff2");font-weight:700}';
+ const css='.et-print-brand{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #bbb;break-inside:avoid}.et-print-brand img{width:64px;height:64px;object-fit:contain;flex:0 0 64px}.et-print-brand strong{font-size:20px;line-height:1.5}.et-print-signatures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:24px;break-inside:avoid;page-break-inside:avoid}.et-print-signatures>div{border:1px solid #aaa;border-radius:6px;min-height:90px;padding:10px;text-align:center;color:#444;font-weight:700}.et-print-signatures small{display:block;font-weight:400;margin-top:6px}.et-print-brand,.et-print-signatures{font-family:Vazir,Tahoma,Arial,sans-serif}@media print{.et-print-brand img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+ const brand=(title='EasyTechno')=>'<div class="et-print-brand"><img src="'+esc(asset('easytechno-06-192.png'))+'" alt="EasyTechno" width="64" height="64"><strong>'+esc(title)+'</strong></div>';
+ const signatures=(first='امضای فروشگاه / مدیریت',second='امضای مشتری / طرف حساب')=>'<section class="et-print-signatures"><div>'+esc(first)+'<small>نام و تاریخ:</small></div><div>'+esc(second)+'<small>نام و تاریخ:</small></div></section>';
+ async function ready(w){try{await Promise.all([w.document.fonts?.ready||Promise.resolve(),...Array.from(w.document.images||[]).map(i=>i.complete?Promise.resolve():new Promise(resolve=>{i.addEventListener('load',resolve,{once:true});i.addEventListener('error',resolve,{once:true});}))]);}catch{}}
+ const print=async w=>{await Promise.race([ready(w),new Promise(resolve=>setTimeout(resolve,3000))]);try{w.focus();w.print();}catch{}};
+ return {fonts,css,brand,signatures,print};
+})();
 const ETInvoiceStamp=(()=>{
  const size=n=>Number.isInteger(n)&&n>=30&&n<=55?n:42;
  const css='.et-stamp-area{display:flex;align-items:center;justify-content:space-between;gap:12mm;flex-wrap:wrap;margin:6mm 0;break-inside:avoid}.et-stamp{display:flex;flex-direction:column;justify-content:center;align-items:center;border:1mm double #164998;border-radius:50%;color:#164998;line-height:1.35;text-align:center;padding:2mm;transform:rotate(-7deg);print-color-adjust:exact;-webkit-print-color-adjust:exact;flex:none}.et-stamp strong{font-size:.92em;white-space:nowrap}.et-stamp svg{width:37%;height:28%;display:block}.et-stamp span{direction:ltr;unicode-bidi:isolate;font-weight:bold;font-size:.95em}.et-signature{border-top:1px solid #999;padding-top:2mm;min-width:34mm;text-align:center;color:#444;margin-top:8mm}';
- const mark=(settings,active=true)=>{if(!active||settings?.stampEnabled===false)return '';const mm=size(settings?.stampSize);return '<div class="et-stamp-area"><div class="et-stamp" style="width:'+mm+'mm;height:'+mm+'mm;font-size:'+Math.round(mm*.29)+'px"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><rect x="19" y="12" width="26" height="24" rx="3"/><rect x="25" y="18" width="14" height="12" rx="2"/><path d="M25 12V3M32 12V3M39 12V3M25 36V45M32 36V45M39 36V45M19 18H5M19 24H5M19 30H5M45 18H59M45 24H59M45 30H59"/><circle cx="5" cy="18" r="2"/><circle cx="59" cy="30" r="2"/></svg><strong>کامپیوتری ایزی تکنو</strong><span>09146400409</span></div><div class="et-signature">امضای فروشنده</div></div>';};
+ const mark=(settings,active=true)=>{if(!active||settings?.stampEnabled===false)return '';const mm=size(settings?.stampSize);return '<div class="et-stamp-area"><div class="et-stamp" style="width:'+mm+'mm;height:'+mm+'mm;font-size:'+Math.round(mm*.29)+'px"><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><rect x="19" y="12" width="26" height="24" rx="3"/><rect x="25" y="18" width="14" height="12" rx="2"/><path d="M25 12V3M32 12V3M39 12V3M25 36V45M32 36V45M39 36V45M19 18H5M19 24H5M19 30H5M45 18H59M45 24H59M45 30H59"/><circle cx="5" cy="18" r="2"/><circle cx="59" cy="30" r="2"/></svg><strong>کامپیوتری ایزی تکنو</strong><span>09146400409</span></div></div>';};
  return {size,css,mark};
 })();
 
@@ -5909,6 +5936,8 @@ const CommerceCore=(()=>{
   for(const d of v.debts)if(d.tradeId&&!v.trades.some(t=>t.id===d.tradeId&&t.debtId===d.id&&!t.voided))throw Error('فروش مرتبط با بدهی پیدا نشد.');
   for(const a of v.accountEntries){
    if(!a||!text(a.id,80,true)||accountEntryIds.has(a.id)||!text(a.name,120,true)||!text(a.phone,60)||!canonical(a.date)||!['receivable','payable','receipt','payout'].includes(a.type)||!isMoney(a.amount,false)||!text(a.reason,180)||!text(a.note,500)||!(a.createdAt===undefined||text(a.createdAt,40,true)))throw Error('گردش حساب دوطرفه مشتری نامعتبر است.');
+   if(a.dailyRate!==undefined&&(!['receivable','payable'].includes(a.type)||!Number.isInteger(a.dailyRate)||a.dailyRate<0||a.dailyRate>10000))throw Error('نرخ کارمزد گردش حساب نامعتبر است.');
+   if(a.feeStart!==undefined&&(!['receivable','payable'].includes(a.type)||!canonical(a.feeStart)||a.feeStart<a.date))throw Error('تاریخ شروع کارمزد گردش حساب نامعتبر است.');
    accountEntryIds.add(a.id);
   }
   for(const q of v.quotes){
@@ -6503,7 +6532,8 @@ function debtMatches(q,d){return searchMatches(q,[d.name,d.phone,d.reason,d.note
 function drawDebt(){
  if(!ready)return;
  const all=data.debts.map(d=>({d,a:K.debt(d,today())})),sum=(arr,k)=>arr.reduce((s,{a})=>s+a[k],0),visible=all.filter(({d})=>!d.archived),archived=all.filter(({d})=>d.archived);
- metrics('etcDebtMetrics',[['کل مطالبات',sum(all,'total')],['اصل باقی‌مانده',sum(all,'principal')],['کارمزد باقی‌مانده',sum(all,'fee')],['دریافت‌شده',sum(all,'paid')]]);
+ const ac=ledgerAccounts(),totalOf=k=>ac.reduce((n,a)=>n+a[k],0);
+ metrics('etcDebtMetrics',[['طلب فروشگاه (با کارمزد)',totalOf('receivable')],['اصل طلب فروشگاه',totalOf('receivablePrincipal')],['کارمزد طلب فروشگاه',totalOf('receivableFee')],['بدهی فروشگاه (با کارمزد)',totalOf('payable')],['اصل بدهی فروشگاه',totalOf('payablePrincipal')],['کارمزد بدهی فروشگاه',totalOf('payableFee')]]);
  const customerTotals=new Map();for(const x of visible){const k=searchText(x.d.name)+'|'+String(x.d.phone||''),v=customerTotals.get(k)||{count:0,total:0};v.count++;v.total+=x.a.total;customerTotals.set(k,v);}
  const archivedBalance=sum(archived,'total');
  by('etcDebtArchiveInfo').textContent=archived.length?'مانده '+money(archivedBalance)+' تومان در '+money(archived.length)+' پرونده بایگانی‌شده، در مجموع مطالبات بالا لحاظ شده است.':'';
@@ -6539,10 +6569,54 @@ for(const [id,v] of [['etcDebtCardsBtn','cards'],['etcDebtTableBtn','table']])by
 window.openDebtSearch=(id,q)=>{load();const d=currentDebt(id);set('etcDebtFilter',d?.archived?'archived':'all');set('etcDebtSearch',q||'');drawDebt();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
 
 // Two-sided customer ledger. Legacy fee-bearing debt files are included automatically.
+// Manual two-sided accounts: optional daily fee per opening, oldest balance first,
+// fee-first payments; no changes to legacy debt files, invoices or cash accounts.
+const ETManualLedger=(()=>{
+ function calculate(entries,asOf,K,add=()=>{}){
+  const directions={receivable:{lots:[],advance:0},payable:{lots:[],advance:0}};
+  const records=entries.map((a,i)=>({...a,_i:i})).filter(a=>a.date<=asOf).sort((a,b)=>a.date.localeCompare(b.date)||a._i-b._i);
+  const postFee=(lot,date)=>{
+   const snap=K.debt(lot.debt,date);
+   const delta=snap.fee-lot.lastFee;
+   if(delta<0)throw Error('خطای تطبیق کارمزد گردش حساب.');
+   if(delta){const isR=lot.side==='receivable';add(date,'کارمزد توافقی روزانه · '+(lot.debt.reason||'اصل گردش'),isR?delta:0,isR?0:delta,'نرخ روزانه '+(lot.debt.rate/100)+'٪','manual-fee');}
+   lot.lastFee=snap.fee;return snap;
+  };
+  for(const a of records){
+   const opening=a.type==='receivable'||a.type==='payable',side=opening?a.type:a.type==='receipt'?'receivable':'payable',s=directions[side],r=side==='receivable';
+   if(opening){
+    add(a.date,a.reason||(r?'افزایش بدهی مشتری':'افزایش طلب مشتری از فروشگاه'),r?a.amount:0,r?0:a.amount,a.note||'','account');
+    const lot={side,lastFee:0,debt:{id:a.id,principal:a.amount,date:a.date,due:a.feeStart||a.date,rate:a.dailyRate||0,method:'fee',events:[],reason:a.reason||''}};
+    // Older v11 records sometimes have dated receipts before the matching opening.
+    // Preserve this advance as a credit applied at opening, without inventing a cash movement.
+    if(s.advance){const used=Math.min(a.amount,s.advance);lot.debt.events.push({id:'advance-'+a.id,date:a.date,type:'payment',amount:used});s.advance-=used;}
+    s.lots.push(lot);continue;
+   }
+   let rest=a.amount;
+   for(const lot of s.lots){
+    if(!rest)break;
+    const snap=postFee(lot,a.date),used=Math.min(rest,snap.total);if(!used)continue;
+    lot.debt.events.push({id:a.id,date:a.date,type:'payment',amount:used});lot.lastFee=K.debt(lot.debt,a.date).fee;rest-=used;
+   }
+   if(rest)s.advance+=rest;
+   add(a.date,a.reason||(r?'دریافت از مشتری':'پرداخت وجه به مشتری'),r?0:a.amount,r?a.amount:0,a.note||'','account');
+  }
+  const sums={};
+  for(const [side,s] of Object.entries(directions)){
+   const sum={principal:0,fee:0,total:0,advance:s.advance};
+   for(const lot of s.lots){const a=postFee(lot,asOf);sum.principal+=a.principal;sum.fee+=a.fee;sum.total+=a.total;}
+   if(!Number.isSafeInteger(sum.total))throw Error('مانده گردش حساب بیش از محدوده دقیق محاسبه است.');
+   sums[side]=sum;
+  }
+  return sums;
+ }
+ return {calculate};
+})();
+
 function ledgerNameKey(name){return searchText(name||'');}
 function ledgerSnapshot(name,asOf=today()){
- const key=ledgerNameKey(name),rows=[];let receivable=0,payable=0;
- if(!key)return {rows,receivable,payable,debit:0,credit:0,net:0};
+ const key=ledgerNameKey(name),rows=[];let receivable=0,payable=0,legacyPrincipal=0,legacyFee=0;
+ if(!key)return {rows,receivable,payable,debit:0,credit:0,net:0,receivablePrincipal:0,receivableFee:0,payablePrincipal:0,payableFee:0,manualReceivable:0,manualPayable:0};
  const add=(date,description,debit=0,credit=0,note='',source='')=>rows.push({date,description,debit,credit,note,source});
  const roundedFee=units=>Number((units+5000n)/10000n);
  for(const d of data.debts){
@@ -6573,68 +6647,115 @@ function ledgerSnapshot(name,asOf=today()){
   }
   advance(end);const feeEnd=roundedFee(feeUnits),lastFee=Math.max(0,feeEnd-carriedFee);
   if(lastFee){add(asOf,'کارمزد محاسبه‌شده تا تاریخ گزارش · '+(d.reason||'پرونده بدهی'),lastFee,0,'نرخ فعلی روزانه '+money(rate/100)+'٪','debt-fee');receivable+=lastFee;}
-  const calculated=K.debt(d,asOf).total,ledgerBalance=rows.slice(debtStartIndex).reduce((n,r)=>n+r.debit-r.credit,0);
+  const legacy=K.debt(d,asOf),calculated=legacy.total,ledgerBalance=rows.slice(debtStartIndex).reduce((n,r)=>n+r.debit-r.credit,0);
+  legacyPrincipal+=legacy.principal;legacyFee+=legacy.fee;
   if(ledgerBalance!==calculated)throw Error('تطبیق ریزحساب با پرونده کارمزددار ممکن نشد؛ گزارش را بررسی کنید.');
  }
- for(const a of data.accountEntries||[]){if(ledgerNameKey(a.name)!==key||a.date>asOf)continue;
-  if(a.type==='receivable'){add(a.date,a.reason||'افزایش بدهی مشتری',a.amount,0,a.note||'','account');receivable+=a.amount;}
-  else if(a.type==='payable'){add(a.date,a.reason||'افزایش طلب مشتری از فروشگاه',0,a.amount,a.note||'','account');payable+=a.amount;}
-  else if(a.type==='receipt'){add(a.date,a.reason||'دریافت وجه از مشتری',0,a.amount,a.note||'','account');receivable-=a.amount;}
-  else if(a.type==='payout'){add(a.date,a.reason||'پرداخت وجه به مشتری',a.amount,0,a.note||'','account');payable-=a.amount;}
- }
- rows.sort((a,b)=>a.date.localeCompare(b.date)||String(a.source).localeCompare(String(b.source)));
+ const manual=ETManualLedger.calculate((data.accountEntries||[]).filter(a=>ledgerNameKey(a.name)===key),asOf,K,add);
+ receivable=legacyPrincipal+legacyFee+manual.receivable.total;payable=manual.payable.total;
+ // Date order is stable, including same-day fee accrual immediately before payment.
+ rows.sort((a,b)=>a.date.localeCompare(b.date));
  const debit=rows.reduce((n,r)=>n+r.debit,0),credit=rows.reduce((n,r)=>n+r.credit,0);
- receivable=Math.max(0,receivable);payable=Math.max(0,payable);
- return {rows,receivable,payable,debit,credit,net:receivable-payable};
+ return {rows,receivable,payable,debit,credit,net:receivable-payable,receivablePrincipal:legacyPrincipal+manual.receivable.principal,receivableFee:legacyFee+manual.receivable.fee,payablePrincipal:manual.payable.principal,payableFee:manual.payable.fee,manualReceivable:manual.receivable.total,manualPayable:manual.payable.total,manualAdvance:manual.receivable.advance+manual.payable.advance};
 }
-function ledgerAccounts(){
+
+function ledgerIdentities(){
  const map=new Map();
- const add=(name,phone='')=>{const key=ledgerNameKey(name);if(!key)return;const old=map.get(key)||{name:String(name).trim(),phone:''};if(!old.phone&&phone)old.phone=String(phone);map.set(key,old);};
+ const add=(name,phone='')=>{const key=ledgerNameKey(name);if(!key)return;const old=map.get(key)||{name:String(name).trim(),phone:'',phones:[]};if(phone&&!old.phones.includes(String(phone)))old.phones.push(String(phone));if(!old.phone&&phone)old.phone=String(phone);map.set(key,old);};
  for(const d of data.debts)add(d.name,d.phone);for(const a of data.accountEntries||[])add(a.name,a.phone);
- return [...map.values()].map(x=>({...x,...ledgerSnapshot(x.name)})).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+}
+function ledgerAccounts(){return ledgerIdentities().map(x=>({...x,...ledgerSnapshot(x.name)}));}
+function ledgerBalancePanel(a){
+ const balances=node('div',undefined,'et-ledger-balances');
+ for(const [label,principal,fee,total] of [['مشتری به فروشگاه بدهکار است',a.receivablePrincipal,a.receivableFee,a.receivable],['فروشگاه به مشتری بدهکار است',a.payablePrincipal,a.payableFee,a.payable]]){
+  const box=node('div');box.append(node('small',label),node('strong',money(total)+' تومان'),node('small','اصل مانده: '+money(principal)+' تومان'),node('small','کارمزد مانده: '+money(fee)+' تومان'));balances.append(box);
+ }
+ return balances;
+}
+function ledgerNetLabel(a){return a.net>0?'خالص به نفع فروشگاه':a.net<0?'خالص به نفع مشتری':(a.receivable>0||a.payable>0?'خالص صفر؛ دو طرف باز':'تسویه کامل');}
+let ledgerQuickName='';
+function chooseLedgerCustomer(a,focus=true){
+ ledgerQuickName=a.name;set('etcLedgerName',a.name);set('etcLedgerPhone',a.phone||'');set('etcLedgerQuickSearch',a.name);
+ drawLedgerQuick(false);if(focus)by('etcLedgerType').focus();
+}
+function drawLedgerQuick(showResults=false){
+ const host=by('etcLedgerQuickSelected'),results=by('etcLedgerQuickResults');if(!host||!ready)return;results.replaceChildren();host.replaceChildren();
+ const q=val('etcLedgerQuickSearch'),identities=ledgerIdentities(),active=identities.find(a=>ledgerNameKey(a.name)===ledgerNameKey(ledgerQuickName));
+ if(showResults){const matches=identities.filter(a=>!q||searchMatches(q,[a.name,...a.phones]));
+  for(const a of matches.slice(0,8)){const b=btn(a.name+(a.phone?' · '+a.phone:''),()=>chooseLedgerCustomer(a));b.classList.add('et-ledger-pick');results.append(b);}
+  if(!matches.length)results.append(node('p','مشتری پیدا نشد؛ برای ثبت مشتری جدید، نام را در فرم وارد کنید.','hint'));
+  else if(matches.length>8)results.append(node('p','جست‌وجو را دقیق‌تر کنید تا سایر مشتریان دیده شوند.','hint'));
+ }
+ show(host,!!active);if(!active)return;
+ const a={...active,...ledgerSnapshot(active.name)};const head=node('div',undefined,'et-ledger-card-head');head.append(node('strong',a.name),btn('تغییر مشتری',()=>{ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerName','');set('etcLedgerPhone','');drawLedgerQuick();by('etcLedgerQuickSearch').focus();}));host.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'));
+ if(active.phones.length>1)host.append(node('p','این نام با چند شماره ثبت شده است؛ گزارش حساب براساس نام یکسان تجمیع می‌شود. قبل از ثبت مطمئن شوید.','hint'));
+ const actions=node('div',undefined,'etc-actions');
+ actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('بدهی جدید مشتری',()=>{set('etcLedgerType','receivable');ledgerMode();by('etcLedgerAmount').focus();}),btn('بدهی جدید فروشگاه',()=>{set('etcLedgerType','payable');ledgerMode();by('etcLedgerAmount').focus();}));
+ if(a.manualReceivable>0)actions.append(btn('دریافت از مشتری',()=>{set('etcLedgerType','receipt');ledgerMode();by('etcLedgerAmount').focus();}));
+ if(a.manualPayable>0)actions.append(btn('پرداخت به مشتری',()=>{set('etcLedgerType','payout');ledgerMode();by('etcLedgerAmount').focus();}));
+ host.append(actions);
+ const cases=data.debts.filter(d=>ledgerNameKey(d.name)===ledgerNameKey(a.name)&&K.debt(d,today()).total>0&&!d.mergedInto);
+ if(cases.length){const list=node('div',undefined,'et-ledger-case-list');list.append(node('small','پرداخت پرونده‌های قبلی (اصل و کارمزد):'));
+ for(const d of cases)list.append(btn((d.reason||'پرونده '+d.date)+' · '+money(K.debt(d,today()).total)+' تومان',()=>openDebt(d)));host.append(list);}
 }
 function drawCustomerLedger(){
  const box=by('etcLedgerCards');if(!box)return;
- const q=val('etcLedgerSearch');box.replaceChildren();const accounts=ledgerAccounts().filter(a=>searchMatches(q,[a.name,a.phone]));
+ const q=val('etcLedgerSearch');box.replaceChildren();const accounts=ledgerAccounts().filter(a=>searchMatches(q,[a.name,...a.phones]));
  show(by('etcLedgerEmpty'),!accounts.length);
  for(const a of accounts){
   const card=node('article',undefined,'et-ledger-card'),head=node('div',undefined,'et-ledger-card-head');
-  const identity=node('strong',a.name);head.append(identity,node('small',a.phone||'بدون شماره تماس','hint'));
-  const balances=node('div',undefined,'et-ledger-balances'),r=node('div'),p=node('div');
-  r.append(node('small','مشتری به فروشگاه بدهکار است'),node('strong',money(a.receivable)+' تومان'));
-  p.append(node('small','فروشگاه به مشتری بدهکار است'),node('strong',money(a.payable)+' تومان'));
-  balances.append(r,p);
-  const net=node('div',undefined,'etc-row'),netLabel=a.net>0?'خالص به نفع فروشگاه':a.net<0?'خالص به نفع مشتری':(a.receivable>0||a.payable>0?'خالص صفر؛ دو طرف باز':'تسویه کامل');net.append(node('span','مانده خالص'),node('strong',netLabel+' · '+money(Math.abs(a.net))+' تومان'));
-  const actions=node('div',undefined,'etc-actions');
-  actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('ثبت گردش جدید',()=>{set('etcLedgerName',a.name);set('etcLedgerPhone',a.phone);by('etcLedgerForm').scrollIntoView({block:'center',behavior:'smooth'});by('etcLedgerType').focus();}));
-  card.append(head,balances,net,actions);box.append(card);
+  head.append(node('strong',a.name),node('small',a.phone||'بدون شماره تماس','hint'));
+  const actions=node('div',undefined,'etc-actions');actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('ثبت گردش جدید',()=>{chooseLedgerCustomer(a,false);by('etcLedgerForm').scrollIntoView({block:'center',behavior:'smooth'});by('etcLedgerType').focus();}));
+  card.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'),actions);box.append(card);
  }
+ drawLedgerQuick();
 }
 function printCustomerStatement(name){
  const snap=ledgerSnapshot(name,today()),popup=window.open('','_blank');
  if(!popup){alert('برای چاپ گزارش، پنجره‌های بازشو را برای EasyTechno مجاز کنید.');return;}
- const shop=esc(state.settings?.appTitle||'EasyTechno'),customer=esc(name),date=esc(today());
+ const shop=state.settings?.invoiceTitle||state.settings?.appTitle||'EasyTechno',customer=esc(name),date=esc(today());
+ const advance=snap.manualAdvance?'<p>مانده دریافت یا پرداخت پیش از ثبت اصل گردش: '+money(snap.manualAdvance)+' تومان؛ با اسناد تطبیق دهید.</p>':'';
  const rows=snap.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.description)+'</td><td class="num">'+(r.debit?money(r.debit):'—')+'</td><td class="num">'+(r.credit?money(r.credit):'—')+'</td><td>'+esc(r.note||'')+'</td></tr>').join('');
- const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ریز گردش حساب '+customer+'</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#172235;margin:0;padding:20px;font-size:12px}main{max-width:900px;margin:auto}h1{font-size:21px;margin:0 0 8px}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0;padding:12px;background:#f4f6f9;border-radius:8px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #ccd5e0;padding:10px;border-radius:8px}.summary strong{display:block;margin-top:5px;font-size:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd2dc;padding:8px;text-align:right;vertical-align:top}th{background:#edf1f6}.num{direction:ltr;unicode-bidi:isolate}footer{margin-top:16px;color:#58677b;line-height:1.8}.print{padding:10px 18px;border:0;border-radius:8px;background:#245fc9;color:white;font-weight:bold}@page{size:A4;margin:12mm}@media print{body{padding:0}.print{display:none}.summary{break-inside:avoid}thead{display:table-header-group}}</style></head><body><main><button class="print" onclick="window.print()">چاپ / ذخیره PDF</button><h1>'+shop+' · گزارش گردش حساب مشتری</h1><div class="meta"><strong>مشتری: '+customer+'</strong><span>تاریخ گزارش: '+date+'</span><span>تعداد گردش: '+snap.rows.length+'</span></div><div class="summary"><div>طلب فروشگاه از مشتری<strong>'+money(snap.receivable)+' تومان</strong></div><div>طلب مشتری از فروشگاه<strong>'+money(snap.payable)+' تومان</strong></div><div>مانده خالص<strong>'+(snap.net>0?'به نفع فروشگاه ':snap.net<0?'به نفع مشتری ':(snap.receivable>0||snap.payable>0?'خالص صفر؛ دو طرف باز ':'تسویه کامل '))+money(Math.abs(snap.net))+' تومان</strong></div></div><table><thead><tr><th>ردیف</th><th>تاریخ</th><th>شرح گردش</th><th>بدهکار (تومان)</th><th>بستانکار (تومان)</th><th>توضیحات</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="3">جمع گردش</th><th>'+money(snap.debit)+'</th><th>'+money(snap.credit)+'</th><th>مانده: '+money(Math.abs(snap.net))+' تومان</th></tr></tfoot></table><footer>این گزارش بر اساس اطلاعات ثبت‌شده در EasyTechno تهیه شده است. لطفاً ردیف‌ها و مانده حساب را با اسناد و طرف حساب تطبیق دهید.</footer></main></body></html>';
- popup.document.open();popup.document.write(html);popup.document.close();const doPrint=()=>{try{popup.focus();popup.print();}catch{}};if(popup.document.fonts?.ready)popup.document.fonts.ready.then(doPrint).catch(()=>{});else doPrint();
+ const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ریز گردش حساب '+customer+'</title><style>'+ETPrintBrand.fonts()+ETPrintBrand.css+'body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#172235;margin:0;padding:20px;font-size:12px}main{max-width:900px;margin:auto}h1{font-size:21px;margin:0 0 8px}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0;padding:12px;background:#f4f6f9;border-radius:8px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #ccd5e0;padding:10px;border-radius:8px}.summary strong{display:block;margin-top:5px;font-size:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd2dc;padding:8px;text-align:right;vertical-align:top}th{background:#edf1f6}.num{direction:ltr;unicode-bidi:isolate}footer{margin-top:16px;color:#58677b;line-height:1.8}.print{padding:10px 18px;border:0;border-radius:8px;background:#245fc9;color:white;font-weight:bold}@page{size:A4;margin:12mm}@media print{body{padding:0}.print{display:none}.summary{break-inside:avoid}thead{display:table-header-group}}</style></head><body><main><button class="print" onclick="window.print()">چاپ / ذخیره PDF</button>'+ETPrintBrand.brand(shop)+'<h1>گزارش گردش حساب مشتری</h1><div class="meta"><strong>مشتری: '+customer+'</strong><span>تاریخ گزارش: '+date+'</span><span>تعداد گردش: '+snap.rows.length+'</span></div><div class="summary"><div>طلب فروشگاه از مشتری<strong>'+money(snap.receivable)+' تومان</strong><small>اصل: '+money(snap.receivablePrincipal)+' | کارمزد: '+money(snap.receivableFee)+'</small></div><div>طلب مشتری از فروشگاه<strong>'+money(snap.payable)+' تومان</strong><small>اصل: '+money(snap.payablePrincipal)+' | کارمزد: '+money(snap.payableFee)+'</small></div><div>مانده خالص<strong>'+(snap.net>0?'به نفع فروشگاه ':snap.net<0?'به نفع مشتری ':(snap.receivable>0||snap.payable>0?'خالص صفر؛ دو طرف باز ':'تسویه کامل '))+money(Math.abs(snap.net))+' تومان</strong></div></div><table><thead><tr><th>ردیف</th><th>تاریخ</th><th>شرح گردش</th><th>بدهکار (تومان)</th><th>بستانکار (تومان)</th><th>توضیحات</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="3">جمع گردش</th><th>'+money(snap.debit)+'</th><th>'+money(snap.credit)+'</th><th>مانده: '+money(Math.abs(snap.net))+' تومان</th></tr></tfoot></table>'+advance+'<footer>این گزارش بر اساس اطلاعات ثبت‌شده در EasyTechno تهیه شده است. لطفاً ردیف‌ها و مانده حساب را با اسناد و طرف حساب تطبیق دهید.</footer>'+ETPrintBrand.signatures()+'</main></body></html>';
+ popup.document.open();popup.document.write(html);popup.document.close();void ETPrintBrand.print(popup);
 }
 by('etcLedgerSearch').addEventListener('input',drawCustomerLedger);
+by('etcLedgerQuickSearch').addEventListener('input',()=>drawLedgerQuick(true));
+by('etcLedgerQuickSearch').addEventListener('focus',()=>drawLedgerQuick(true));
+by('etcLedgerName').addEventListener('input',()=>{if(ledgerNameKey(val('etcLedgerName'))!==ledgerNameKey(ledgerQuickName)){ledgerQuickName='';drawLedgerQuick();}});
+function ledgerMode(){
+ const type=val('etcLedgerType'),opening=['receivable','payable'].includes(type);show(by('etcLedgerRateWrap'),opening);show(by('etcLedgerDueWrap'),opening);by('etcLedgerRate').disabled=!opening||!ready;by('etcLedgerDue').disabled=!opening||!ready;
+ const hint=by('etcLedgerFeeCalc');hint.textContent='';
+ if(!opening)return;
+ try{const principal=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate')),due=val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date,rate=C.bp(val('etcLedgerRate')||'0');if(due<date||date>today())return;
+ const x=K.debt({principal,date,due,rate,method:'fee',events:[]},today());hint.textContent='تا امروز: اصل '+money(x.principal)+' + کارمزد '+money(x.fee)+' = '+money(x.total)+' تومان';}catch{}
+}
+for(const id of ['etcLedgerType','etcLedgerAmount','etcLedgerDate','etcLedgerDue','etcLedgerRate'])by(id).addEventListener('input',ledgerMode);
 by('etcLedgerForm').onsubmit=e=>{
  e.preventDefault();if(!ready)return;
+ const status=by('etcLedgerStatus');status.dataset.error='false';
  try{
-  const name=val('etcLedgerName'),phone=val('etcLedgerPhone'),type=val('etcLedgerType'),amount=C.amount(val('etcLedgerAmount')),{date}= {date:C.cleanDate(val('etcLedgerDate'))},reason=val('etcLedgerReason'),note=val('etcLedgerNote');
+  const name=val('etcLedgerName'),phone=val('etcLedgerPhone'),type=val('etcLedgerType'),amount=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate')),reason=val('etcLedgerReason'),note=val('etcLedgerNote');
   if(!name||name.length>120||phone.length>60||amount<=0)throw Error('نام مشتری و مبلغ مثبت را وارد کنید.');
   K.day(date);if(date>today())throw Error('تاریخ گردش نمی‌تواند در آینده باشد.');
-  const snap=ledgerSnapshot(name,today());
-  const legacyOpen=data.debts.some(d=>ledgerNameKey(d.name)===ledgerNameKey(name)&&K.debt(d,today()).total>0);
-  if(type==='receipt'&&legacyOpen)throw Error('این مشتری پرونده بدهی کارمزددارِ باز دارد. برای ثبت دریافت، از «جزئیات / پرداخت» همان پرونده استفاده کنید تا مانده و کارمزد آن درست به‌روزرسانی شود.');
-  if(type==='receipt'&&amount>snap.receivable)throw Error('مبلغ دریافت از طلب فعلی فروشگاه از این مشتری بیشتر است. برای مبلغ اضافه، نوع «فروشگاه به مشتری بدهکار شد» را انتخاب کنید.');
-  if(type==='payout'&&amount>snap.payable)throw Error('مبلغ پرداخت از بدهی فعلی فروشگاه به این مشتری بیشتر است.');
-  const entry={id:makeRecordId(),name,phone,date,type,amount,reason,note,createdAt:new Date().toISOString()};
-  commit({...data,accountEntries:[...(data.accountEntries||[]),entry]},state.products,historyRows([{code:'',productName:'حساب مشتری: '+name,qty:1,discount:0,total:amount}],'گردش حساب',type,date));
-  by('etcLedgerForm').reset();set('etcLedgerDate',today());drawDebt();
-  by('etcLedgerStatus').textContent='گردش حساب ذخیره شد؛ گزارش ریزحساب به‌روز شد.';
- }catch(err){by('etcLedgerStatus').textContent=err.message;by('etcLedgerStatus').dataset.error='true';}
+  const opening=['receivable','payable'].includes(type),side=type==='receivable'||type==='receipt'?'receivable':'payable';
+  const related=(data.accountEntries||[]).filter(a=>ledgerNameKey(a.name)===ledgerNameKey(name)&&(['receivable','receipt'].includes(a.type)?side==='receivable':side==='payable'));
+  if(!opening&&related.some(a=>a.date>date))throw Error('برای حفظ ترتیب محاسبه کارمزد، تاریخ پرداخت نباید قبل از آخرین گردش این طرف حساب باشد.');
+  if(opening&&related.some(a=>a.date>date&&['receipt','payout'].includes(a.type)))throw Error('تاریخ بدهی جدید نباید پیش از پرداخت ثبت‌شده بعدی باشد؛ برای حفظ سوابق، تاریخ را بررسی کنید.');
+  const snap=ledgerSnapshot(name,date);
+  if(type==='receipt'&&amount>snap.manualReceivable)throw Error('مبلغ از مانده گردش دستی مشتری بیشتر است؛ برای پرونده‌های قبلی از پرداخت همان پرونده استفاده کنید.');
+  if(type==='payout'&&amount>snap.manualPayable)throw Error('مبلغ پرداخت از بدهی فروشگاه در این تاریخ بیشتر است.');
+  const dailyRate=opening?C.bp(val('etcLedgerRate')||'0'):0,feeStart=opening&&val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date;
+  if(opening){K.day(feeStart);if(feeStart<date)throw Error('شروع کارمزد نمی‌تواند قبل از تاریخ بدهی باشد.');if(!rateCheck(dailyRate))return;}
+  const entry={id:makeRecordId(),name,phone,date,type,amount,reason,note,createdAt:new Date().toISOString(),...(opening?{dailyRate,feeStart}:{})};
+  const next={...data,accountEntries:[...(data.accountEntries||[]),entry]};
+  // Exercise all lots of this customer before persisting, including accrued fees.
+  ETManualLedger.calculate(next.accountEntries.filter(a=>ledgerNameKey(a.name)===ledgerNameKey(name)),today(),K);
+  commit(next,state.products,historyRows([{code:'',productName:'حساب مشتری: '+name,qty:1,discount:0,total:amount}],'گردش حساب',type,date));
+  by('etcLedgerForm').reset();set('etcLedgerDate',today());chooseLedgerCustomer({name,phone},false);ledgerMode();drawDebt();
+  status.textContent='گردش حساب ذخیره شد؛ گزارش ریزحساب به‌روز شد.';
+ }catch(err){status.textContent=err.message;status.dataset.error='true';}
 };
 
 const selected=()=>state.products.find(p=>String(p.id)===val('etcTProduct'));
@@ -6936,16 +7057,16 @@ function invoicePrintHtml(g){
  const fontRegular=new URL('./easytechno-vazir-regular.woff2',location.href).href,fontBold=new URL('./easytechno-vazir-bold.woff2',location.href).href;
  const items=g.lines.map((t,i)=>'<tr><td>'+String(i+1)+'</td><td>'+e((t.lineKind==='service'?'خدمت · ':'')+t.productName)+(t.voided?' (باطل)':'')+'<small>'+e(t.code||'')+'</small></td><td>'+n(t.qty)+'</td><td>'+n(t.unit)+'</td><td>'+n(t.discount??0)+'</td><td>'+n(t.total)+'</td></tr>').join('');
  const summary=rowHtml('جمع قبل از تخفیف',n(g.original.gross)+' تومان')+rowHtml('تخفیف کل',n(g.original.discount)+' تومان')+rowHtml('مبلغ فاکتور',n(g.original.total)+' تومان')+(g.lines.some(t=>t.lineKind==='service')?rowHtml('جمع کالا',n(g.original.goods)+' تومان')+rowHtml('جمع خدمات',n(g.original.service)+' تومان'):'')+(g.type==='sale'?rowHtml('دریافتی هنگام فروش',n(g.original.paid)+' تومان')+rowHtml('مانده نسیه هنگام فروش',n(g.original.credit)+' تومان'):'')+(g.status!=='active'?rowHtml('مبلغ ردیف‌های فعال',n(g.totals.total)+' تومان'):'');
- return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(g.number)+'</title><style>@font-face{font-family:Vazir;src:url("'+e(fontRegular)+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+e(fontBold)+'") format("woff2");font-weight:700}*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px}main{max-width:780px;margin:auto}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:5px 0 16px}.head{border-bottom:2px solid #444;padding-bottom:12px}.customtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}footer{margin-top:22px;border-top:1px solid #999;padding-top:12px;break-inside:avoid}.terms{margin-top:16px;padding:10px;border:1px solid #888;border-radius:4px;line-height:1.8;break-inside:avoid}.terms p{margin:4px 0 0}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:right;overflow-wrap:anywhere;vertical-align:top}th{background:#eee}td small{display:block;color:#444;margin-top:3px}.num{direction:ltr;unicode-bidi:isolate}tr{break-inside:avoid}.sum{width:min(360px,100%);margin:14px 0 0 auto}.status{border:1px solid #555;padding:8px;margin:7px 0}button{background:#16794b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:bold;margin:0 0 14px;cursor:pointer}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none!important}thead{display:table-header-group}main{max-width:none}}'+ETInvoiceStamp.css+'</style></head><body><main><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><div class="head"><h1>'+shop+'</h1>'+header+'<h2>فاکتور '+e(mixedTitle(g))+'</h2><strong class="num">'+e(g.number)+'</strong><span> | تاریخ: '+e(g.date)+'</span></div><div class="status">'+e(statusLabel(g))+'</div><div class="meta"><div>طرف معامله: '+e(g.name||'—')+'</div><div>موبایل: '+e(g.phone||'—')+'</div><div>مرجع / توضیحات: '+e(g.note||'—')+'</div></div><table><thead><tr><th>ردیف</th><th>کالا یا خدمت / کد</th><th>تعداد</th><th>واحد (تومان)</th><th>تخفیف</th><th>مبلغ نهایی</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum">'+summary+'</table>'+credit+ETInvoiceStamp.mark(state.settings,g.status==='active')+footer+'</main></body></html>';
+ return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(g.number)+'</title><style>@font-face{font-family:Vazir;src:url("'+e(fontRegular)+'") format("woff2");font-weight:400}@font-face{font-family:Vazir;src:url("'+e(fontBold)+'") format("woff2");font-weight:700}*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px}main{max-width:780px;margin:auto}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:5px 0 16px}.head{border-bottom:2px solid #444;padding-bottom:12px}.customtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}footer{margin-top:22px;border-top:1px solid #999;padding-top:12px;break-inside:avoid}.terms{margin-top:16px;padding:10px;border:1px solid #888;border-radius:4px;line-height:1.8;break-inside:avoid}.terms p{margin:4px 0 0}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:right;overflow-wrap:anywhere;vertical-align:top}th{background:#eee}td small{display:block;color:#444;margin-top:3px}.num{direction:ltr;unicode-bidi:isolate}tr{break-inside:avoid}.sum{width:min(360px,100%);margin:14px 0 0 auto}.status{border:1px solid #555;padding:8px;margin:7px 0}button{background:#16794b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:bold;margin:0 0 14px;cursor:pointer}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none!important}thead{display:table-header-group}main{max-width:none}}'+ETInvoiceStamp.css+ETPrintBrand.css+'</style></head><body><main><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><div class="head">'+ETPrintBrand.brand(format.title)+''+header+'<h2>فاکتور '+e(mixedTitle(g))+'</h2><strong class="num">'+e(g.number)+'</strong><span> | تاریخ: '+e(g.date)+'</span></div><div class="status">'+e(statusLabel(g))+'</div><div class="meta"><div>طرف معامله: '+e(g.name||'—')+'</div><div>موبایل: '+e(g.phone||'—')+'</div><div>مرجع / توضیحات: '+e(g.note||'—')+'</div></div><table><thead><tr><th>ردیف</th><th>کالا یا خدمت / کد</th><th>تعداد</th><th>واحد (تومان)</th><th>تخفیف</th><th>مبلغ نهایی</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum">'+summary+'</table>'+credit+ETInvoiceStamp.mark(state.settings,g.status==='active')+ETPrintBrand.signatures()+footer+'</main></body></html>';
 }
 function printInvoice(k){
  const g=InvoiceCore.groups(data.trades).find(x=>x.key===k);if(!g)return;
  const popup=window.open('','_blank');if(!popup){alert('مرورگر اجازه باز شدن صفحه چاپ را نداد. پنجره‌های بازشو را برای این برنامه مجاز کنید.');return;}
  try{
   popup.document.open();popup.document.write(invoicePrintHtml(g));popup.document.close();
-  const doPrint=()=>{try{popup.focus();popup.print();}catch{}};
+  const doPrint=()=>ETPrintBrand.print(popup);
   popup.document.getElementById('printInvoice').onclick=doPrint;
-  if(popup.document.fonts?.ready)popup.document.fonts.ready.then(doPrint).catch(()=>{});else doPrint();
+  void doPrint();
  }catch(e){popup.close();msg('Trade','آماده‌سازی فاکتور برای چاپ ممکن نشد.',true);}
 }
 function drawDaily(){
@@ -7025,11 +7146,11 @@ function drawQuoteDetail(q){
  const warning=node('div','این سند فقط برآورد اولیه است. قیمت و موجودی هنگام ثبت سفارش مجدداً بررسی می‌شود. صدور پیش‌فاکتور به‌تنهایی به معنای تأیید سفارش، دریافت وجه یا تعهد قطعی فروش نیست.','et-quote-warning');box.append(warning);
 }
 function quotePrintHtml(q){
- const shop=esc(state.settings?.appTitle||'EasyTechno'),customer=esc(q.name||'—'),phone=esc(q.phone||'—'),note=q.note?'<p>'+esc(q.note)+'</p>':'',items=q.lines.map((l,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc((l.lineKind==='service'?'خدمت · ':'')+l.productName)+'<small>'+esc(l.code||'')+'</small></td><td>'+money(l.qty)+'</td><td>'+money(l.unit)+'</td><td>'+money(l.discount)+'</td><td>'+money(l.total)+'</td></tr>').join('');
- const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(q.number)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#172235;margin:0;padding:18px;font-size:12px}main{max-width:820px;margin:auto}h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:10px 0}.head{border-bottom:2px solid #6c7480;padding-bottom:12px}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px;background:#f4f6f9;border-radius:8px}.stamp{display:inline-block;border:2px dashed #956d2d;color:#80571c;border-radius:8px;padding:8px 14px;font-weight:bold;transform:rotate(-2deg);margin:10px 0}.warning{border:1px dashed #a87927;background:#fff8e9;padding:12px;border-radius:8px;line-height:1.9;margin-top:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd3dc;padding:8px;text-align:right}th{background:#edf1f6}td small{display:block;color:#69778a;margin-top:3px}.sum{width:min(380px,100%);margin:14px 0 0 auto}.num{direction:ltr;unicode-bidi:isolate}button{border:0;border-radius:8px;padding:10px 16px;background:#245fc9;color:white;font-weight:bold;margin-bottom:12px}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none}.stamp,.warning{break-inside:avoid}}</style></head><body><main><button onclick="window.print()">چاپ / ذخیره PDF</button><div class="head"><h1>'+shop+'</h1><h2>پیش‌فاکتور غیرقطعی</h2><strong>'+esc(q.number)+'</strong> | تاریخ صدور: '+esc(q.date)+'</div><div class="meta"><span>مشتری: '+customer+'</span><span>تماس: '+phone+'</span></div><div class="stamp">پیش‌فاکتور غیرقطعی · جهت برآورد قیمت</div><table><thead><tr><th>ردیف</th><th>کالا / خدمت</th><th>تعداد</th><th>قیمت واحد (تومان)</th><th>تخفیف</th><th>مبلغ (تومان)</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum"><tr><th>جمع قبل از تخفیف</th><td>'+money(q.gross)+'</td></tr><tr><th>تخفیف</th><td>'+money(q.discount)+'</td></tr><tr><th>مبلغ کل</th><td><strong>'+money(q.total)+' تومان</strong></td></tr></table>'+note+'<div class="warning"><strong>توجه:</strong> این سند صرفاً جهت اطلاع و برآورد اولیه قیمت صادر شده است. قیمت و موجودی کالا و خدمات هنگام ثبت سفارش مجدداً بررسی و پس از تأیید نهایی فروشگاه مشخص می‌شود. صدور این پیش‌فاکتور به‌تنهایی به معنای تأیید سفارش، دریافت وجه یا تعهد قطعی فروش نیست. این مهر صرفاً نشانگر نوع سند است و مهر رسمی یا تأیید مدیریت محسوب نمی‌شود.</div></main></body></html>';
+ const shop=state.settings?.invoiceTitle||state.settings?.appTitle||'EasyTechno',customer=esc(q.name||'—'),phone=esc(q.phone||'—'),note=q.note?'<p>'+esc(q.note)+'</p>':'',items=q.lines.map((l,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc((l.lineKind==='service'?'خدمت · ':'')+l.productName)+'<small>'+esc(l.code||'')+'</small></td><td>'+money(l.qty)+'</td><td>'+money(l.unit)+'</td><td>'+money(l.discount)+'</td><td>'+money(l.total)+'</td></tr>').join('');
+ const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(q.number)+'</title><style>'+ETPrintBrand.fonts()+ETPrintBrand.css+'body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#172235;margin:0;padding:18px;font-size:12px}main{max-width:820px;margin:auto}h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:10px 0}.head{border-bottom:2px solid #6c7480;padding-bottom:12px}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px;background:#f4f6f9;border-radius:8px}.stamp{display:inline-block;border:2px dashed #956d2d;color:#80571c;border-radius:8px;padding:8px 14px;font-weight:bold;transform:rotate(-2deg);margin:10px 0}.warning{border:1px dashed #a87927;background:#fff8e9;padding:12px;border-radius:8px;line-height:1.9;margin-top:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd3dc;padding:8px;text-align:right}th{background:#edf1f6}td small{display:block;color:#69778a;margin-top:3px}.sum{width:min(380px,100%);margin:14px 0 0 auto}.num{direction:ltr;unicode-bidi:isolate}button{border:0;border-radius:8px;padding:10px 16px;background:#245fc9;color:white;font-weight:bold;margin-bottom:12px}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none}.stamp,.warning{break-inside:avoid}}</style></head><body><main><button onclick="window.print()">چاپ / ذخیره PDF</button><div class="head">'+ETPrintBrand.brand(shop)+'<h2>پیش‌فاکتور غیرقطعی</h2><strong>'+esc(q.number)+'</strong> | تاریخ صدور: '+esc(q.date)+'</div><div class="meta"><span>مشتری: '+customer+'</span><span>تماس: '+phone+'</span></div><div class="stamp">پیش‌فاکتور غیرقطعی · جهت برآورد قیمت</div><table><thead><tr><th>ردیف</th><th>کالا / خدمت</th><th>تعداد</th><th>قیمت واحد (تومان)</th><th>تخفیف</th><th>مبلغ (تومان)</th></tr></thead><tbody>'+items+'</tbody></table><table class="sum"><tr><th>جمع قبل از تخفیف</th><td>'+money(q.gross)+'</td></tr><tr><th>تخفیف</th><td>'+money(q.discount)+'</td></tr><tr><th>مبلغ کل</th><td><strong>'+money(q.total)+' تومان</strong></td></tr></table>'+note+'<div class="warning"><strong>توجه:</strong> این سند صرفاً جهت اطلاع و برآورد اولیه قیمت صادر شده است. قیمت و موجودی کالا و خدمات هنگام ثبت سفارش مجدداً بررسی و پس از تأیید نهایی فروشگاه مشخص می‌شود. صدور این پیش‌فاکتور به‌تنهایی به معنای تأیید سفارش، دریافت وجه یا تعهد قطعی فروش نیست. این مهر صرفاً نشانگر نوع سند است و مهر رسمی یا تأیید مدیریت محسوب نمی‌شود.</div></main></body></html>';
  return html;
 }
-function printQuote(id){const q=quoteById(id);if(!q)return;const popup=window.open('','_blank');if(!popup){alert('برای چاپ پیش‌فاکتور، پنجره‌های بازشو را مجاز کنید.');return;}popup.document.open();popup.document.write(quotePrintHtml(q));popup.document.close();const doPrint=()=>{try{popup.focus();popup.print();}catch{}};if(popup.document.fonts?.ready)popup.document.fonts.ready.then(doPrint).catch(()=>{});else doPrint();}
+function printQuote(id){const q=quoteById(id);if(!q)return;const popup=window.open('','_blank');if(!popup){alert('برای چاپ پیش‌فاکتور، پنجره‌های بازشو را مجاز کنید.');return;}popup.document.open();popup.document.write(quotePrintHtml(q));popup.document.close();void ETPrintBrand.print(popup);}
 function quotePriceCheck(id){
  const q=quoteById(id);if(!q)return;
  try{
@@ -7074,11 +7195,11 @@ by('etcQuoteForm').onsubmit=e=>{
 };
 
 window.etTradeViewBusy=()=>hasTradeDraft()||quoteCart.length>0||!!(val('etcQName')||val('etcQNote')||val('etcQProductSearch')||val('etcQServiceTitle')||(val('etcQDate')&&val('etcQDate')!==today()));
-window.etDebtViewBusy=()=>!by('etcDebtForm').classList.contains('hidden')||!by('etcDebtDetail').classList.contains('hidden')&&!!(val('etcEventAmount')||val('etcEventNote'))||!!(val('etcLedgerName')||val('etcLedgerAmount')||val('etcLedgerReason')||val('etcLedgerNote')||(val('etcLedgerDate')&&val('etcLedgerDate')!==today()));
-window.etDebtViewState=()=>({search:val('etcDebtSearch'),filter:val('etcDebtFilter'),active});
-window.etRestoreDebtView=v=>{if(!v)return;set('etcDebtSearch',v.search||'');if(['open','late','settled','all','archived'].includes(v.filter))set('etcDebtFilter',v.filter);drawDebt();if(v.active&&currentDebt(v.active))openDebt(v.active);};
+window.etDebtViewBusy=()=>!by('etcDebtForm').classList.contains('hidden')||!by('etcDebtDetail').classList.contains('hidden')&&!!(val('etcEventAmount')||val('etcEventNote'))||!!((val('etcLedgerName')&&ledgerNameKey(val('etcLedgerName'))!==ledgerNameKey(ledgerQuickName))||val('etcLedgerAmount')||val('etcLedgerReason')||val('etcLedgerNote')||val('etcLedgerDue')||(val('etcLedgerRate')&&val('etcLedgerRate')!=='0')||(val('etcLedgerDate')&&val('etcLedgerDate')!==today()));
+window.etDebtViewState=()=>({search:val('etcDebtSearch'),filter:val('etcDebtFilter'),active,ledgerQuickName});
+window.etRestoreDebtView=v=>{if(!v)return;set('etcDebtSearch',v.search||'');if(['open','late','settled','all','archived'].includes(v.filter))set('etcDebtFilter',v.filter);drawDebt();if(v.ledgerQuickName){const customer=ledgerIdentities().find(a=>ledgerNameKey(a.name)===ledgerNameKey(v.ledgerQuickName));if(customer)chooseLedgerCustomer(customer,false);}if(v.active&&currentDebt(v.active))openDebt(v.active);};
 window.etRefreshCommerceViews=()=>{try{data=K.validate(state.etCommerce??K.seed(),today());if(!ready)load();if(!by('debtPage').classList.contains('hidden')){debtEditFields(!!editing);drawDebt();}if(!by('tradePage').classList.contains('hidden')){drawTrade();drawArchive();drawDaily();drawQuotes();}}catch(e){console.warn('Commerce reload',e);}};
-load();resetDebt();writeInvoiceFormatForm();resetTradeForm();set('etcReportDate',today());if(!etMobileFastView()){drawDebt();drawTrade();drawArchive();drawDaily();drawQuotes();resetQuoteForm();}
+load();resetDebt();writeInvoiceFormatForm();resetTradeForm();set('etcLedgerDate',today());ledgerMode();set('etcReportDate',today());if(!etMobileFastView()){drawDebt();drawTrade();drawArchive();drawDaily();drawQuotes();resetQuoteForm();}
 new MutationObserver(()=>{if(!by('settingsPage').classList.contains('hidden'))writeInvoiceFormatForm();}).observe(by('settingsPage'),{attributes:true,attributeFilter:['class']});
 for(const id of ['debtPage','tradePage'])new MutationObserver(()=>{if(!by(id).classList.contains('hidden')){load();if(id==='debtPage'){debtEditFields(!!editing);drawDebt();}else{products();drawCart();preview();drawTrade();drawArchive();drawDaily();drawQuotes();}}}).observe(by(id),{attributes:true,attributeFilter:['class']});
 })();
@@ -8625,8 +8746,8 @@ const ETServiceCore=(()=>{
  function print(r){
   const w=window.open('','_blank');if(!w){status('پنجره چاپ باز نشد. اجازه پنجره بازشو را فعال کنید.',true);return;}
   const e=esc,n=fmtN,settings=state.settings||{},lines=[['عنوان خدمت',r.title],['مبلغ کل',n(r.amount)+' تومان'],['دریافتی هنگام ثبت',n(r.paid)+' تومان'],['نسیه هنگام ثبت',n(r.amount-r.paid)+' تومان'],['سررسید',r.due||'—'],['حساب دریافت',ETFinanceCore.accounts[r.account]||'—'],['توضیحات',r.note||'—']];
-  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(r.number)+'</title><style>*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#14263b;padding:18px;font-size:13px}main{max-width:760px;margin:auto}h1{font-size:23px;border-bottom:2px solid #164998;padding-bottom:10px}h2{font-size:17px}p{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #b9c9dc;padding:12px;overflow-wrap:anywhere;text-align:right}th{width:35%;background:#eef4fc}button{padding:10px 16px;cursor:pointer}footer{margin-top:20px;white-space:pre-wrap}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none}}'+ETInvoiceStamp.css+'</style><body><main><button id="etsPrint">چاپ / ذخیره PDF</button><h1>'+e(settings.invoiceTitle||settings.appTitle||'EasyTechno')+'</h1><p>'+e(settings.invoiceHeader||'')+'</p><h2>فاکتور خدمات '+(r.voided?'· باطل‌شده':'')+'</h2><p>شماره: <b dir="ltr">'+e(r.number)+'</b> | تاریخ: '+e(r.date)+'</p><p>مشتری: '+e(r.name||'—')+' | تماس: '+e(r.phone||'—')+'</p><table>'+lines.map(([k,v])=>'<tr><th>'+e(k)+'</th><td>'+e(v)+'</td></tr>').join('')+'</table>'+ETInvoiceStamp.mark(settings,!r.voided)+'<footer>'+e(settings.invoiceFooter??'از اعتماد شما سپاسگزاریم.')+'</footer></main></body></html>';
-  try{w.document.open();w.document.write(html);w.document.close();w.document.getElementById('etsPrint').onclick=()=>w.print();}catch(err){w.close();status(err.message,true);}
+  const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(r.number)+'</title><style>'+ETPrintBrand.fonts()+ETPrintBrand.css+'*{box-sizing:border-box}body{font-family:Vazir,Tahoma,Arial,sans-serif;color:#14263b;padding:18px;font-size:13px}main{max-width:760px;margin:auto}h1{font-size:23px;border-bottom:2px solid #164998;padding-bottom:10px}h2{font-size:17px}p{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #b9c9dc;padding:12px;overflow-wrap:anywhere;text-align:right}th{width:35%;background:#eef4fc}button{padding:10px 16px;cursor:pointer}footer{margin-top:20px;white-space:pre-wrap}@page{size:A4;margin:13mm}@media print{body{padding:0}button{display:none}}'+ETInvoiceStamp.css+'</style><body><main><button id="etsPrint">چاپ / ذخیره PDF</button>'+ETPrintBrand.brand(settings.invoiceTitle||settings.appTitle||'EasyTechno')+'<p>'+e(settings.invoiceHeader||'')+'</p><h2>فاکتور خدمات '+(r.voided?'· باطل‌شده':'')+'</h2><p>شماره: <b dir="ltr">'+e(r.number)+'</b> | تاریخ: '+e(r.date)+'</p><p>مشتری: '+e(r.name||'—')+' | تماس: '+e(r.phone||'—')+'</p><table>'+lines.map(([k,v])=>'<tr><th>'+e(k)+'</th><td>'+e(v)+'</td></tr>').join('')+'</table>'+ETInvoiceStamp.mark(settings,!r.voided)+ETPrintBrand.signatures()+'<footer>'+e(settings.invoiceFooter??'از اعتماد شما سپاسگزاریم.')+'</footer></main></body></html>';
+  try{w.document.open();w.document.write(html);w.document.close();w.document.getElementById('etsPrint').onclick=()=>ETPrintBrand.print(w);}catch(err){w.close();status(err.message,true);}
  }
  function draw(){
   const host=by('etsArchive');host.replaceChildren();let q=value('etsSearch').toLowerCase();
