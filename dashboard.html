@@ -1607,7 +1607,17 @@ body.dark #debtPage .debt-delete{color:#ffb0b7!important}
 #debtPage .etc-status:empty{display:none}
 #debtPage #etcDebtDetailInfo{margin:10px 0}
 #debtPage #etcDebtDetailInfo .etc-row{overflow-wrap:anywhere}
-@media(max-width:600px){#debtPage .etc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#debtPage .debt-list-toolbar{grid-template-columns:1fr}#debtPage .debt-card{padding:12px}#debtPage .debt-actions button{font-size:12px}#debtPage .etc-head>.etc-view{display:flex;gap:5px}}
+/* Customer list layout: compact four-column cards like the requested reference. */
+#debtPage #etcDebtCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+#debtPage .debt-card{height:100%;padding:12px;gap:9px;border-radius:15px}
+#debtPage .debt-balance{padding:10px;gap:3px}
+#debtPage .debt-balance strong{font-size:clamp(17px,1.35vw,22px)}
+#debtPage .debt-card-fields .etc-row{padding:4px 0;font-size:12px}
+#debtPage .debt-actions{gap:6px}
+#debtPage .debt-actions button{font-size:11px;min-height:36px;padding:7px 8px}
+@media(max-width:1350px){#debtPage #etcDebtCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px){#debtPage #etcDebtCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#debtPage .etc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#debtPage .debt-list-toolbar{grid-template-columns:1fr}#debtPage #etcDebtCards{grid-template-columns:minmax(0,1fr)}#debtPage .debt-card{padding:12px}#debtPage .debt-actions button{font-size:12px}#debtPage .etc-head>.etc-view{display:flex;gap:5px}}
 </style>
 
 
@@ -2270,7 +2280,7 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
     <h4>سوابق پرداخت و تغییر بدهی</h4><div id="etcDebtEvents" class="etc-list"></div><div id="etcDebtDetailActions" style="margin-top:12px"></div>
   </div>
   <div class="etc-box" id="etcDebtListBox">
-    <div class="etc-head"><h4>پرونده‌های قدیمی کارمزددار</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
+    <div class="etc-head"><h4>لیست مشتریان</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
     <div class="debt-list-toolbar"><div class="field"><label for="etcDebtSearch">جست‌وجوی مشتری</label><input id="etcDebtSearch" type="search" name="et-q-etcDebtSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام، شماره موبایل یا بابت"></div><div class="field"><label for="etcDebtFilter">وضعیت</label><select id="etcDebtFilter"><option value="open">بدهکاران</option><option value="late">سررسید گذشته</option><option value="settled">تسویه‌شده</option><option value="all">همه پرونده‌های عادی</option><option value="archived">بایگانی</option></select></div></div><p id="etcDebtCount" class="debt-count"></p><p id="etcDebtListStatus" class="etc-status hidden" role="status"></p>
     <div id="etcDebtCards" class="etc-cards"></div>
     <div class="etc-table-wrap hidden" id="etcDebtTableWrap"><table class="etc-table"><thead><tr><th>مشتری</th><th>بدهی اولیه</th><th>اصل باقی‌مانده</th><th>کارمزد</th><th>مانده کل</th><th>عملیات</th></tr></thead><tbody id="etcDebtTable"></tbody></table></div>
