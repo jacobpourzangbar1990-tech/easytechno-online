@@ -2195,20 +2195,21 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
       </section>
 <section class="panel glass page hidden" id="debtPage">
   <div class="panel-head"><div><h3>مشتریان بدهکار</h3><p>اصل بدهی، کارمزد توافقی و پرداخت‌های مرحله‌ای</p></div></div>
-  <div class="etc-metrics" id="etcDebtMetrics"></div>
+  <div class="etc-head"><h4>خلاصه کلی پرونده‌های قدیمی</h4><span class="hint">مجموع همه مشتریان</span></div><div class="etc-metrics" id="etcDebtMetrics"></div>
   <p id="etcDebtArchiveInfo" class="hint hidden"></p><p id="etcDebtStatus" class="etc-status" role="status" aria-live="polite"></p>
   <section class="etc-box" id="etcCustomerLedgerBox">
-    <div class="etc-head"><div><h4>دفتر حساب دوطرفه مشتریان</h4><p class="hint">ثبت طلب مشتری از فروشگاه و بدهی مشتری به فروشگاه؛ گزارش ریزگردش قابل چاپ. مانده‌های دو طرف جدا هستند و خالص صفر به‌تنهایی به معنی تسویه نیست.</p></div></div>
+    <div class="etc-head"><div><h4>حساب مشتری</h4><p class="hint">مشتری را جست‌وجو و انتخاب کنید؛ سپس فقط یک‌بار بدهی، طلب یا پرداخت را ثبت کنید.</p></div></div>
     <div class="et-ledger-quick">
-      <div class="field"><label for="etcLedgerQuickSearch">انتخاب سریع مشتری</label><input id="etcLedgerQuickSearch" type="search" autocomplete="off" placeholder="نام یا شماره موبایل مشتری را جست‌وجو کنید"></div>
+      <div class="field"><label for="etcLedgerQuickSearch">۱. انتخاب مشتری</label><input id="etcLedgerQuickSearch" type="search" autocomplete="off" placeholder="نام یا شماره موبایل را بنویسید و انتخاب کنید"></div>
       <div id="etcLedgerQuickResults" class="et-ledger-quick-results"></div>
       <div id="etcLedgerQuickSelected" class="et-ledger-selected hidden"></div>
     </div>
+    <div class="etc-head"><h4>۲. ثبت عملیات</h4><span class="hint">نوع و مبلغ را فقط در فرم زیر وارد کنید.</span></div>
     <form id="etcLedgerForm" autocomplete="off">
       <div class="etc-fields">
         <div class="field"><label for="etcLedgerName">نام مشتری *</label><input id="etcLedgerName" maxlength="120" required placeholder="نام و نام خانوادگی"></div>
         <div class="field"><label for="etcLedgerPhone">شماره تماس (اختیاری)</label><input id="etcLedgerPhone" maxlength="60" inputmode="tel"></div>
-        <div class="field"><label for="etcLedgerType">نوع گردش حساب</label><select id="etcLedgerType"><option value="receivable">مشتری به فروشگاه بدهکار شد (+ طلب فروشگاه)</option><option value="payable">فروشگاه به مشتری بدهکار شد (+ طلب مشتری)</option><option value="receipt">دریافت وجه از مشتری (کاهش بدهی مشتری)</option><option value="payout">پرداخت وجه به مشتری (کاهش بدهی فروشگاه)</option></select></div>
+        <div class="field"><label for="etcLedgerType">نوع گردش حساب</label><select id="etcLedgerType"><option value="receivable">ثبت بدهی مشتری به فروشگاه</option><option value="payable">ثبت بدهی فروشگاه به مشتری</option><option value="receipt">دریافت وجه از مشتری</option><option value="payout">پرداخت وجه به مشتری</option></select></div>
         <div class="field"><label for="etcLedgerAmount">مبلغ (تومان) *</label><input id="etcLedgerAmount" data-etc-money inputmode="numeric" required placeholder="مثلاً 1,000,000"></div>
         <div class="field"><label for="etcLedgerDate">تاریخ شمسی *</label><input id="etcLedgerDate" inputmode="numeric" required placeholder="1405/10/10"></div>
         <div class="field" id="etcLedgerRateWrap"><label for="etcLedgerRate">کارمزد توافقی روزانه (%)</label><input id="etcLedgerRate" inputmode="decimal" value="0" placeholder="0"></div>
@@ -2222,9 +2223,8 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
       <p class="hint">بدهی‌های قبلی خودکار در گزارش لحاظ می‌شوند؛ دوباره ثبت نکنید. کارمزد گردش جدید اختیاری و ساده روی اصل مانده است. پرداخت گردش دستی ابتدا به قدیمی‌ترین گردش باز و ابتدا به کارمزد آن اختصاص می‌یابد. برای دریافت از مشتری، همه بدهی‌ها یا پرونده مورد نظر را انتخاب کنید. در حالت همه، ابتدا پرونده‌های قبلی به ترتیب تاریخ و سپس گردش دستی پرداخت می‌شود.</p>
       <p id="etcLedgerStatus" class="etc-status" role="status" aria-live="polite"></p>
     </form>
-    <div class="etc-head" style="margin-top:16px"><h4>حساب مشتریان</h4></div>
-    <div class="field"><label for="etcLedgerSearch">جست‌وجوی مشتری</label><input id="etcLedgerSearch" type="search" placeholder="نام یا شماره تماس"></div>
-    <div id="etcLedgerCards" class="et-ledger-grid"></div><p id="etcLedgerEmpty" class="etc-empty hidden">حسابی برای نمایش وجود ندارد.</p>
+    <div class="etc-ledger-list-note">برای تغییر مشتری، از کادر «انتخاب مشتری» در بالای همین بخش استفاده کنید. ریزحساب و مانده همان مشتری در همان‌جا نمایش داده می‌شود.</div>
+    <div class="hidden"><input id="etcLedgerSearch" type="search"><div id="etcLedgerCards"></div><p id="etcLedgerEmpty"></p></div>
   </section>
   <div class="etc-box">
     <div class="etc-head"><h4 id="etcDebtFormTitle">ثبت بدهی جدید</h4><button type="button" class="btn" id="etcDebtToggle" aria-expanded="false">افزودن بدهی</button></div>
@@ -2270,7 +2270,7 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
     <h4>سوابق پرداخت و تغییر بدهی</h4><div id="etcDebtEvents" class="etc-list"></div><div id="etcDebtDetailActions" style="margin-top:12px"></div>
   </div>
   <div class="etc-box" id="etcDebtListBox">
-    <div class="etc-head"><h4>لیست مشتریان</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
+    <div class="etc-head"><h4>پرونده‌های قدیمی کارمزددار</h4><div class="etc-view"><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
     <div class="debt-list-toolbar"><div class="field"><label for="etcDebtSearch">جست‌وجوی مشتری</label><input id="etcDebtSearch" type="search" name="et-q-etcDebtSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام، شماره موبایل یا بابت"></div><div class="field"><label for="etcDebtFilter">وضعیت</label><select id="etcDebtFilter"><option value="open">بدهکاران</option><option value="late">سررسید گذشته</option><option value="settled">تسویه‌شده</option><option value="all">همه پرونده‌های عادی</option><option value="archived">بایگانی</option></select></div></div><p id="etcDebtCount" class="debt-count"></p><p id="etcDebtListStatus" class="etc-status hidden" role="status"></p>
     <div id="etcDebtCards" class="etc-cards"></div>
     <div class="etc-table-wrap hidden" id="etcDebtTableWrap"><table class="etc-table"><thead><tr><th>مشتری</th><th>بدهی اولیه</th><th>اصل باقی‌مانده</th><th>کارمزد</th><th>مانده کل</th><th>عملیات</th></tr></thead><tbody id="etcDebtTable"></tbody></table></div>
@@ -6703,11 +6703,18 @@ function ledgerIdentities(){
 }
 function ledgerAccounts(){return ledgerIdentities().map(x=>({...x,...ledgerSnapshot(x.name)}));}
 function ledgerBalancePanel(a){
- const balances=node('div',undefined,'et-ledger-balances');
- for(const [label,principal,fee,total] of [['مشتری به فروشگاه بدهکار است',a.receivablePrincipal,a.receivableFee,a.receivable],['فروشگاه به مشتری بدهکار است',a.payablePrincipal,a.payableFee,a.payable]]){
-  const box=node('div');box.append(node('small',label),node('strong',money(total)+' تومان'),node('small','اصل مانده: '+money(principal)+' تومان'),node('small','کارمزد مانده: '+money(fee)+' تومان'));balances.append(box);
+ const box=node('div',undefined,'et-ledger-simple-balance');
+ const lines=[];
+ if(a.receivable>0)lines.push(['مشتری به شما بدهکار است',a.receivable,a.receivablePrincipal,a.receivableFee,'receivable']);
+ if(a.payable>0)lines.push(['شما به مشتری بدهکارید',a.payable,a.payablePrincipal,a.payableFee,'payable']);
+ if(!lines.length){box.append(node('strong','این حساب تسویه است.'));return box;}
+ for(const [label,total,principal,fee,kind] of lines){
+  const line=node('div',undefined,'et-ledger-simple-line '+kind);
+  const main=node('div');main.append(node('strong',label),node('b',money(total)+' تومان'));
+  const detail=node('small','اصل: '+money(principal)+' + کارمزد: '+money(fee));
+  line.append(main,detail);box.append(line);
  }
- return balances;
+ return box;
 }
 function ledgerNetLabel(a){return a.net>0?'خالص به نفع فروشگاه':a.net<0?'خالص به نفع مشتری':(a.receivable>0||a.payable>0?'خالص صفر؛ دو طرف باز':'تسویه کامل');}
 let ledgerQuickName='';
@@ -6718,33 +6725,25 @@ function chooseLedgerCustomer(a,focus=true){
 function drawLedgerQuick(showResults=false){
  const host=by('etcLedgerQuickSelected'),results=by('etcLedgerQuickResults');if(!host||!ready)return;results.replaceChildren();host.replaceChildren();
  const q=val('etcLedgerQuickSearch'),identities=ledgerIdentities(),active=identities.find(a=>ledgerNameKey(a.name)===ledgerNameKey(ledgerQuickName));
+ const nameField=by('etcLedgerName').closest('.field'),phoneField=by('etcLedgerPhone').closest('.field');
+ show(nameField,!active);show(phoneField,!active);
  if(showResults){const matches=identities.filter(a=>!q||searchMatches(q,[a.name,...a.phones]));
   for(const a of matches.slice(0,8)){const b=btn(a.name+(a.phone?' · '+a.phone:''),()=>chooseLedgerCustomer(a));b.classList.add('et-ledger-pick');results.append(b);}
   if(!matches.length)results.append(node('p','مشتری پیدا نشد؛ برای ثبت مشتری جدید، نام را در فرم وارد کنید.','hint'));
   else if(matches.length>8)results.append(node('p','جست‌وجو را دقیق‌تر کنید تا سایر مشتریان دیده شوند.','hint'));
  }
  show(host,!!active);if(!active)return;
- const a={...active,...ledgerSnapshot(active.name)};const head=node('div',undefined,'et-ledger-card-head');head.append(node('strong',a.name),btn('تغییر مشتری',()=>{ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerName','');set('etcLedgerPhone','');drawLedgerQuick();ledgerMode();by('etcLedgerQuickSearch').focus();}));host.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'));
+ const a={...active,...ledgerSnapshot(active.name)};const head=node('div',undefined,'et-ledger-card-head');head.append(node('strong',a.name),btn('تغییر مشتری',()=>{ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerName','');set('etcLedgerPhone','');drawLedgerQuick();ledgerMode();by('etcLedgerQuickSearch').focus();}));host.append(head,ledgerBalancePanel(a));
  if(active.phones.length>1)host.append(node('p','این نام با چند شماره ثبت شده است؛ گزارش حساب براساس نام یکسان تجمیع می‌شود. قبل از ثبت مطمئن شوید.','hint'));
  const actions=node('div',undefined,'etc-actions');
- actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('بدهی جدید مشتری',()=>{set('etcLedgerType','receivable');ledgerMode();by('etcLedgerAmount').focus();}),btn('بدهی جدید فروشگاه',()=>{set('etcLedgerType','payable');ledgerMode();by('etcLedgerAmount').focus();}));
- if(a.receivable>0)actions.append(btn('دریافت از مشتری',()=>{set('etcLedgerType','receipt');set('etcLedgerReceiptTarget','auto');ledgerMode();by('etcLedgerAmount').focus();}));
- if(a.manualPayable>0)actions.append(btn('پرداخت به مشتری',()=>{set('etcLedgerType','payout');ledgerMode();by('etcLedgerAmount').focus();}));
+ actions.append(btn('مشاهده و چاپ ریزحساب',()=>printCustomerStatement(a.name)));
  host.append(actions);
- const cases=data.debts.filter(d=>ledgerNameKey(d.name)===ledgerNameKey(a.name)&&K.debt(d,today()).total>0&&!d.mergedInto);
- if(cases.length){const list=node('div',undefined,'et-ledger-case-list');list.append(node('small','پرداخت پرونده‌های قبلی (اصل و کارمزد):'));
- for(const d of cases)list.append(btn((d.reason||'پرونده '+d.date)+' · '+money(K.debt(d,today()).total)+' تومان',()=>openDebt(d)));host.append(list);}
 }
 function drawCustomerLedger(){
- const box=by('etcLedgerCards');if(!box)return;
- const q=val('etcLedgerSearch');box.replaceChildren();const accounts=ledgerAccounts().filter(a=>searchMatches(q,[a.name,...a.phones]));
- show(by('etcLedgerEmpty'),!accounts.length);
- for(const a of accounts){
-  const card=node('article',undefined,'et-ledger-card'),head=node('div',undefined,'et-ledger-card-head');
-  head.append(node('strong',a.name),node('small',a.phone||'بدون شماره تماس','hint'));
-  const actions=node('div',undefined,'etc-actions');actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('ثبت گردش جدید',()=>{chooseLedgerCustomer(a,false);by('etcLedgerForm').scrollIntoView({block:'center',behavior:'smooth'});by('etcLedgerType').focus();}));
-  card.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'),actions);box.append(card);
- }
+ // Single source of truth: customer search + one selected summary. The duplicate
+ // customer-card grid is intentionally no longer rendered to avoid conflicting totals.
+ const box=by('etcLedgerCards');if(box)box.replaceChildren();
+ show(by('etcLedgerEmpty'),false);
  drawLedgerQuick();ledgerMode();
 }
 function printCustomerStatement(name){
