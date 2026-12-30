@@ -2213,12 +2213,13 @@ html[data-et-lang=en] #etDebtDateDialog .et-date-days{direction:ltr}
         <div class="field"><label for="etcLedgerDate">تاریخ شمسی *</label><input id="etcLedgerDate" inputmode="numeric" required placeholder="1405/10/10"></div>
         <div class="field" id="etcLedgerRateWrap"><label for="etcLedgerRate">کارمزد توافقی روزانه (%)</label><input id="etcLedgerRate" inputmode="decimal" value="0" placeholder="0"></div>
         <div class="field" id="etcLedgerDueWrap"><label for="etcLedgerDue">تاریخ شروع کارمزد (شمسی)</label><input id="etcLedgerDue" inputmode="numeric" placeholder="خالی = تاریخ گردش"></div>
+        <div class="field etc-full hidden" id="etcLedgerReceiptWrap"><label for="etcLedgerReceiptTarget">دریافت بابت کدام بدهی؟</label><select id="etcLedgerReceiptTarget"><option value="auto">همه بدهی‌ها (ابتدا پرونده‌های قبلی)</option></select><div class="etc-actions"><button type="button" class="btn" id="etcLedgerFullReceipt">وارد کردن کل مانده انتخاب‌شده</button></div><p id="etcLedgerReceiptInfo" class="hint" aria-live="polite"></p></div>
         <div id="etcLedgerFeeCalc" class="etc-full hint" aria-live="polite"></div>
         <div class="field"><label for="etcLedgerReason">بابت</label><input id="etcLedgerReason" maxlength="180" placeholder="مثلاً خرید کالا، برگشت کالا، تسویه"></div>
         <div class="field etc-full"><label for="etcLedgerNote">توضیحات (اختیاری)</label><textarea id="etcLedgerNote" rows="2" maxlength="500"></textarea></div>
       </div>
       <button class="btn" type="submit">ثبت گردش حساب</button>
-      <p class="hint">بدهی‌های قبلی خودکار در گزارش لحاظ می‌شوند؛ دوباره ثبت نکنید. کارمزد گردش جدید اختیاری و ساده روی اصل مانده است. پرداخت گردش دستی ابتدا به قدیمی‌ترین گردش باز و ابتدا به کارمزد آن اختصاص می‌یابد. پرداخت پرونده قبلی را از دکمه همان پرونده انجام دهید.</p>
+      <p class="hint">بدهی‌های قبلی خودکار در گزارش لحاظ می‌شوند؛ دوباره ثبت نکنید. کارمزد گردش جدید اختیاری و ساده روی اصل مانده است. پرداخت گردش دستی ابتدا به قدیمی‌ترین گردش باز و ابتدا به کارمزد آن اختصاص می‌یابد. برای دریافت از مشتری، همه بدهی‌ها یا پرونده مورد نظر را انتخاب کنید. در حالت همه، ابتدا پرونده‌های قبلی به ترتیب تاریخ و سپس گردش دستی پرداخت می‌شود.</p>
       <p id="etcLedgerStatus" class="etc-status" role="status" aria-live="polite"></p>
     </form>
     <div class="etc-head" style="margin-top:16px"><h4>حساب مشتریان</h4></div>
@@ -6613,6 +6614,41 @@ const ETManualLedger=(()=>{
  return {calculate};
 })();
 
+const ETLedgerReceipt=(()=>{
+ function options(data,name,date,K,normalize){
+  const key=normalize(name);if(!key)return {cases:[],manual:0,total:0};
+  const cases=data.debts.filter(d=>normalize(d.name)===key&&d.date<=date&&!d.mergedInto).map(d=>({d,balance:K.debt(d,date).total})).filter(x=>x.balance>0).sort((a,b)=>a.d.date.localeCompare(b.d.date));
+  const entries=(data.accountEntries||[]).filter(a=>normalize(a.name)===key);
+  const manual=ETManualLedger.calculate(entries,date,K).receivable.total;
+  return {cases,manual,total:manual+cases.reduce((n,x)=>n+x.balance,0)};
+ }
+ function plan(data,name,date,amount,scope,K,normalize){
+  if(!Number.isSafeInteger(amount)||amount<=0)throw Error('مبلغ دریافت باید مثبت باشد.');
+  const opts=options(data,name,date,K,normalize);
+  const selected=scope==='auto'?opts.cases:scope==='manual'?[]:opts.cases.filter(x=>'case:'+x.d.id===scope);
+  if(!['auto','manual'].includes(scope)&&!selected.length)throw Error('پرونده انتخاب‌شده مانده قابل پرداخت ندارد.');
+  const available=selected.reduce((n,x)=>n+x.balance,0)+(['auto','manual'].includes(scope)?opts.manual:0);
+  if(amount>available)throw Error('مبلغ دریافت از مانده قابل پرداخت انتخاب‌شده در این تاریخ بیشتر است.');
+  let rest=amount;const cases=[];
+  for(const x of selected){
+   if(!rest)break;
+   if(x.d.events.some(e=>e.date>date))throw Error('پرونده «'+(x.d.reason||x.d.date)+'» دارای گردش بعد از تاریخ دریافت است؛ تاریخ یا پرونده مقصد را بررسی کنید.');
+   const used=Math.min(rest,x.balance);cases.push({id:x.d.id,label:(x.d.reason||'پرونده '+x.d.date)+(x.d.archived?' (بایگانی)':''),amount:used});rest-=used;
+  }
+  if(rest&&(data.accountEntries||[]).some(a=>normalize(a.name)===normalize(name)&&['receivable','receipt'].includes(a.type)&&a.date>date))throw Error('تاریخ دریافت نباید قبل از آخرین گردش دستی این طرف حساب باشد.');
+  return {cases,manual:rest,total:amount,available};
+ }
+ function apply(data,plan,entry,id){
+  const note=[entry.reason,entry.note].filter(Boolean).join(' | ');
+  if(plan.cases.length&&note.length>300)throw Error('برای ثبت در پرونده قبلی، مجموع بابت و توضیحات حداکثر ۳۰۰ نویسه باشد.');
+  const map=new Map(plan.cases.map(x=>[x.id,x.amount]));
+  const debts=data.debts.map(d=>map.has(d.id)?{...d,events:[...d.events,{id:id(),date:entry.date,type:'payment',amount:map.get(d.id),note:note||'دریافت از فرم حساب مشتری'}]}:d);
+  const accountEntries=[...(data.accountEntries||[])];
+  if(plan.manual)accountEntries.push({...entry,amount:plan.manual});
+  return {...data,debts,accountEntries};
+ }
+ return {options,plan,apply};
+})();
 function ledgerNameKey(name){return searchText(name||'');}
 function ledgerSnapshot(name,asOf=today()){
  const key=ledgerNameKey(name),rows=[];let receivable=0,payable=0,legacyPrincipal=0,legacyFee=0;
@@ -6676,8 +6712,8 @@ function ledgerBalancePanel(a){
 function ledgerNetLabel(a){return a.net>0?'خالص به نفع فروشگاه':a.net<0?'خالص به نفع مشتری':(a.receivable>0||a.payable>0?'خالص صفر؛ دو طرف باز':'تسویه کامل');}
 let ledgerQuickName='';
 function chooseLedgerCustomer(a,focus=true){
- ledgerQuickName=a.name;set('etcLedgerName',a.name);set('etcLedgerPhone',a.phone||'');set('etcLedgerQuickSearch',a.name);
- drawLedgerQuick(false);if(focus)by('etcLedgerType').focus();
+ ledgerQuickName=a.name;set('etcLedgerName',a.name);set('etcLedgerPhone',a.phone||'');set('etcLedgerQuickSearch',a.name);set('etcLedgerReceiptTarget','auto');
+ drawLedgerQuick(false);ledgerMode();if(focus)by('etcLedgerType').focus();
 }
 function drawLedgerQuick(showResults=false){
  const host=by('etcLedgerQuickSelected'),results=by('etcLedgerQuickResults');if(!host||!ready)return;results.replaceChildren();host.replaceChildren();
@@ -6688,11 +6724,11 @@ function drawLedgerQuick(showResults=false){
   else if(matches.length>8)results.append(node('p','جست‌وجو را دقیق‌تر کنید تا سایر مشتریان دیده شوند.','hint'));
  }
  show(host,!!active);if(!active)return;
- const a={...active,...ledgerSnapshot(active.name)};const head=node('div',undefined,'et-ledger-card-head');head.append(node('strong',a.name),btn('تغییر مشتری',()=>{ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerName','');set('etcLedgerPhone','');drawLedgerQuick();by('etcLedgerQuickSearch').focus();}));host.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'));
+ const a={...active,...ledgerSnapshot(active.name)};const head=node('div',undefined,'et-ledger-card-head');head.append(node('strong',a.name),btn('تغییر مشتری',()=>{ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerName','');set('etcLedgerPhone','');drawLedgerQuick();ledgerMode();by('etcLedgerQuickSearch').focus();}));host.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'));
  if(active.phones.length>1)host.append(node('p','این نام با چند شماره ثبت شده است؛ گزارش حساب براساس نام یکسان تجمیع می‌شود. قبل از ثبت مطمئن شوید.','hint'));
  const actions=node('div',undefined,'etc-actions');
  actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('بدهی جدید مشتری',()=>{set('etcLedgerType','receivable');ledgerMode();by('etcLedgerAmount').focus();}),btn('بدهی جدید فروشگاه',()=>{set('etcLedgerType','payable');ledgerMode();by('etcLedgerAmount').focus();}));
- if(a.manualReceivable>0)actions.append(btn('دریافت از مشتری',()=>{set('etcLedgerType','receipt');ledgerMode();by('etcLedgerAmount').focus();}));
+ if(a.receivable>0)actions.append(btn('دریافت از مشتری',()=>{set('etcLedgerType','receipt');set('etcLedgerReceiptTarget','auto');ledgerMode();by('etcLedgerAmount').focus();}));
  if(a.manualPayable>0)actions.append(btn('پرداخت به مشتری',()=>{set('etcLedgerType','payout');ledgerMode();by('etcLedgerAmount').focus();}));
  host.append(actions);
  const cases=data.debts.filter(d=>ledgerNameKey(d.name)===ledgerNameKey(a.name)&&K.debt(d,today()).total>0&&!d.mergedInto);
@@ -6709,7 +6745,7 @@ function drawCustomerLedger(){
   const actions=node('div',undefined,'etc-actions');actions.append(btn('ریز حساب / چاپ',()=>printCustomerStatement(a.name)),btn('ثبت گردش جدید',()=>{chooseLedgerCustomer(a,false);by('etcLedgerForm').scrollIntoView({block:'center',behavior:'smooth'});by('etcLedgerType').focus();}));
   card.append(head,ledgerBalancePanel(a),row('مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'),actions);box.append(card);
  }
- drawLedgerQuick();
+ drawLedgerQuick();ledgerMode();
 }
 function printCustomerStatement(name){
  const snap=ledgerSnapshot(name,today()),popup=window.open('','_blank');
@@ -6723,9 +6759,35 @@ function printCustomerStatement(name){
 by('etcLedgerSearch').addEventListener('input',drawCustomerLedger);
 by('etcLedgerQuickSearch').addEventListener('input',()=>drawLedgerQuick(true));
 by('etcLedgerQuickSearch').addEventListener('focus',()=>drawLedgerQuick(true));
-by('etcLedgerName').addEventListener('input',()=>{if(ledgerNameKey(val('etcLedgerName'))!==ledgerNameKey(ledgerQuickName)){ledgerQuickName='';drawLedgerQuick();}});
+by('etcLedgerName').addEventListener('input',()=>{if(ledgerNameKey(val('etcLedgerName'))!==ledgerNameKey(ledgerQuickName)){ledgerQuickName='';drawLedgerQuick();set('etcLedgerReceiptTarget','auto');}ledgerMode();});
+function receiptOptions(){
+ const name=val('etcLedgerName'),date=C.cleanDate(val('etcLedgerDate'));K.day(date);if(date>today())throw Error('تاریخ گردش نمی‌تواند در آینده باشد.');
+ return {name,date,...ETLedgerReceipt.options(data,name,date,K,ledgerNameKey)};
+}
+function receiptAvailable(opts,scope){
+ if(scope==='auto')return opts.total;
+ if(scope==='manual')return opts.manual;
+ return opts.cases.find(x=>'case:'+x.d.id===scope)?.balance||0;
+}
+function receiptDescription(p){return [...p.cases.map(x=>x.label+': '+money(x.amount)+' تومان'),...(p.manual?['گردش دستی: '+money(p.manual)+' تومان']:[])].join(' | ');}
+function updateReceiptFields(){
+ const select=by('etcLedgerReceiptTarget'),info=by('etcLedgerReceiptInfo'),fill=by('etcLedgerFullReceipt');
+ const visible=val('etcLedgerType')==='receipt';show(by('etcLedgerReceiptWrap'),visible);select.disabled=!visible||!ready;fill.disabled=true;
+ if(!visible){info.textContent='';return;}
+ try{
+  const opts=receiptOptions(),current=select.value||'auto',items=[['auto','همه بدهی‌ها (ابتدا پرونده‌های قبلی) · '+money(opts.total)+' تومان'],...opts.cases.map(x=>['case:'+x.d.id,(x.d.reason||'پرونده')+' · '+x.d.date+(x.d.archived?' (بایگانی)':'')+' · '+money(x.balance)+' تومان']),...(opts.manual?[['manual','فقط گردش دستی · '+money(opts.manual)+' تومان']]:[])];
+  if(!items.some(x=>x[0]===current))items.push([current,'انتخاب قبلی در این تاریخ مانده قابل دریافت ندارد']);
+  select.replaceChildren();for(const [v,label] of items){const option=node('option',label);option.value=v;select.append(option);}
+  select.value=current;
+  const available=receiptAvailable(opts,select.value);
+  fill.disabled=!ready||available<=0;info.textContent='مانده قابل دریافت با کارمزد: '+money(available)+' تومان';
+  if(val('etcLedgerAmount')){try{const amount=C.amount(val('etcLedgerAmount'));const p=ETLedgerReceipt.plan(data,opts.name,opts.date,amount,select.value,K,ledgerNameKey);info.textContent+=' | تخصیص: '+receiptDescription(p);}catch(e){info.textContent+=' | '+e.message;}}
+ }catch(e){info.textContent=e.message;fill.disabled=true;}
+}
+by('etcLedgerReceiptTarget').addEventListener('change',updateReceiptFields);
+by('etcLedgerFullReceipt').onclick=()=>{try{const opts=receiptOptions(),amount=receiptAvailable(opts,val('etcLedgerReceiptTarget'));if(amount>0){set('etcLedgerAmount',money(amount));updateReceiptFields();}}catch(e){by('etcLedgerReceiptInfo').textContent=e.message;}};
 function ledgerMode(){
- const type=val('etcLedgerType'),opening=['receivable','payable'].includes(type);show(by('etcLedgerRateWrap'),opening);show(by('etcLedgerDueWrap'),opening);by('etcLedgerRate').disabled=!opening||!ready;by('etcLedgerDue').disabled=!opening||!ready;
+ const type=val('etcLedgerType'),opening=['receivable','payable'].includes(type);updateReceiptFields();show(by('etcLedgerRateWrap'),opening);show(by('etcLedgerDueWrap'),opening);by('etcLedgerRate').disabled=!opening||!ready;by('etcLedgerDue').disabled=!opening||!ready;
  const hint=by('etcLedgerFeeCalc');hint.textContent='';
  if(!opening)return;
  try{const principal=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate')),due=val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date,rate=C.bp(val('etcLedgerRate')||'0');if(due<date||date>today())return;
@@ -6741,20 +6803,26 @@ by('etcLedgerForm').onsubmit=e=>{
   K.day(date);if(date>today())throw Error('تاریخ گردش نمی‌تواند در آینده باشد.');
   const opening=['receivable','payable'].includes(type),side=type==='receivable'||type==='receipt'?'receivable':'payable';
   const related=(data.accountEntries||[]).filter(a=>ledgerNameKey(a.name)===ledgerNameKey(name)&&(['receivable','receipt'].includes(a.type)?side==='receivable':side==='payable'));
-  if(!opening&&related.some(a=>a.date>date))throw Error('برای حفظ ترتیب محاسبه کارمزد، تاریخ پرداخت نباید قبل از آخرین گردش این طرف حساب باشد.');
+  if(type==='payout'&&related.some(a=>a.date>date))throw Error('برای حفظ ترتیب محاسبه کارمزد، تاریخ پرداخت نباید قبل از آخرین گردش این طرف حساب باشد.');
   if(opening&&related.some(a=>a.date>date&&['receipt','payout'].includes(a.type)))throw Error('تاریخ بدهی جدید نباید پیش از پرداخت ثبت‌شده بعدی باشد؛ برای حفظ سوابق، تاریخ را بررسی کنید.');
   const snap=ledgerSnapshot(name,date);
-  if(type==='receipt'&&amount>snap.manualReceivable)throw Error('مبلغ از مانده گردش دستی مشتری بیشتر است؛ برای پرونده‌های قبلی از پرداخت همان پرونده استفاده کنید.');
+  const receipt=type==='receipt'?ETLedgerReceipt.plan(data,name,date,amount,val('etcLedgerReceiptTarget')||'auto',K,ledgerNameKey):null;
   if(type==='payout'&&amount>snap.manualPayable)throw Error('مبلغ پرداخت از بدهی فروشگاه در این تاریخ بیشتر است.');
   const dailyRate=opening?C.bp(val('etcLedgerRate')||'0'):0,feeStart=opening&&val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date;
   if(opening){K.day(feeStart);if(feeStart<date)throw Error('شروع کارمزد نمی‌تواند قبل از تاریخ بدهی باشد.');if(!rateCheck(dailyRate))return;}
   const entry={id:makeRecordId(),name,phone,date,type,amount,reason,note,createdAt:new Date().toISOString(),...(opening?{dailyRate,feeStart}:{})};
-  const next={...data,accountEntries:[...(data.accountEntries||[]),entry]};
+  const next=receipt?ETLedgerReceipt.apply(data,receipt,entry,makeRecordId):{...data,accountEntries:[...(data.accountEntries||[]),entry]};
+  if(receipt){
+   const identities=ledgerIdentities().find(a=>ledgerNameKey(a.name)===ledgerNameKey(name));
+   const warning=identities?.phones.length>1?'\nهشدار: این نام با چند شماره ثبت شده است. طرف حساب را بررسی کنید.':'';
+   if(!confirm('دریافت از «'+name+'» به مبلغ '+money(amount)+' تومان در تاریخ '+date+' ثبت شود؟\n'+receiptDescription(receipt)+warning))return;
+  }
   // Exercise all lots of this customer before persisting, including accrued fees.
   ETManualLedger.calculate(next.accountEntries.filter(a=>ledgerNameKey(a.name)===ledgerNameKey(name)),today(),K);
-  commit(next,state.products,historyRows([{code:'',productName:'حساب مشتری: '+name,qty:1,discount:0,total:amount}],'گردش حساب',type,date));
+  const history=receipt?[{id:makeRecordId(),at:new Date().toISOString(),jalali:date,code:'',name,action:'دریافت از مشتری',detail:money(amount)+' تومان | '+receiptDescription(receipt)},...state.history]:historyRows([{code:'',productName:'حساب مشتری: '+name,qty:1,discount:0,total:amount}],'گردش حساب',type,date);
+  commit(next,state.products,history);
   by('etcLedgerForm').reset();set('etcLedgerDate',today());chooseLedgerCustomer({name,phone},false);ledgerMode();drawDebt();
-  status.textContent='گردش حساب ذخیره شد؛ گزارش ریزحساب به‌روز شد.';
+  status.textContent=receipt?'دریافت '+money(amount)+' تومان ذخیره شد؛ مانده جدید مشتری با کارمزد: '+money(ledgerSnapshot(name,today()).receivable)+' تومان.':'گردش حساب ذخیره شد؛ گزارش ریزحساب به‌روز شد.';
  }catch(err){status.textContent=err.message;status.dataset.error='true';}
 };
 
