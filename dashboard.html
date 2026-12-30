@@ -7991,9 +7991,9 @@ html body[data-ux-ready=true] #capitalPage .etcap-donut>div{background:var(--ux-
    The native symbol remains visible until the image is successfully decoded. */
 .ux-icon[data-ux-art=true]{position:relative!important;isolation:isolate;overflow:hidden!important;border:1px solid var(--line)}
 .ux-icon .ux-icon-fallback{display:grid;place-items:center;line-height:1;z-index:0;pointer-events:none}
-.ux-icon>.ux-icon-image{position:absolute!important;display:block!important;inset:auto!important;left:var(--ux-img-left)!important;top:var(--ux-img-top)!important;width:681.25%!important;height:780.9524%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:0!important;pointer-events:none;z-index:1}
-.ux-icon[data-ux-loaded=true]>.ux-icon-image{opacity:1!important}
-.ux-icon[data-ux-loaded=true]>.ux-icon-fallback{visibility:hidden}
+.ux-icon>.ux-icon-viewport>.ux-icon-image{position:absolute!important;display:block!important;inset:auto!important;left:var(--ux-img-left)!important;top:var(--ux-img-top)!important;width:681.25%!important;height:780.9524%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:0!important;pointer-events:none;z-index:1}
+.ux-icon[data-ux-loaded=true]>.ux-icon-viewport>.ux-icon-image{opacity:1!important}
+.ux-icon[data-ux-loaded=true]>.ux-icon-viewport>.ux-icon-fallback{visibility:hidden}
 .ux-badge{position:absolute;top:6px;left:6px;min-width:20px;max-width:42px;height:20px;display:grid;place-items:center;padding:2px 5px;background:#bd263b;color:white;border-radius:999px;font-size:10px;font-weight:900;line-height:1}
 .ux-transactions{display:grid;gap:7px}
 .ux-transaction{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong)}
@@ -8219,12 +8219,13 @@ const centersX=[[131,320,496],[725,907,1081]];
 const centersY=[[171,337],[602,777],[1031,1208]];
 function icon(id,forceEmoji){
  const info=META[id]||{emoji:'•'},s=node('span',undefined,'ux-icon');s.setAttribute('aria-hidden','true');
+ const viewport=node('span',undefined,'ux-icon-viewport');s.append(viewport);
  let style=styleId(),a=info.art;
  const art=LEATHER_ART[id];
  if(!forceEmoji&&LEATHER_KEYS.includes(style)&&Number.isInteger(art)){
   const col=art%5,row=Math.floor(art/5);s.dataset.uxLeatherArt='true';
   s.style.setProperty('--ux-leather-x',(col*25)+'%');s.style.setProperty('--ux-leather-y',(row*25)+'%');
-  s.append(node('span',info.emoji||'•','ux-icon-fallback'));return s;
+  viewport.append(node('span',info.emoji||'•','ux-icon-fallback'));return s;
  }
  if(!forceEmoji&&style!=='simple'&&Number.isInteger(a)){
   let n=Number(style)-1,col=n%2,row=Math.floor(n/2),ic=a%3,ir=Math.floor(a/3);
@@ -8237,8 +8238,8 @@ function icon(id,forceEmoji){
   const img=node('img',undefined,'ux-icon-image');img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;img.loading='lazy';img.decoding='async';
   img.onload=()=>{if(img.naturalWidth===1199&&img.naturalHeight===1312)s.dataset.uxLoaded='true';else img.onerror();};
   img.onerror=()=>{s.dataset.uxLoaded='false';if(img.parentNode)img.remove();};
-  s.append(fallback,img);img.src=UX_ICON_ATLAS;
- }else{s.textContent=info.emoji;}
+  viewport.append(fallback,img);img.src=UX_ICON_ATLAS;
+ }else{viewport.append(node('span',info.emoji||'•','ux-icon-fallback'));}
  return s;
 }
 function decorateSidebar(){
@@ -10068,8 +10069,8 @@ html body[data-ux-ready=true][data-ux-leather=true] #etCalcLaunch{background:var
 body:is([data-ux-icon-style="17"],[data-ux-icon-style="18"],[data-ux-icon-style="19"]){--et-leather-atlas:url("./easytechno-leather-gold-lite-v1.webp")}
 body[data-ux-icon-style="20"]{--et-leather-atlas:url("./easytechno-leather-chrome-lite-v1.webp")}
 .ux-icon[data-ux-leather-art=true]{position:relative!important;aspect-ratio:1!important;isolation:isolate;overflow:hidden!important;border-radius:11px;background:var(--ux-panel)!important;border:1px solid var(--ux-rim,var(--ux-line));box-shadow:inset 0 1px 1px #fff8,0 2px 5px #0002}
-body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]::after{content:"";position:absolute;inset:0;background-image:var(--et-leather-atlas);background-size:500% 500%;background-position:var(--ux-leather-x) var(--ux-leather-y);background-repeat:no-repeat;pointer-events:none}
-body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]>.ux-icon-fallback{visibility:hidden}
+body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]>.ux-icon-viewport::after{content:"";position:absolute;inset:0;background-image:var(--et-leather-atlas);background-size:500% 500%;background-position:var(--ux-leather-x) var(--ux-leather-y);background-repeat:no-repeat;pointer-events:none}
+body[data-ux-atlas-ready=true] .ux-icon[data-ux-leather-art=true]>.ux-icon-viewport>.ux-icon-fallback{visibility:hidden}
 body[data-ux-icon-style="18"] .ux-icon[data-ux-leather-art=true]{border-radius:50%!important;background:radial-gradient(circle,#4b4137,#151313)!important;border-color:#d6aa59!important}
 body[data-ux-icon-style="19"] .ux-icon[data-ux-leather-art=true]{background:linear-gradient(150deg,#faf1d8,#d5cda0)!important;border-color:#b6a36a!important}
 body[data-ux-icon-style="20"] .ux-icon[data-ux-leather-art=true]{background:linear-gradient(150deg,#f9fbfe,#d0dce8)!important;border-color:#a1b3c4!important}
@@ -10544,7 +10545,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 <script src="et-image-search.js?v=products-bulk-review-v10"></script>
-<script src="et-language.js?v=premium-frames-v22"></script>
+<script src="et-language.js?v=icon-fit-v23"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -12073,6 +12074,36 @@ html body #importBackdrop .import-preview table{display:block;min-width:0!import
 #importBackdrop .import-preview td:before{content:attr(data-label) " ";display:block;font-size:11px;opacity:.8}
 #importBackdrop .import-preview td:nth-child(2),#importBackdrop .import-preview td:last-child{grid-column:1/-1}
 #importBackdrop .import-preview td:nth-child(2){font-weight:800}
+}
+</style>
+
+<style id="et-icon-fit-v23">
+@media screen{
+/* Fixed icon frame and an inset, independently clipped sprite viewport.
+   Absolute inset avoids the large intrinsic dimensions of the atlas or emoji
+   influencing the CSS grid while still preserving the original sprite crop. */
+html body .ux-icon{position:relative!important;box-sizing:border-box!important;min-width:0;min-height:0;flex-shrink:0!important;line-height:1!important}
+html body .ux-icon>.ux-icon-viewport{position:absolute!important;inset:9%!important;display:grid!important;place-items:center!important;min-width:0!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:5px;line-height:1!important;font-size:inherit!important;pointer-events:none}
+html body .ux-icon>.ux-icon-viewport>.ux-icon-fallback{font-size:inherit!important;line-height:1!important;max-width:100%;max-height:100%;min-width:0;min-height:0;white-space:nowrap;overflow:hidden}
+html body[data-ux-ready=true] .layout>.sidebar .nav .nav-btn .icon{
+ --et-nav-icon:34px;display:grid!important;place-items:center!important;box-sizing:border-box!important;padding:0!important;
+ width:var(--et-nav-icon)!important;height:var(--et-nav-icon)!important;min-width:var(--et-nav-icon)!important;min-height:var(--et-nav-icon)!important;max-width:var(--et-nav-icon)!important;max-height:var(--et-nav-icon)!important;flex:0 0 var(--et-nav-icon)!important;overflow:hidden!important
+}
+html body[data-ux-ready=true] .layout>.sidebar .nav .nav-btn .icon .ux-icon{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;font-size:21px!important;border-radius:8px!important;margin:0!important
+}
+html body[data-ux-ready=true] .layout>.sidebar .nav #etCalcNav .et-calc-glyph{
+ width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;flex:0 0 28px!important;display:grid!important;place-items:center!important;border-radius:7px!important;margin:0!important
+}
+html body[data-ux-ready=true] .layout>.sidebar .nav #etCalcNav .et-calc-glyph-face{width:17px!important;height:22px!important;min-width:17px!important;min-height:22px!important;box-sizing:border-box!important;padding:2px!important;gap:1px!important}
+html body #uxBottom .ux-icon{font-size:15px!important;flex-shrink:0!important}
+html body .et-leather-action-art{font-size:14px!important}
+@media(max-width:600px){
+ html body[data-ux-ready=true] .layout>.sidebar .nav .nav-btn .icon{--et-nav-icon:30px}
+ html body[data-ux-ready=true] .layout>.sidebar .nav .nav-btn .icon .ux-icon{font-size:18px!important}
+ html body[data-ux-ready=true] .layout>.sidebar .nav #etCalcNav .et-calc-glyph{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;max-width:25px!important;max-height:25px!important;flex-basis:25px!important}
+ html body[data-ux-ready=true] .layout>.sidebar .nav #etCalcNav .et-calc-glyph-face{width:16px!important;height:20px!important;min-width:16px!important;min-height:20px!important}
+}
 }
 </style>
 </body>
