@@ -96,6 +96,21 @@ async function commit(p,checkpoint=false){
 }
 // Paint the authenticated shell using the same saved palette as the dashboard,
  // before making the workspace visible. No preferences or business data are modified.
+// Stable pseudo-random four-theme rotation, no storage writes at schedule boundaries.
+// Local dates determine the slot; before 07:00 belongs to the previous evening.
+function scheduledThemeKey(kind,now=new Date()){
+ const hour=now.getHours(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const slot=day*2+(hour<7?-1:hour>=19?1:0),cycle=Math.floor(slot/4),index=((slot%4)+4)%4;
+ const shuffle=(n)=>{
+  let x=(Math.imul(n,0x9e3779b1)^(kind==='mobile'?0x87c51e37:0x47d4eb2d))>>>0;
+  const out=['21','22','23','24'];
+  for(let i=out.length-1;i>0;i--){x^=x<<13;x^=x>>>17;x^=x<<5;const j=(x>>>0)%(i+1);[out[i],out[j]]=[out[j],out[i]];}
+  return out;
+ };
+ const current=shuffle(cycle),previous=shuffle(cycle-1);
+ if(current[0]===previous[3])[current[0],current[1]]=[current[1],current[0]];
+ return current[index];
+}
 function applyStartupTheme(){
  const PALETTES={
  '01':{name:'01 قرمز و نارنجی',a:'#ff4543',b:'#ff8500',fg:'#27120e',bg:'#fff4ec',bg2:'#fff9f5',panel:'#fffdfb',soft:'#ffe9db',line:'#efd8c8',text:'#302a26',muted:'#755d53'},
@@ -107,7 +122,11 @@ function applyStartupTheme(){
  '17':{name:'17 Heritage Gold · چرم فندقی و طلایی',a:'#b87728',b:'#f6d79a',fg:'#291605',bg:'#783b1c',bg2:'#f3dfb9',panel:'#fff5df',soft:'#f2dfb6',line:'#be9557',text:'#382315',muted:'#705238',leather:true,rim:'#c99449',shellText:'#fff2d6',stitch:'#f0c482',shellShadow:'#321708'},
  '18':{name:'18 Onyx Sculpt · چرم مشکی و طلایی',a:'#b78a3f',b:'#f5d894',fg:'#251a09',bg:'#282526',bg2:'#eee3ca',panel:'#fff6e3',soft:'#eee0bd',line:'#bda068',text:'#2c2216',muted:'#68583e',leather:true,rim:'#d5a84e',shellText:'#ffedc7',stitch:'#d6af6b',shellShadow:'#0c0b0b'},
  '19':{name:'19 Olive Jewel · چرم زیتونی و زمردی',a:'#997529',b:'#e8ca85',fg:'#241b0a',bg:'#3f5124',bg2:'#ecdfb8',panel:'#fff6df',soft:'#eee3c5',line:'#ab9653',text:'#2d311a',muted:'#62613e',leather:true,rim:'#c5a45e',shellText:'#fff2d5',stitch:'#d7bf81',shellShadow:'#17230d'},
- '20':{name:'20 Navy Chrome · چرم سرمه‌ای و کروم',a:'#28486b',b:'#496e95',fg:'#ffffff',bg:'#233851',bg2:'#e1e9ee',panel:'#f9fbfd',soft:'#e4ebf2',line:'#91a2b3',text:'#172b42',muted:'#4f6378',leather:true,rim:'#bac5ce',shellText:'#edf7ff',stitch:'#d2dde7',shellShadow:'#0e1828'}
+ '20':{name:'20 Navy Chrome · چرم سرمه‌ای و کروم',a:'#28486b',b:'#496e95',fg:'#ffffff',bg:'#233851',bg2:'#e1e9ee',panel:'#f9fbfd',soft:'#e4ebf2',line:'#91a2b3',text:'#172b42',muted:'#4f6378',leather:true,rim:'#bac5ce',shellText:'#edf7ff',stitch:'#d2dde7',shellShadow:'#0e1828'},
+ "21":{"name":"21 یشمی و طلایی","a":"#0c654c","b":"#167858","fg":"#ffffff","bg":"#f4f2e9","bg2":"#f8f6ee","panel":"#fffdf6","soft":"#e2ead8","line":"#ccd9c3","text":"#18352b","muted":"#526b5d","nav":"#073d2d","navText":"#f8f2df","navLine":"#537b62","detail":"#c3a05f","header":"#073d2d","headerText":"#f8f2df","premium":true},
+ "22":{"name":"22 سرمه‌ای و آبی یخی","a":"#154fbd","b":"#2162ce","fg":"#ffffff","bg":"#f0f5fb","bg2":"#f7faff","panel":"#ffffff","soft":"#e0effc","line":"#c7d9ed","text":"#162b48","muted":"#536987","nav":"#0a244b","navText":"#ecf5ff","navLine":"#315582","detail":"#74b9ee","header":"#ffffff","headerText":"#162b48","premium":true},
+ "23":{"name":"23 گردویی و مسی","a":"#934719","b":"#a55b21","fg":"#ffffff","bg":"#f5eee3","bg2":"#faf4eb","panel":"#fffaf2","soft":"#f5e3cb","line":"#dfcbb4","text":"#39271c","muted":"#715b49","nav":"#4d2c1d","navText":"#fff3de","navLine":"#906043","detail":"#c18a52","header":"#fffaf2","headerText":"#39271c","premium":true},
+ "24":{"name":"24 گرافیتی و بنفش","a":"#7133b5","b":"#8141c2","fg":"#ffffff","bg":"#f3f0f9","bg2":"#faf8fd","panel":"#ffffff","soft":"#ece2fa","line":"#dcd0ec","text":"#30253e","muted":"#665777","nav":"#282434","navText":"#f6efff","navLine":"#58466f","detail":"#b18bdc","header":"#ffffff","headerText":"#30253e","premium":true}
 };
 const DARK={
  '01':{a:'#ff7961',b:'#ffab60',fg:'#281510',soft:'#41303a',line:'#5e4145'},
@@ -115,21 +134,25 @@ const DARK={
  '03':{a:'#23c9bd',b:'#7be4c2',fg:'#102e2a',soft:'#233e40',line:'#405e61'},
  '04':{a:'#79b4ff',b:'#4f94f5',fg:'#11283d',soft:'#26384d',line:'#3e5370'},
  '05':{a:'#b48df6',b:'#d0b5ff',fg:'#2b1642',soft:'#3c2d50',line:'#5c4a76'},
- '06':{}
+ '06':{},
+ "21":{"a":"#d8b46b","b":"#ebcb8b","fg":"#182a20","bg":"#071e17","bg2":"#0b281e","panel":"#0f3426","soft":"#194b38","line":"#36664c","text":"#f4f3e8","muted":"#b7d0bc","nav":"#06261c","navText":"#f8f2df","navLine":"#37674e","detail":"#c9aa68","header":"#06261c","headerText":"#f8f2df"},
+ "22":{"a":"#66b4ff","b":"#83c8f7","fg":"#10213a","bg":"#08172b","bg2":"#0b213c","panel":"#102b48","soft":"#1a3e64","line":"#365a7d","text":"#f0f6ff","muted":"#b5cbe3","nav":"#08192f","navText":"#ecf5ff","navLine":"#335779","detail":"#68c9f2","header":"#08192f","headerText":"#ecf5ff"},
+ "23":{"a":"#e5a14f","b":"#edbb77","fg":"#2e1b0c","bg":"#1b140f","bg2":"#281c15","panel":"#38281f","soft":"#4b3426","line":"#74543d","text":"#f9efdf","muted":"#d4bda8","nav":"#2d1c13","navText":"#fff3de","navLine":"#77543d","detail":"#d39a60","header":"#2d1c13","headerText":"#fff3de"},
+ "24":{"a":"#c19aee","b":"#d8b8ff","fg":"#2a173d","bg":"#17151f","bg2":"#201d2a","panel":"#2c2838","soft":"#3e344f","line":"#594a6d","text":"#f8f3ff","muted":"#c9bcdc","nav":"#211e2b","navText":"#f8f0ff","navLine":"#594a6d","detail":"#ba92f0","header":"#211e2b","headerText":"#f8f0ff"}
 };
  const root=document.documentElement;
  const read=(key)=>{try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}};
- let dark=false;try{dark=storage.getItem("productsWindows11Theme")==="dark";}catch{}
+ let dark=false,modePref="light";try{modePref=storage.getItem("productsWindows11Theme");const hour=new Date().getHours();dark=modePref==="dark"||modePref==="auto"&&(hour<7||hour>=19);}catch{}
  const mode=dark?"dark":"light", raw=read("shopEasyTechnoDesignV2"), appearance=read("productsShopTheme14AppearanceV1");
  const kind=typeof matchMedia==='function'&&matchMedia('(max-width:1080px)').matches?'mobile':'desktop';
  const devicePref=read(kind==='mobile'?'shopEasyTechnoThemeMobileV1':'shopEasyTechnoThemeDesktopV1');
  const prefs=devicePref?.version===1?devicePref:raw?.version===1?raw:null;
- const key=dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05","17","18","19","20"].includes(prefs?.light)?prefs.light:"01");
- let p=PALETTES[key].leather?{...PALETTES[key]}:dark?{...PALETTES["06"],...DARK[key]}:{...PALETTES[key]};
+ const random=modePref==="auto"&&prefs?.random===true;const key=random?scheduledThemeKey(kind):dark?(Object.hasOwn(PALETTES,prefs?.dark)?prefs.dark:"06"):(["01","02","03","04","05","17","18","19","20","21","22","23","24"].includes(prefs?.light)?prefs.light:"01");
+ let p=PALETTES[key].leather?{...PALETTES[key]}:dark?{...(PALETTES[key].premium?PALETTES[key]:PALETTES["06"]),...DARK[key]}:{...PALETTES[key]};
  const defaultPrimary=dark?"#ff7800":"#ff3434", oldPrimary=dark?"#ffd84d":"#1f5eff";
  let primary=appearance?.[mode]?.primary;
  if(!/^#[0-9a-f]{6}$/i.test(primary||"")||primary.toLowerCase()===oldPrimary)primary=defaultPrimary;
- const manual=prefs?prefs.manual===true:(!raw&&primary.toLowerCase()!==defaultPrimary);
+ const manual=!random&&(prefs?prefs.manual===true:(!raw&&primary.toLowerCase()!==defaultPrimary));
  if(manual){
   const rgb=[1,3,5].map(i=>parseInt(primary.slice(i,i+2),16)/255);
   const brightness=rgb.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
@@ -142,8 +165,8 @@ const DARK={
   document.head.append(css);
  }
  root.classList.toggle("et-dashboard-dark",dark);
- root.dataset.etUxTheme="true";root.dataset.etUxThemeId=key;root.dataset.etUxLeather=String(!!p.leather);
- for(const [k,v] of Object.entries({bg:p.bg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty("--et-ux-"+k,v);
+ root.dataset.etUxTheme="true";root.dataset.etUxThemeId=key;root.dataset.etUxLeather=String(!!p.leather);root.dataset.etUxPremium=String(!!p.premium);
+ for(const [k,v] of Object.entries({bg:p.bg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,gradient:"linear-gradient(110deg,"+p.a+","+p.b+")",line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a,nav:p.nav||p.bg,navText:p.navText||p.text,navLine:p.navLine||p.line,detail:p.detail||p.a,header:p.header||p.panel,headerText:p.headerText||p.text}))root.style.setProperty("--et-ux-"+k,v);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",p.a);
 }
 function dashboardReady(doc){
@@ -166,7 +189,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=customer-modal-v20";showMirrorStatus();
+ dashboard.src="dashboard.html?v=premium-themes-v21";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,

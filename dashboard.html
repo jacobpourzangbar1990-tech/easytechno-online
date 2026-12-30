@@ -1957,7 +1957,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 </style>
 
 
-<style id="et-customer-modal-v20">
+<style id="et-premium-themes-v21">
 #etCustomerDialog{position:fixed;inset:0;margin:auto;width:min(740px,calc(100% - 32px));max-width:none;max-height:min(90vh,90dvh);padding:0;border:1px solid var(--line,#bd9658);border-radius:20px;background:var(--panel,#fbf0d6);color:var(--text,#322411);box-sizing:border-box;overflow:hidden;box-shadow:0 18px 70px #0006;font:inherit}
 #etCustomerDialog[open]{display:flex;flex-direction:column}html:has(#etCustomerDialog[open]){overflow:hidden;scrollbar-gutter:stable}
 #etCustomerDialog::backdrop{background:rgba(24,15,8,.58)}
@@ -2820,7 +2820,8 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
   <div class="field"><label for="uxThemeLight">تم روشن</label><select id="uxThemeLight"></select></div>
   <div class="field"><label for="uxThemeDark">تم تاریک</label><select id="uxThemeDark"></select></div>
   <div class="field"><label for="uxIconStyle">سبک آیکن</label><select id="uxIconStyle"><option value="auto">هماهنگ با تم</option><option value="01">سه‌بعدی قرمز و نارنجی</option><option value="02">سه‌بعدی طلایی و کرم</option><option value="03">شیشه‌ای فیروزه‌ای</option><option value="04">سه‌بعدی آبی</option><option value="05">سه‌بعدی بنفش</option><option value="06">فلزی سیاه و طلایی</option><option value="simple">ساده (آیکن کلاسیک)</option></select></div>
-  <div class="field"><label for="uxMode">حالت نمایش</label><select id="uxMode"><option value="light">روشن</option><option value="dark">تاریک</option></select></div>
+  <div class="field"><label for="uxMode">حالت نمایش</label><select id="uxMode"><option value="light">روشن</option><option value="dark">تاریک</option><option value="auto">خودکار (۷ صبح تا ۷ شب)</option></select></div>
+  <div class="field"><label for="uxRandomTheme"><input id="uxRandomTheme" type="checkbox"> تم تصادفی در حالت خودکار</label><small class="hint" id="uxRandomThemeStatus" aria-live="polite">از چهار طرح جدید، هر صبح و شب یک تم انتخاب می‌شود.</small></div>
   <div class="field"><label for="uxFontShortcut">اندازه نوشته در حالت فعلی</label><select id="uxFontShortcut"><option value="small">کوچک</option><option value="normal">استاندارد</option><option value="large">درشت</option><option value="xlarge">خیلی درشت</option></select></div>
   <div class="field"><label for="uxManual"><input id="uxManual" type="checkbox"> استفاده از رنگ اصلی دستی قبلی</label><small class="hint">در قسمت شخصی‌سازی ظاهر می‌توانید رنگ دقیق را تنظیم کنید.</small></div>
  </div>
@@ -3077,13 +3078,28 @@ function urlsFor(p){return [p.lookupLink,p.lookupLink2,p.lookupLink3].filter(Boo
 
 
 const themeStorageKey = 'productsWindows11Theme';
-function applyTheme(theme){
-  const dark = theme === 'dark';
+let themeModePreference='light';
+function themeIsDark(mode,hour=new Date().getHours()){return mode==='dark'||mode==='auto'&&(hour<7||hour>=19);}
+function paintThemeMode(){
+  const dark=themeIsDark(themeModePreference);
   document.body.classList.toggle('dark',dark);
-  $('#themeToggleBtn').textContent = dark ? '☀️ حالت روشن' : '🌙 حالت دارک';
-  $('#themeToggleBtn').setAttribute('aria-pressed', String(dark));
-  ETStorage.setItem(themeStorageKey,dark ? 'dark' : 'light');
+  document.body.dataset.uxMode=themeModePreference;
+  const toggle=$('#themeToggleBtn');
+  const label=dark?'☀️ حالت روشن':'🌙 حالت دارک';
+  if(toggle.textContent!==label)toggle.textContent=label;
+  toggle.setAttribute('aria-pressed',String(dark));
+  const settings=$('#uxMode');if(settings&&settings.value!==themeModePreference)settings.value=themeModePreference;
 }
+function applyTheme(theme){
+  const previous=themeModePreference;themeModePreference=['light','dark','auto'].includes(theme)?theme:'light';
+  paintThemeMode();
+  if(ETStorage.getItem(themeStorageKey)!==themeModePreference)ETStorage.setItem(themeStorageKey,themeModePreference);
+  if(previous!==themeModePreference)window.etRefreshThemeSelection?.();
+}
+function refreshAutomaticTheme(){if(themeModePreference!=='auto')return;if(document.body.classList.contains('dark')!==themeIsDark('auto'))paintThemeMode();window.etRefreshThemeSelection?.();}
+setInterval(refreshAutomaticTheme,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAutomaticTheme();});
+window.addEventListener('focus',refreshAutomaticTheme);
 function updateHeaderDate(){
   const now = new Date();
   try {
@@ -8078,7 +8094,11 @@ const PALETTES={
  '17':{name:'17 Heritage Gold · چرم فندقی و طلایی',a:'#b87728',b:'#f6d79a',fg:'#291605',bg:'#783b1c',bg2:'#f3dfb9',panel:'#fff5df',soft:'#f2dfb6',line:'#be9557',text:'#382315',muted:'#705238',leather:true,rim:'#c99449',shellText:'#fff2d6',stitch:'#f0c482',shellShadow:'#321708'},
  '18':{name:'18 Onyx Sculpt · چرم مشکی و طلایی',a:'#b78a3f',b:'#f5d894',fg:'#251a09',bg:'#282526',bg2:'#eee3ca',panel:'#fff6e3',soft:'#eee0bd',line:'#bda068',text:'#2c2216',muted:'#68583e',leather:true,rim:'#d5a84e',shellText:'#ffedc7',stitch:'#d6af6b',shellShadow:'#0c0b0b'},
  '19':{name:'19 Olive Jewel · چرم زیتونی و زمردی',a:'#997529',b:'#e8ca85',fg:'#241b0a',bg:'#3f5124',bg2:'#ecdfb8',panel:'#fff6df',soft:'#eee3c5',line:'#ab9653',text:'#2d311a',muted:'#62613e',leather:true,rim:'#c5a45e',shellText:'#fff2d5',stitch:'#d7bf81',shellShadow:'#17230d'},
- '20':{name:'20 Navy Chrome · چرم سرمه‌ای و کروم',a:'#28486b',b:'#496e95',fg:'#ffffff',bg:'#233851',bg2:'#e1e9ee',panel:'#f9fbfd',soft:'#e4ebf2',line:'#91a2b3',text:'#172b42',muted:'#4f6378',leather:true,rim:'#bac5ce',shellText:'#edf7ff',stitch:'#d2dde7',shellShadow:'#0e1828'}
+ '20':{name:'20 Navy Chrome · چرم سرمه‌ای و کروم',a:'#28486b',b:'#496e95',fg:'#ffffff',bg:'#233851',bg2:'#e1e9ee',panel:'#f9fbfd',soft:'#e4ebf2',line:'#91a2b3',text:'#172b42',muted:'#4f6378',leather:true,rim:'#bac5ce',shellText:'#edf7ff',stitch:'#d2dde7',shellShadow:'#0e1828'},
+ "21":{"name":"21 یشمی و طلایی","a":"#0c654c","b":"#167858","fg":"#ffffff","bg":"#f4f2e9","bg2":"#f8f6ee","panel":"#fffdf6","soft":"#e2ead8","line":"#ccd9c3","text":"#18352b","muted":"#526b5d","nav":"#073d2d","navText":"#f8f2df","navLine":"#537b62","detail":"#c3a05f","header":"#073d2d","headerText":"#f8f2df","premium":true},
+ "22":{"name":"22 سرمه‌ای و آبی یخی","a":"#154fbd","b":"#2162ce","fg":"#ffffff","bg":"#f0f5fb","bg2":"#f7faff","panel":"#ffffff","soft":"#e0effc","line":"#c7d9ed","text":"#162b48","muted":"#536987","nav":"#0a244b","navText":"#ecf5ff","navLine":"#315582","detail":"#74b9ee","header":"#ffffff","headerText":"#162b48","premium":true},
+ "23":{"name":"23 گردویی و مسی","a":"#934719","b":"#a55b21","fg":"#ffffff","bg":"#f5eee3","bg2":"#faf4eb","panel":"#fffaf2","soft":"#f5e3cb","line":"#dfcbb4","text":"#39271c","muted":"#715b49","nav":"#4d2c1d","navText":"#fff3de","navLine":"#906043","detail":"#c18a52","header":"#fffaf2","headerText":"#39271c","premium":true},
+ "24":{"name":"24 گرافیتی و بنفش","a":"#7133b5","b":"#8141c2","fg":"#ffffff","bg":"#f3f0f9","bg2":"#faf8fd","panel":"#ffffff","soft":"#ece2fa","line":"#dcd0ec","text":"#30253e","muted":"#665777","nav":"#282434","navText":"#f6efff","navLine":"#58466f","detail":"#b18bdc","header":"#ffffff","headerText":"#30253e","premium":true}
 };
 const DARK={
  '01':{a:'#ff7961',b:'#ffab60',fg:'#281510',soft:'#41303a',line:'#5e4145'},
@@ -8086,9 +8106,13 @@ const DARK={
  '03':{a:'#23c9bd',b:'#7be4c2',fg:'#102e2a',soft:'#233e40',line:'#405e61'},
  '04':{a:'#79b4ff',b:'#4f94f5',fg:'#11283d',soft:'#26384d',line:'#3e5370'},
  '05':{a:'#b48df6',b:'#d0b5ff',fg:'#2b1642',soft:'#3c2d50',line:'#5c4a76'},
- '06':{}
+ '06':{},
+ "21":{"a":"#d8b46b","b":"#ebcb8b","fg":"#182a20","bg":"#071e17","bg2":"#0b281e","panel":"#0f3426","soft":"#194b38","line":"#36664c","text":"#f4f3e8","muted":"#b7d0bc","nav":"#06261c","navText":"#f8f2df","navLine":"#37674e","detail":"#c9aa68","header":"#06261c","headerText":"#f8f2df"},
+ "22":{"a":"#66b4ff","b":"#83c8f7","fg":"#10213a","bg":"#08172b","bg2":"#0b213c","panel":"#102b48","soft":"#1a3e64","line":"#365a7d","text":"#f0f6ff","muted":"#b5cbe3","nav":"#08192f","navText":"#ecf5ff","navLine":"#335779","detail":"#68c9f2","header":"#08192f","headerText":"#ecf5ff"},
+ "23":{"a":"#e5a14f","b":"#edbb77","fg":"#2e1b0c","bg":"#1b140f","bg2":"#281c15","panel":"#38281f","soft":"#4b3426","line":"#74543d","text":"#f9efdf","muted":"#d4bda8","nav":"#2d1c13","navText":"#fff3de","navLine":"#77543d","detail":"#d39a60","header":"#2d1c13","headerText":"#fff3de"},
+ "24":{"a":"#c19aee","b":"#d8b8ff","fg":"#2a173d","bg":"#17151f","bg2":"#201d2a","panel":"#2c2838","soft":"#3e344f","line":"#594a6d","text":"#f8f3ff","muted":"#c9bcdc","nav":"#211e2b","navText":"#f8f0ff","navLine":"#594a6d","detail":"#ba92f0","header":"#211e2b","headerText":"#f8f0ff"}
 };
-const LEATHER_KEYS=['17','18','19','20'];const LIGHT_KEYS=['01','02','03','04','05',...LEATHER_KEYS];
+const LEATHER_KEYS=['17','18','19','20'];const PREMIUM_KEYS=['21','22','23','24'];const PREMIUM_ICONS={'21':'03','22':'04','23':'02','24':'05'};const LIGHT_KEYS=['01','02','03','04','05',...PREMIUM_KEYS,...LEATHER_KEYS];
 const LEATHER_ART={dashboardPage:0,productsPage:1,tradePage:2,debtPage:3,reportsPage:4,privateDocsPage:5,vaultPage:6,calendarPage:7,assistantPage:8,settingsPage:9,capitalPage:10,financeHubPage:11,search:12,menu:13,calculator:14,servicesPage:15,accountsPage:16,categoriesPage:17,trashPage:18,restockPage:19,bank:20,expensesPage:21,income:22,reminder:23,payment:24,insightsPage:4};
 const META={
  dashboardPage:{name:'داشبورد',emoji:'🏠'},productsPage:{name:'کالاها و انبار',emoji:'📦',art:0},categoriesPage:{name:'دسته‌بندی‌ها',emoji:'🏷️'},
@@ -8120,20 +8144,39 @@ function savePrefs(){try{let s=JSON.stringify(prefs);ETStorage.setItem(storeKey,
 // Separate cloud keys avoid a desktop theme choice replacing the mobile one.
 const deviceThemeKeys={mobile:'shopEasyTechnoThemeMobileV1',desktop:'shopEasyTechnoThemeDesktopV1'};
 const deviceKind=()=>typeof matchMedia==='function'&&matchMedia('(max-width:1080px)').matches?'mobile':'desktop';
-const normalizeDeviceTheme=(raw,fallback)=>({version:1,light:LIGHT_KEYS.includes(raw?.light)?raw.light:fallback.light,dark:Object.hasOwn(PALETTES,raw?.dark)?raw.dark:fallback.dark,icon:['auto','simple',...Object.keys(PALETTES)].includes(raw?.icon)?raw.icon:fallback.icon,manual:typeof raw?.manual==='boolean'?raw.manual:!!fallback.manual});
+const normalizeDeviceTheme=(raw,fallback)=>({version:1,light:LIGHT_KEYS.includes(raw?.light)?raw.light:fallback.light,dark:Object.hasOwn(PALETTES,raw?.dark)?raw.dark:fallback.dark,icon:['auto','simple',...Object.keys(PALETTES)].includes(raw?.icon)?raw.icon:fallback.icon,manual:typeof raw?.manual==='boolean'?raw.manual:!!fallback.manual,random:raw?.random===true});
 function readDeviceTheme(kind){let raw=null;try{raw=JSON.parse(ETStorage.getItem(deviceThemeKeys[kind])||'null');}catch{}return normalizeDeviceTheme(raw?.version===1?raw:null,prefs);}
 let displayKind=deviceKind(),deviceThemes={mobile:readDeviceTheme('mobile'),desktop:readDeviceTheme('desktop')};
 const themePrefs=()=>deviceThemes[displayKind];
 function saveDeviceTheme(kind,patch){const old=deviceThemes[kind],next=normalizeDeviceTheme({...old,...patch},prefs);try{const raw=JSON.stringify(next);ETStorage.setItem(deviceThemeKeys[kind],raw);if(ETStorage.getItem(deviceThemeKeys[kind])!==raw)throw Error('ذخیره تأیید نشد');deviceThemes[kind]=next;settingsStatus('تم '+(kind==='mobile'?'موبایل':'دسکتاپ')+' ذخیره شد؛ پس از همگام‌سازی روی دستگاه مربوط اعمال می‌شود.');return true;}catch{settingsStatus('ذخیره تم دستگاه تأیید نشد.',true);return false;}}
-const isDark=()=>body.classList.contains('dark'),styleId=()=>themePrefs().icon==='auto'?(isDark()?themePrefs().dark:themePrefs().light):themePrefs().icon;
-function palette(){let key=isDark()?themePrefs().dark:themePrefs().light;const p=LEATHER_KEYS.includes(key)?PALETTES[key]:isDark()?{...PALETTES['06'],...DARK[key]}:PALETTES[key];return {...p,themeId:key};}
+// Stable pseudo-random four-theme rotation, no storage writes at schedule boundaries.
+// Local dates determine the slot; before 07:00 belongs to the previous evening.
+function scheduledThemeKey(kind,now=new Date()){
+ const hour=now.getHours(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const slot=day*2+(hour<7?-1:hour>=19?1:0),cycle=Math.floor(slot/4),index=((slot%4)+4)%4;
+ const shuffle=(n)=>{
+  let x=(Math.imul(n,0x9e3779b1)^(kind==='mobile'?0x87c51e37:0x47d4eb2d))>>>0;
+  const out=['21','22','23','24'];
+  for(let i=out.length-1;i>0;i--){x^=x<<13;x^=x>>>17;x^=x<<5;const j=(x>>>0)%(i+1);[out[i],out[j]]=[out[j],out[i]];}
+  return out;
+ };
+ const current=shuffle(cycle),previous=shuffle(cycle-1);
+ if(current[0]===previous[3])[current[0],current[1]]=[current[1],current[0]];
+ return current[index];
+}
+const isDark=()=>body.classList.contains('dark');
+const randomActive=()=>themeModePreference==='auto'&&themePrefs().random;
+function effectiveThemeKey(){return randomActive()?scheduledThemeKey(displayKind):(isDark()?themePrefs().dark:themePrefs().light);}
+const styleId=()=>{const k=randomActive()||themePrefs().icon==='auto'?effectiveThemeKey():themePrefs().icon;return PREMIUM_ICONS[k]||k;};
+function paletteFor(key,dark){const base=PALETTES[key];return {...(LEATHER_KEYS.includes(key)?base:dark?{...(PREMIUM_KEYS.includes(key)?base:PALETTES['06']),...DARK[key]}:base),themeId:key};}
+function palette(){return paletteFor(effectiveThemeKey(),isDark());}
 function parentTheme(p){
  try{
   if(parent===window)return;
   let root=parent.document.documentElement,head=parent.document.head,css=parent.document.getElementById('easytechno-theme-bridge-v2');
   if(!css){css=parent.document.createElement('style');css.id='easytechno-theme-bridge-v2';css.textContent='html[data-et-ux-theme] #workspace:not([hidden]),html[data-et-ux-theme] #workspace>iframe{background:var(--et-ux-bg)!important}';head.append(css);}
-  root.dataset.etUxTheme='true';root.dataset.etUxThemeId=p.themeId||'';root.dataset.etUxLeather=String(!!p.leather);
-  for(const [key,v] of Object.entries({bg:p.bg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,gradient:'linear-gradient(110deg,'+p.a+','+p.b+')',line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a}))root.style.setProperty('--et-ux-'+key,v);
+  root.dataset.etUxTheme='true';root.dataset.etUxThemeId=p.themeId||'';root.dataset.etUxLeather=String(!!p.leather);root.dataset.etUxPremium=String(!!p.premium);
+  for(const [key,v] of Object.entries({bg:p.bg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,gradient:'linear-gradient(110deg,'+p.a+','+p.b+')',line:p.line,fg:p.fg,panel:p.panel,text:p.text,soft:p.soft,muted:p.muted,accent:p.a,nav:p.nav||p.bg,navText:p.navText||p.text,navLine:p.navLine||p.line,detail:p.detail||p.a,header:p.header||p.panel,headerText:p.headerText||p.text}))root.style.setProperty('--et-ux-'+key,v);
   parent.document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
   if(p.leather)parent.etSetLoginLeatherTheme?.(p.themeId);
  }catch(e){console.warn('Theme bridge unavailable');}
@@ -8158,14 +8201,14 @@ function updateLeatherAtlas(){
 }
 function applyPalette(){
  const p=palette(),gradient='linear-gradient(110deg,'+p.a+','+p.b+')';
- const vars={bg:p.bg,bg2:p.bg2,panel:p.panel,soft:p.soft,line:p.line,text:p.text,muted:p.muted,accent:p.a,accent2:p.b,gradient,foreground:p.fg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg};
+ const vars={bg:p.bg,bg2:p.bg2,panel:p.panel,soft:p.soft,line:p.line,text:p.text,muted:p.muted,accent:p.a,accent2:p.b,gradient,foreground:p.fg,rim:p.rim||p.line,stitch:p.stitch||p.line,shellText:p.shellText||p.text,shellShadow:p.shellShadow||p.bg,nav:p.nav||p.bg,navText:p.navText||p.text,navLine:p.navLine||p.line,detail:p.detail||p.a,header:p.header||p.panel,headerText:p.headerText||p.text};
  for(const [k,v] of Object.entries(vars))body.style.setProperty('--ux-'+k,v);
- body.dataset.uxDevice=displayKind;body.dataset.uxReady='true';body.dataset.uxThemeId=p.themeId;body.dataset.uxLeather=String(!!p.leather);body.dataset.uxManual=String(themePrefs().manual);body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
+ body.dataset.uxDevice=displayKind;body.dataset.uxReady='true';body.dataset.uxThemeId=p.themeId;body.dataset.uxLeather=String(!!p.leather);body.dataset.uxPremium=String(!!p.premium);body.dataset.uxManual=String(!randomActive()&&themePrefs().manual);body.dataset.uxRandom=String(randomActive());body.dataset.uxMask=String(prefs.mask);body.dataset.uxIconStyle=styleId();
  updateLeatherAtlas();
- const manual=themePrefs().manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
+ const manual=!randomActive()&&themePrefs().manual?getComputedStyle(body).getPropertyValue('--custom-primary').trim():'',mfg=getComputedStyle(body).getPropertyValue('--custom-primary-foreground').trim();
  parentTheme(manual&&/^#[0-9a-f]{6}$/i.test(manual)?{...p,a:manual,b:manual,fg:mfg||p.fg}:p);
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.a);
- by('uxThemeLight').value=themePrefs().light;by('uxThemeDark').value=themePrefs().dark;by('uxIconStyle').value=themePrefs().icon;by('uxManual').checked=themePrefs().manual;by('uxMode').value=isDark()?'dark':'light';
+ by('uxThemeLight').value=themePrefs().light;by('uxThemeDark').value=themePrefs().dark;by('uxIconStyle').value=themePrefs().icon;by('uxManual').checked=themePrefs().manual;by('uxMode').value=themeModePreference;by('uxRandomTheme').checked=themePrefs().random;by('uxRandomThemeStatus').textContent=randomActive()?'تم فعلی: '+p.name+' · '+(isDark()?'تاریک':'روشن')+' · تغییر بعدی: '+(isDark()?'۷ صبح':'۷ شب'):themePrefs().random?'برای انتخاب تصادفی حالت خودکار را فعال کنید.':'از چهار طرح جدید، هر صبح و شب یک تم انتخاب می‌شود.';
  by('uxFontShortcut').value=body.dataset.appearanceFont||'normal';
  by('uxSwatches').replaceChildren(...[p.a,p.b,p.soft,p.panel,p.text].map(c=>{let s=node('span');s.style.backgroundColor=c;s.title=c;return s;}));
  lastMode=isDark();
@@ -8303,9 +8346,26 @@ for(const [id,keys] of [['uxThemeLight',LIGHT_KEYS],['uxThemeDark',Object.keys(P
 for(const k of LEATHER_KEYS)by('uxIconStyle').append(new Option(PALETTES[k].name,k));
 const leatherChooser=node('div',undefined,'et-leather-theme-grid');leatherChooser.id='etLeatherThemes';
 const leatherTitle=node('h4','تم‌های چرمی سه‌بعدی');const leatherHint=node('p','تم چرمی را برای نمای فعلی انتخاب کنید. برای تنظیم نمای دیگر از دو انتخابگر موبایل و دسکتاپ استفاده کنید.','hint');
-const settingBox=by('uxSettings'),swatches=by('uxSwatches');const parentBox=swatches.parentElement;parentBox.insertBefore(leatherTitle,swatches);parentBox.insertBefore(leatherHint,swatches);parentBox.insertBefore(leatherChooser,swatches);
+const settingBox=by('uxSettings'),swatches=by('uxSwatches');const parentBox=swatches.parentElement;
+const premiumChooser=node('div',undefined,'et-premium-theme-grid');premiumChooser.id='etPremiumThemes';
+const premiumTitle=node('h4','چهار تم جدید ایزی‌تکنو');const premiumHint=node('p','انتخاب هر طرح، هر دو حالت روشن و تاریک را برای نمای فعلی تنظیم می‌کند.','hint');
+parentBox.insertBefore(premiumTitle,parentBox.querySelector('.ux-device-themes'));parentBox.insertBefore(premiumHint,parentBox.querySelector('.ux-device-themes'));parentBox.insertBefore(premiumChooser,parentBox.querySelector('.ux-device-themes'));
+for(const k of PREMIUM_KEYS){
+ const button=makeBtn('',()=>{if(saveDeviceTheme(displayKind,{light:k,dark:k,icon:'auto',manual:false,random:false}))refreshDesign();},'et-premium-choice');
+ button.dataset.premiumChoice=k;button.setAttribute('aria-pressed','false');
+ button.append(node('strong',PALETTES[k].name.replace(/^\d+ /,'')));
+ const twins=node('span',undefined,'et-premium-twins');
+ for(const dark of [false,true]){
+  const p=paletteFor(k,dark),sample=node('span',undefined,'et-premium-sample');sample.setAttribute('aria-hidden','true');
+  for(const [key,value] of Object.entries({bg:p.bg,panel:p.panel,soft:p.soft,nav:p.nav,line:p.line,accent:p.a,detail:p.detail,ink:p.text}))sample.style.setProperty('--sample-'+key,value);
+  const screen=node('span',undefined,'et-premium-screen'),main=node('span',undefined,'et-premium-main'),title=node('i'),tiles=node('span',undefined,'et-premium-tiles');
+  tiles.append(node('i'),node('i'),node('i'));main.append(title,tiles,node('i',undefined,'et-premium-bar'));screen.append(main,node('span',undefined,'et-premium-side'));sample.append(screen,node('small',dark?'تاریک':'روشن'));twins.append(sample);
+ }
+ button.append(twins);premiumChooser.append(button);
+}
+parentBox.insertBefore(leatherTitle,swatches);parentBox.insertBefore(leatherHint,swatches);parentBox.insertBefore(leatherChooser,swatches);
 for(const k of LEATHER_KEYS){
- const p=PALETTES[k],b=makeBtn('',()=>{if(saveDeviceTheme(displayKind,{light:k,dark:k,icon:'auto',manual:false}))refreshDesign();},'et-leather-theme-choice');
+ const p=PALETTES[k],b=makeBtn('',()=>{if(saveDeviceTheme(displayKind,{light:k,dark:k,icon:'auto',manual:false,random:false}))refreshDesign();},'et-leather-theme-choice');
  b.dataset.leatherChoice=k;b.style.setProperty('--choice-bg',p.bg);b.style.setProperty('--choice-rim',p.rim);b.style.setProperty('--choice-text',p.shellText);b.style.setProperty('--choice-panel',p.panel);
  const title=node('strong',p.name),sample=node('span',undefined,'et-leather-choice-swatches');for(const c of [p.bg,p.rim,p.panel]){const e=node('i');e.style.background=c;sample.append(e);}b.append(title,sample);leatherChooser.append(b);
 }
@@ -8313,17 +8373,19 @@ const deviceSelectors={mobile:by('uxMobileTheme'),desktop:by('uxDesktopTheme')};
 for(const [kind,select] of Object.entries(deviceSelectors)){
  select.replaceChildren(new Option('ترکیب روشن/تاریک سفارشی','custom'),...LIGHT_KEYS.map(k=>new Option(PALETTES[k].name,k)));
  select.querySelector('option[value="custom"]').disabled=true;
- select.onchange=()=>{const k=select.value;if(LIGHT_KEYS.includes(k)){if(saveDeviceTheme(kind,{light:k,dark:k,icon:'auto',manual:false}))refreshDesign();}};
+ select.onchange=()=>{const k=select.value;if(LIGHT_KEYS.includes(k)){if(saveDeviceTheme(kind,{light:k,dark:k,icon:'auto',manual:false,random:false}))refreshDesign();}};
 }
 function updateDeviceSelectors(){for(const [kind,select] of Object.entries(deviceSelectors)){const t=deviceThemes[kind];select.value=t.light===t.dark?t.light:'custom';}by('uxDeviceThemeStatus').textContent='نمای فعلی: '+(displayKind==='mobile'?'موبایل':'دسکتاپ')+' · انتخاب تم دیگر پس از همگام‌سازی روی نمای مربوط اعمال می‌شود.';}
-function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();if(activePage()==='settingsPage')renderOrder();updateDeviceSelectors();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String((isDark()?themePrefs().dark:themePrefs().light)===b.dataset.leatherChoice));}
-for(const [id,key] of [['uxThemeLight','light'],['uxThemeDark','dark'],['uxIconStyle','icon']])by(id).onchange=()=>{const patch={[key]:by(id).value};if(key!=='icon')patch.manual=false;if(saveDeviceTheme(displayKind,patch))refreshDesign();};
-by('uxManual').onchange=()=>{if(saveDeviceTheme(displayKind,{manual:by('uxManual').checked}))refreshDesign();};
+function refreshDesign(){applyPalette();decorateSidebar();refreshBottomIcons();quickArt();renderHome();if(activePage()==='settingsPage')renderOrder();updateDeviceSelectors();for(const b of leatherChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String(effectiveThemeKey()===b.dataset.leatherChoice));for(const b of premiumChooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String(randomActive()?effectiveThemeKey()===b.dataset.premiumChoice:themePrefs().light===b.dataset.premiumChoice&&themePrefs().dark===b.dataset.premiumChoice&&!themePrefs().manual));}
+for(const [id,key] of [['uxThemeLight','light'],['uxThemeDark','dark'],['uxIconStyle','icon']])by(id).onchange=()=>{const patch={[key]:by(id).value};if(key!=='icon'){patch.manual=false;patch.random=false;}if(saveDeviceTheme(displayKind,patch))refreshDesign();};
+by('uxManual').onchange=()=>{if(saveDeviceTheme(displayKind,{manual:by('uxManual').checked,random:false}))refreshDesign();};
 window.etReloadDeviceThemes=()=>{const next={mobile:readDeviceTheme('mobile'),desktop:readDeviceTheme('desktop')};if(JSON.stringify(next)!==JSON.stringify(deviceThemes)){deviceThemes=next;refreshDesign();}};
 const viewport=matchMedia('(max-width:1080px)'),onViewport=()=>{const kind=deviceKind();if(kind!==displayKind){displayKind=kind;refreshDesign();}};if(viewport.addEventListener)viewport.addEventListener('change',onViewport);else viewport.addListener?.(onViewport);
-by('uxMode').onchange=()=>{if((by('uxMode').value==='dark')!==isDark())by('themeToggleBtn').click();};
+by('uxMode').onchange=()=>{applyTheme(by('uxMode').value);};
+by('uxRandomTheme').onchange=()=>{const on=by('uxRandomTheme').checked;if(saveDeviceTheme(displayKind,on?{random:true,manual:false,icon:'auto'}:{random:false})){if(on)applyTheme('auto');refreshDesign();}else by('uxRandomTheme').checked=themePrefs().random;};
+window.etRefreshThemeSelection=()=>{if(lastMode!==isDark()||body.dataset.uxThemeId!==effectiveThemeKey()||body.dataset.uxRandom!==String(randomActive()))refreshDesign();};
 by('uxFontShortcut').onchange=()=>{let v=by('uxFontShortcut').value;by(isDark()?'appearanceDark':'appearanceLight').click();let el=by('appearanceFont');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));};
-by('appearancePrimary')?.addEventListener('input',()=>{if(saveDeviceTheme(displayKind,{manual:true}))applyPalette();});
+by('appearancePrimary')?.addEventListener('input',()=>{if(saveDeviceTheme(displayKind,{manual:true,random:false}))applyPalette();});
 by('appearanceReset')?.addEventListener('click',()=>{if(saveDeviceTheme(displayKind,{manual:false}))refreshDesign();});
 by('appearanceFont')?.addEventListener('input',()=>queueMicrotask(()=>by('uxFontShortcut').value=body.dataset.appearanceFont||'normal'));
 by('uxRestore').onclick=()=>{if(!confirm('فقط تم، سبک آیکن و ترتیب منو به حالت پیشنهادی برگردد؟'))return;prefs=basePrefs();savePrefs();saveDeviceTheme(displayKind,normalizeDeviceTheme(null,prefs));reorderSidebar();refreshDesign();};
@@ -10481,7 +10543,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 <script src="et-image-search.js?v=products-bulk-review-v10"></script>
-<script src="et-language.js?v=customer-modal-v20"></script>
+<script src="et-language.js?v=premium-themes-v21"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -12028,5 +12090,50 @@ html body #importBackdrop .import-preview table{display:block;min-width:0!import
  #importBackdrop .import-preview td:nth-child(2),#importBackdrop .import-preview td:nth-child(10),#importBackdrop .import-preview td:last-child{grid-column:1/-1;}
  #importBackdrop .import-preview td{min-width:0!important;}
  #importBackdrop .import-preview .et-import-edit input{font-size:13px;}
+}
+</style>
+
+<style id="et-premium-themes-v21">
+@media screen{
+.et-premium-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}
+.et-premium-choice{display:grid;gap:10px;text-align:start;min-width:0;width:100%;padding:12px!important;border:1px solid var(--ux-line)!important;background:var(--ux-panel)!important;color:var(--ux-text)!important;border-radius:14px;box-shadow:none!important}
+.et-premium-choice[aria-pressed=true]{outline:2px solid var(--ux-accent);outline-offset:2px;border-color:var(--ux-accent)!important}
+.et-premium-choice>strong{font-size:14px}
+.et-premium-twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.et-premium-sample{min-width:0;display:grid;gap:3px;text-align:center}
+.et-premium-screen{height:76px;display:flex;flex-direction:row-reverse;gap:4px;padding:4px;background:var(--sample-bg);border:1px solid var(--sample-line);border-radius:8px;overflow:hidden}
+.et-premium-main{flex:1;min-width:0;display:grid;gap:4px;align-content:center}
+.et-premium-main>i:first-child{width:70%;height:5px;background:var(--sample-ink);border-radius:3px;margin-inline-start:auto}
+.et-premium-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.et-premium-tiles i{height:18px;border-radius:4px;background:var(--sample-soft);border:1px solid var(--sample-line)}
+.et-premium-main>.et-premium-bar{height:18px;border-radius:4px;background:linear-gradient(90deg,var(--sample-accent) 26%,var(--sample-panel) 26%);border:1px solid var(--sample-line)}
+.et-premium-side{width:18%;background:linear-gradient(var(--sample-detail) 0 7%,var(--sample-nav) 7%);border-radius:4px}
+.et-premium-sample small{font-size:11px;color:var(--ux-muted)}
+html body[data-ux-premium=true]{color-scheme:light;--green:#197043!important;--red:#a7253d!important;--orange:#955812!important}
+html body.dark[data-ux-premium=true]{color-scheme:dark;--green:#8ae0ae!important;--red:#ffb2bd!important;--orange:#f6c583!important}
+html body[data-ux-premium=true] .layout>.sidebar{background:var(--ux-nav)!important;border-color:var(--ux-navLine)!important;color:var(--ux-navText)!important}
+html body[data-ux-premium=true] .sidebar .brand :is(h1,p),html body[data-ux-premium=true] .sidebar .side-note{color:var(--ux-navText)!important}
+html body[data-ux-premium=true] .sidebar .side-note{background:transparent!important;border-color:var(--ux-navLine)!important}
+html body[data-ux-premium=true] .layout>.sidebar .nav .nav-btn:not(.active){background:transparent!important;border-color:transparent!important;color:var(--ux-navText)!important}
+html body[data-ux-premium=true] .layout>.sidebar .nav .nav-btn:not(.active):hover{background:color-mix(in srgb,var(--ux-nav) 80%,var(--ux-navText))!important;border-color:var(--ux-navLine)!important}
+html body[data-ux-premium=true] .sidebar .nav .nav-btn:not(.active) .icon{background:transparent!important;color:var(--ux-navText)!important;border-color:transparent!important}
+html body[data-ux-premium=true] .sidebar .nav .nav-btn.active{border-inline-start:3px solid var(--ux-detail)!important}
+html body[data-ux-premium=true] :is(.ux-metric,.etc-metric,.dash-metric,.stat-card){background:var(--ux-soft)!important;border-color:var(--ux-line)!important;box-shadow:none!important}
+html body[data-ux-premium=true] :is(.debt-card,.product-shop-card,.ux-tile,.et-unified-case){background:var(--ux-panel)!important;border:1px solid var(--ux-line)!important;box-shadow:0 2px 8px #0000000c!important}
+html body[data-ux-premium=true] :is(.debt-balance,.et-ledger-selected){background:var(--ux-soft)!important;border-color:var(--ux-line)!important}
+html body[data-ux-premium=true] :is(dialog,.docs-dialog,#etAssistantFloatDialog){background:var(--ux-panel)!important;color:var(--ux-text)!important;border-color:var(--ux-line)!important}
+html body[data-ux-premium=true] #etCustomerDialog .et-customer-dialog-header{background:var(--ux-soft)!important;color:var(--ux-text)!important;border-color:var(--ux-line)!important}
+html body[data-ux-premium=true] #etCustomerDialogBody :is(.etc-box,.debt-balance){box-shadow:none!important}
+html body[data-ux-premium=true] #etCalc :is(.et-calc-panel,.et-calc-lcd){border-color:var(--ux-line)!important;background:var(--ux-panel)!important;color:var(--ux-text)!important}
+html body[data-ux-premium=true] #etCalc header{background:var(--ux-gradient)!important;color:var(--ux-foreground)!important}
+html body[data-ux-premium=true] #etCalcKeys button:not(.et-calc-op){color:var(--ux-text)!important}
+html body[data-ux-premium=true][data-ux-manual=false] :is(#etCalcKeys .et-calc-op,#etCalcKeys .et-calc-equal){background:var(--ux-gradient)!important;color:var(--ux-foreground)!important}
+html body[data-ux-premium=true] :is(#uxBottom,#etMobileNav){background:var(--ux-nav)!important;color:var(--ux-navText)!important;border-color:var(--ux-navLine)!important}
+html body[data-ux-premium=true] #uxBottom button:not([aria-current=page]){background:transparent!important;color:var(--ux-navText)!important}
+html body[data-ux-premium=true] #uxBottom button[aria-current=page]{background:var(--ux-gradient)!important;color:var(--ux-foreground)!important;border-color:var(--ux-detail)!important}
+html body[data-ux-premium=true] #debtPage [data-customer-highlight=true]{outline-color:var(--ux-detail)!important}
+html body.dark[data-ux-premium=true] #calendarPage .calendar-entry-form input{background:var(--ux-panel)!important;color:var(--ux-text)!important;-webkit-text-fill-color:var(--ux-text)!important;caret-color:var(--ux-text)!important;color-scheme:dark}
+html body.dark[data-ux-premium=true] #calendarPage .calendar-entry-form input::placeholder{color:var(--ux-muted)!important;-webkit-text-fill-color:var(--ux-muted)!important}
+@media(max-width:540px){.et-premium-theme-grid{grid-template-columns:1fr}.et-premium-screen{height:88px}}
 }
 </style>
