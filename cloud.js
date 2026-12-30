@@ -166,7 +166,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=products-bulk-review-v10";showMirrorStatus();
+ dashboard.src="dashboard.html?v=two-way-ledger-quote-v11";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -525,7 +525,7 @@ function backupInventory(p){
  const count=x=>Array.isArray(x)?x.length:0;
  const docs=[['این دستگاه',p.private.documents],['نسخه ابری ذخیره‌شده',p.shared.privateBackup?.documents],['آخرین نسخه ابری',p.remotePrivate?.documents],['نسخه قبلی محفوظ',p.previousDocuments],...(p.conflictDocuments||[]).map((x,i)=>['نسخه محفوظ اختلاف '+(i+1),x.raw])].filter(([,v])=>v);
  const unique=[];for(const [label,raw] of docs){const found=unique.find(x=>x.raw===raw);if(found)found.label+=' / '+label;else unique.push({label,raw});}
- return {lines:['کالا: '+count(s.products),'فاکتور معامله: '+invoices.size+' (فعال یا دارای ردیف فعال: '+active.size+')','فاکتور خدمات مستقل: '+count(services),'مشتریان بدهکار / پرونده: '+count(s.etCommerce?.debts),'اشخاص دارای حساب: '+count(a.people),'گردش حساب اشخاص: '+count(a.ledger),'یادآوری: '+count(r),'گردش‌های دستی مالی: '+count(s.etFinance?.records),'هزینه‌های ثبت‌شده: '+count(s.etOffice?.expenses),'اسناد عمومی: '+count(p.shared.documents),'آرشیو رمزگذاری‌شده گاوصندوق: '+([p.private.vault,p.shared.privateBackup?.vault,p.remotePrivate?.vault].some(Boolean)?'موجود':'ناموجود')],docs:unique};
+ return {lines:['کالا: '+count(s.products),'فاکتور معامله: '+invoices.size+' (فعال یا دارای ردیف فعال: '+active.size+')','فاکتور خدمات مستقل: '+count(services),'مشتریان بدهکار / پرونده: '+count(s.etCommerce?.debts),'گردش حساب دوطرفه: '+count(s.etCommerce?.accountEntries),'پیش‌فاکتورهای غیرقطعی: '+count(s.etCommerce?.quotes),'اشخاص دارای حساب: '+count(a.people),'گردش حساب اشخاص: '+count(a.ledger),'یادآوری: '+count(r),'گردش‌های دستی مالی: '+count(s.etFinance?.records),'هزینه‌های ثبت‌شده: '+count(s.etOffice?.expenses),'اسناد عمومی: '+count(p.shared.documents),'آرشیو رمزگذاری‌شده گاوصندوق: '+([p.private.vault,p.shared.privateBackup?.vault,p.remotePrivate?.vault].some(Boolean)?'موجود':'ناموجود')],docs:unique};
 }
 async function backupReport(p){
  const inv=backupInventory(p),lines=inv.lines.slice();
