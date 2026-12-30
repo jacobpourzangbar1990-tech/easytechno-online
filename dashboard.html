@@ -1803,7 +1803,7 @@ body[data-ux-manual=true]{--et-calc-accent:var(--custom-primary,var(--primary));
 #etCalc .et-calc-foot{display:flex;gap:5px;margin-top:8px}
 #etCalc .et-calc-foot button{flex:1;min-width:0;background:var(--ux-bg2,var(--bg2,#eee));color:var(--ux-text,var(--text,#222));border:1px solid var(--ux-line,var(--line,#ddd));border-radius:7px;font-size:11px!important;min-height:30px;padding:6px 2px!important;line-height:1.25}
 #etCalcStatus{display:block;color:var(--ux-muted,var(--muted,#667));font-size:10px;text-align:center;margin-top:5px;line-height:1.4;min-height:14px;overflow-wrap:anywhere}
-#etCalc.et-calc-mini .et-calc-body{display:none}.et-calc-nav{margin:8px}
+#etCalc.et-calc-mini .et-calc-body{display:none}.et-calc-nav{margin:0}
 @media(max-height:560px){#etCalc header{padding:5px 9px}#etCalc .et-calc-body{padding:5px 8px 7px}#etCalc .et-calc-lcd{height:61px;margin-bottom:6px;padding:4px 8px;gap:1px}#etCalcKeys{gap:3px}#etCalcKeys button{height:34px}#etCalc .et-calc-foot{margin-top:5px}#etCalc .et-calc-foot button{min-height:26px;padding:4px 2px!important}#etCalcStatus{margin-top:3px}}
 
 /* A compact beveled calculator motif follows the independently selected menu icon style. */
@@ -1957,7 +1957,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 </style>
 
 
-<style id="et-premium-themes-v21">
+<style id="et-customer-modal-v20">
 #etCustomerDialog{position:fixed;inset:0;margin:auto;width:min(740px,calc(100% - 32px));max-width:none;max-height:min(90vh,90dvh);padding:0;border:1px solid var(--line,#bd9658);border-radius:20px;background:var(--panel,#fbf0d6);color:var(--text,#322411);box-sizing:border-box;overflow:hidden;box-shadow:0 18px 70px #0006;font:inherit}
 #etCustomerDialog[open]{display:flex;flex-direction:column}html:has(#etCustomerDialog[open]){overflow:hidden;scrollbar-gutter:stable}
 #etCustomerDialog::backdrop{background:rgba(24,15,8,.58)}
@@ -2093,6 +2093,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
         <button type="button" class="nav-btn" data-page="trashPage"><span class="right"><span class="icon">🗑️</span> سطل بازیافت</span><span>‹</span></button>
         <button class="nav-btn" data-page="settingsPage"><span class="right"><span class="icon">⚙️</span> تنظیمات</span><span>‹</span></button>
         <button class="nav-btn" id="goSearchBtn"><span class="right"><span class="icon">🔎</span> جست‌وجو</span><span>‹</span></button>
+        <button type="button" class="nav-btn et-calc-nav" id="etCalcNav" aria-expanded="false" aria-controls="etCalc"><span class="right"><span class="icon"><span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span></span> ماشین حساب</span><span aria-hidden="true">‹</span></button>
       </div>
       <div class="side-note">
       </div>
@@ -8244,7 +8245,7 @@ function decorateSidebar(){
  const search=by('goSearchBtn')?.querySelector('.icon');if(search){search.classList.add('ux-sidebar-icon');search.replaceChildren(icon('search'));}
  for(const b of navButtons){let holder=b.querySelector('.icon');if(!holder)continue;holder.classList.add('ux-sidebar-icon');holder.replaceChildren(icon(b.dataset.page));}
 }
-function reorderSidebar(){const map=new Map(navButtons.map(b=>[b.dataset.page,b]));for(const id of prefs.order){let e=map.get(id);if(e)sidebar.append(e);}let search=by('goSearchBtn');if(search)sidebar.append(search);}
+function reorderSidebar(){const map=new Map(navButtons.map(b=>[b.dataset.page,b]));for(const id of prefs.order){let e=map.get(id);if(e)sidebar.append(e);}for(const id of ['goSearchBtn','etCalcNav']){const action=by(id);if(action)sidebar.append(action);}}
 function counts(){
  let debt=0,low=state.products.filter(p=>stockType(p.qty)!=='ok').length,debts=Array.isArray(state.etCommerce?.debts)?state.etCommerce.debts:[],today=dateNow();
  for(const d of debts){try{if(CommerceCore.debt(d,today).total>0)debt++;}catch{}}
@@ -8352,7 +8353,7 @@ const premiumTitle=node('h4','چهار تم جدید ایزی‌تکنو');const
 parentBox.insertBefore(premiumTitle,parentBox.querySelector('.ux-device-themes'));parentBox.insertBefore(premiumHint,parentBox.querySelector('.ux-device-themes'));parentBox.insertBefore(premiumChooser,parentBox.querySelector('.ux-device-themes'));
 for(const k of PREMIUM_KEYS){
  const button=makeBtn('',()=>{if(saveDeviceTheme(displayKind,{light:k,dark:k,icon:'auto',manual:false,random:false}))refreshDesign();},'et-premium-choice');
- button.dataset.premiumChoice=k;button.setAttribute('aria-pressed','false');
+ button.dataset.premiumChoice=k;button.style.setProperty('--choice-frame',PALETTES[k].detail);button.setAttribute('aria-pressed','false');
  button.append(node('strong',PALETTES[k].name.replace(/^\d+ /,'')));
  const twins=node('span',undefined,'et-premium-twins');
  for(const dark of [false,true]){
@@ -8965,7 +8966,7 @@ const ETCalcKeyboard=(()=>{
  for(const k of keys){const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.calcKey=k;if(['+','−','×','÷','='].includes(k))b.className='et-calc-op';b.onclick=()=>hit(k);by('etCalcKeys').append(b);buttons.set(k,b);}
  function open(){if(root.hidden)previousFocus=document.activeElement;root.hidden=false;root.classList.remove('et-calc-mini');by('etCalcMin').setAttribute('aria-expanded','true');by('etCalcMin').setAttribute('aria-label','کوچک کردن');by('etCalcMin').textContent='—';launch.setAttribute('aria-expanded','true');nav.setAttribute('aria-expanded','true');display();fit();root.focus({preventScroll:true});}
  const launch=document.createElement('button');launch.type='button';launch.id='etCalcLaunch';launch.innerHTML='<span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>';launch.title='ماشین حساب';launch.setAttribute('aria-label','ماشین حساب شناور');launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','etCalc');launch.onclick=()=>root.hidden?open():close();document.body.append(launch);
- const nav=document.createElement('button');nav.type='button';nav.className='btn-soft et-calc-nav';nav.innerHTML='<span class="et-calc-glyph" aria-hidden="true"><span class="et-calc-glyph-face"><span class="et-calc-glyph-screen"></span><span class="et-calc-glyph-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span><span>ماشین حساب</span>';nav.setAttribute('aria-expanded','false');nav.setAttribute('aria-controls','etCalc');nav.onclick=()=>root.hidden?open():close();document.querySelector('.sidebar')?.append(nav);
+ const nav=by('etCalcNav');nav.onclick=()=>root.hidden?open():close();
  // Outside clicks dismiss the floating window without stealing focus or cancelling the user's next action.
  const dismissOutside=e=>{if(!root.hidden&&!root.contains(e.target)&&!launch.contains(e.target)&&!nav.contains(e.target))close(false);};
  document.addEventListener('click',dismissOutside,true);
@@ -10543,7 +10544,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 <script src="et-image-search.js?v=products-bulk-review-v10"></script>
-<script src="et-language.js?v=premium-themes-v21"></script>
+<script src="et-language.js?v=premium-frames-v22"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -12135,5 +12136,63 @@ html body[data-ux-premium=true] #debtPage [data-customer-highlight=true]{outline
 html body.dark[data-ux-premium=true] #calendarPage .calendar-entry-form input{background:var(--ux-panel)!important;color:var(--ux-text)!important;-webkit-text-fill-color:var(--ux-text)!important;caret-color:var(--ux-text)!important;color-scheme:dark}
 html body.dark[data-ux-premium=true] #calendarPage .calendar-entry-form input::placeholder{color:var(--ux-muted)!important;-webkit-text-fill-color:var(--ux-muted)!important}
 @media(max-width:540px){.et-premium-theme-grid{grid-template-columns:1fr}.et-premium-screen{height:88px}}
+}
+</style>
+
+<style id="et-premium-frames-v22">
+@media screen{
+/* Calculator uses exactly the same slot, label and icon box as the other navigation buttons. */
+html body .layout>.sidebar .nav #etCalcNav{margin:0!important;width:100%!important;min-width:0!important;max-width:100%!important;gap:0;box-sizing:border-box;justify-content:space-between}
+html body .layout>.sidebar .nav #etCalcNav .right{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:start}
+html body .layout>.sidebar .nav #etCalcNav .icon{overflow:hidden;flex-shrink:0;box-sizing:border-box;padding:0!important}
+html body .layout>.sidebar .nav #etCalcNav .et-calc-glyph{width:100%!important;height:100%!important;max-width:100%;max-height:100%;box-sizing:border-box;border-radius:inherit;flex:none}
+html body .layout>.sidebar .nav #etCalcNav .et-calc-glyph-face{padding:2px;gap:1px}
+html body .layout>.sidebar .nav #etCalcNav[aria-expanded=true]{outline:2px solid var(--ux-accent,var(--primary));outline-offset:-2px}
+@media(max-width:1080px){
+ html body .layout>.sidebar .nav #etCalcNav{justify-content:flex-start!important;min-width:0!important}
+ html body[data-ux-menu=true] :is(#etCalcLaunch,#etMindLaunch,#etAssistantLaunch,#etDebtQuoteLaunch){display:none!important}
+}
+/* Stronger, theme-specific but restrained framing, in light and dark. */
+html body[data-ux-ready=true][data-ux-premium=true]{
+ --et-premium-frame:var(--ux-detail);
+ --et-premium-frame:color-mix(in srgb,var(--ux-detail) 67%,var(--ux-line));
+ --et-premium-nav-frame:var(--ux-navLine);
+ --et-premium-nav-frame:color-mix(in srgb,var(--ux-detail) 32%,var(--ux-navLine));
+ --et-premium-inset:color-mix(in srgb,var(--ux-line) 45%,transparent);
+}
+html body[data-ux-ready=true][data-ux-premium=true] .layout>.sidebar{
+ border:1px solid var(--et-premium-frame)!important;
+ box-shadow:inset 0 0 0 2px var(--et-premium-nav-frame),0 3px 8px #0001!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] .layout>.sidebar .nav .nav-btn:not(.active){
+ border:1px solid var(--et-premium-nav-frame)!important;
+ background:color-mix(in srgb,var(--ux-nav) 94%,var(--ux-navText))!important;
+ border-radius:11px!important;box-shadow:inset 0 1px 0 #ffffff09!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] .layout>.sidebar .nav .nav-btn:not(.active):hover{border-color:var(--ux-detail)!important;background:color-mix(in srgb,var(--ux-nav) 82%,var(--ux-navText))!important}
+html body[data-ux-ready=true][data-ux-premium=true] .layout>.sidebar .nav .nav-btn.active{
+ border:1px solid var(--ux-detail)!important;border-inline-start-width:3px!important;border-radius:11px!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] :is(.topbar,.page.panel,.dashboard-page,#etMobileNav,#uxBottom,.modal,.docs-dialog,#etCustomerDialog,#etAssistantFloatDialog,#etMindDialog){
+ border:1px solid var(--et-premium-frame)!important;box-shadow:inset 0 0 0 2px var(--et-premium-inset),0 3px 10px #0001!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] .dashboard-page{padding:10px!important;border-radius:16px!important;background:var(--ux-bg2)!important;box-sizing:border-box}
+html body[data-ux-ready=true][data-ux-premium=true] :is(.etc-box,.ux-settings,.appearance-config,.ux-details,.dash-box,.mini-card,.day-preview,#homeTopCards>section,.table-wrap,.et-stock-capital,.ef-card,.etcap-card,.etv-card,.account-reference-card){
+ border:1px solid var(--et-premium-frame)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 var(--et-premium-inset)!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] :is(.ux-metric,.etc-metric,.dash-metric,.stat-card,.debt-card,.product-shop-card,.ux-tile,.et-unified-case,.debt-balance,.ux-transaction){
+ border:1px solid var(--et-premium-frame)!important;border-radius:11px!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] :is(.page,.modal,#etCustomerDialog) :is(.btn-ghost,.btn-soft,.ux-plain,.field input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.field select,.field textarea){
+ border-color:var(--et-premium-frame)!important;
+}
+html body[data-ux-ready=true][data-ux-premium=true] #etCustomerDialog .et-customer-dialog-header{border-bottom:1px solid var(--et-premium-frame)!important}
+html body[data-ux-ready=true][data-ux-premium=true] #etCalc .et-calc-panel{border:1px solid var(--et-premium-frame)!important}
+html body[data-ux-ready=true][data-ux-premium=true] :is(#etCalcLaunch,#etMindLaunch,#etAssistantLaunch,#etDebtQuoteLaunch){border:1px solid var(--et-premium-frame)!important}
+html body[data-ux-ready=true][data-ux-premium=true] #uxBottom button[aria-current=page]{border:1px solid var(--ux-detail)!important}
+.et-premium-choice{border:2px solid var(--choice-frame,var(--ux-line))!important}
+.et-premium-choice[aria-pressed=true]{outline:2px solid var(--ux-accent);outline-offset:2px}
+.et-premium-screen{border:1px solid var(--sample-detail,var(--sample-line));box-shadow:inset 0 0 0 1px var(--sample-line)}
+@media(max-width:600px){html body[data-ux-ready=true][data-ux-premium=true] .dashboard-page{padding:7px!important}}
 }
 </style>
