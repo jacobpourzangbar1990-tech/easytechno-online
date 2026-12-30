@@ -1956,16 +1956,49 @@ body.dark #accountsPage .account-reference-balance,body.dark #accountsPage .acco
 body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 </style>
 
-<style id="et-unified-customer-v17">
+<style id="et-unified-customer-v18">
+/* Scope to the customer list; do not affect any other page or financial logic. */
 #debtPage #etcCustomerLedgerBox{scroll-margin-top:85px}
-#debtPage #etcDebtCards:not(.hidden){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));align-items:start;gap:12px}
+#debtPage #etcDebtListBox{container-type:inline-size;container-name:etCustomers}
+#debtPage #etcDebtCards:not(.hidden){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch;gap:14px}
 #debtPage #etcDebtCards.hidden,#debtPage #etcCustomerLedgerBox.hidden{display:none!important}
-#debtPage .et-unified-card{height:auto;align-self:stretch}
-#debtPage .et-unified-balances{display:grid;gap:8px}
-#debtPage .et-unified-balances .etc-row{font-size:12px;padding:4px 0;gap:6px;overflow-wrap:anywhere}
-#debtPage .et-unified-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto;gap:6px}
-#debtPage .et-unified-actions button{white-space:normal;min-width:0;line-height:1.5}
-#debtPage .et-unified-actions button:last-child{grid-column:1/-1}
+/* Viewport fallback; the actual available list width is preferred. */
+@media(max-width:1350px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:650px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:minmax(0,1fr)!important}}
+@container etCustomers (min-width:0px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:minmax(0,1fr)!important}}
+@container etCustomers (min-width:540px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@container etCustomers (min-width:1080px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#debtPage #etcDebtCards>.et-unified-card{height:auto;min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box}
+#debtPage #etcDebtCards .et-unified-card .debt-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:56px;flex-wrap:nowrap}
+#debtPage #etcDebtCards .et-unified-card .debt-identity{display:flex;align-items:center;gap:8px;min-width:0}
+#debtPage #etcDebtCards .et-unified-card .debt-identity>div{min-width:0}
+#debtPage #etcDebtCards .et-unified-card .debt-identity h4{font-size:14px;line-height:1.6;margin:0 0 3px;overflow-wrap:anywhere}
+#debtPage #etcDebtCards .et-unified-card .debt-identity small{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#debtPage #etcDebtCards .et-unified-card .debt-card-head>.debt-tag{font-size:10px;padding:4px 7px;white-space:normal;text-align:center;max-width:86px}
+#debtPage #etcDebtCards .et-unified-balances{display:grid;gap:8px;min-width:0}
+#debtPage #etcDebtCards .et-unified-balances>.debt-balance{padding:12px;gap:5px;min-width:0}
+#debtPage #etcDebtCards .et-unified-balances>.debt-balance>small{font-size:12px;line-height:1.6}
+#debtPage #etcDebtCards .et-unified-balances>.debt-balance>strong{font-size:22px;line-height:1.45;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block;margin-bottom:3px}
+#debtPage #etcDebtCards .et-unified-balances .etc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;font-size:12px;padding:7px 0;gap:7px;min-width:0;line-height:1.5}
+#debtPage #etcDebtCards .et-unified-balances .etc-row>strong{font-size:14px;line-height:1.5;font-weight:750;direction:ltr;unicode-bidi:plaintext;white-space:normal;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+#debtPage #etcDebtCards .et-unified-balances>.etc-row{grid-template-columns:minmax(0,1fr);gap:2px}
+#debtPage #etcDebtCards .et-unified-balances>.etc-row>strong{direction:inherit}
+#debtPage #etcDebtCards .et-unified-card>.debt-reason{font-size:12px;line-height:1.7;min-width:0;overflow-wrap:anywhere;margin:0}
+#debtPage .et-unified-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto;gap:7px}
+#debtPage #etcDebtCards .et-unified-card>.et-unified-actions{grid-template-areas:"receipt payout" "customer store" "print print";grid-template-rows:repeat(3,minmax(38px,auto));align-items:stretch}
+#debtPage #etcDebtCards .et-unified-card>.et-unified-actions[data-flow=receipt]{grid-template-areas:"receipt receipt" "customer store" "print print"}
+#debtPage #etcDebtCards .et-unified-card>.et-unified-actions[data-flow=payout]{grid-template-areas:"payout payout" "customer store" "print print"}
+#debtPage #etcDebtCards .et-unified-card>.et-unified-actions[data-flow=settled]{grid-template-areas:"customer store" "print print";grid-template-rows:repeat(2,minmax(38px,auto))}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-receipt{grid-area:receipt}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-payout{grid-area:payout}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-customer{grid-area:customer}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-store{grid-area:store}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-print{grid-area:print}
+#debtPage .et-unified-actions>button{white-space:normal!important;min-width:0;line-height:1.5;text-align:center;padding:7px 8px;font-size:12px}
+#debtPage #etcDebtCards .et-unified-actions>button{width:100%;height:100%;min-height:38px;box-sizing:border-box;justify-content:center}
+#debtPage #etcDebtCards .et-unified-actions>.et-unified-receipt,#debtPage #etcDebtCards .et-unified-actions>.et-unified-payout{background:var(--ux-gradient,var(--primary));color:var(--ux-foreground,#fff);font-weight:800}
+#debtPage .et-unified-actions>button:last-child{grid-column:1/-1}
+#debtPage #etcDebtCards .et-unified-footer{min-height:30px;display:flex;flex-direction:column;justify-content:flex-start}
 #debtPage .et-unified-cases{border-top:1px solid var(--line);padding-top:8px;min-width:0}
 #debtPage .et-unified-cases summary{font-weight:800;font-size:12px;cursor:pointer;line-height:1.8}
 #debtPage .et-unified-case-body{display:grid;gap:8px;margin-top:8px}
@@ -1973,7 +2006,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 #debtPage .et-unified-case .debt-tag{justify-self:start}
 #debtPage .et-unified-case .etc-row{font-size:11px;padding:3px 0}
 #debtPage #etcDebtListBox>.etc-head>.etc-view{flex-wrap:wrap}
-@media(max-width:600px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:1fr}#debtPage .et-unified-actions button{min-height:42px}}
+@media(max-width:650px){#debtPage #etcDebtCards>.et-unified-card{padding:13px;gap:9px}#debtPage #etcDebtCards .et-unified-actions>button{min-height:44px}#debtPage #etcDebtCards .et-unified-card>.et-unified-actions{grid-auto-rows:minmax(44px,auto)}}
 </style>
 </head>
 <body>
@@ -2263,7 +2296,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
         <form class="assistant-input" id="assistantForm"><textarea id="assistantQuestion" required rows="2" autocomplete="off" placeholder="سؤال یا فرمان را وارد کنید..."></textarea><button class="btn" type="submit">ارسال</button></form>
       </section>
 <section class="panel glass page hidden" id="debtPage">
-  <div class="panel-head"><div><h3>مشتریان بدهکار</h3><p>حساب یکپارچه مشتریان · نسخه ۱۷</p></div></div>
+  <div class="panel-head"><div><h3>مشتریان بدهکار</h3><p>حساب یکپارچه مشتریان · نسخه ۱۸</p></div></div>
   <div class="etc-head"><h4>مانده کل مشتریان (با کارمزد)</h4></div><div class="etc-metrics" id="etcDebtMetrics"></div>
   <p id="etcDebtArchiveInfo" class="hint hidden"></p><p id="etcDebtStatus" class="etc-status" role="status" aria-live="polite"></p>
   <section class="etc-box hidden" id="etcCustomerLedgerBox">
@@ -6645,9 +6678,11 @@ function unifiedOperation(a,type='receivable'){
 }
 function unifiedActions(a){
  const el=node('div',undefined,'debt-actions et-unified-actions');
- if(a.receivable>0)el.append(btn('دریافت وجه',()=>unifiedOperation(a,'receipt')));
- if(a.payable>0)el.append(btn('پرداخت وجه',()=>unifiedOperation(a,'payout')));
- el.append(btn('+ بدهی مشتری',()=>unifiedOperation(a,'receivable')),btn('+ بدهی فروشگاه',()=>unifiedOperation(a,'payable')),btn('ریزحساب / چاپ',()=>printCustomerStatement(a.name)));
+ el.dataset.flow=a.receivable&&a.payable?'both':a.receivable?'receipt':a.payable?'payout':'settled';
+ const action=(kind,label,fn)=>{const b=btn(label,fn);b.className+=' et-unified-'+kind;return b;};
+ if(a.receivable>0)el.append(action('receipt','دریافت وجه',()=>unifiedOperation(a,'receipt')));
+ if(a.payable>0)el.append(action('payout','پرداخت وجه',()=>unifiedOperation(a,'payout')));
+ el.append(action('customer','+ بدهی مشتری',()=>unifiedOperation(a,'receivable')),action('store','+ بدهی فروشگاه',()=>unifiedOperation(a,'payable')),action('print','ریزحساب / چاپ',()=>printCustomerStatement(a.name)));
  return el;
 }
 function unifiedCases(a,cases){
@@ -6710,7 +6745,7 @@ function drawDebt(){
    card.append(head,unifiedBalance(a));
    if(cases.length===1&&cases[0].d.reason)card.append(node('p',cases[0].d.reason,'debt-reason'));
    if(a.phones.length>1)card.append(node('p','این نام با چند شماره ثبت شده است؛ پیش از ثبت بررسی کنید.','hint'));
-   card.append(unifiedActions(a));if(details)card.append(details);by('etcDebtCards').append(card);
+   card.append(unifiedActions(a));const footer=node('div',undefined,'et-unified-footer');if(details)footer.append(details);card.append(footer);by('etcDebtCards').append(card);
   }else{
    const tr=node('tr'),info=node('div',undefined,'debt-table-name');info.append(node('strong',a.name),node('small',a.phone||'—'),node('span',label,'debt-tag debt-'+cls));if(a.phones.length>1)info.append(node('small','چند شماره؛ بررسی کنید'));
    const actions=node('div');actions.append(unifiedActions(a));if(details)actions.append(details);
@@ -10264,7 +10299,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 <script src="et-image-search.js?v=products-bulk-review-v10"></script>
-<script src="et-language.js?v=unified-customer-cards-v17"></script>
+<script src="et-language.js?v=unified-customer-cards-v18"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
