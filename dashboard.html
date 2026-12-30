@@ -1956,6 +1956,35 @@ body.dark #accountsPage .account-reference-balance,body.dark #accountsPage .acco
 body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 </style>
 
+
+<style id="et-customer-modal-v20">
+#etCustomerDialog{position:fixed;inset:0;margin:auto;width:min(740px,calc(100% - 32px));max-width:none;max-height:min(90vh,90dvh);padding:0;border:1px solid var(--line,#bd9658);border-radius:20px;background:var(--panel,#fbf0d6);color:var(--text,#322411);box-sizing:border-box;overflow:hidden;box-shadow:0 18px 70px #0006;font:inherit}
+#etCustomerDialog[open]{display:flex;flex-direction:column}html:has(#etCustomerDialog[open]){overflow:hidden;scrollbar-gutter:stable}
+#etCustomerDialog::backdrop{background:rgba(24,15,8,.58)}
+#etCustomerDialog .et-customer-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none;background:var(--panel,#fbf0d6)}
+#etCustomerDialogTitle{margin:0;font-size:20px;overflow-wrap:anywhere}
+#etCustomerDialogSubtitle{display:block;margin-top:4px}
+#etCustomerDialog .et-customer-dialog-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#etCustomerDialogClose{min-width:44px;min-height:44px;font-size:24px}
+#etCustomerDialogBody{padding:18px;overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;gap:12px;align-content:start}
+#etCustomerDialogStatus:not(.hidden){margin:8px 18px 0;flex:none}
+#etCustomerDialog #etcCustomerLedgerBox,#etCustomerDialog #etcDebtDetail{width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#etCustomerDialog :is(#etcLedgerClose,#etcCloseDetail){display:none!important}
+#etCustomerDialog[data-selected="true"] .et-ledger-quick{display:none!important}
+#etCustomerDialog .etc-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#etCustomerDialog :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box}
+#etCustomerDialog .et-unified-case{padding:13px;background:var(--panel,#fbf0d6);gap:8px}
+#etCustomerDialog .et-unified-case .etc-row{font-size:14px}
+#etCustomerDialog .et-unified-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#etCustomerDialog .et-unified-actions>button{min-height:44px;font-size:14px}
+#etCustomerDialog .et-unified-balances{display:grid;gap:10px}
+#etCustomerDialog .debt-balance>strong{font-size:24px;overflow-wrap:anywhere}
+#etCustomerDialog .et-inline-statement-rows{max-height:none;overflow:visible}
+#debtPage .et-customer-manage{margin-top:auto;min-height:44px;width:100%;white-space:normal}
+#debtPage [data-customer-highlight="true"]{outline:3px solid #b98b38;outline-offset:2px}
+#debtPage tr[data-customer-highlight="true"]{background:rgba(194,142,52,.17)}
+@media(max-width:650px){#etCustomerDialog{width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;margin:0}#etCustomerDialog .et-customer-dialog-header{padding:12px}#etCustomerDialogBody{padding:12px}#etCustomerDialog .etc-fields{grid-template-columns:minmax(0,1fr)!important}#etCustomerDialogTitle{font-size:17px}}
+</style>
 <style id="et-unified-customer-v19">
 /* Scope to the customer list; do not affect any other page or financial logic. */
 #debtPage #etcCustomerLedgerBox{scroll-margin-top:85px}
@@ -2360,7 +2389,12 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
     </form>
     <div class="hidden"><input id="etcLedgerSearch" type="search"><div id="etcLedgerCards"></div><p id="etcLedgerEmpty"></p></div>
   </section></div>
-  <div class="etc-box" id="etcDebtListBox">
+  <dialog id="etCustomerDialog" aria-labelledby="etCustomerDialogTitle">
+ <div class="et-customer-dialog-header"><div><h3 id="etCustomerDialogTitle">مدیریت حساب مشتری</h3><small id="etCustomerDialogSubtitle"></small></div><div class="et-customer-dialog-nav"><button type="button" class="btn-ghost hidden" id="etCustomerDialogBack">بازگشت</button><button type="button" class="btn-ghost" id="etCustomerDialogClose" autofocus aria-label="بستن پنجره">×</button></div></div>
+ <p id="etCustomerDialogStatus" class="etc-status hidden" role="status" aria-live="polite"></p>
+ <div id="etCustomerDialogBody"></div>
+</dialog>
+<div class="etc-box" id="etcDebtListBox">
     <div class="etc-head"><h4>لیست مشتریان</h4><div class="etc-view"><button id="etcUnifiedNew" type="button" class="btn">+ ثبت گردش</button><button id="etcUnifiedImport" type="button" class="btn-ghost">ورود گروهی</button><button id="etcDebtCardsBtn" type="button" class="btn-soft" aria-pressed="true">کارتی</button><button id="etcDebtTableBtn" type="button" class="btn-soft" aria-pressed="false">جدولی</button></div></div>
     <div class="debt-list-toolbar"><div class="field"><label for="etcDebtSearch">جست‌وجوی مشتری</label><input id="etcDebtSearch" type="search" name="et-q-etcDebtSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="نام، شماره موبایل یا بابت"></div><div class="field"><label for="etcDebtFilter">وضعیت</label><select id="etcDebtFilter"><option value="open">حساب‌های باز</option><option value="receivable">مشتری بدهکار</option><option value="payable">فروشگاه بدهکار</option><option value="late">سررسید گذشته</option><option value="settled">تسویه‌شده</option><option value="all">همه مشتریان</option><option value="archived">بایگانی</option></select></div></div><p id="etcDebtCount" class="debt-count"></p><p id="etcDebtListStatus" class="etc-status hidden" role="status"></p>
     <div id="etcDebtCards" class="etc-cards"></div>
@@ -6454,6 +6488,7 @@ function commit(next,products=state.products,history=state.history,office=state.
 }
 function rateCheck(rate){return !rate||confirm('نرخ توافقی روزانه '+rate/100+'% است. نرخ بالا می‌تواند بدهی را سریع افزایش دهد. فقط در صورت توافق معتبر تأیید کنید.');}
 function debtFeedback(t='',error=false,target='list'){
+ if(unifiedEditor&&target==='list')customerNotice(t,error);
  for(const [id,k] of [['etcDebtListStatus','list'],['etcDebtFormStatus','form'],['etcDebtEventStatus','detail'],['etcDebtRateStatus','rate']]){
   const el=by(id);el.textContent=k===target?t:'';el.dataset.error=String(k===target&&error);show(el,k===target&&!!t);
  }
@@ -6505,7 +6540,7 @@ window.etOpenMindDebtDraft=function(d){
  return 'draft';
 };
 by('etcDebtToggle').onclick=()=>{if(!ready)return;if(!by('etcDebtForm').classList.contains('hidden')){closeDebtForm();debtFeedback();return;}resetDebt();debtFeedback();openDebtForm();};
-by('etcDCancel').onclick=()=>{closeDebtForm();debtFeedback();};
+by('etcDCancel').onclick=()=>{if(unifiedEditor?.kind==='edit'){closeCustomerDialog();return;}closeDebtForm();debtFeedback();};
 by('etcDDate').onchange=()=>{if(!editing)set('etcDDue',val('etcDDate'));refreshFeePreview();};
 by('etcDDue').onchange=refreshFeePreview;
 by('etcSaveDefault').onclick=()=>{try{const r=C.bp(val('etcDefaultRate'));if(!rateCheck(r))return;commit({...data,defaultRate:r});debtFeedback('نرخ پیش‌فرض برای بدهی‌های جدید ذخیره شد.',false,'rate');if(!editing){set('etcDRate',r/100);refreshFeePreview();}}catch(e){debtFeedback(e.message,true,'rate');}};
@@ -6532,7 +6567,7 @@ by('etcDebtForm').onsubmit=e=>{
    const {updated:{date,due,rate,principal}}=ETDebtTerms.prepare(null,feeFields(),today());if(!rateCheck(rate))return;
    id=makeRecordId();commit({...data,debts:[...data.debts,{...common,id,date,due,principal,rate,method:val('etcDMethod'),events:[],tradeId:null}]},state.products,debtHistory(common,'ثبت بدهی','اصل بدهی '+money(principal)+' تومان'));
   }
-  const d=currentDebt(id),wasInline=unifiedEditor?.kind==='edit'&&unifiedSlots.has(unifiedEditor.key);closeDebtForm();if(!wasInline){set('etcDebtSearch','');set('etcDebtFilter',d.archived?'archived':K.debt(d,today()).total>0?'open':'settled');}
+  const d=currentDebt(id),wasInline=unifiedEditor?.kind==='edit';const previousKey=unifiedEditor?.key,previousIndex=wasInline?[...by(view==='cards'?'etcDebtCards':'etcDebtTable').children].findIndex(e=>e.dataset.customerKey===previousKey):-1;if(wasInline){unifiedEditor.name=d.name;unifiedEditor.key=ledgerNameKey(d.name);}closeDebtForm();if(wasInline&&previousIndex>=0)unifiedPinIndex=previousIndex;if(!wasInline){set('etcDebtSearch','');set('etcDebtFilter',d.archived?'archived':K.debt(d,today()).total>0?'open':'settled');}
   drawDebt();debtFeedback(wasEditing?'مشخصات «'+d.name+'» ذخیره شد.':'بدهی «'+d.name+'» ثبت شد.');
   if(!wasInline)by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(e){debtFeedback(e.message,true,'form');}
@@ -6680,9 +6715,9 @@ function debtActions(d,a,detail=false){
  }
  if(!d.tradeId&&!d.serviceId){
   const del=btn('حذف',()=>removeDebt(d));del.className='btn-ghost debt-delete';el.append(del);
- }else if(detail&&d.serviceId){el.append(btn('مشاهده فاکتور خدمات',()=>window.etOpenServiceInvoice?.(d.serviceId)));
+ }else if(detail&&d.serviceId){el.append(btn('مشاهده فاکتور خدمات',()=>{if(closeCustomerDialog())window.etOpenServiceInvoice?.(d.serviceId);}));
  }else if(detail){
-  const t=data.trades.find(t=>t.id===d.tradeId);if(t){el.append(btn('مشاهده فاکتور',()=>{switchPage('tradePage');openInvoice(InvoiceCore.key(t));}));}
+  const t=data.trades.find(t=>t.id===d.tradeId);if(t){el.append(btn('مشاهده فاکتور',()=>{if(closeCustomerDialog()){switchPage('tradePage');openInvoice(InvoiceCore.key(t));}}));}
  }
  return el;
 }
@@ -6702,7 +6737,7 @@ function drawDetail(){
   const mergeButton=btn('بررسی و ادغام',()=>{try{if(!select.value)throw Error('پرونده انتقالی را انتخاب کنید.');const source=currentDebt(select.value),target=currentDebt(d.id),result=K.merge(data,target?.id,source?.id,today(),makeRecordId(),makeRecordId());
    if(!confirm('مانده '+money(result.amount)+' تومان از پرونده انتخابی به همین پرونده منتقل شود؟ مانده جدید حساب '+money(result.after.total)+' تومان؛ مجموع مطالبات تغییری نمی‌کند و پرونده انتقالی با سابقه و مانده صفر بایگانی می‌شود.'))return;
    commit(result.next,state.products,debtHistory(target,'ادغام پرونده مشتری','پرونده '+source.id+' → '+target.id+' | '+money(result.amount)+' تومان؛ مانده جدید '+money(result.after.total)+'؛ بدون وصول وجه'));
-   set('etcDebtSearch',target.name);set('etcDebtFilter','open');openDebt(target);drawDebt();debtFeedback('ادغام انجام شد؛ مانده جدید '+money(result.after.total)+' تومان. نسخه اصلی پرونده انتقالی در بایگانی محفوظ است.',false,'detail');
+   if(!unifiedEditor){set('etcDebtSearch',target.name);set('etcDebtFilter','open');}openDebt(target);drawDebt();debtFeedback('ادغام انجام شد؛ مانده جدید '+money(result.after.total)+' تومان. نسخه اصلی پرونده انتقالی در بایگانی محفوظ است.',false,'detail');
   }catch(e){debtFeedback(e.message,true,'detail');}});box.append(select,mergeButton);actions.append(box);
  }}else if(d.mergedInto)actions.append(node('p','مانده این پرونده به حساب دیگر منتقل شده است؛ این سابقه پرداخت نقدی نیست و برای پیگیری در بایگانی باقی مانده است.','hint'));
  const events=by('etcDebtEvents');events.replaceChildren();
@@ -6715,41 +6750,95 @@ function drawDetail(){
 }
 function debtMatches(q,d){return searchMatches(q,[d.name,d.phone,d.reason,d.note,d.date,d.due]);}
 // Unified read-only customer view. No record migration or balance rewriting.
-const unifiedExpanded=new Set();
-let unifiedEditor=null,unifiedSlots=new Map();
+let unifiedEditor=null,unifiedScroll=null,unifiedHighlight='',unifiedPinned='',unifiedPinIndex=-1,unifiedHighlightTimer;
 const unifiedPanels={ledger:['etcCustomerLedgerBox','etUnifiedLedgerHome'],edit:['etcDebtForm','etUnifiedEditHome'],detail:['etcDebtDetail','etUnifiedDetailHome']};
+const customerDialog=by('etCustomerDialog'),customerBody=by('etCustomerDialogBody');
+function captureCustomerScroll(){
+ const elements=new Set([document.scrollingElement]);for(let e=by('etcDebtListBox');e;e=e.parentElement)elements.add(e);
+ return [...elements].filter(Boolean).map(e=>[e,e.scrollTop,e.scrollLeft]);
+}
+function restoreCustomerScroll(saved){if(saved)for(const [e,y,x] of saved){if(e.scrollTop!==y)e.scrollTop=y;if(e.scrollLeft!==x)e.scrollLeft=x;}}
+function customerNotice(t='',error=false){const el=by('etCustomerDialogStatus');el.textContent=t;el.dataset.error=String(error);show(el,!!t);}
 function parkUnifiedPanels(){
  for(const [id,home] of Object.values(unifiedPanels)){const p=by(id),h=by(home);if(p&&h&&p.parentNode!==h)h.append(p);}
- for(const slot of unifiedSlots.values()){show(slot,false);slot.replaceChildren();}
+ customerBody.replaceChildren();
+}
+function markCustomer(name){
+ const key=ledgerNameKey(name);if(!key)return;
+ unifiedHighlight=unifiedPinned=key;
+ const host=by(view==='cards'?'etcDebtCards':'etcDebtTable');unifiedPinIndex=[...host.children].findIndex(e=>e.dataset.customerKey===key);
+ clearTimeout(unifiedHighlightTimer);
+ unifiedHighlightTimer=setTimeout(()=>{unifiedHighlight='';for(const host of [by('etcDebtCards'),by('etcDebtTable')])for(const el of host.children)delete el.dataset.customerHighlight;},4500);
 }
 function mountUnifiedPanel(){
  if(!unifiedEditor)return false;
- const slot=unifiedSlots.get(unifiedEditor.key);if(!slot)return false;
- show(slot,true);
- if(unifiedEditor.kind==='statement'){renderUnifiedStatement(slot,unifiedEditor.name);return true;}
- const ids=unifiedPanels[unifiedEditor.kind];if(!ids)return false;
- const p=by(ids[0]);if(p.parentNode!==slot)slot.append(p);
+ const {kind,name,key}=unifiedEditor,changed=customerBody.dataset.kind!==kind||customerBody.dataset.key!==key;
+ customerDialog.dataset.selected=String(!!name);
+ by('etCustomerDialogTitle').textContent=name||'ثبت گردش حساب';
+ by('etCustomerDialogSubtitle').textContent=({hub:'مدیریت حساب',cases:'پرونده‌ها و تنظیم کارمزد',ledger:'ثبت گردش حساب',edit:'ویرایش پرونده',detail:'جزئیات و عملیات پرونده',statement:'ریزحساب مشتری'})[kind];
+ show(by('etCustomerDialogBack'),!!name&&kind!=='hub');
+ if(kind==='hub'||kind==='cases'){
+  const a=ledgerAccounts().find(x=>ledgerNameKey(x.name)===key);
+  customerBody.replaceChildren();
+  if(a){if(kind==='hub'){customerBody.append(unifiedBalance(a),unifiedActions(a));const count=data.debts.filter(d=>ledgerNameKey(d.name)===key).length;customerBody.append(btn('پرونده‌ها و تنظیم کارمزد ('+money(count)+')',()=>openUnifiedCases(a)));}else{const cases=data.debts.filter(d=>ledgerNameKey(d.name)===key).map(d=>({d,a:K.debt(d,today())}));customerBody.append(unifiedCases(a,cases));}}
+  else customerBody.append(node('p','پرونده‌ای برای این مشتری باقی نمانده است.','hint'));
+ }else if(kind==='statement'){renderUnifiedStatement(customerBody,name);}
+ else{const ids=unifiedPanels[kind];if(!ids)return false;const p=by(ids[0]);if(p.parentNode!==customerBody)customerBody.append(p);}
+ customerBody.dataset.kind=kind;customerBody.dataset.key=key;
+ if(!customerDialog.open){unifiedScroll=captureCustomerScroll();customerDialog.showModal();restoreCustomerScroll(unifiedScroll);by('etCustomerDialogClose').focus({preventScroll:true});}
+ else if(changed){customerBody.scrollTop=0;by('etCustomerDialogClose').focus({preventScroll:true});}
  return true;
 }
 function clearUnifiedEditor(kind){
- if(unifiedEditor?.kind!==kind)return false;
- parkUnifiedPanels();unifiedEditor=null;return true;
+ if(!unifiedEditor||(kind&&unifiedEditor.kind!==kind))return false;
+ const name=unifiedEditor.name||val('etcLedgerName');if(name)markCustomer(name);
+ parkUnifiedPanels();unifiedEditor=null;
+ if(customerDialog.open)customerDialog.close();
+ restoreCustomerScroll(unifiedScroll);unifiedScroll=null;customerNotice();return true;
 }
-function switchUnifiedEditor(name,kind){
- const ledgerDraft=['etcLedgerAmount','etcLedgerReason','etcLedgerNote','etcLedgerDue'].some(id=>val(id))||(val('etcLedgerRate')&&val('etcLedgerRate')!=='0');
- const eventDraft=val('etcEventAmount')||val('etcEventNote');
- if((!by('etcCustomerLedgerBox').classList.contains('hidden')&&ledgerDraft||!by('etcDebtDetail').classList.contains('hidden')&&eventDraft||!by('etcDebtForm').classList.contains('hidden'))&&!confirm('عملیات قبلی هنوز ذخیره نشده است. فرم دیگری باز شود؟'))return false;
- parkUnifiedPanels();
+function unifiedDraft(){
+ if(!unifiedEditor)return false;
+ if(unifiedEditor.kind==='ledger')return ['etcLedgerAmount','etcLedgerReason','etcLedgerNote','etcLedgerDue'].some(id=>val(id))||(val('etcLedgerRate')&&val('etcLedgerRate')!=='0');
+ if(unifiedEditor.kind==='detail')return Boolean(val('etcEventAmount')||val('etcEventNote'));
+ if(unifiedEditor.kind==='edit')return true;
+ return false;
+}
+function resetUnifiedForms(kind){
  if(kind!=='ledger'){by('etcLedgerForm').reset();ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerDate',today());show(by('etcCustomerLedgerBox'),false);}
  if(kind!=='detail'){active=null;show(by('etcDebtDetail'),false);}
  if(kind!=='edit'&&!by('etcDebtForm').classList.contains('hidden')){resetDebt();show(by('etcDebtForm'),false);}
- unifiedEditor=name?{key:ledgerNameKey(name),name,kind}:null;
- return true;
+}
+function switchUnifiedEditor(name,kind){
+ if((unifiedDraft()||(!unifiedEditor&&!by('etcDebtForm').classList.contains('hidden')))&&!confirm('عملیات قبلی هنوز ذخیره نشده است. فرم دیگری باز شود؟'))return false;
+ parkUnifiedPanels();resetUnifiedForms(kind);customerNotice();
+ unifiedEditor={key:ledgerNameKey(name||''),name:name||'',kind};return true;
+}
+function closeCustomerDialog(){
+ if(unifiedDraft()&&!confirm('عملیات ذخیره نشده است. پنجره بسته شود؟'))return false;
+ resetUnifiedForms('');clearUnifiedEditor();drawDebt();return true;
+}
+by('etCustomerDialogClose').onclick=closeCustomerDialog;
+customerDialog.addEventListener('cancel',e=>{e.preventDefault();closeCustomerDialog();});
+by('etCustomerDialogBack').onclick=()=>{if(!unifiedEditor)return;const {name,kind}=unifiedEditor;const next=kind==='edit'||kind==='detail'?'cases':'hub';if(switchUnifiedEditor(name,next))mountUnifiedPanel();};
+function openUnifiedHub(a){if(switchUnifiedEditor(a.name,'hub'))mountUnifiedPanel();}
+function openUnifiedCases(a){if(switchUnifiedEditor(a.name,'cases'))mountUnifiedPanel();}
+function customerManage(a){const b=btn('مدیریت حساب',()=>openUnifiedHub(a));b.className='btn et-customer-manage';return b;}
+function reconcileCustomerNodes(host,nodes){
+ const old=new Map([...host.children].map(el=>[el.dataset.customerKey,el]));
+ const keep=new Set(nodes.map(el=>el.dataset.customerKey));
+ for(const el of [...host.children])if(!keep.has(el.dataset.customerKey))el.remove();
+ nodes.forEach((next,i)=>{
+  let el=old.get(next.dataset.customerKey);
+  if(el&&el.dataset.renderKey===next.dataset.renderKey){/* preserve the unaffected DOM node */}
+  else if(el){el.replaceWith(next);el=next;}else el=next;
+  if(host.children[i]!==el)host.insertBefore(el,host.children[i]||null);
+  if(el.dataset.customerKey===unifiedHighlight)el.dataset.customerHighlight='true';else delete el.dataset.customerHighlight;
+ });
 }
 function renderUnifiedStatement(slot,name){
  slot.replaceChildren();
  const snap=ledgerSnapshot(name,today()),head=node('div',undefined,'etc-head');
- head.append(node('h4','ریزحساب '+name),btn('بستن',()=>{clearUnifiedEditor('statement');drawDebt();}));
+ head.append(node('h4','ریزحساب '+name));
  slot.append(head,row('طلب فروشگاه با کارمزد',money(snap.receivable)+' تومان'),row('بدهی فروشگاه با کارمزد',money(snap.payable)+' تومان'));
  const list=node('div',undefined,'et-inline-statement-rows');
  if(!snap.rows.length)list.append(node('p','گردشی ثبت نشده است.','hint'));
@@ -6757,7 +6846,7 @@ function renderUnifiedStatement(slot,name){
  slot.append(list,btn('چاپ / ذخیره PDF',()=>printCustomerStatement(name)));
 }
 function openUnifiedStatement(a){if(!switchUnifiedEditor(a.name,'statement'))return;mountUnifiedPanel();}
-function registerUnifiedSlot(a,host){const slot=node('section',undefined,'et-unified-inline hidden');unifiedSlots.set(ledgerNameKey(a.name),slot);host.append(slot);}
+
 
 function unifiedOperation(a,type='receivable'){
  const form=by('etcLedgerForm');
@@ -6780,25 +6869,16 @@ function unifiedActions(a){
  return el;
 }
 function unifiedCases(a,cases){
- if(!cases.length)return null;
- const key=ledgerNameKey(a.name),details=node('details',undefined,'et-unified-cases');
- details.open=unifiedExpanded.has(key);
- details.append(node('summary','پرونده‌ها و تنظیم کارمزد ('+money(cases.length)+')'));
  const body=node('div',undefined,'et-unified-case-body');
- details.append(body);
- const fill=()=>{
- if(body.children.length)return;
- body.append(node('p','این پرونده‌ها در مانده کل بالا لحاظ شده‌اند.','hint'));
+ if(!cases.length){body.append(node('p','پرونده قدیمی ثبت نشده است. گردش‌های دستی از ریزحساب قابل مشاهده‌اند.','hint'));return body;}
+ body.append(node('p','این پرونده‌ها در مانده کل لحاظ شده‌اند.','hint'));
  for(const {d,a:balance} of cases){
   const entry=node('div',undefined,'et-unified-case');
   entry.append(node('strong',d.reason||'پرونده بدهی'),debtTag(d,balance),row('تاریخ بدهی',d.date),row('شروع کارمزد / سررسید',d.due),row('اصل مانده',money(balance.principal)),row('کارمزد ('+money(balance.rate/100)+'٪)',money(balance.fee)),row('دریافتی',money(balance.paid)),row('مانده پرونده',money(balance.total)+' تومان'));
   if(d.archived)entry.append(node('small','بایگانی‌شده','hint'));
   entry.append(debtActions(d,balance));body.append(entry);
  }
- };
- if(details.open)fill();
- details.addEventListener('toggle',()=>{if(details.open){unifiedExpanded.add(key);fill();}else unifiedExpanded.delete(key);});
- return details;
+ return body;
 }
 function unifiedBalance(a){
  const box=node('div',undefined,'et-unified-balances');
@@ -6813,6 +6893,7 @@ function unifiedBalance(a){
 }
 function drawDebt(){
  if(!ready)return;
+ const savedScroll=captureCustomerScroll();
  const all=data.debts.map(d=>({d,a:K.debt(d,today())})),ac=ledgerAccounts(),totalOf=k=>ac.reduce((n,a)=>n+a[k],0);
  const groups=new Map();for(const x of all){const key=ledgerNameKey(x.d.name);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
  const entries=new Map();for(const e of data.accountEntries||[]){const key=ledgerNameKey(e.name);if(!entries.has(key))entries.set(key,[]);entries.get(key).push(e);}
@@ -6825,35 +6906,40 @@ function drawDebt(){
  const match=(x,f)=>f==='all'||f==='open'&&(x.a.receivable>0||x.a.payable>0)||f==='receivable'&&x.a.receivable>0||f==='payable'&&x.a.payable>0||f==='late'&&x.cases.some(z=>!z.d.archived&&z.a.late)||f==='settled'&&!x.a.receivable&&!x.a.payable||f==='archived'&&x.cases.some(z=>z.d.archived);
  const filter=by('etcDebtFilter'),f=val('etcDebtFilter'),s=val('etcDebtSearch');
  for(const opt of filter.options)opt.textContent=labels[opt.value]+' ('+money(customers.filter(x=>match(x,opt.value)).length)+')';
- const items=customers.filter(x=>ledgerNameKey(x.a.name)===unifiedEditor?.key||match(x,f)&&searchMatches(s,[x.a.name,...x.a.phones,...x.cases.flatMap(z=>[z.d.reason,z.d.note,z.d.date,z.d.due]),...x.entries.flatMap(e=>[e.reason,e.note,e.date])]));
+ const items=customers.filter(x=>ledgerNameKey(x.a.name)===unifiedEditor?.key||ledgerNameKey(x.a.name)===unifiedPinned||match(x,f)&&searchMatches(s,[x.a.name,...x.a.phones,...x.cases.flatMap(z=>[z.d.reason,z.d.note,z.d.date,z.d.due]),...x.entries.flatMap(e=>[e.reason,e.note,e.date])]));
+ if(unifiedPinned&&unifiedPinIndex>=0){const i=items.findIndex(x=>ledgerNameKey(x.a.name)===unifiedPinned);if(i>=0){const [item]=items.splice(i,1);items.splice(Math.min(unifiedPinIndex,items.length),0,item);}}
+ const cardNodes=[],tableNodes=[];
  by('etcDebtCount').textContent=money(items.length)+' مشتری';
- parkUnifiedPanels();unifiedSlots=new Map();by('etcDebtCards').replaceChildren();by('etcDebtTable').replaceChildren();
  by('etcDebtEmpty').textContent=s?'مشتری مطابق جست‌وجو پیدا نشد.':'مشتری در این وضعیت وجود ندارد.';
  show(by('etcDebtEmpty'),!items.length);show(by('etcDebtCards'),view==='cards');show(by('etcDebtTableWrap'),view==='table'&&items.length>0);
  for(const {a,cases} of items){
   const late=cases.some(x=>!x.d.archived&&x.a.late),label=a.receivable&&a.payable?'حساب دوطرفه':a.receivable?(late?'سررسید گذشته':'بدهکار'):a.payable?'بستانکار':'تسویه‌شده',cls=late?'late':a.receivable||a.payable?'open':'settled';
-  const details=unifiedCases(a,cases);
+  const key=ledgerNameKey(a.name),signature=JSON.stringify([a,cases]);
   if(view==='cards'){
    const card=node('article',undefined,'debt-card et-unified-card'),head=node('div',undefined,'debt-card-head'),identity=node('div',undefined,'debt-identity'),avatar=node('span',a.name.trim().slice(0,1)||'؟','debt-avatar'),text=node('div');
    text.append(node('h4',a.name),node('small',a.phone||'بدون شماره تماس'));identity.append(avatar,text);head.append(identity,node('span',label,'debt-tag debt-'+cls));
    card.append(head,unifiedBalance(a));
    if(cases.length===1&&cases[0].d.reason)card.append(node('p',cases[0].d.reason,'debt-reason'));
    if(a.phones.length>1)card.append(node('p','این نام با چند شماره ثبت شده است؛ پیش از ثبت بررسی کنید.','hint'));
-   card.append(unifiedActions(a));const footer=node('div',undefined,'et-unified-footer');if(details)footer.append(details);card.append(footer);registerUnifiedSlot(a,card);by('etcDebtCards').append(card);
+   card.append(customerManage(a));card.dataset.customerKey=key;card.dataset.renderKey=signature;cardNodes.push(card);
   }else{
    const tr=node('tr'),info=node('div',undefined,'debt-table-name');info.append(node('strong',a.name),node('small',a.phone||'—'),node('span',label,'debt-tag debt-'+cls));if(a.phones.length>1)info.append(node('small','چند شماره؛ بررسی کنید'));
-   const actions=node('div');actions.append(unifiedActions(a));if(details)actions.append(details);registerUnifiedSlot(a,actions);
-   cell(tr,'مشتری',info,true);cell(tr,'طلب فروشگاه',money(a.receivable));cell(tr,'بدهی فروشگاه',money(a.payable));cell(tr,'مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net)));cell(tr,'عملیات',actions);by('etcDebtTable').append(tr);
+   const actions=customerManage(a);
+   cell(tr,'مشتری',info,true);cell(tr,'طلب فروشگاه',money(a.receivable));cell(tr,'بدهی فروشگاه',money(a.payable));cell(tr,'مانده خالص',ledgerNetLabel(a)+' · '+money(Math.abs(a.net)));cell(tr,'عملیات',actions);tr.dataset.customerKey=key;tr.dataset.renderKey=signature;tableNodes.push(tr);
   }
  }
- drawDetail();drawCustomerLedger();mountUnifiedPanel();
+ reconcileCustomerNodes(by('etcDebtCards'),cardNodes);reconcileCustomerNodes(by('etcDebtTable'),tableNodes);
+ drawDetail();drawCustomerLedger();
+ if(unifiedEditor?.kind==='detail'&&!currentDebt(active)){unifiedEditor.kind='cases';parkUnifiedPanels();}
+ if(unifiedEditor)mountUnifiedPanel();
+ restoreCustomerScroll(savedScroll);
 }
 by('etcUnifiedNew').onclick=()=>unifiedOperation(null);
 by('etcUnifiedImport').onclick=()=>by('etDebtImportOpen')?.click();
 by('etcLedgerClose').onclick=()=>{if((val('etcLedgerAmount')||val('etcLedgerReason')||val('etcLedgerNote'))&&!confirm('گردش ذخیره نشده است. فرم بسته شود؟'))return;by('etcLedgerForm').reset();ledgerQuickName='';set('etcLedgerQuickSearch','');set('etcLedgerDate',today());drawLedgerQuick();ledgerMode();show(by('etcCustomerLedgerBox'),false);clearUnifiedEditor('ledger');drawDebt();};
-for(const id of ['etcDebtSearch','etcDebtFilter'])by(id).addEventListener('input',()=>{debtFeedback();drawDebt();});
+for(const id of ['etcDebtSearch','etcDebtFilter'])by(id).addEventListener('input',()=>{unifiedPinned='';unifiedPinIndex=-1;debtFeedback();drawDebt();});
 for(const [id,v] of [['etcDebtCardsBtn','cards'],['etcDebtTableBtn','table']])by(id).onclick=()=>{view=v;by('etcDebtCardsBtn').setAttribute('aria-pressed',String(view==='cards'));by('etcDebtTableBtn').setAttribute('aria-pressed',String(view==='table'));drawDebt();};
-window.openDebtSearch=(id,q)=>{load();const d=currentDebt(id);set('etcDebtFilter',d?.archived?'archived':'all');set('etcDebtSearch',q||d?.name||'');drawDebt();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
+window.openDebtSearch=(id,q)=>{unifiedPinned='';unifiedPinIndex=-1;load();const d=currentDebt(id);set('etcDebtFilter',d?.archived?'archived':'all');set('etcDebtSearch',q||d?.name||'');drawDebt();by('etcDebtListBox').scrollIntoView({block:'start',behavior:'smooth'});};
 
 // Two-sided customer ledger. Legacy fee-bearing debt files are included automatically.
 // Manual two-sided accounts: optional daily fee per opening, oldest balance first,
@@ -7107,8 +7193,9 @@ by('etcLedgerForm').onsubmit=e=>{
   ETManualLedger.calculate(next.accountEntries.filter(a=>ledgerNameKey(a.name)===ledgerNameKey(name)),today(),K);
   const history=receipt?[{id:makeRecordId(),at:new Date().toISOString(),jalali:date,code:'',name,action:'دریافت از مشتری',detail:money(amount)+' تومان | '+receiptDescription(receipt)},...state.history]:historyRows([{code:'',productName:'حساب مشتری: '+name,qty:1,discount:0,total:amount}],'گردش حساب',type,date);
   commit(next,state.products,history);
-  by('etcLedgerForm').reset();set('etcLedgerDate',today());chooseLedgerCustomer({name,phone},false);ledgerMode();drawDebt();
+  by('etcLedgerForm').reset();set('etcLedgerDate',today());chooseLedgerCustomer({name,phone},false);if(unifiedEditor?.kind==='ledger'){unifiedEditor.name=name;unifiedEditor.key=ledgerNameKey(name);unifiedEditor.kind='hub';markCustomer(name);parkUnifiedPanels();resetUnifiedForms('hub');}ledgerMode();drawDebt();
   status.textContent=receipt?'دریافت '+money(amount)+' تومان ذخیره شد؛ مانده جدید مشتری با کارمزد: '+money(ledgerSnapshot(name,today()).receivable)+' تومان.':'گردش حساب ذخیره شد؛ گزارش ریزحساب به‌روز شد.';
+  if(unifiedEditor?.kind==='hub')customerNotice(status.textContent);
  }catch(err){status.textContent=err.message;status.dataset.error='true';}
 };
 
@@ -10394,7 +10481,7 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
 <script src="et-image-search.js?v=products-bulk-review-v10"></script>
-<script src="et-language.js?v=unified-customer-inline-v19"></script>
+<script src="et-language.js?v=customer-modal-v20"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
