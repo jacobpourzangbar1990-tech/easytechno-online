@@ -3719,14 +3719,46 @@ function renderAccounts(){
  }
  $('#accountPeople').className='account-people account-card-mode';
  $('#accountPeople').innerHTML=items.map(p=>{
-  const claim=personClaimTotal(p.id),debt=personDebtTotal(p.id);
+  const all=state.ledger.filter(t=>t.personId===p.id);
+  const claims=all.filter(t=>t.type==='claim'), debts=all.filter(t=>t.type==='debt');
+  const sum=(arr,fn)=>arr.reduce((n,t)=>n+fn(t),0);
+  const claimOriginal=sum(claims,t=>Number(t.amount)||0), debtOriginal=sum(debts,t=>Number(t.amount)||0);
+  const claimPaid=sum(claims,t=>settledAmount(t)), debtPaid=sum(debts,t=>settledAmount(t));
+  const claimLeft=sum(claims,t=>remainingAmount(t)), debtLeft=sum(debts,t=>remainingAmount(t));
+  const net=claimLeft-debtLeft;
+  const last=[...all].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+  const due=all.filter(t=>remainingAmount(t)>0&&t.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
   const open=accountExpanded && selectedPersonId===p.id;
-  return `<section class="account-accordion account-photo-card ${open?'is-open':''}"><button type="button" class="account-person" data-person="${esc(p.id)}" aria-expanded="${open}" aria-controls="accountPanel_${esc(p.id)}"><div class="account-person-cover">${personImageMarkup(p)}</div><div class="account-person-card-body"><div class="account-person-card-head"><span class="account-person-name"><strong>${esc(p.name)}</strong><small>${esc(p.phone||'بدون شماره تماس')}</small></span><span class="account-chevron" aria-hidden="true">◀</span></div><div class="account-person-summary"><span class="balance-line account-green">طلب من: ${fmt(claim)} تومان</span><span class="balance-line account-red">بدهی من: ${fmt(debt)} تومان</span></div></div></button><div id="accountPanel_${esc(p.id)}" class="account-accordion-body" ${open?'':'hidden'}></div></section>`;
+  const status=all.length===0?'بدون گردش':all.every(t=>remainingAmount(t)===0)?'تسویه‌شده':all.some(isOverdue)?'سررسید گذشته':'دارای مانده';
+  const statusClass=status==='سررسید گذشته'?'overdue':status==='تسویه‌شده'?'paid':'pending';
+  const mainLabel=net>0?'طلب خالص فروشگاه':net<0?'بدهی خالص فروشگاه':(claimLeft||debtLeft)?'حساب دوطرفه':'مانده حساب';
+  const mainValue=Math.abs(net);
+  return `<section class="account-accordion account-reference-card ${open?'is-open':''}">
+    <div class="account-reference-head">
+      <button type="button" class="account-reference-title" data-person="${esc(p.id)}" aria-expanded="${open}" aria-controls="accountPanel_${esc(p.id)}">
+        <span class="account-reference-avatar">${esc((p.name||'?').trim().charAt(0)||'?')}</span>
+        <span class="account-reference-name"><strong>${esc(p.name)}</strong><small>${esc(p.phone||'بدون شماره تماس')}</small></span>
+        <span class="account-reference-status ${statusClass}">${status}</span>
+      </button>
+    </div>
+    <div class="account-reference-balance"><small>${mainLabel}</small><strong>${fmt(mainValue)} <em>تومان</em></strong></div>
+    <div class="account-reference-sides">
+      <div class="account-reference-side claim"><small>مشتری به فروشگاه بدهکار است</small><strong>${fmt(claimLeft)} تومان</strong><span>اصل ${fmt(claimOriginal)} · دریافت ${fmt(claimPaid)}</span></div>
+      <div class="account-reference-side debt"><small>فروشگاه به مشتری بدهکار است</small><strong>${fmt(debtLeft)} تومان</strong><span>اصل ${fmt(debtOriginal)} · پرداخت ${fmt(debtPaid)}</span></div>
+    </div>
+    <div class="account-reference-meta"><span>آخرین ثبت: ${esc(last?.date||'—')}</span><span>سررسید بعدی: ${esc(due?.dueDate||'—')}</span></div>
+    ${last?.note?`<div class="account-reference-note">${esc(last.note)}</div>`:''}
+    <div class="account-reference-actions">
+      <button type="button" class="action-btn action-edit" data-person="${esc(p.id)}">${open?'بستن جزئیات':'ریزحساب / جزئیات'}</button>
+      <button type="button" class="action-btn action-add" data-person-add="${esc(p.id)}">ثبت گردش جدید</button>
+    </div>
+    <div id="accountPanel_${esc(p.id)}" class="account-accordion-body" ${open?'':'hidden'}></div>
+  </section>`;
  }).join('')||'<p class="hint">شخصی ثبت نشده است.</p>';
- const panel=items.find(p=>p.id===selectedPersonId) && accountExpanded ? [...document.querySelectorAll('.account-accordion .account-person')].find(b=>b.dataset.person===selectedPersonId)?.nextElementSibling : null;
- if(panel){panel.appendChild(detailNode);renderPersonDetail();}
+ const panel=items.find(p=>p.id===selectedPersonId) && accountExpanded ? [...document.querySelectorAll('.account-reference-card [data-person]')].find(b=>b.dataset.person===selectedPersonId)?.closest('.account-reference-card')?.querySelector('.account-accordion-body') : null;
+ if(panel){panel.appendChild(detailNode);renderPersonDetail();detailNode.classList.remove('hidden');}
  else{$('#accountPeople').after(detailNode);detailNode.innerHTML='';detailNode.classList.add('hidden');}
- if(panel)detailNode.classList.remove('hidden');
+
 }
 function renderPersonDetail(){
  const p=state.people.find(x=>x.id===selectedPersonId),place=$('#accountDetail');
@@ -3792,7 +3824,7 @@ $('#ledgerForm').addEventListener('submit',e=>{
 $('#accountSearch').addEventListener('input',renderAccounts);
 $('#accountCardViewBtn').addEventListener('click',()=>{accountViewMode='card';ETStorage.setItem('accountPeopleViewMode',accountViewMode);renderAccounts();});
 $('#accountTableViewBtn').addEventListener('click',()=>{accountViewMode='table';ETStorage.setItem('accountPeopleViewMode',accountViewMode);accountExpanded=!!selectedPersonId;renderAccounts();});
-$('#accountPeople').addEventListener('click',e=>{const btn=e.target.closest('button[data-person]');if(!btn)return;const id=btn.dataset.person;accountExpanded = selectedPersonId===id ? !accountExpanded : true;selectedPersonId=id;$('#ledgerPerson').value=id;renderAccounts();});
+$('#accountPeople').addEventListener('click',e=>{const add=e.target.closest('button[data-person-add]');if(add){const id=add.dataset.personAdd;selectedPersonId=id;$('#ledgerPerson').value=id;$('#ledgerForm').scrollIntoView({behavior:'smooth',block:'center'});$('#ledgerAmount').focus();return;}const btn=e.target.closest('button[data-person]');if(!btn)return;const id=btn.dataset.person;accountExpanded = selectedPersonId===id ? !accountExpanded : true;selectedPersonId=id;$('#ledgerPerson').value=id;renderAccounts();});
 $('#accountDetail').addEventListener('click',e=>{
  const edit=e.target.closest('[data-entry-edit]'),del=e.target.closest('[data-entry-delete]'),settle=e.target.closest('[data-entry-settle]'),action=e.target.closest('[data-account-action]');
  if(action){const person=state.people.find(p=>p.id===selectedPersonId);if(!person)return;
@@ -4389,7 +4421,47 @@ const all=()=>operation('readonly',s=>s.getAll());const put=v=>operation('readwr
 const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function render(){if(!active)return;const docs=(await all()).filter(d=>d.owner===active).sort((a,b)=>b.created.localeCompare(a.created));items.textContent='';if(!docs.length){items.innerHTML='<p class="docs-note">هنوز سندی برای این مورد ثبت نشده است.</p>';return;}for(const d of docs){const card=document.createElement('div');card.className='docs-card';const title=document.createElement('strong');title.textContent=d.name;card.append(title);if(d.type.startsWith('image/')){const img=document.createElement('img');const url=URL.createObjectURL(d.blob);img.src=url;img.alt=d.name;img.onload=()=>URL.revokeObjectURL(url);card.append(img);}else{const icon=document.createElement('p');icon.textContent='📄 فایل PDF';card.append(icon);}const actions=document.createElement('div');actions.className='docs-actions';for(const [label,cmd] of [['مشاهده','view'],['دانلود اصل','download'],['چاپ','print'],['حذف','delete']]){const b=document.createElement('button');b.type='button';b.className='btn-ghost';b.textContent=label;b.addEventListener('click',()=>execute(cmd,d));actions.append(b);}card.append(actions);items.append(card);}}
-async function execute(cmd,d){if(cmd==='delete'){if(!confirm('این سند حذف شود؟'))return;await remove(d.id);await render();return;}if(cmd==='download'){saveBlob(d.blob,d.name);return;}const url=URL.createObjectURL(d.blob);const win=window.open(url,'_blank');if(!win){message.textContent='مرورگر نمایش پنجره جدید را مسدود کرده است. از دانلود اصل استفاده کنید.';URL.revokeObjectURL(url);return;}if(cmd==='print'){if(d.type.startsWith('image/')){win.document.write('<!doctype html><html><head><title>چاپ سند</title><style>body{margin:0;display:flex;justify-content:center}img{max-width:100%;max-height:100vh;object-fit:contain}@media print{@page{margin:10mm}}</style></head><body><img id="printImg" alt="Document"></body></html>');win.document.getElementById('printImg').src=url;win.document.getElementById('printImg').onload=()=>win.print();}else{message.textContent='فایل PDF باز شد؛ از گزینه چاپ در نمایشگر PDF استفاده کنید.';}}setTimeout(()=>URL.revokeObjectURL(url),120000);}
+async function execute(cmd,d){if(cmd==='delete'){if(!confirm('این سند حذف شود؟'))return;await remove(d.id);await render();return;}if(cmd==='download'){saveBlob(d.blob,d.name);return;}const url=URL.createObjectURL(d.blob);const win=window.open(url,'_blank');if(!win){message.textContent='مرورگر نمایش پنجره جدید را مسدود کرده است. از دانلود اصل استفاده کنید.';URL.revokeObjectURL(url);return;}if(cmd==='print'){if(d.type.startsWith('image/')){win.document.write('<!doctype html><html><head><title>چاپ سند</title><style>body{margin:0;display:flex;justify-content:center}img{max-width:100%;max-height:100vh;object-fit:contain}@media print{@page{margin:10mm}}</style></head><body><img id="printImg" alt="Document">
+<style id="account-reference-card-layout-v16">
+#accountsPage .account-people.account-card-mode{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;align-items:start}
+#accountsPage .account-reference-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #d6b47a;border-radius:15px;background:linear-gradient(160deg,#fff9e9,#f4e2bd);box-shadow:0 3px 10px rgba(73,45,18,.07)}
+#accountsPage .account-reference-head{padding:10px 11px 8px;border-bottom:1px solid rgba(137,91,35,.22)}
+#accountsPage .account-reference-title{width:100%;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:inherit;text-align:right;box-shadow:none;cursor:pointer;min-width:0}
+#accountsPage .account-reference-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(145deg,#d9a34c,#86501d);color:#fff;font-weight:950;font-size:17px}
+#accountsPage .account-reference-name{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#accountsPage .account-reference-name strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#accountsPage .account-reference-name small{font-size:10px;color:#79634b;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#accountsPage .account-reference-status{font-size:9px;font-weight:900;border:1px solid currentColor;border-radius:20px;padding:3px 6px;white-space:nowrap}
+#accountsPage .account-reference-status.overdue{color:#b32637;background:#fff0ef}
+#accountsPage .account-reference-status.paid{color:#18764b;background:#e9f7ef}
+#accountsPage .account-reference-status.pending{color:#91601b;background:#fff4d8}
+#accountsPage .account-reference-balance{margin:9px 10px 7px;padding:10px 11px;border:1px solid #d6ad69;border-radius:11px;background:rgba(255,255,255,.42);display:flex;flex-direction:column;gap:3px}
+#accountsPage .account-reference-balance small{font-size:10px;color:#765c3b;font-weight:800}
+#accountsPage .account-reference-balance strong{font-size:19px;line-height:1.5;font-weight:950;overflow-wrap:anywhere;color:#38291b}
+#accountsPage .account-reference-balance em{font-size:10px;font-style:normal;font-weight:800}
+#accountsPage .account-reference-sides{display:grid;grid-template-columns:1fr;gap:6px;padding:0 10px}
+#accountsPage .account-reference-side{display:flex;flex-direction:column;gap:3px;padding:7px 8px;border:1px solid rgba(125,100,73,.22);border-radius:9px;background:rgba(255,255,255,.34);min-width:0}
+#accountsPage .account-reference-side small{font-size:10px;font-weight:800;line-height:1.5;color:#66533d}
+#accountsPage .account-reference-side strong{font-size:13px;font-weight:950;overflow-wrap:anywhere}
+#accountsPage .account-reference-side span{font-size:9px;color:#796b59;line-height:1.6;overflow-wrap:anywhere}
+#accountsPage .account-reference-side.claim strong{color:#18764b}
+#accountsPage .account-reference-side.debt strong{color:#b32637}
+#accountsPage .account-reference-meta{display:flex;flex-direction:column;gap:3px;margin:8px 10px 0;padding-top:7px;border-top:1px solid rgba(137,91,35,.2);font-size:9px;color:#6e5b45}
+#accountsPage .account-reference-note{margin:7px 10px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.35);font-size:10px;line-height:1.6;max-height:42px;overflow:hidden;overflow-wrap:anywhere}
+#accountsPage .account-reference-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 10px 10px;margin-top:auto}
+#accountsPage .account-reference-actions .action-btn{min-width:0;padding:8px 5px;font-size:10px;white-space:normal;line-height:1.5;border-radius:9px}
+#accountsPage .account-reference-card .account-accordion-body{padding:10px;border-top:1px solid rgba(137,91,35,.22);background:rgba(255,255,255,.2)}
+#accountsPage .account-reference-card .account-detail{width:100%;min-width:0}
+@media(max-width:1150px){#accountsPage .account-people.account-card-mode{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:850px){#accountsPage .account-people.account-card-mode{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){#accountsPage .account-people.account-card-mode{grid-template-columns:1fr!important;gap:9px!important}#accountsPage .account-reference-balance strong{font-size:18px}}
+body.dark #accountsPage .account-reference-card{background:linear-gradient(160deg,#293548,#202b3a);border-color:#806b4b}
+body.dark #accountsPage .account-reference-name small,body.dark #accountsPage .account-reference-balance small,body.dark #accountsPage .account-reference-side small,body.dark #accountsPage .account-reference-side span,body.dark #accountsPage .account-reference-meta{color:#d1c2a9}
+body.dark #accountsPage .account-reference-balance,body.dark #accountsPage .account-reference-side,body.dark #accountsPage .account-reference-note{background:rgba(255,255,255,.045);border-color:#5d6470}
+body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
+</style>
+
+</body></html>');win.document.getElementById('printImg').src=url;win.document.getElementById('printImg').onload=()=>win.print();}else{message.textContent='فایل PDF باز شد؛ از گزینه چاپ در نمایشگر PDF استفاده کنید.';}}setTimeout(()=>URL.revokeObjectURL(url),120000);}
 function open(owner){active=owner;document.getElementById('docsTitle').textContent='📎 اسناد و مدارک — '+(owner.startsWith('reminder:')?'یادآوری':'حساب شخص');modal.classList.add('is-open');message.textContent='';render().catch(e=>message.textContent='خطا در خواندن اسناد: '+e.message);}
 function close(){active=null;modal.classList.remove('is-open');document.getElementById('docsFileInput').value='';}
 document.getElementById('docsClose').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close();});
