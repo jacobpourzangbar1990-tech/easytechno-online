@@ -1,4 +1,4 @@
--- EasyTechno v30 optional isolated receipt portal. Run as project owner, then
+-- EasyTechno v34 optional isolated receipt portal. Run as project owner, then
 -- explicitly authorize your own existing auth user using the separate command in INSTALL_FA.
 -- No access to or changes to the existing easytechno_state table or save RPC.
 begin;
@@ -10,7 +10,7 @@ create table if not exists et_payment_private.operators (
 create table if not exists et_payment_private.links (
  id uuid primary key default gen_random_uuid(), owner uuid not null references auth.users(id) on delete cascade,
  token_hash text not null unique, document jsonb not null, created_at timestamptz not null default now(),
- expires_at timestamptz not null default now()+interval '30 days', revoked boolean not null default false
+ expires_at timestamptz not null default 'infinity'::timestamptz, revoked boolean not null default false
 );
 create table if not exists et_payment_private.receipts (
  id uuid primary key default gen_random_uuid(), link_id uuid not null references et_payment_private.links(id),
@@ -20,6 +20,8 @@ create table if not exists et_payment_private.receipts (
  approved_amount bigint, approved_date text, approved_at timestamptz,
  unique(owner,image_hash)
 );
+-- Existing finite-expiry rows and revoked links are intentionally unchanged.
+alter table et_payment_private.links alter column expires_at set default 'infinity'::timestamptz;
 alter table et_payment_private.operators enable row level security;
 alter table et_payment_private.links enable row level security;
 alter table et_payment_private.receipts enable row level security;
@@ -47,8 +49,8 @@ begin
  -- Explicit allowlist: do not store a full invoice, phone, ledger or arbitrary payload.
  doc:=jsonb_build_object('kind',p_doc->>'kind','number',p_doc->>'number','name',p_doc->>'name','party_key',p_doc->>'party_key','document_id',p_doc->>'document_id','amount',(p_doc->>'amount')::bigint,'date',p_doc->>'date','bank',jsonb_build_object('bank',left(p_doc->'bank'->>'bank',80),'holder',left(p_doc->'bank'->>'holder',120),'card',left(p_doc->'bank'->>'card',16),'iban',left(p_doc->'bank'->>'iban',26),'account',left(p_doc->'bank'->>'account',40)));
  if (select count(*) from et_payment_private.links where owner=u and created_at>now()-interval '1 day')>=100 then raise exception 'Daily link limit'; end if;
- insert into et_payment_private.links(owner,token_hash,document) values(u,encode(sha256(convert_to(p_token,'UTF8')),'hex'),doc) returning id into k;
- return jsonb_build_object('id',k,'expires_in_days',30);
+ insert into et_payment_private.links(owner,token_hash,document,expires_at) values(u,encode(sha256(convert_to(p_token,'UTF8')),'hex'),doc,'infinity'::timestamptz) returning id into k;
+ return jsonb_build_object('id',k,'permanent',true,'expires_at','infinity','expires_in_days',null::integer);
 end;$$;
 
 create or replace function public.et_portal_public_get(p_token text) returns jsonb
