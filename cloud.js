@@ -58,11 +58,120 @@ async function acquireTab(){
  const got=new Promise((resolve,reject)=>{navigator.locks.request(prefix+"open",{ifAvailable:true},async lock=>{if(!lock){reject(Error("برنامه در تب دیگری از همین مرورگر باز است."));return;}resolve();await new Promise(r=>releaseLock=r);}).catch(reject);});
  await got;
 }
-function keys(){return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort();}
+// Keep the original archive payload/key on the wire. Only local storage changes.
+const APPROVAL_KEY='shopInvoiceApprovals_v1';
+let approvalAccount='',approvalValue=null,approvalWriting=false;
+function archiveCell(account,key,mode,value,expected=undefined){
+ return new Promise((resolve,reject)=>{
+  const r=indexedDB.open(account+'shop_invoice_archive_v1',1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv');};
+  r.onerror=()=>reject(r.error||Error('فضای ذخیره امضا در دسترس نیست.'));
+  r.onsuccess=()=>{
+   const db=r.result;let tx,result,error;
+   try{
+    tx=db.transaction('kv',mode);const st=tx.objectStore('kv'),get=st.get(key);
+    tx.oncomplete=()=>{db.close();resolve(result??null);};
+    tx.onabort=tx.onerror=()=>{db.close();reject(error||tx.error||Error('ذخیره پایدار تأیید نشد.'));};
+    get.onsuccess=()=>{
+     result=get.result??null;if(mode==='readonly')return;
+     if(expected!==undefined&&result!==expected){error=Error('آرشیو در تب دیگری تغییر کرده است؛ دوباره وارد شوید.');tx.abort();return;}
+     if(value===null)st.delete(key);else st.put(value,key);
+    };
+   }catch(e){db.close();reject(e);}
+  };
+ });
+}
+function archiveRead(account,key='approval'){return archiveCell(account,key,'readonly');}
+function archivePut(account,key,value,expected){return archiveCell(account,key,'readwrite',value,expected);}
+function archiveLoaded(){return !!prefix&&approvalAccount===prefix;}
+async function loadApprovalArchive(){
+ const account=prefix,legacyKey=account+APPROVAL_KEY,legacy=localStorage.getItem(legacyKey),stored=await archiveRead(account);
+ if(stored!==null)validateApprovalArchive(stored);
+ if(legacy!==null)validateApprovalArchive(legacy);
+ let next=stored;
+ // A crash between the IDB commit and removing the legacy copy is harmless.
+ if(legacy!==null){
+  if(stored!==null&&stored!==legacy)throw Error('دو نسخه متفاوت از آرشیو امضا در این دستگاه پیدا شد. هر دو محفوظ هستند؛ داده‌های مرورگر را پاک نکنید و برای بازیابی راهنمایی بگیرید.');
+  if(stored===null){await archivePut(account,'approval',legacy,null);next=legacy;}
+  if(await archiveRead(account)!==legacy||localStorage.getItem(legacyKey)!==legacy)throw Error('انتقال امضا تأیید نشد؛ نسخه قدیمی حذف نشده است.');
+  localStorage.removeItem(legacyKey);
+ }
+ if(account!==prefix)throw Error('حساب تغییر کرد.');
+ approvalAccount=account;approvalValue=next;
+ // Recover an interrupted multi-key receive before exposing any financial view.
+ const journal=await archiveRead(account,'recovery');
+ if(journal!==null){
+  if(!Array.isArray(journal)||journal.some(x=>!Array.isArray(x)||x.length!==3||!canSync(x[0])||x.slice(1).some(v=>v!==null&&typeof v!=='string')))throw Error('نسخه نجات محلی نامعتبر است؛ اطلاعات محفوظ است.');
+  for(const [k,old,incoming] of journal){const current=storage.getItem(k);if(current!==old&&current!==incoming)throw Error('اطلاعات پس از عملیات ناتمام تغییر کرده است؛ نسخه نجات حفظ شد.');}
+  await restoreStorageRows(journal);
+  await archivePut(account,'recovery',null);
+ }
+}
+async function writeApproval(value,expected=approvalValue){
+ if(!archiveLoaded())throw Error('آرشیو امضا هنوز آماده نیست.');
+ if(approvalWriting)throw Error('ثبت امضا در حال انجام است؛ صبر کنید.');
+ if(value!==null)validateApprovalArchive(value);
+ const account=prefix;if(expected!==approvalValue)throw Error('آرشیو تغییر کرده است؛ دوباره تلاش کنید.');
+ if(value===approvalValue)return;
+ approvalWriting=true;
+ try{
+  if(localStorage.getItem(account+APPROVAL_KEY)!==null)throw Error('نسخه قدیمی برنامه در دستگاه دیگری از همین مرورگر باز است؛ ابتدا همه تب‌ها را ببندید.');
+  await archivePut(account,'approval',value,expected);
+  if(account!==prefix)throw Error('حساب تغییر کرد.');
+  approvalValue=value;
+  if(await archiveRead(account)!==value)throw Error('تأیید ذخیره آرشیو ممکن نشد.');
+  schedulePending();
+ }finally{approvalWriting=false;}
+}
+async function saveApprovalArchive(value,expected){
+ if(!session||!opened||busy||approvalWriting||restoring||receivingShared)throw Error('همگام‌سازی یا ذخیره دیگری در حال انجام است؛ پس از پایان دوباره دکمه ذخیره امضا را بزنید.');
+ await writeApproval(value,expected);
+}
+function keys(){
+ const all=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)).filter(k=>!archiveLoaded()||k!==APPROVAL_KEY);
+ if(archiveLoaded()&&approvalValue!==null)all.push(APPROVAL_KEY);
+ return [...new Set(all)].sort();
+}
+function getSharedValue(k){return k===APPROVAL_KEY&&archiveLoaded()?approvalValue:localStorage.getItem(prefix+k);}
 const storage=new Proxy({},{
- get(_,p){if(p==="length")return keys().length;if(p==="key")return i=>keys()[i]??null;if(p==="getItem")return k=>localStorage.getItem(prefix+String(k));if(p==="setItem")return (k,v)=>{k=String(k);v=String(v);const before=localStorage.getItem(prefix+k);if(before===v)return;localStorage.setItem(prefix+k,v);if(before!==v&&canSync(k))schedulePending();};if(p==="removeItem")return k=>{k=String(k);const before=localStorage.getItem(prefix+k);localStorage.removeItem(prefix+k);if(before!==null&&canSync(k))schedulePending();};if(p==="clear")return ()=>keys().forEach(k=>localStorage.removeItem(prefix+k));if(typeof p==="string")return localStorage.getItem(prefix+p);},
+ get(_,p){if(p==='length')return keys().length;if(p==='key')return i=>keys()[i]??null;if(p==='getItem')return k=>getSharedValue(String(k));
+ if(p==='setItem')return (k,v)=>{k=String(k);v=String(v);if(k===APPROVAL_KEY)throw Error('ثبت آرشیو امضا نیاز به ذخیره پایدار دارد.');const before=localStorage.getItem(prefix+k);if(before===v)return;localStorage.setItem(prefix+k,v);if(canSync(k))schedulePending();};
+ if(p==='removeItem')return k=>{k=String(k);if(k===APPROVAL_KEY)throw Error('حذف آرشیو امضا فقط از طریق عملیات تأییدشده مجاز است.');const before=localStorage.getItem(prefix+k);localStorage.removeItem(prefix+k);if(before!==null&&canSync(k))schedulePending();};
+ if(p==='clear')return ()=>{throw Error('پاکسازی کلی از این مسیر مجاز نیست.');};
+ if(typeof p==='string')return getSharedValue(p);},
  set(_,p,v){storage.setItem(String(p),v);return true;},ownKeys(){return keys();},getOwnPropertyDescriptor(){return {configurable:true,enumerable:true};}
 });
+async function putSharedValue(k,v){
+ if(k===APPROVAL_KEY)await writeApproval(v);
+ else if(v===null)storage.removeItem(k);
+ else storage.setItem(k,v);
+ if(storage.getItem(k)!==v)throw Error('دریافت اطلاعات مشترک تأیید نشد.');
+}
+function sortedWrites(rows,index){
+ // Apply reductions first to free normal localStorage space without deleting unrelated keys.
+ const size=v=>v===null?0:v.length;
+ return [...rows].sort((a,b)=>(a[0]===APPROVAL_KEY?-1:b[0]===APPROVAL_KEY?1:(size(a[index])-size(a[index===1?2:1]))-(size(b[index])-size(b[index===1?2:1]))));
+}
+async function restoreStorageRows(rows){
+ for(const [k,old] of sortedWrites(rows,1))if(storage.getItem(k)!==old)await putSharedValue(k,old);
+}
+async function patchSharedValues(changes){
+ const rows=changes.map(([k,v])=>[k,storage.getItem(k),v]).filter(([,old,next])=>old!==next);
+ if(!rows.length)return;
+ const account=prefix;
+ if(await archiveRead(account,'recovery')!==null){const e=Error('نسخه نجات قبلی هنوز نیازمند بررسی است؛ برنامه را بدون پاکسازی داده‌ها دوباره باز کنید.');e.recoveryRequired=true;throw e;}
+ // Journal old and incoming values before touching normal storage. If the browser
+ // closes mid-operation, the next login can roll back only known values.
+ await archivePut(account,'recovery',rows);
+ try{
+  for(const [k,,v] of sortedWrites(rows,2))await putSharedValue(k,v);
+  await archivePut(account,'recovery',null);
+ }catch(e){
+  try{await restoreStorageRows(rows);await archivePut(account,'recovery',null);}
+  catch(rollback){const x=Error('بازگردانی محلی کامل نشد؛ نسخه نجات در مرورگر حفظ شده است. داده‌های سایت را پاک نکنید.');x.recoveryRequired=true;throw x;}
+  throw e;
+ }
+}
 const canSync=k=>/^(shop|products|reminder|account)/i.test(k)&&!/^shop(?:AutoBackupConfig|FinanceArchiveLast|AccordionState)/.test(k);
 const dbName=()=>prefix+"shop_original_documents_v1";
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(dbName(),1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("documents"))r.result.createObjectStore("documents",{keyPath:"id"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
@@ -92,7 +201,7 @@ async function encodedDocument(row,account){
  }
  return data;
 }
-async function snapshot(autoPrivate=true){const account=prefix;const local={};for(const k of keys().filter(canSync))local[k]=storage.getItem(k);const rows=await documents(),docs=[];for(const r of rows.sort((a,b)=>String(a.id).localeCompare(String(b.id)))){if(!(r.blob instanceof Blob))throw Error("سند محلی نامعتبر است");docs.push({id:r.id,owner:r.owner,name:r.name,type:r.type,created:r.created,data:await encodedDocument(r,account)});}return attachMirror({format:"easytechno-cloud-v1",storage:local,documents:docs},{auto:autoPrivate});}
+async function snapshot(autoPrivate=true){if(approvalWriting)throw Error("در حال ذخیره امضا؛ کمی صبر کنید.");const account=prefix;const local={};for(const k of keys().filter(canSync))local[k]=storage.getItem(k);const rows=await documents(),docs=[];for(const r of rows.sort((a,b)=>String(a.id).localeCompare(String(b.id)))){if(!(r.blob instanceof Blob))throw Error("سند محلی نامعتبر است");docs.push({id:r.id,owner:r.owner,name:r.name,type:r.type,created:r.created,data:await encodedDocument(r,account)});}return attachMirror({format:"easytechno-cloud-v1",storage:local,documents:docs},{auto:autoPrivate});}
 function mindEnvelopeOK(raw){
  if(raw==null)return true;
  try{
@@ -136,8 +245,21 @@ async function digest(p){const a=await crypto.subtle.digest("SHA-256",enc.encode
 const metaKey=()=>prefix+"__meta";
 function readMeta(){try{return JSON.parse(localStorage.getItem(metaKey())||"null");}catch{return null;}}
 function setMeta(){const raw=JSON.stringify({revision,digest:syncedDigest,lastSyncAt,fingerprints:baseline});localStorage.setItem(metaKey(),raw);if(localStorage.getItem(metaKey())!==raw)throw Error("ثبت نسخه همگام‌شده تأیید نشد.");}
-async function apply(p,previous=null){validate(p);const old=previous??await snapshot(), incoming=p.documents.map(d=>({...d,blob:new Blob([unb64(d.data)],{type:d.type||"application/octet-stream"})}));incoming.forEach(d=>delete d.data);
-try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(p.storage))storage.setItem(k,v);await replaceDocs(incoming);await writeMirror(p.privateBackup??null);showMirrorStatus();}catch(e){try{for(const k of keys().filter(canSync))storage.removeItem(k);for(const [k,v] of Object.entries(old.storage))storage.setItem(k,v);await replaceDocs(old.documents.map(({data,...d})=>({...d,blob:new Blob([unb64(data)],{type:d.type||"application/octet-stream"})})));await writeMirror(old.privateBackup??null);}catch{}throw Error("بارگذاری روی این دستگاه ممکن نشد. نسخه سرور سالم است. "+e.message);}}
+async function apply(p,previous=null){
+ validate(p);const old=previous??await snapshot(),toRows=docs=>docs.map(({data,...d})=>({...d,blob:new Blob([unb64(data)],{type:d.type||"application/octet-stream"})}));
+ const changes=target=>[...new Set([...keys().filter(canSync),...Object.keys(target)])].map(k=>[k,Object.hasOwn(target,k)?target[k]:null]);
+ let changed=false;
+ try{
+  await patchSharedValues(changes(p.storage));changed=true;
+  await replaceDocs(toRows(p.documents));await writeMirror(p.privateBackup??null);showMirrorStatus();
+ }catch(e){
+  if(e.recoveryRequired)throw e;
+  if(changed){try{await patchSharedValues(changes(old.storage));await replaceDocs(toRows(old.documents));await writeMirror(old.privateBackup??null);}catch{
+    const x=Error('بازگردانی محلی کامل نشد؛ نسخه سرور و نسخه نجات را بررسی کنید. داده‌های سایت را پاک نکنید.');x.recoveryRequired=true;throw x;
+  }}
+  throw e;
+ }
+}
 async function raw(path,opts={},token){
  if(navigator.onLine===false)throw offlineError();
  const method=String(opts.method||"GET").toUpperCase();
@@ -187,7 +309,11 @@ async function commit(p,checkpoint=false,verifiedDigest=null){
  writePending({expected,digest:d,kind:checkpoint?'restore':'sync',at:new Date().toISOString()});
  const body=JSON.stringify({p_expected:expected,p_payload:p,p_checkpoint:checkpoint});
  syncLastUpload=new Blob([body]).size;syncPhase("در حال ارسال تغییرات…",55,"upload");
- const result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body});
+ const began=Date.now(),size=(syncLastUpload/1048576).toFixed(2);
+ const tick=()=>{if(syncProgressRun)msg("در حال ارسال "+size+" MB · "+Math.floor((Date.now()-began)/1000)+" ثانیه؛ منتظر پاسخ سرور…");};
+ const uploadTimer=setInterval(tick,1000);let result;
+ try{result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body,timeoutMs:90000});}
+ finally{clearInterval(uploadTimer);}
  syncPhase("در حال تأیید ذخیره در سرور…",85,"verify");
  const rr=Number(result?.[0]?.new_revision);if(!Number.isSafeInteger(rr)||rr!==expected+1)throw Error("ذخیره تأیید نشد.");
  await acknowledge(p,rr,d);msg("همگام‌سازی شد • نسخه "+revision,"good");
@@ -287,7 +413,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v30";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v31";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -354,9 +480,8 @@ async function safelyReceiveRemote(local,localDigest,remote,writeStart){
   try{if(!dashboard.contentWindow?.etSafeReceiveView?.(live||false))return 'deferred';}catch{return 'deferred';}
   if(live){
    if(live.financial&&dashboard.contentWindow?.etValidateLiveShared?.(live)!==true)return 'deferred';
-   const old=live.changes.map(k=>[k,storage.getItem(k)]);receivingShared=true;
-   try{for(const k of live.changes){if(Object.hasOwn(next.storage,k))storage.setItem(k,next.storage[k]);else storage.removeItem(k);if(storage.getItem(k)!==(Object.hasOwn(next.storage,k)?next.storage[k]:null))throw Error('دریافت اطلاعات مشترک تأیید نشد.');}}
-   catch(e){for(const [k,v] of old)try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw e;}finally{receivingShared=false;}
+   receivingShared=true;
+   try{await patchSharedValues(live.changes.map(k=>[k,Object.hasOwn(next.storage,k)?next.storage[k]:null]));}finally{receivingShared=false;}
    // Update the live state before yielding to background scripts.
    try{await dashboard.contentWindow.etReceiveLiveShared(live);}catch(e){console.warn('Live receive view refresh failed',e);frame(true,view);}
    await acknowledge(payload,rr,serverHash);
@@ -369,7 +494,7 @@ async function safelyReceiveRemote(local,localDigest,remote,writeStart){
  }finally{dashboard.inert=false;}
 }
 async function refresh(force=false,duringRestore=false){
- if(busy||(!duringRestore&&restoring)||!session||!opened)return false;
+ if(busy||approvalWriting||(!duringRestore&&restoring)||!session||!opened)return false;
  if(conflicted||needsAuth||navigator.onLine===false){
   if(navigator.onLine===false){knownOffline=true;if(!conflicted)msg("آفلاین؛ تغییرات محلی محفوظ‌اند.");}
   await inspectPending();return false;
@@ -416,6 +541,9 @@ async function refresh(force=false,duringRestore=false){
   knownOffline=networkError(e);
   if(knownOffline){syncFailed();progressOutcome="pending";}
   if(needsAuth)msg("ارتباط حساب منقضی شده است؛ تغییرات محلی محفوظ‌اند. دوباره آنلاین وارد شوید.","error");
+  else if(e.recoveryRequired){showConflict(e.message);progressOutcome="error";}
+  else if(e?.name==="QuotaExceededError"||/exceeded the quota/i.test(e?.message||""))msg("فضای ذخیره مرورگر کافی نیست؛ ارسال را متوقف کردیم. از اطلاعات پشتیبان بگیرید و داده‌های سایت را پاک نکنید.","error");
+  else if(e?.name==="AbortError")msg("پاسخ سرور در مهلت مقرر نرسید؛ تغییرات محلی محفوظ‌اند. تلاش بعدی نسخه سرور را بررسی می‌کند.");
   else if(knownOffline)msg("آفلاین؛ تغییرات روی دستگاه ذخیره می‌شوند.");
   else msg("همگام‌سازی تأیید نشد؛ تغییرات محلی محفوظ‌اند. "+e.message,"error");
   await inspectPending();return false;
@@ -522,7 +650,7 @@ async function attachMirror(p,{auto=true}={}){
  p.privateBackup=next;return p;
 }
 async function publishPrivate(){
- if(!session||!opened||busy||restoring||conflicted)return alert('ابتدا همگام‌سازی فعال را به پایان برسانید.');
+ if(!session||!opened||busy||approvalWriting||restoring||conflicted)return alert('ابتدا همگام‌سازی فعال را به پایان برسانید.');
  if(navigator.onLine===false||knownOffline||needsAuth)return alert('برای فعال‌کردن پشتیبان خصوصی ابری به اینترنت نیاز است.');
  if(!confirm('نسخه رمزگذاری‌شده مستقل گاوصندوق و مدارک این دستگاه در فضای مشترک ذخیره شود؟ رمزهای اصلی منتقل نمی‌شوند. این دستگاه منبع به‌روزرسانی خودکار نسخه خصوصی خواهد بود؛ نسخه پشتیبان ابری قبلی ممکن است جایگزین شود؛ داده خصوصی ذخیره‌شده روی خود دستگاه‌های دیگر بازنویسی نمی‌شود.'))return;
  try{
@@ -535,7 +663,7 @@ async function publishPrivate(){
  }catch(e){alert(e.message);}
 }
 async function publishPrivateDocuments(){
- if(!session||!opened||busy||restoring||conflicted)throw Error('ابتدا همگام‌سازی فعال یا اختلاف نسخه را به پایان برسانید.');
+ if(!session||!opened||busy||approvalWriting||restoring||conflicted)throw Error('ابتدا همگام‌سازی فعال یا اختلاف نسخه را به پایان برسانید.');
  if(navigator.onLine===false||knownOffline||needsAuth)throw Error('برای ارسال امن مدارک به اتصال آنلاین و حساب فعال نیاز است.');
  const raw=envelopeOK('documents',await privateRead(privateSpecs.documents.db,privateSpecs.documents.key));
  if(!raw)throw Error('مدرک رمزگذاری‌شده‌ای برای ارسال وجود ندارد.');
@@ -589,7 +717,7 @@ async function preserveDocumentsConflictCopies(expectedLocal,expectedRemote){
  return preserveConflictCopies([{label:'نسخه دستگاه پیش از حل اختلاف',raw:local},{label:'نسخه ابری پیش از حل اختلاف',raw:remote}]);
 }
 async function resolveDocumentsConflict(expectedRemote,expectedLocal,originalLocal){
- if(!session||!opened||busy||restoring||conflicted||needsAuth||navigator.onLine===false)throw Error('ابتدا همگام‌سازی عمومی را کامل کنید؛ سپس حل اختلاف مدارک را دوباره بزنید.');
+ if(!session||!opened||busy||approvalWriting||restoring||conflicted||needsAuth||navigator.onLine===false)throw Error('ابتدا همگام‌سازی عمومی را کامل کنید؛ سپس حل اختلاف مدارک را دوباره بزنید.');
  const account=prefix,remoteRaw=envelopeOK('documents',expectedRemote),localRaw=envelopeOK('documents',expectedLocal),original=envelopeOK('documents',originalLocal??localRaw);
  if(!remoteRaw||!localRaw||!original)throw Error('هر دو نسخه رمزگذاری‌شده برای حل اختلاف لازم هستند.');
  if(await privateRead(privateSpecs.documents.db,privateSpecs.documents.key)!==localRaw)throw Error('نسخه این دستگاه تغییر کرده؛ دوباره مدارک را بررسی کنید.');
@@ -692,7 +820,7 @@ function choosePrivateCopy(kind,choices){
  if(n===null||n.trim()==='0')return null;const idx=Number(n);if(!Number.isInteger(idx)||idx<1||idx>distinct.length)throw Error('شماره نسخه خصوصی معتبر نیست.');return distinct[idx-1].raw;
 }
 async function restoreMirrorOnly(){
- if(!session||!opened||busy||restoring)return;
+ if(!session||!opened||busy||approvalWriting||restoring)return;
  try{const m=await getMirror();if(!m)throw Error('نسخه خصوصی مشترک موجود نیست.');if(!confirm('گاوصندوق و مدارک خصوصی این دستگاه با نسخه رمزگذاری‌شده مشترک جایگزین شوند؟ ابتدا از نسخه فعلی پشتیبان بگیرید. برای بازکردن داده‌ها، رمز اصلی همان نسخه لازم است.'))return;frame(false);try{const n=await restorePrivate(m);alert('بخش‌های خصوصی بازیابی‌شده: '+n+'؛ رمز اصلی لازم است.');}finally{frame(true);}}catch(e){alert(e.message);}
 }
 
@@ -712,6 +840,7 @@ function legacy(p){if(p.format==="easytechno-cloud-v1")return validateRestore(p)
 async function restore(files){
  $("restoreFile").value="";
  if(!files.length||restoring)return;
+ if(approvalWriting)return alert("ابتدا ثبت امضا پایان یابد.");
  if(!session)return alert("ابتدا وارد حساب شوید.");
  if(navigator.onLine===false||knownOffline||needsAuth)return alert("بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد. پشتیبان‌گیری در آفلاین ممکن است.");
  if(conflicted)return alert("ابتدا اختلاف نسخه را برطرف کنید.");
@@ -874,7 +1003,7 @@ function syncPhase(s,value=30,kind="prepare"){msg(s);syncProgressAdvance(value,k
 function syncSucceeded(){syncFailures=0;syncNotBefore=0;}
 function syncFailed(){syncFailures=Math.min(syncFailures+1,6);syncNotBefore=Date.now()+Math.min(120000,5000*2**(syncFailures-1));}
 function automaticSync(){
- if(!session||!opened||busy||restoring||conflicted||needsAuth||navigator.onLine===false||document.hidden||syncMode==='manual'||Date.now()<syncNotBefore)return;
+ if(!session||!opened||busy||approvalWriting||restoring||conflicted||needsAuth||navigator.onLine===false||document.hidden||syncMode==='manual'||Date.now()<syncNotBefore)return;
  void refresh();
 }
 function setSyncTimer(){
@@ -895,7 +1024,7 @@ function schedulePending(){
  if(!opened||receivingShared)return;writeGeneration++;dirtyGeneration++;dirtyCount=-1;updateOfflineUi();clearTimeout(dirtyTimer);
  const policy=syncPolicy();if(!policy.poll)return;
  // Batch bursts of edits; do not repeatedly retry a weak or disconnected network.
- const send=()=>{if(!opened||restoring||conflicted||needsAuth||navigator.onLine===false||syncMode==='manual'||document.hidden)return;if(Date.now()<syncNotBefore)return;if(busy){dirtyTimer=setTimeout(send,1000);return;}automaticSync();};
+ const send=()=>{if(!opened||restoring||conflicted||needsAuth||navigator.onLine===false||syncMode==='manual'||document.hidden)return;if(Date.now()<syncNotBefore)return;if(busy||approvalWriting){dirtyTimer=setTimeout(send,1000);return;}automaticSync();};
  dirtyTimer=setTimeout(send,policy.delay);
 }
 async function acknowledge(p,rr,d){
@@ -983,7 +1112,7 @@ async function portalPoll(force=false){
 }
 async function portalVerifyReceipt(v){
  if(!/^[0-9a-f-]{36}$/i.test(v.id)||!Number.isSafeInteger(v.amount)||v.amount<=0||typeof v.image!=='string')throw Error('رسید نامعتبر است.');
- if(busy||restoring||conflicted||needsAuth)throw Error('صبر کنید و همگام‌سازی را کامل کنید؛ سپس تأیید رسید را دوباره بزنید.');
+ if(busy||approvalWriting||restoring||conflicted||needsAuth)throw Error('صبر کنید و همگام‌سازی را کامل کنید؛ سپس تأیید رسید را دوباره بزنید.');
  if(!(await refresh(true))||conflicted||dirtyCount!==0)throw Error('گردش محلی ممکن است ثبت شده باشد؛ همگام‌سازی هنوز تأیید نشده است. دوباره همان رسید را بررسی کنید.');
  const remote=await cloud(),p=validate(remote?.payload),s=JSON.parse(p.storage.productsWindows11RTL_v1),m='ETP:'+v.id,rows=[];
  for(const d of s.etCommerce?.debts||[])for(const ev of d.events||[])if(ev.type==='payment'&&String(ev.note||'').split(' | ').includes(m))rows.push(ev);
@@ -992,7 +1121,7 @@ async function portalVerifyReceipt(v){
  return true;
 }
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,portalRpc,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,saveApprovalArchive,portalRpc,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
@@ -1005,7 +1134,7 @@ async function beginOffline(pass){
  const unlocked=await openProfile(p,pass);
  prefix='et-online:'+p.userId+':';const meta=readMeta();
  if(!meta||!Number.isSafeInteger(meta.revision)||meta.revision<0||!/^[a-f0-9]{64}$/.test(meta.digest)||!storage.getItem('productsWindows11RTL_v1'))throw Error('نسخه محلی معتبر یافت نشد؛ ابتدا با اینترنت وارد شوید.');
- await acquireTab();offlineProfile=p;offlineKey=unlocked.key;
+ await acquireTab();await loadApprovalArchive();offlineProfile=p;offlineKey=unlocked.key;
  session={user:{id:p.userId},refresh_token:unlocked.refreshToken,access_token:null,until:0};
  revision=meta.revision;syncedDigest=meta.digest;baseline=meta.fingerprints||null;lastSyncAt=meta.lastSyncAt||null;
  localMode=true;knownOffline=navigator.onLine===false;needsAuth=!session.refresh_token;dirtyCount=-1;attachSession();frame(true);exposeWorkspace();
@@ -1065,7 +1194,7 @@ async function stableVerifyFile(file){
  stableStatus('رمزگشایی و کنترل ساختار فایل موفق بود. هیچ اطلاعاتی تغییر نکرد. بررسی منطقی کامل هنگام بازیابی همچنان ضروری است.');
 }
 async function stableAutoTick(force=false){
- if(!stableAutoPassword||stableArchiveBusy||busy||restoring||!session||!opened||document.hidden)return;
+ if(!stableAutoPassword||stableArchiveBusy||busy||approvalWriting||restoring||!session||!opened||document.hidden)return;
  const day=new Date().toISOString().slice(0,10);
  if(!force&&stableAutoDay===day)return;
  stableArchiveBusy=true;const account=prefix,pass=stableAutoPassword;
@@ -1076,7 +1205,7 @@ async function stableAutoTick(force=false){
 }
 function stableTouch(){stableActivity=Date.now();}
 function stableLockCheck(){
- if(!stableLockMinutes||!session||!opened||busy||restoring||stableArchiveBusy||Date.now()-stableActivity<stableLockMinutes*60000)return;
+ if(!stableLockMinutes||!session||!opened||busy||approvalWriting||restoring||stableArchiveBusy||Date.now()-stableActivity<stableLockMinutes*60000)return;
  try{const w=$('dashboard')?.contentWindow;if(w?.etDebtViewBusy?.()||w?.etTradeViewBusy?.())return;const doc=w?.document;if(!doc||doc.getElementById('dashboardPage')?.classList.contains('hidden')||doc.querySelector('dialog[open], [aria-modal=true], input:focus, textarea:focus, select:focus, [contenteditable=true]:focus')||$('stableHealth')?.open||document.querySelector('dialog[open]'))return;}catch{return;}
  // Do not discard unsaved drafts in other modules: auto-lock only with an explicit setting.
  if(dirtyCount!==0)return;
@@ -1086,7 +1215,7 @@ function initStableHealth(){
  $('stableHealthOpen').onclick=()=>{$('stableHealth').showModal();stableHealthRender();};
  $('stableHealthClose').onclick=()=>$('stableHealth').close();
  $('stableHealthRefresh').onclick=stableHealthRender;
- $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:30,createdAt:new Date().toISOString(),syncMode,syncLastDurationMs:syncLastDuration,syncLastUploadBytes:syncLastUpload,syncFailures,online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
+ $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:31,createdAt:new Date().toISOString(),syncMode,syncLastDurationMs:syncLastDuration,syncLastUploadBytes:syncLastUpload,syncFailures,online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
  window.addEventListener('error',()=>stableRecord('javascript-error'));window.addEventListener('unhandledrejection',()=>stableRecord('unhandled-promise'));window.addEventListener('offline',()=>stableRecord('offline'));window.addEventListener('online',()=>stableRecord('online'));
  $('stableHealthBackup').onclick=async()=>{await backup();await stableHealthRender();};
  $('stableVerify').onclick=()=>$('stableVerifyFile').click();
@@ -1099,7 +1228,7 @@ function initStableHealth(){
 }
 
 function resetSession(){
- portalPollAt=0;if($('portalInbox'))$('portalInbox').hidden=true;syncProgressReset();clearSyncCaches();syncMode='smart';syncSucceeded();syncLastDuration=null;syncLastUpload=0;syncManualQueued=false;
+ approvalAccount="";approvalValue=null;portalPollAt=0;if($('portalInbox'))$('portalInbox').hidden=true;syncProgressReset();clearSyncCaches();syncMode='smart';syncSucceeded();syncLastDuration=null;syncLastUpload=0;syncManualQueued=false;
  stableAutoPassword=null;stableLockMinutes=0;if($('stableLock'))$('stableLock').value='0';clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;lastFullAudit=0;mindCheckedAt=0;mindReceiveDeferred=false;mindFingerprintCache=null;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
  $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
 }
@@ -1133,7 +1262,7 @@ function initDeviceUi(){
  $('deviceDisable').onclick=()=>{if(confirm('ورود آفلاین غیرفعال شود؟ اطلاعات محلی حذف نمی‌شوند؛ برای ورود دوباره اینترنت لازم است.')){localStorage.removeItem(OFFLINE_KEY);offlineProfile=null;offlineKey=null;$('deviceDialog').close();updateOfflineUi();}};
  $('deviceForm').onsubmit=async e=>{e.preventDefault();const p=$('devicePassword').value,q=$('deviceRepeat').value;if(p!==q){$('deviceStatus').textContent='تکرار رمز یکسان نیست.';return;}$('deviceEnable').disabled=true;$('deviceStatus').textContent='در حال آماده‌سازی نسخه آفلاین…';try{await enableDevice(p);$('deviceDialog').close();alert('حالت آفلاین روی این دستگاه فعال شد. رمز محلی را به خاطر بسپارید.');}catch(err){$('deviceStatus').textContent=err.message;}finally{$('deviceEnable').disabled=false;$('devicePassword').value='';$('deviceRepeat').value='';}};
  $('offlineLoginForm').onsubmit=async e=>{e.preventDefault();if(session)return;const pass=$('offlinePass').value;$('offlineSignIn').disabled=true;$('signIn').disabled=true;$('loginMessage').textContent='';try{await beginOffline(pass);}catch(err){if(!opened){if(releaseLock){releaseLock();releaseLock=null;}session=null;offlineKey=null;offlineProfile=null;prefix='';delete window.EasyTechnoSession;}$('loginMessage').textContent=err.message;}finally{$('offlinePass').value='';$('offlineSignIn').disabled=false;$('signIn').disabled=false;}};
- $('offlineLock').onclick=()=>{if(busy||restoring)return alert('صبر کنید تا عملیات فعلی پایان یابد.');if(confirm('برنامه قفل شود؟ اطلاعات و تغییرات محلی روی این دستگاه باقی می‌مانند.'))resetSession();};
+ $('offlineLock').onclick=()=>{if(busy||restoring||approvalWriting)return alert('صبر کنید تا عملیات فعلی پایان یابد.');if(confirm('برنامه قفل شود؟ اطلاعات و تغییرات محلی روی این دستگاه باقی می‌مانند.'))resetSession();};
  $('offlineReauth').onclick=()=>{$('reauthEmail').value='';$('reauthPassword').value='';$('reauthStatus').textContent='';$('reauthDialog').showModal();};
  $('reauthClose').onclick=()=>$('reauthDialog').close();
  $('reauthForm').onsubmit=async e=>{e.preventDefault();$('reauthSubmit').disabled=true;try{await reauthenticate($('reauthEmail').value.trim(),$('reauthPassword').value);$('reauthDialog').close();}catch(err){$('reauthStatus').textContent=err.message;}finally{$('reauthSubmit').disabled=false;$('reauthPassword').value='';}};
@@ -1150,29 +1279,29 @@ $("login").addEventListener("submit",async e=>{
  if(session)return;$("signIn").disabled=true;$("offlineSignIn").disabled=true;$("loginMessage").textContent="";
  try{
   const r=await auth($("email").value.trim(),$("password").value);$("password").value="";prefix="et-online:"+r.user.id+":";
-  await acquireTab();attachSession();$("signIn").textContent="در حال آماده‌سازی برنامه…";const backgroundSync=await init();exposeWorkspace();if(backgroundSync){if(syncMode==='manual'&&readMeta())void inspectPending();else void refresh(true);}
- }catch(e){if(opened)frame(false);if(releaseLock){releaseLock();releaseLock=null;}session=null;clearSyncCaches();prefix="";delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent=(networkError(e)?"ارتباط اینترنت برقرار نشد. اگر آفلاین فعال است از ورود محلی استفاده کنید. ":"ورود یا بارگذاری اطلاعات مشترک ممکن نشد. ")+e.message;updateOfflineUi();}
+  await acquireTab();await loadApprovalArchive();attachSession();$("signIn").textContent="در حال آماده‌سازی برنامه…";const backgroundSync=await init();exposeWorkspace();if(backgroundSync){if(syncMode==='manual'&&readMeta())void inspectPending();else void refresh(true);}
+ }catch(e){if(opened)frame(false);if(releaseLock){releaseLock();releaseLock=null;}session=null;approvalAccount="";approvalValue=null;clearSyncCaches();prefix="";delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent=(networkError(e)?"ارتباط اینترنت برقرار نشد. اگر آفلاین فعال است از ورود محلی استفاده کنید. ":"ورود یا بارگذاری اطلاعات مشترک ممکن نشد. ")+e.message;updateOfflineUi();}
  finally{$("password").value="";$("signIn").disabled=false;$("offlineSignIn").disabled=false;$("signIn").textContent="ورود امن";}
 });
 $('portalInbox').onclick=()=>{try{$('dashboard').contentWindow.ETPaymentPortal.openInbox();$('etHeaderMore').open=false;}catch{alert('صفحه برنامه هنوز آماده نیست.');}};
 $("sync").onclick=requestManualSync;$("backup").onclick=backup;$("restore").onclick=()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert("بازیابی به اینترنت نیاز دارد.");$("restoreFile").click();};$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
 $("loadCloud").onclick=async()=>{
- if(busy||restoring||needsAuth||navigator.onLine===false||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شوند. ابتدا از تغییرات مهم پشتیبان رمزگذاری‌شده بگیرید. ادامه؟"))return;
+ if(busy||approvalWriting||restoring||needsAuth||navigator.onLine===false||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شوند. ابتدا از تغییرات مهم پشتیبان رمزگذاری‌شده بگیرید. ادامه؟"))return;
  busy=true;const wasOpen=opened;$("dashboard").inert=true;
  try{const r=await cloud();frame(false);if(r){const p=validate(r.payload);await apply(p);await acknowledge(p,Number(r.revision));}else{const p={format:"easytechno-cloud-v1",storage:{},documents:[]};await apply(p);await acknowledge(p,0);}conflicted=false;$("conflict").hidden=true;frame(true);msg("نسخه سرور بارگذاری شد.","good");}
- catch(e){if(wasOpen&&!opened)frame(true);msg(e.message,"error");}finally{busy=false;$("dashboard").inert=false;updateOfflineUi();}
+ catch(e){if(wasOpen&&!opened)frame(true);if(e.recoveryRequired)showConflict(e.message);else msg(e.message,"error");}finally{busy=false;$("dashboard").inert=false;updateOfflineUi();}
 };
 $("logout").onclick=async()=>{
- if(busy||restoring)return alert("لطفاً صبر کنید.");$("dashboard").inert=true;
+ if(busy||restoring||approvalWriting)return alert("لطفاً صبر کنید.");$("dashboard").inert=true;
  try{
   if(!(await refresh())||conflicted||await digest(await snapshot())!==syncedDigest)return alert("تغییرات محلی هنوز تأیید نشده‌اند. برای خروج موقت از «قفل دستگاه» استفاده کنید.");
   if(!confirm("خروج و پاکسازی نسخه محلی این حساب؟ اطلاعات تأییدشده در سرور باقی می‌ماند؛ برای آفلاین باید دوباره فعال‌سازی کنید."))return;
   const profile=getProfile();clearInterval(timer);frame(false);
-  try{await replaceDocs([]);await writeMirror(null);for(const k of keys())if(!["mindNotebookLocalV1","mindNotebookScopeV1"].includes(k))storage.removeItem(k);if(profile?.userId===session.user.id)localStorage.removeItem(OFFLINE_KEY);}catch(e){alert("خروج انجام می‌شود اما حافظه محلی کامل پاک نشده است.");}
+  try{await replaceDocs([]);await writeMirror(null);for(const k of keys())if(!["mindNotebookLocalV1","mindNotebookScopeV1"].includes(k))await putSharedValue(k,null);if(profile?.userId===session.user.id)localStorage.removeItem(OFFLINE_KEY);}catch(e){alert("خروج انجام می‌شود اما حافظه محلی کامل پاک نشده است.");}
   resetSession();
  }catch(e){alert(e.message);}finally{$("dashboard").inert=false;}
 };
-window.addEventListener("beforeunload",e=>{if(session&&opened&&(restoring||!getProfile()&&dirtyCount!==0)){e.preventDefault();e.returnValue="";}});
+window.addEventListener("beforeunload",e=>{if(session&&opened&&(approvalWriting||restoring||!getProfile()&&dirtyCount!==0)){e.preventDefault();e.returnValue="";}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&opened){updateOfflineUi();automaticSync();}});
 initDeviceUi();
 $("privateBackupPublish").onclick=publishPrivate;$("privateBackupRestore").onclick=restoreMirrorOnly;
