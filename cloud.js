@@ -31,6 +31,19 @@ function mindEnvelopeOK(raw){
   return x.format==='ETMindEncrypted'&&x.version===1&&typeof x.salt==='string'&&typeof x.iv==='string'&&typeof x.cipher==='string'&&b64.test(x.salt)&&b64.test(x.iv)&&b64.test(x.cipher)&&unb64(x.salt).length===16&&unb64(x.iv).length===12&&x.cipher.length>=24&&x.cipher.length<=5500000&&x.cipher.length%4===0;
  }catch{return false;}
 }
+function validateApprovalArchive(raw){
+ if(raw==null)return true;
+ if(typeof raw!=='string'||raw.length>1800000)throw Error('حجم آرشیو تأیید نامعتبر است.');
+ const rows=JSON.parse(raw),ids=new Set();
+ if(!Array.isArray(rows)||rows.length>2000)throw Error('آرشیو تأیید نامعتبر است.');
+ for(const r of rows){
+  if(!r||typeof r.id!=='string'||!r.id||ids.has(r.id)||!['signature','sms-request','sms-reply'].includes(r.method)||!r.snapshot||!['invoice','service','quote','statement'].includes(r.snapshot.kind)||typeof r.snapshot.id!=='string'||!r.snapshot.id||!Number.isSafeInteger(r.snapshot.amount)||r.snapshot.amount<0||!Number.isFinite(Date.parse(r.at))||!/^[a-f0-9]{64}$/.test(r.hash||''))throw Error('سابقه تأیید نامعتبر است.');
+  if(r.method==='signature'&&(typeof r.signer!=='string'||!r.signer.trim()||typeof r.consent!=='string'||typeof r.image!=='string'||r.image.length>160000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(r.image)))throw Error('امضای ذخیره‌شده نامعتبر است.');
+  if(r.method!=='signature'&&(!/^[A-F0-9]{16}$/.test(r.ref||'')||!/^\+?\d{7,15}$/.test(r.phone||'')||r.method==='sms-reply'&&r.manual!==true))throw Error('سابقه پیامکی نامعتبر است.');
+  ids.add(r.id);
+ }
+ return true;
+}
 function validate(p){if(!p||p.format!=="easytechno-cloud-v1"||!p.storage||typeof p.storage!=="object"||Array.isArray(p.storage)||!Array.isArray(p.documents))throw Error("ساختار نسخه معتبر نیست");
 const ks=Object.keys(p.storage);for(const k of ks){if(!canSync(k)||typeof p.storage[k]!=="string")throw Error("کلید نامعتبر در پشتیبان");}for(const k of ["productsWindows11RTL_v1","shopCalendarReminders_v1","shopIndependentAccounts_v1"]){
  if(!(k in p.storage))continue;
@@ -45,6 +58,7 @@ const ks=Object.keys(p.storage);for(const k of ks){if(!canSync(k)||typeof p.stor
   for(const field of ["debts","trades","accountEntries","quotes"])if(v.etCommerce&&field in v.etCommerce&&!Array.isArray(v.etCommerce[field]))throw Error("ساختار گردش مالی نامعتبر است.");
  }else if(k==="shopCalendarReminders_v1"?!Array.isArray(v):(!v||!Array.isArray(v.people)||!Array.isArray(v.ledger)))throw Error("ساختار حساب یا یادآوری نامعتبر است.");
 }
+validateApprovalArchive(p.storage.shopInvoiceApprovals_v1);
 if(!mindEnvelopeOK(p.storage[mindKey]))throw Error('کتابخانه مشترک باید رمزگذاری شده باشد.');
 const seen=new Set();for(const d of p.documents){if(!d||!d.id||!d.owner||typeof d.data!=="string"||d.data.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(d.data)||seen.has(String(d.id)))throw Error("سند نامعتبر یا تکراری");seen.add(String(d.id));}
 if(p.privateBackup!==undefined)privateBundleOK(p.privateBackup,true);if(enc.encode(JSON.stringify(p)).length>MAX)throw Error("حجم نسخه بیش از ۲۴ مگابایت است. اسناد حجیم را پیش از ادامه کاهش دهید.");return p;}
@@ -201,7 +215,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v25";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v26";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -214,7 +228,7 @@ function planLiveShared(local,next,lf,nf){
  // The old independently encrypted private mirror and attachment store must be unchanged.
  if([...new Set([...Object.keys(lf),...Object.keys(nf)])].some(k=>!k.startsWith('key:')&&lf[k]!==nf[k]))return null;
  const changes=changedStorageKeys(local.storage,next.storage);if(!changes.length)return null;
- if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&k!==mindKey&&!liveThemeKeys.has(k)))return null;
+ if(changes.some(k=>k!==mainKey&&k!==noteKey&&k!==chatKey&&k!==mindKey&&k!=='shopInvoiceApprovals_v1'&&!liveThemeKeys.has(k)))return null;
  let notes=null,financial=null;
  try{
   if(changes.includes(mainKey)||changes.includes(noteKey)){
@@ -235,7 +249,7 @@ function planLiveShared(local,next,lf,nf){
   if(changes.includes(chatKey)&&next.storage[chatKey]!==undefined){const c=JSON.parse(next.storage[chatKey]);if(c?.version!==1||!Array.isArray(c.chats))return null;}
  }catch{return null;}
  if(changes.includes(mindKey)&&!mindEnvelopeOK(next.storage[mindKey]))return null;
- return {changes,notes,financial,chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k)),mind:changes.includes(mindKey)};
+ return {changes,notes,financial,approvals:changes.includes('shopInvoiceApprovals_v1'),chats:changes.includes(chatKey),themes:changes.some(k=>liveThemeKeys.has(k)),mind:changes.includes(mindKey)};
 }
 function mergeAppearanceOnly(local,remote,lf,rf,clean){
  if(clean)return remote;if(!baseline)return null;
@@ -574,6 +588,7 @@ async function backupReport(p){
   countPassword=null;
   if(inv.docs.length>1)lines.push('توجه: چند نسخه متفاوت مدارک وجود دارد؛ همه نسخه‌های قابل دسترسی در فایل رمزگذاری‌شده حفظ شده‌اند.');
  }
+ try{lines.push('سوابق تأیید و امضا: '+JSON.parse(p.shared.storage.shopInvoiceApprovals_v1||'[]').length);}catch{}
  lines.push(p.deviceStorage?.mindNotebookLocalV1?'دفترچه ذهن محلی: در فایل محفوظ است.':'دفترچه ذهن محلی: موجود نیست.');
  lines.push(p.remoteShared?'نسخه دستگاه و نسخه متفاوت سرور هر دو در فایل محفوظ‌اند.':p.remoteChecked?'نسخه ابری بررسی شد؛ نسخه متفاوتی یافت نشد.':'آخرین نسخه ابری تأیید نشد؛ پشتیبان از نسخه در دسترس دستگاه تهیه شد.');
  return lines.join('\n');
@@ -873,7 +888,7 @@ function stableStatus(text){const t=$('stableHealthStatus');if(t)t.textContent=t
 async function stableHealthRender(){
  const box=$('stableHealthInfo'),list=$('stableArchiveList');if(!box||!list||!session)return;
  box.replaceChildren();const add=(k,v)=>{const p=document.createElement('p');p.textContent=k+' : '+v;box.append(p);};
- add('نسخه برنامه','25');add('همگام‌سازی',$('offlineModeText').textContent);add('آخرین تأیید',$('offlineSyncTime').textContent);add('در انتظار ارسال',$('offlinePendingText').textContent);
+ add('نسخه برنامه','26');add('همگام‌سازی',$('offlineModeText').textContent);add('آخرین تأیید',$('offlineSyncTime').textContent);add('در انتظار ارسال',$('offlinePendingText').textContent);
  add('پشتیبان خودکار این نشست',stableAutoPassword?'فعال':'غیرفعال');add('قفل خودکار',stableLockMinutes?stableLockMinutes+' دقیقه':'غیرفعال');
  try{const st=await navigator.storage?.estimate?.();if(st?.quota)add('فضای مصرف‌شده مرورگر',Math.round(st.usage/1048576)+' / '+Math.round(st.quota/1048576)+' مگابایت (برآورد)');}catch{}
  try{const rows=(await stableArchiveList()).sort((a,b)=>b.at.localeCompare(a.at));list.replaceChildren();if(!rows.length){list.textContent='هنوز پشتیبان رمزگذاری‌شده محلی ثبت نشده است.';return;}
@@ -907,7 +922,7 @@ function initStableHealth(){
  $('stableHealthOpen').onclick=()=>{$('stableHealth').showModal();stableHealthRender();};
  $('stableHealthClose').onclick=()=>$('stableHealth').close();
  $('stableHealthRefresh').onclick=stableHealthRender;
- $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:25,createdAt:new Date().toISOString(),online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
+ $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:26,createdAt:new Date().toISOString(),online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
  window.addEventListener('error',()=>stableRecord('javascript-error'));window.addEventListener('unhandledrejection',()=>stableRecord('unhandled-promise'));window.addEventListener('offline',()=>stableRecord('offline'));window.addEventListener('online',()=>stableRecord('online'));
  $('stableHealthBackup').onclick=async()=>{await backup();await stableHealthRender();};
  $('stableVerify').onclick=()=>$('stableVerifyFile').click();
