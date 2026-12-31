@@ -275,7 +275,7 @@ async function raw(path,opts={},token){
   try{
    const res=await fetch(base+path,{...fetchOpts,cache:'no-store',signal:controller.signal,headers:{apikey:cfg.publishableKey,Accept:"application/json","Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(fetchOpts.headers||{})}});
    if(!res.ok){
-    const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;
+    const e=Error("ارتباط با سرویس برقرار نشد (HTTP "+res.status+")");e.status=res.status;try{const detail=await res.json();if(typeof detail?.code==="string"&&/^[A-Z0-9]{5,10}$/.test(detail.code))e.serverCode=detail.code;}catch{}
     if(attempt+1<maxAttempts&&retryableStatuses.includes(res.status)){lastError=e;retry=true;}
     else throw e;
    }else return res.status===204?null:await res.json();
@@ -304,19 +304,51 @@ async function api(path,opts){
 async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1",{cache:"no-store"});return r[0]||null;}
 // A normal sync checks only the version, rather than downloading all records and documents.
 async function cloudRevision(){const r=await api("/rest/v1/easytechno_state?select=revision&id=eq.1",{cache:"no-store"});return r[0]||null;}
+// The change set is relative to the fingerprint of the acknowledged server revision.
+async function buildSyncDelta(p,base){
+ if(!base||typeof base!=='object'||Array.isArray(base))return null;
+ const current=await fingerprint(p);
+ const keys=[...new Set([...Object.keys(base),...Object.keys(current)])].filter(k=>base[k]!==current[k]);
+ const patch={storageSet:{},storageDelete:[],documentsSet:[],documentsDelete:[],privateMode:'keep'};
+ for(const k of keys){
+  if(k.startsWith('key:')){const name=k.slice(4);if(!canSync(name))return null;if(Object.hasOwn(p.storage,name))patch.storageSet[name]=p.storage[name];else patch.storageDelete.push(name);}
+  else if(k.startsWith('doc:')){const id=k.slice(4),doc=p.documents.find(x=>String(x.id)===id);if(doc)patch.documentsSet.push(doc);else patch.documentsDelete.push(id);}
+  else if(k==='private:mirror'){patch.privateMode=p.privateBackup?'set':'delete';if(p.privateBackup)patch.privateBackup=p.privateBackup;}
+  else return null;
+ }
+ return patch;
+}
+function deltaUnavailable(e){return e?.status===404&&e?.serverCode==='PGRST202';}
 async function commit(p,checkpoint=false,verifiedDigest=null){
  validate(p);const d=verifiedDigest||await digest(p),expected=revision;
+ const fullBody=JSON.stringify({p_expected:expected,p_payload:p,p_checkpoint:checkpoint});
+ let deltaBody=null;
+ if(!checkpoint&&expected>0&&baseline){
+  const delta=await buildSyncDelta(p,baseline);
+  if(delta){const candidate=JSON.stringify({p_expected:expected,p_patch:delta});if(new Blob([candidate]).size<new Blob([fullBody]).size)deltaBody=candidate;}
+ }
  writePending({expected,digest:d,kind:checkpoint?'restore':'sync',at:new Date().toISOString()});
- const body=JSON.stringify({p_expected:expected,p_payload:p,p_checkpoint:checkpoint});
- syncLastUpload=new Blob([body]).size;syncPhase("در حال ارسال تغییرات…",55,"upload");
- const began=Date.now(),size=(syncLastUpload/1048576).toFixed(2);
- const tick=()=>{if(syncProgressRun)msg("در حال ارسال "+size+" MB · "+Math.floor((Date.now()-began)/1000)+" ثانیه؛ منتظر پاسخ سرور…");};
- const uploadTimer=setInterval(tick,1000);let result;
- try{result=await api("/rest/v1/rpc/easytechno_save",{method:"POST",body,timeoutMs:90000});}
- finally{clearInterval(uploadTimer);}
- syncPhase("در حال تأیید ذخیره در سرور…",85,"verify");
- const rr=Number(result?.[0]?.new_revision);if(!Number.isSafeInteger(rr)||rr!==expected+1)throw Error("ذخیره تأیید نشد.");
- await acknowledge(p,rr,d);msg("همگام‌سازی شد • نسخه "+revision,"good");
+ const send=async(body,delta)=>{
+  syncLastUpload=new Blob([body]).size;const began=Date.now(),size=(syncLastUpload/1024).toFixed(1);
+  const label=delta?'ارسال فقط تغییرات':'ارسال نسخه کامل';
+  const tick=()=>{if(syncProgressRun)msg(label+' · '+size+' KB · '+Math.floor((Date.now()-began)/1000)+' ثانیه');};
+  syncPhase(label+' · '+size+' KB · 0 ثانیه',55,'upload');
+  const uploadTimer=setInterval(tick,1000);
+  try{return await api(delta?'/rest/v1/rpc/easytechno_save_delta_v1':'/rest/v1/rpc/easytechno_save',{method:'POST',body,timeoutMs:delta?60000:120000});}
+  finally{clearInterval(uploadTimer);}
+ };
+ let result;
+ if(deltaBody){
+  try{result=await send(deltaBody,true);}
+  catch(e){
+   // Only an explicit missing RPC is safe to fall back from; no replay after timeout.
+   if(!deltaUnavailable(e))throw e;
+   msg('ارسال سبک هنوز در Supabase فعال نشده است؛ ارسال کامل…');result=await send(fullBody,false);
+  }
+ }else result=await send(fullBody,false);
+ syncPhase('در حال تأیید ذخیره در سرور…',85,'verify');
+ const rr=Number(result?.[0]?.new_revision);if(!Number.isSafeInteger(rr)||rr!==expected+1)throw Error('ذخیره تأیید نشد.');
+ await acknowledge(p,rr,d);msg('همگام‌سازی شد • نسخه '+revision,'good');
 }
 // Paint the authenticated shell using the same saved palette as the dashboard,
  // before making the workspace visible. No preferences or business data are modified.
@@ -413,7 +445,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v31";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v32";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -543,7 +575,7 @@ async function refresh(force=false,duringRestore=false){
   if(needsAuth)msg("ارتباط حساب منقضی شده است؛ تغییرات محلی محفوظ‌اند. دوباره آنلاین وارد شوید.","error");
   else if(e.recoveryRequired){showConflict(e.message);progressOutcome="error";}
   else if(e?.name==="QuotaExceededError"||/exceeded the quota/i.test(e?.message||""))msg("فضای ذخیره مرورگر کافی نیست؛ ارسال را متوقف کردیم. از اطلاعات پشتیبان بگیرید و داده‌های سایت را پاک نکنید.","error");
-  else if(e?.name==="AbortError")msg("پاسخ سرور در مهلت مقرر نرسید؛ تغییرات محلی محفوظ‌اند. تلاش بعدی نسخه سرور را بررسی می‌کند.");
+  else if(e?.name==="AbortError")msg("مهلت ارسال/دریافت تمام شد؛ تغییرات محلی محفوظ‌اند. ابتدا نسخه سرور بررسی می‌شود؛ اگر ممکن است با وای‌فای امتحان کنید.");
   else if(knownOffline)msg("آفلاین؛ تغییرات روی دستگاه ذخیره می‌شوند.");
   else msg("همگام‌سازی تأیید نشد؛ تغییرات محلی محفوظ‌اند. "+e.message,"error");
   await inspectPending();return false;
@@ -975,7 +1007,7 @@ function updateOfflineUi(){
  if($('syncDetails')){
   const retry=Math.max(0,Math.ceil((syncNotBefore-Date.now())/1000));
   const metrics=syncLastDuration===null?'—':(syncLastDuration/1000).toFixed(1)+' s · '+(syncLastUpload/1024).toFixed(1)+' KB ↑';
-  $('syncDetails').textContent=retry&&syncMode!=='manual'?'وقفه موقت شبکه · '+metrics:metrics;
+  $('syncDetails').textContent='V32 · '+(retry&&syncMode!=='manual'?'وقفه موقت شبکه · '+metrics:metrics);
  }
  $('offlineSyncTime').textContent=lastSyncAt?'آخرین تأیید: '+new Date(lastSyncAt).toLocaleString('fa-IR-u-ca-persian-nu-latn'):'آخرین تأیید: —';
  $('restore').disabled=knownOffline||navigator.onLine===false||needsAuth;
