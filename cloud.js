@@ -201,7 +201,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v24";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v25";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -873,7 +873,7 @@ function stableStatus(text){const t=$('stableHealthStatus');if(t)t.textContent=t
 async function stableHealthRender(){
  const box=$('stableHealthInfo'),list=$('stableArchiveList');if(!box||!list||!session)return;
  box.replaceChildren();const add=(k,v)=>{const p=document.createElement('p');p.textContent=k+' : '+v;box.append(p);};
- add('نسخه برنامه','24');add('همگام‌سازی',$('offlineModeText').textContent);add('آخرین تأیید',$('offlineSyncTime').textContent);add('در انتظار ارسال',$('offlinePendingText').textContent);
+ add('نسخه برنامه','25');add('همگام‌سازی',$('offlineModeText').textContent);add('آخرین تأیید',$('offlineSyncTime').textContent);add('در انتظار ارسال',$('offlinePendingText').textContent);
  add('پشتیبان خودکار این نشست',stableAutoPassword?'فعال':'غیرفعال');add('قفل خودکار',stableLockMinutes?stableLockMinutes+' دقیقه':'غیرفعال');
  try{const st=await navigator.storage?.estimate?.();if(st?.quota)add('فضای مصرف‌شده مرورگر',Math.round(st.usage/1048576)+' / '+Math.round(st.quota/1048576)+' مگابایت (برآورد)');}catch{}
  try{const rows=(await stableArchiveList()).sort((a,b)=>b.at.localeCompare(a.at));list.replaceChildren();if(!rows.length){list.textContent='هنوز پشتیبان رمزگذاری‌شده محلی ثبت نشده است.';return;}
@@ -907,7 +907,7 @@ function initStableHealth(){
  $('stableHealthOpen').onclick=()=>{$('stableHealth').showModal();stableHealthRender();};
  $('stableHealthClose').onclick=()=>$('stableHealth').close();
  $('stableHealthRefresh').onclick=stableHealthRender;
- $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:24,createdAt:new Date().toISOString(),online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
+ $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:25,createdAt:new Date().toISOString(),online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
  window.addEventListener('error',()=>stableRecord('javascript-error'));window.addEventListener('unhandledrejection',()=>stableRecord('unhandled-promise'));window.addEventListener('offline',()=>stableRecord('offline'));window.addEventListener('online',()=>stableRecord('online'));
  $('stableHealthBackup').onclick=async()=>{await backup();await stableHealthRender();};
  $('stableVerify').onclick=()=>$('stableVerifyFile').click();
