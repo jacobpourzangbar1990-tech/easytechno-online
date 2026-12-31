@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EasyTechno</title>
-<link rel="prefetch" href="./dashboard.html?v=stable-v28" as="document">
+<link rel="prefetch" href="./dashboard.html?v=stable-v29" as="document">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3fb;font-family:Tahoma,Arial,sans-serif;color:#142940}button,input{font:inherit}button{border:0;border-radius:10px;padding:10px 15px;cursor:pointer;background:#e5edfc;color:#20468b;font-weight:bold}button.primary{color:white;background:#225fd6}button:disabled{opacity:.5;cursor:wait}input{width:100%;border:1px solid #d5deeb;border-radius:10px;padding:12px;background:white}label{display:block;font-size:13px;font-weight:bold}.gate{min-height:100dvh;display:grid;place-items:center;padding:24px}.card{width:min(450px,100%);background:#fff;border-radius:24px;box-shadow:0 12px 40px #223a6f18;padding:32px}.card h1{font-size:27px;margin:6px 0}.card p{color:#5d7087;line-height:1.9;font-size:14px}.card form{display:grid;gap:14px}.brand{color:#225fd6;font-size:13px;font-weight:bold}.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #dbe5f1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 14px}.bar strong{font-size:14px}.bar #status{font-size:12px;flex:1;min-width:160px;color:#50657d}.bar #status.error{color:#b42336}.bar #status.good{color:#137d53}iframe{display:block;border:0;width:100%;height:calc(100dvh - 64px);background:#eef3fb}.notice{padding:10px 14px;color:#8a5014;background:#fff2da;font-size:13px;line-height:1.8}.notice button{margin:4px} [hidden]{display:none!important}.err{color:#b42336!important;white-space:pre-wrap}.small{font-size:12px;color:#68809b}
 @media(max-width:600px){.bar button{padding:8px;font-size:11px}.bar strong{font-size:12px}iframe{height:calc(100dvh - 112px)}.card{padding:22px}}
@@ -427,6 +427,27 @@ html[data-et-ux-premium=true] #workspace>.et-shell-head{border:1px solid var(--e
 html[data-et-ux-premium=true] #workspace>.et-shell-head :is(.et-head-action,#status,.et-head-menu){border-color:color-mix(in srgb,var(--et-ux-detail) 55%,var(--et-ux-line))!important}
 }
 </style>
+<style id="et-sync-progress-v29">
+#workspace>.et-shell-head #status[data-sync-progress]{width:min(100%,248px);padding-block:5px!important}
+#syncProgress[hidden]{display:none!important}
+#syncProgress{--sync-color:#c28a24;display:block;margin-top:4px;text-align:start}
+#syncProgress[data-state="upload"]{--sync-color:#3276d6}
+#syncProgress[data-state="download"]{--sync-color:#118d9c}
+#syncProgress[data-state="verify"]{--sync-color:#99702d}
+#syncProgress[data-state="success"]{--sync-color:#1c9b67}
+#syncProgress[data-state="pending"]{--sync-color:#d18b27}
+#syncProgress[data-state="error"]{--sync-color:#ce4654}
+.et-sync-progress-row{display:flex;align-items:center;gap:7px;min-width:0;direction:rtl}
+#syncProgressTrack{position:relative;overflow:hidden;flex:1;min-width:0;height:7px;border-radius:99px;background:rgba(128,128,128,.25);box-shadow:inset 0 0 0 1px rgba(100,100,100,.10)}
+#syncProgressFill{position:absolute;inset-block:0;inset-inline-start:0;width:0%;border-radius:99px;background:var(--sync-color);transition:width .22s ease,background-color .18s ease}
+#syncProgress[data-state="upload"] #syncProgressFill,#syncProgress[data-state="download"] #syncProgressFill{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.21) 7px 13px);background-size:36px 36px;animation:et-sync-flow 1.1s linear infinite}
+@keyframes et-sync-flow{to{background-position:36px 0}}
+#syncProgressPercent{flex:none;min-width:34px;font:800 12px/1.2 Arial,sans-serif;color:inherit;font-variant-numeric:tabular-nums;text-align:center}
+.et-sync-stage-label{flex:none;font:inherit;font-size:9px;line-height:1.15;opacity:.85;white-space:nowrap}
+html[dir="ltr"] .et-sync-progress-row{direction:ltr}
+@media(max-width:720px){#workspace>.et-shell-head #status[data-sync-progress]{width:100%!important}}
+@media(prefers-reduced-motion:reduce){#syncProgressFill{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <section id="gate" class="gate"><div class="card"><div class="et-lang-login"><button type="button" class="et-lang-switch" data-et-lang-switch>FA · EN</button></div><div class="brand"><span class="et-login-medallion" aria-hidden="true">ET</span><span class="et-login-brandtext"><strong dir="ltr">EasyTechno</strong><span>ایزی تکنو</span></span></div><h1>ورود به فروشگاه</h1><p>با حساب شخصی خود وارد شوید. اطلاعات در همه دستگاه‌ها از یک فضای مشترک بارگذاری می‌شوند.</p>
@@ -436,7 +457,7 @@ html[data-et-ux-premium=true] #workspace>.et-shell-head :is(.et-head-action,#sta
 <header class="bar et-shell-head" aria-label="نوار ابزار ایزی تکنو">
   <div class="et-head-main">
     <div class="et-head-brand"><div class="et-head-logo"><span>ET</span><img src="./easytechno-06-192.png" alt="" width="39" height="39" onerror="this.hidden=true"></div><strong dir="ltr">EasyTechno</strong></div>
-    <button type="button" class="et-lang-switch" data-et-lang-switch>FA · EN</button><div class="et-head-status"><span id="status" role="status" aria-live="polite">در حال اتصال...</span></div>
+    <button type="button" class="et-lang-switch" data-et-lang-switch>FA · EN</button><div class="et-head-status"><div id="status"><span id="statusText" role="status" aria-live="polite">در حال اتصال...</span><div id="syncProgress" hidden title="درصد پیشرفت مراحل، نه حجم واقعی انتقال"><div class="et-sync-progress-row"><span class="et-sync-stage-label">مراحل</span><div id="syncProgressTrack" role="progressbar" aria-label="پیشرفت مراحل همگام‌سازی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="syncProgressFill"></span></div><span id="syncProgressPercent" dir="ltr">0%</span></div></div></div></div>
   </div>
   <div class="et-head-actions" aria-label="دسترسی سریع">
     <button id="sync" type="button" class="et-head-action et-head-primary" title="همگام‌سازی"><span class="et-head-symbol" aria-hidden="true">↻</span><span>همگام‌سازی</span></button>
@@ -552,4 +573,4 @@ new MutationObserver(()=>{if(workspace.hidden)close();}).observe(workspace,{attr
 <label>قفل خودکار در داشبوردِ بدون تغییرات <select id="stableLock"><option value="0">خاموش</option><option value="10">۱۰ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="60">۶۰ دقیقه</option></select></label>
 <p id="stableHealthStatus" role="status" aria-live="polite" style="line-height:1.6"></p><h3>آرشیو رمزگذاری‌شده این دستگاه</h3><div id="stableArchiveList" style="display:grid;gap:8px"></div></dialog>
 <style>#stableHealth button,#stableHealth select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--ux-line,#b39562);background:var(--ux-soft,#eedcb5);color:var(--ux-text,#302015)}#stableHealth::backdrop{background:#0009}#stableArchiveList>div{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--ux-line,#cab48e);border-radius:10px;padding:8px;font-size:.85rem}#stableArchiveList span{min-width:0;overflow-wrap:anywhere}</style>
-<script src="config.js"></script><script src="cloud.js?v=stable-v28"></script><script src="et-language.js?v=stable-v28"></script></body></html>
+<script src="config.js"></script><script src="cloud.js?v=stable-v29"></script><script src="et-language.js?v=stable-v29"></script></body></html>
