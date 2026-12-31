@@ -496,3 +496,4 @@ if(search){const row=el('div',{class:'et-img-search-inputs'});search.before(row)
 window.ETImageSearch={open,vector,distance,compare,signatures,textEvidence};
 window.addEventListener('pagehide',()=>{token++;stopCamera();clearPreview();});
 })();
+
