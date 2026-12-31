@@ -445,7 +445,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v32";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v33";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1007,7 +1007,7 @@ function updateOfflineUi(){
  if($('syncDetails')){
   const retry=Math.max(0,Math.ceil((syncNotBefore-Date.now())/1000));
   const metrics=syncLastDuration===null?'—':(syncLastDuration/1000).toFixed(1)+' s · '+(syncLastUpload/1024).toFixed(1)+' KB ↑';
-  $('syncDetails').textContent='V32 · '+(retry&&syncMode!=='manual'?'وقفه موقت شبکه · '+metrics:metrics);
+  $('syncDetails').textContent='V33 · '+(retry&&syncMode!=='manual'?'وقفه موقت شبکه · '+metrics:metrics);
  }
  $('offlineSyncTime').textContent=lastSyncAt?'آخرین تأیید: '+new Date(lastSyncAt).toLocaleString('fa-IR-u-ca-persian-nu-latn'):'آخرین تأیید: —';
  $('restore').disabled=knownOffline||navigator.onLine===false||needsAuth;

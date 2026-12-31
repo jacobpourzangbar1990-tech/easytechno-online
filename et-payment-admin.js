@@ -38,9 +38,9 @@ async function decoratePrint(w,s){
  // Do not display payment instructions for purchases, cancelled sales, or a shop debt.
  if(s.kind==='invoice'&&(s.type!=='sale'||s.status!=='active')||s.kind==='service'&&s.voided||s.kind==='statement'&&s.receivable<=0)return;
  const doc=w.document,main=doc.querySelector('main');if(!main||doc.getElementById('etBankPrint'))return;
- const sec=el(doc,'section');sec.id='etBankPrint';sec.style.cssText='margin-top:16px;border:1px solid #999;border-radius:8px;padding:12px;break-inside:avoid;font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center';
+ const sec=el(doc,'section');sec.id='etBankPrint';sec.style.cssText='margin-top:8px;border:1px solid #999;border-radius:6px;padding:8px;break-inside:avoid;font-size:11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center';
  const info=el(doc,'div');info.append(el(doc,'strong','اطلاعات بانکی فروشگاه'));
- for(const [k,x] of [['بانک',bank.bank],['صاحب حساب',bank.holder],['شماره کارت',bank.card],['شماره شبا',bank.iban],['شماره حساب',bank.account]])if(x){const a=el(doc,'p',k+' : '+x);a.style.cssText='margin:4px 0;overflow-wrap:anywhere';info.append(a);}
+ for(const [k,x] of [['بانک',bank.bank],['صاحب حساب',bank.holder],['شماره کارت',bank.card],['شماره شبا',bank.iban],['شماره حساب',bank.account]])if(x){const a=el(doc,'p',k+' : '+x);a.style.cssText='margin:2px 0;overflow-wrap:anywhere';info.append(a);}
  sec.append(info);main.append(sec);
  if(!v.portal||!eligible(s))return;
  const party_key=window.ETPortalLedger?.partyKey(s);if(!party_key)throw Error('شناسه مشتری یافت نشد.');
@@ -48,7 +48,7 @@ async function decoratePrint(w,s){
  // Send only the selected document metadata and bank info, not the ledger or full invoice.
  await rpc('create',{p_token:t,p_doc:{kind:s.kind,number:s.number,name:s.name,party_key,document_id:String(s.id),amount:s.kind==='statement'?s.receivable:s.amount,date:s.date,bank}});
  if(w.closed)return;
- const q=el(doc,'div');q.style.cssText='text-align:center;max-width:220px';q.innerHTML=code;const caption=el(doc,'p','اسکن برای ارسال رسید · لینک خصوصی، معتبر تا ۳۰ روز');caption.style.margin='2px 0';const a=el(doc,'a',url);a.href=url;a.style.cssText='display:block;font-size:8px;direction:ltr;overflow-wrap:anywhere';q.append(caption,a);sec.append(q);
+ const q=el(doc,'div');q.className='et-print-payment-qr';q.style.cssText='text-align:center;max-width:155px';q.innerHTML=code;const caption=el(doc,'p','اسکن برای ارسال رسید');caption.style.margin='2px 0';const validity=el(doc,'small','اعتبار لینک: ۳۰ روز');validity.style.display='block';q.append(caption,validity);sec.append(q);
  }catch(e){try{const sec=w.document.getElementById('etBankPrint');if(sec){const p=el(w.document,'small','لینک دریافت رسید ساخته نشد؛ اتصال یا فعال‌سازی پنل را بررسی کنید.');p.style.gridColumn='1/-1';sec.append(p);}}catch{}}
 }
 let dialog=null;
