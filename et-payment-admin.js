@@ -1,0 +1,82 @@
+'use strict';
+(()=>{
+const C=window.ETPaymentCore,KEY='shopPortalBank_v1',session=()=>parent.EasyTechnoSession||null,$=id=>document.getElementById(id);
+const el=(doc,tag,t)=>{const x=doc.createElement(tag);if(t!==undefined)x.textContent=t;return x;};
+const node=(tag,t)=>el(document,tag,t);
+const button=(t,fn)=>{const b=node('button',t);b.type='button';b.className='btn-soft';b.onclick=fn;return b;};
+const fmt=n=>Number(n).toLocaleString('fa-IR')+' تومان';
+function read(){try{const raw=ETStorage.getItem(KEY),v=raw?JSON.parse(raw):{};return {accounts:Array.isArray(v.accounts)?v.accounts.map(C.bank):[],defaultId:String(v.defaultId||''),show:v.show!==false,portal:v.portal===true};}catch{return {accounts:[],defaultId:'',show:true,portal:false};}}
+function save(v){const raw=JSON.stringify(v);ETStorage.setItem(KEY,raw);if(ETStorage.getItem(KEY)!==raw)throw Error('ذخیره تنظیمات تأیید نشد.');void session()?.portalPoll?.(true);}
+const rpc=(n,p)=>{const s=session();if(!s?.portalRpc)throw Error('برای پنل باید از نسخه آنلاین وارد شوید.');return s.portalRpc(n,p);};
+function field(label,value='',type='text'){const l=node('label',label),i=node('input');i.type=type;i.value=value;l.append(i);return {l,i};}
+function mount(){
+ const page=$('settingsPage');if(!page||$('etPortalSettings'))return;
+ const box=node('section');box.id='etPortalSettings';box.className='mini-card';box.style.marginTop='15px';box.append(node('h4','حساب‌های بانکی فاکتور'));
+ const list=node('div'),status=node('p'),form=node('form');form.style.display='grid';form.style.gridTemplateColumns='repeat(auto-fit,minmax(160px,1fr))';form.style.gap='8px';
+ const fields={bank:field('نام بانک'),holder:field('نام صاحب حساب'),card:field('شماره کارت'),iban:field('شماره شبا'),account:field('شماره حساب (اختیاری)')};
+ for(const f of Object.values(fields)){f.i.autocomplete='off';form.append(f.l);}
+ const submit=node('button','ذخیره حساب');submit.type='submit';const reset=button('حساب جدید',()=>edit(null));form.append(submit,reset);
+ const controls=node('div'),show=node('input'),portal=node('input'),sl=node('label',' نمایش اطلاعات بانکی در فاکتور'),pl=node('label',' فعال‌سازی پنل ارسال رسید (بعد از نصب SQL)');show.type=portal.type='checkbox';sl.prepend(show);pl.prepend(portal);sl.style.display=pl.style.display='block';
+ controls.append(sl,pl,button('بررسی اتصال پنل',async()=>{try{const r=await rpc('inbox',{});status.textContent='اتصال مدیر تأیید شد · '+r.count+' رسید در صف';}catch(e){status.textContent='پنل فعال نیست یا مجوز/اتصال برقرار نشده است. فایل راهنما را ببینید.';}}),button('رسیدهای دریافتی',openInbox),button('مدیریت لینک‌ها',openLinks));
+ let editing=null,formRaw=null;
+ function edit(a){editing=a?.id||null;formRaw=ETStorage.getItem(KEY);for(const [k,f] of Object.entries(fields))f.i.value=a?.[k]||'';submit.textContent=a?'ذخیره ویرایش':'افزودن حساب';}
+ function draw(){const v=read();show.checked=v.show;portal.checked=v.portal;list.replaceChildren();if(!v.accounts.length)list.append(node('p','هنوز حساب بانکی تعریف نشده است.'));
+  for(const a of v.accounts){const row=node('div');row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border-bottom:1px solid #8885';const t=node('strong',a.bank+' · '+a.holder+(a.id===v.defaultId?' (پیش‌فرض)':'')+(a.card?' · '+a.card.slice(-4):''));row.append(t,button('ویرایش',()=>edit(a)),button('پیش‌فرض',()=>{const n=read();n.defaultId=a.id;save(n);draw();edit(null);}),button('حذف',()=>{if(!confirm('این حساب از تنظیمات چاپ حذف شود؟ لینک‌های صادرشده قبلی همچنان معتبرند تا جداگانه ابطال شوند.'))return;const n=read();n.accounts=n.accounts.filter(x=>x.id!==a.id);if(n.defaultId===a.id)n.defaultId=n.accounts[0]?.id||'';save(n);draw();edit(null);}));list.append(row);}
+ }
+ form.onsubmit=e=>{e.preventDefault();try{if(ETStorage.getItem(KEY)!==formRaw)throw Error('تنظیمات تغییر کرده‌اند؛ حساب را دوباره انتخاب کنید.');const n=read(),a=C.bank({id:editing||crypto.randomUUID(),...Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f.i.value]))});if(!editing&&n.accounts.length>=10)throw Error('حداکثر ۱۰ حساب مجاز است.');n.accounts=n.accounts.filter(x=>x.id!==a.id);n.accounts.push(a);if(!n.defaultId)n.defaultId=a.id;save(n);status.textContent='حساب ذخیره شد.';draw();edit(null);}catch(e){status.textContent=e.message;}};
+ show.onchange=()=>{const n=read();n.show=show.checked;save(n);draw();edit(null);};
+ portal.onchange=()=>{const n=read();n.portal=portal.checked;save(n);draw();edit(null);status.textContent=n.portal?'صدور لینک نیاز به فعال‌سازی SQL و مجوز مدیر دارد.':'';};
+ box.append(list,form,controls,status);page.append(box);draw();edit(null);
+}
+function eligible(s){
+ if(!s?.name||!s.id||!Number.isSafeInteger(s.amount)||s.amount<=0)return false;
+ return s.kind==='invoice'&&s.type==='sale'&&s.status==='active'&&Number(s.summary?.credit)>0||s.kind==='service'&&!s.voided&&s.amount>Number(s.paid)||s.kind==='statement'&&s.receivable>0;
+}
+async function decoratePrint(w,s){
+ try{
+ const v=read(),bank=v.accounts.find(x=>x.id===v.defaultId)||v.accounts[0];if(!v.show||!bank||!w||w.closed)return;
+ // Do not display payment instructions for purchases, cancelled sales, or a shop debt.
+ if(s.kind==='invoice'&&(s.type!=='sale'||s.status!=='active')||s.kind==='service'&&s.voided||s.kind==='statement'&&s.receivable<=0)return;
+ const doc=w.document,main=doc.querySelector('main');if(!main||doc.getElementById('etBankPrint'))return;
+ const sec=el(doc,'section');sec.id='etBankPrint';sec.style.cssText='margin-top:16px;border:1px solid #999;border-radius:8px;padding:12px;break-inside:avoid;font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center';
+ const info=el(doc,'div');info.append(el(doc,'strong','اطلاعات بانکی فروشگاه'));
+ for(const [k,x] of [['بانک',bank.bank],['صاحب حساب',bank.holder],['شماره کارت',bank.card],['شماره شبا',bank.iban],['شماره حساب',bank.account]])if(x){const a=el(doc,'p',k+' : '+x);a.style.cssText='margin:4px 0;overflow-wrap:anywhere';info.append(a);}
+ sec.append(info);main.append(sec);
+ if(!v.portal||!eligible(s))return;
+ const party_key=window.ETPortalLedger?.partyKey(s);if(!party_key)throw Error('شناسه مشتری یافت نشد.');
+ const t=C.token(),url=C.portalURL(t),code=C.qr(url);
+ // Send only the selected document metadata and bank info, not the ledger or full invoice.
+ await rpc('create',{p_token:t,p_doc:{kind:s.kind,number:s.number,name:s.name,party_key,document_id:String(s.id),amount:s.kind==='statement'?s.receivable:s.amount,date:s.date,bank}});
+ if(w.closed)return;
+ const q=el(doc,'div');q.style.cssText='text-align:center;max-width:220px';q.innerHTML=code;const caption=el(doc,'p','اسکن برای ارسال رسید · لینک خصوصی، معتبر تا ۳۰ روز');caption.style.margin='2px 0';const a=el(doc,'a',url);a.href=url;a.style.cssText='display:block;font-size:8px;direction:ltr;overflow-wrap:anywhere';q.append(caption,a);sec.append(q);
+ }catch(e){try{const sec=w.document.getElementById('etBankPrint');if(sec){const p=el(w.document,'small','لینک دریافت رسید ساخته نشد؛ اتصال یا فعال‌سازی پنل را بررسی کنید.');p.style.gridColumn='1/-1';sec.append(p);}}catch{}}
+}
+let dialog=null;
+function panel(title){if(dialog?.open)dialog.close();const d=node('dialog');dialog=d;d.dir='rtl';d.style.cssText='width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border:1px solid #b9a57a;border-radius:16px;padding:16px;background:var(--card,#fff8e7);color:var(--text,#30281b);font:inherit';const h=node('h3',title),body=node('div'),status=node('p');status.setAttribute('role','status');d.append(h,button('بستن',()=>d.close()),status,body);d.addEventListener('close',()=>{d.remove();if(dialog===d)dialog=null;});document.body.append(d);d.showModal();return {d,body,status};}
+const stat=v=>({pending:'در انتظار تأیید',processing:'نیازمند تکمیل تأیید',approved:'تأیید شده',rejected:'رد شده'})[v]||v;
+async function openInbox(){
+ const {d,body,status}=panel('رسیدهای بانکی دریافتی');status.textContent='در حال دریافت…';
+ try{const r=await rpc('inbox',{});if(!d.open)return;status.textContent=r.count+' رسید در انتظار رسیدگی';for(const x of r.items||[]){const card=node('article');card.className='mini-card';card.style.margin='8px 0';card.append(node('strong',x.document.name+' · '+fmt(x.amount)),node('p',x.document.number+' | '+x.paid_date+' | '+stat(x.status)),button('مشاهده و بررسی',()=>review(x.id)));body.append(card);}if(!r.items?.length)body.append(node('p','رسیدی وجود ندارد.'));}catch(e){status.textContent='اتصال یا مجوز پنل تأیید نشد؛ SQL را نصب و مدیر را مجاز کنید.';}
+}
+async function review(id){
+ const {d,body,status}=panel('بررسی رسید بانکی');status.textContent='در حال دریافت رسید…';let r;
+ try{r=await rpc('receipt',{p_id:id});if(!d.open)return;if(!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(r.image)||r.image.length>800000)throw Error('تصویر نامعتبر است.');}catch(e){status.textContent='رسید قابل دریافت نیست.';return;}
+ status.textContent=stat(r.status);body.append(node('h4',r.document.name),node('p','سند: '+r.document.number+' · شماره پیگیری: '+r.reference));const img=node('img');img.alt='رسید پرداخت ارسالی';img.src='data:image/jpeg;base64,'+r.image;img.style.cssText='display:block;max-width:100%;max-height:420px;object-fit:contain;margin:8px auto';body.append(img);
+ if(!['pending','processing'].includes(r.status))return;
+ const a=field('مبلغ تأییدشده (تومان)',String(r.approved_amount??r.amount)),date=field('تاریخ واریز شمسی',r.approved_date||r.paid_date);a.i.inputMode='numeric';a.i.disabled=date.i.disabled=r.status==='processing';body.append(a.l,date.l);
+ if(r.status==='pending')body.append(button('خواندن مجدد تصویر (پیشنهادی)',async()=>{status.textContent='در حال خواندن محلی…';try{const o=await C.ocr(r.image),v=C.parseReceipt(o.text);status.textContent='پیشنهاد OCR: '+(v.amount?fmt(v.amount):'مبلغ نامشخص')+' · '+(v.date||'تاریخ نامشخص')+(v.reference?' · '+v.reference:'')+'؛ با تصویر تطبیق دهید.';if(confirm('پیشنهادهای خوانده‌شده به فرم وارد شوند؟')){if(v.amount)a.i.value=v.amount;if(v.date)date.i.value=v.date;}}catch{status.textContent='خواندن خودکار ممکن نشد؛ از روی رسید بررسی کنید.';}}));
+ const apply=button('بررسی و ثبت پرداخت',async()=>{
+  if(apply.disabled)return;apply.disabled=true;try{
+   const amount=C.amount(a.i.value),day=C.date(date.i.value),L=window.ETPortalLedger;if(!L)throw Error('موتور مالی آماده نیست.');
+   const plan=L.preview(r,amount,day);
+   if(!confirm('آیا واریز واقعی در حساب بانکی را بررسی کرده‌اید؟\n'+r.document.name+' · '+fmt(amount)+' · '+day+'\n'+plan.description+'\n'+(plan.already?'فقط تکمیل تأیید ابری انجام می‌شود.':'پرداخت به گردش مشتری ثبت می‌شود.')))return;
+   status.textContent='در حال ثبت مرحله تأیید…';await rpc('claim',{p_id:id,p_amount:amount,p_date:day});r.status='processing';a.i.disabled=date.i.disabled=true;
+   const proof=await L.record(r,amount,day,plan.description);status.textContent='گردش محلی ثبت شد؛ در حال تأیید همگام‌سازی…';
+   await session().portalVerifyReceipt(proof);await rpc('finish',{p_id:id});void session()?.portalPoll?.(true);status.textContent='پرداخت و مستندات تأیید شدند.';await openInbox();
+  }catch(e){status.textContent=e.message+' اگر ثبت محلی انجام شده، همان رسید را دوباره باز کنید؛ پرداخت تکرار نمی‌شود.';}finally{apply.disabled=false;}
+ });body.append(apply);
+ if(r.status==='pending')body.append(button('رد رسید',async()=>{if(!confirm('این رسید رد شود؟ هیچ گردش مالی ثبت نمی‌شود.'))return;try{await rpc('reject',{p_id:id});void session()?.portalPoll?.(true);await openInbox();}catch(e){status.textContent='رد رسید تأیید نشد؛ وضعیت را به‌روز کنید.';}}));
+}
+async function openLinks(){const {d,body,status}=panel('لینک‌های خصوصی صادرشده');status.textContent='در حال دریافت…';try{const rows=await rpc('links',{});if(!d.open)return;status.textContent='ابطال، دسترسی جدید و ارسال رسید را متوقف می‌کند؛ رسیدهای قبلی محفوظ‌اند.';for(const r of rows||[]){const card=node('article');card.className='mini-card';card.append(node('strong',r.document.name+' · '+r.document.number),node('p',r.revoked?'ابطال شده':'تا '+new Date(r.expires_at).toLocaleDateString('fa-IR')));if(!r.revoked)card.append(button('ابطال لینک',async()=>{if(!confirm('لینک خصوصی این سند ابطال شود؟'))return;try{await rpc('revoke',{p_id:r.id});await openLinks();}catch(e){status.textContent='ابطال تأیید نشد.';}}));body.append(card);}if(!rows?.length)body.append(node('p','لینکی صادر نشده است.'));}catch{status.textContent='اتصال یا مجوز پنل تأیید نشد.';}}
+window.ETPaymentPortal={decoratePrint,openInbox,openLinks};mount();
+})();

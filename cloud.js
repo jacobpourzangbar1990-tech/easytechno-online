@@ -287,7 +287,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v29";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v30";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -423,7 +423,7 @@ async function refresh(force=false,duringRestore=false){
   if(progressOutcome==='success')msg("همگام • نسخه "+revision,"good");
   else if(progressOutcome==='pending'&&dirtyCount!==0&&!mindReceiveDeferred&&!knownOffline&&!needsAuth&&!conflicted)msg("تغییرات جدید در انتظار ارسال‌اند.");
   syncProgressFinish(progressOutcome);
-  busy=false;syncLastDuration=Math.round(performance.now()-started);updateOfflineUi();
+  busy=false;syncLastDuration=Math.round(performance.now()-started);updateOfflineUi();void portalPoll();
   if(syncManualQueued&&!restoring&&session&&opened){const account=prefix;syncManualQueued=false;setTimeout(()=>{if(account===prefix&&opened)void refresh(true);},0);}
  }
 }
@@ -965,14 +965,40 @@ async function syncMindShared(){
  if(!busy&&!restoring&&opened&&session)await refresh(true);
  return getMindSyncState();
 }
+// Restricted merchant portal methods; no anonymous receipt API is exposed through this bridge.
+let portalPollAt=0;
+const portalMethods=new Set(['create','inbox','count','receipt','claim','finish','reject','links','revoke']);
+async function portalRpc(method,args={}){
+ if(!session||!opened||!portalMethods.has(method)||needsAuth)throw Error('ابتدا آنلاین وارد شوید.');
+ return api('/rest/v1/rpc/et_portal_'+method,{method:'POST',body:JSON.stringify(args),timeoutMs:25000});
+}
+async function portalPoll(force=false){
+ const button=$('portalInbox');if(!button||!opened||!session)return;
+ let cfg;try{cfg=JSON.parse(storage.getItem('shopPortalBank_v1')||'null');}catch{}
+ if(!cfg?.portal){button.hidden=true;return;}button.hidden=false;
+ if(!force&&Date.now()-portalPollAt<60000)return;
+ if(navigator.onLine===false||needsAuth)return;
+ const account=prefix;portalPollAt=Date.now();
+ try{const data=await portalRpc('count');if(account!==prefix)return;const n=Number(data?.count)||0;button.textContent='رسیدهای دریافتی'+(n?' ('+n+')':'');}catch{if(account===prefix)button.textContent='رسیدهای دریافتی';}
+}
+async function portalVerifyReceipt(v){
+ if(!/^[0-9a-f-]{36}$/i.test(v.id)||!Number.isSafeInteger(v.amount)||v.amount<=0||typeof v.image!=='string')throw Error('رسید نامعتبر است.');
+ if(busy||restoring||conflicted||needsAuth)throw Error('صبر کنید و همگام‌سازی را کامل کنید؛ سپس تأیید رسید را دوباره بزنید.');
+ if(!(await refresh(true))||conflicted||dirtyCount!==0)throw Error('گردش محلی ممکن است ثبت شده باشد؛ همگام‌سازی هنوز تأیید نشده است. دوباره همان رسید را بررسی کنید.');
+ const remote=await cloud(),p=validate(remote?.payload),s=JSON.parse(p.storage.productsWindows11RTL_v1),m='ETP:'+v.id,rows=[];
+ for(const d of s.etCommerce?.debts||[])for(const ev of d.events||[])if(ev.type==='payment'&&String(ev.note||'').split(' | ').includes(m))rows.push(ev);
+ for(const x of s.etCommerce?.accountEntries||[])if(x.type==='receipt'&&x.note===m)rows.push(x);
+ if(rows.some(r=>r.date!==v.date)||rows.reduce((n,r)=>n+r.amount,0)!==v.amount||!p.documents.some(d=>d.id==='portal-receipt-'+v.id&&d.data===v.image))throw Error('گردش و تصویر در نسخه ابری دقیقاً تأیید نشدند؛ دوباره بررسی کنید.');
+ return true;
+}
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,portalRpc,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
  $('gate').hidden=true;$('workspace').hidden=false;clearInterval(timer);
  configureSyncMode();
- updateOfflineUi();
+ updateOfflineUi();void portalPoll(true);
 }
 async function beginOffline(pass){
  const p=getProfile();if(!p)throw Error('ابتدا در حالت آنلاین قابلیت آفلاین را فعال کنید.');
@@ -1060,7 +1086,7 @@ function initStableHealth(){
  $('stableHealthOpen').onclick=()=>{$('stableHealth').showModal();stableHealthRender();};
  $('stableHealthClose').onclick=()=>$('stableHealth').close();
  $('stableHealthRefresh').onclick=stableHealthRender;
- $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:29,createdAt:new Date().toISOString(),syncMode,syncLastDurationMs:syncLastDuration,syncLastUploadBytes:syncLastUpload,syncFailures,online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
+ $('stableHealthDiagnostic').onclick=()=>download(JSON.stringify({version:30,createdAt:new Date().toISOString(),syncMode,syncLastDurationMs:syncLastDuration,syncLastUploadBytes:syncLastUpload,syncFailures,online:navigator.onLine,opened,conflicted,needsAuth,dirtyCount,events:stableDiagnostics},null,2),'EasyTechno-diagnostic.json');
  window.addEventListener('error',()=>stableRecord('javascript-error'));window.addEventListener('unhandledrejection',()=>stableRecord('unhandled-promise'));window.addEventListener('offline',()=>stableRecord('offline'));window.addEventListener('online',()=>stableRecord('online'));
  $('stableHealthBackup').onclick=async()=>{await backup();await stableHealthRender();};
  $('stableVerify').onclick=()=>$('stableVerifyFile').click();
@@ -1073,7 +1099,7 @@ function initStableHealth(){
 }
 
 function resetSession(){
- syncProgressReset();clearSyncCaches();syncMode='smart';syncSucceeded();syncLastDuration=null;syncLastUpload=0;syncManualQueued=false;
+ portalPollAt=0;if($('portalInbox'))$('portalInbox').hidden=true;syncProgressReset();clearSyncCaches();syncMode='smart';syncSucceeded();syncLastDuration=null;syncLastUpload=0;syncManualQueued=false;
  stableAutoPassword=null;stableLockMinutes=0;if($('stableLock'))$('stableLock').value='0';clearInterval(timer);clearTimeout(dirtyTimer);dirtyGeneration++;lastFullAudit=0;mindCheckedAt=0;mindReceiveDeferred=false;mindFingerprintCache=null;frame(false);if(releaseLock){releaseLock();releaseLock=null;}delete window.EasyTechnoSession;session=null;docCloud=null;docCloudAt=0;offlineKey=null;offlineProfile=null;localMode=false;needsAuth=false;knownOffline=false;prefix='';
  $('workspace').hidden=true;$('gate').hidden=false;$('offlinePass').value='';$('password').value='';$('conflict').hidden=true;conflicted=false;updateOfflineUi();
 }
@@ -1128,6 +1154,7 @@ $("login").addEventListener("submit",async e=>{
  }catch(e){if(opened)frame(false);if(releaseLock){releaseLock();releaseLock=null;}session=null;clearSyncCaches();prefix="";delete window.EasyTechnoSession;$("gate").hidden=false;$("workspace").hidden=true;$("loginMessage").textContent=(networkError(e)?"ارتباط اینترنت برقرار نشد. اگر آفلاین فعال است از ورود محلی استفاده کنید. ":"ورود یا بارگذاری اطلاعات مشترک ممکن نشد. ")+e.message;updateOfflineUi();}
  finally{$("password").value="";$("signIn").disabled=false;$("offlineSignIn").disabled=false;$("signIn").textContent="ورود امن";}
 });
+$('portalInbox').onclick=()=>{try{$('dashboard').contentWindow.ETPaymentPortal.openInbox();$('etHeaderMore').open=false;}catch{alert('صفحه برنامه هنوز آماده نیست.');}};
 $("sync").onclick=requestManualSync;$("backup").onclick=backup;$("restore").onclick=()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert("بازیابی به اینترنت نیاز دارد.");$("restoreFile").click();};$("restoreFile").onchange=e=>restore([...e.target.files]);$("saveConflict").onclick=backup;
 $("loadCloud").onclick=async()=>{
  if(busy||restoring||needsAuth||navigator.onLine===false||!confirm("اطلاعات ارسال‌نشده این دستگاه با نسخه ابری جایگزین می‌شوند. ابتدا از تغییرات مهم پشتیبان رمزگذاری‌شده بگیرید. ادامه؟"))return;
