@@ -7075,7 +7075,6 @@ function unifiedActions(a){
  if(a.receivable>0)el.append(action('receipt','دریافت وجه',()=>unifiedOperation(a,'receipt')));
  if(a.payable>0)el.append(action('payout','پرداخت وجه',()=>unifiedOperation(a,'payout')));
  el.append(action('customer','+ بدهی مشتری',()=>unifiedOperation(a,'receivable')),action('store','+ بدهی فروشگاه',()=>unifiedOperation(a,'payable')),action('print','فاکتور ریزحساب / چاپ',()=>openUnifiedStatement(a)));
- let p=ledgerPhoneKey(a.phone);if(/^9\d{9}$/.test(p))p='0'+p;if(/^09\d{9}$/.test(p)){const call=document.createElement('a');call.href='tel:'+p;call.textContent='تماس با مشتری';call.className='btn-soft et-unified-call';call.style.cssText='display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px';el.append(call);}
  return el;
 }
 function unifiedCases(a,cases){
@@ -10861,8 +10860,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-language.js?v=stable-v49"></script>
-<script src="et-qr.js?v=stable-v49"></script><script src="et-payment-core.js?v=stable-v49"></script><script src="et-payment-admin.js?v=stable-v49"></script><script src="et-accept-admin.js?v=stable-v49"></script>
+<script src="et-language.js?v=stable-v50"></script>
+<script src="et-qr.js?v=stable-v50"></script><script src="et-payment-core.js?v=stable-v50"></script><script src="et-payment-admin.js?v=stable-v50"></script><script src="et-accept-admin.js?v=stable-v50"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
