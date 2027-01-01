@@ -144,6 +144,8 @@ function reminderForm({a,k,getCurrent,getPhone,body,status,health,refresh}){
   REMDATE:'تاریخ و نوع یادآوری با تاریخ سرور سازگار نیست. وضعیت را به‌روزرسانی و تاریخ را بررسی کنید.',
   REMINVALID:'اطلاعات درخواست معتبر نیست؛ مبلغ، تاریخ و پرونده را بررسی کنید.',
   REMPHONE:'شماره گیرنده معتبر نیست.',
+  REMPAUSE:'ارسال پیامک متوقف است؛ از ابزارهای داشبورد فعال کنید.',
+  SCHSYNC:'مانده یا شماره ثبت‌شده در سرور تأیید نشد؛ مشخصات را ذخیره و همگام‌سازی کنید.',
   REMOFFLINE:'گوشی واسط آفلاین است. Termux را فعال و وضعیت را به‌روزرسانی کنید.',
   REMCONFIG:'تنظیمات پیامک کامل نیست.',
   REMLIMIT:'برای این شماره اخیراً یادآوری ثبت شده یا محدودیت ارسال فعال است؛ سوابق را بررسی کنید.',
@@ -165,17 +167,17 @@ function reminderForm({a,k,getCurrent,getPhone,body,status,health,refresh}){
   if(m<1||m>12||d<1||d>(m<=6?31:30)){setStatus('روز یا ماه سررسید معتبر نیست.');return;}
   if((mode==='before'&&day<=serverToday)||(mode==='due'&&day!==serverToday)||(['late','final'].includes(mode)&&day>=serverToday)){setStatus('نوع یادآوری با تاریخ سررسید سازگار نیست.');return;}
   if(!/^09\d{9}$/.test(phone)){setStatus('شماره موبایل گیرنده معتبر نیست.');return;}
-  if(!confirm('گیرنده: '+phone+' · '+a.name+'\nمانده کل حساب: '+fmt(c.receivable)+'\nسررسید: '+day+' · '+stage.selectedOptions[0].textContent+'\nفقط پس از بررسی مبلغ، کارمزد و نبود پرداخت یا اعتراض، ارسال کنید. ادامه؟'))return;
+  if(!confirm('گیرنده: '+phone+' · '+a.name+'\nمانده کل حساب با کارمزد: '+fmt(c.receivable)+'\nسررسید: '+day+' · '+stage.selectedOptions[0].textContent+'\nفقط پس از بررسی مبلغ، کارمزد و نبود پرداخت یا اعتراض، ارسال کنید. ادامه؟'))return;
   send.disabled=true;attempted=true;setStatus('در حال ثبت و فرستادن به صف گوشی…');
   try{const r=await rpc('reminder',{party:k,phone,amount:c.receivable,due:day,stage:mode});setStatus(delivery(r.delivery)+' · شناسه درخواست '+r.id);}
-  catch(e){const code=e?.serverCode;const safe=['REMDATE','REMINVALID','REMPHONE','REMOFFLINE','REMCONFIG','REMFORMAT','REMHEALTH'].includes(code);if(safe){attempted=false;send.disabled=code==='REMOFFLINE'||code==='REMCONFIG'||code==='REMHEALTH';}setStatus((errors[code]||'نتیجه ارسال تأیید نشد؛ سوابق و وضعیت گوشی را بررسی کنید.')+(errors[code]?' ('+code+')':e?.status?' (HTTP '+e.status+')':''));}
+  catch(e){const code=e?.serverCode;const safe=['REMDATE','REMINVALID','REMPHONE','REMPAUSE','SCHSYNC','REMOFFLINE','REMCONFIG','REMFORMAT','REMHEALTH'].includes(code);if(safe){attempted=false;send.disabled=code==='REMOFFLINE'||code==='REMCONFIG'||code==='REMHEALTH';}setStatus((errors[code]||'نتیجه ارسال تأیید نشد؛ سوابق و وضعیت گوشی را بررسی کنید.')+(errors[code]?' ('+code+')':e?.status?' (HTTP '+e.status+')':''));}
   try{await refresh();}catch{}
  });
  send.disabled=!health.sms;
  setStatus(health.sms?'تاریخ امروز و نوع یادآوری پیش‌فرض وارد شده‌اند؛ پیش از ارسال سررسید واقعی را بررسی کنید.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.');
  const refreshBtn=button('به‌روزرسانی وضعیت ارسال',async()=>{
   refreshBtn.disabled=true;
-  try{const h=await rpc('health');if(validDate(h.today))serverToday=h.today;updateBalance();await refresh();send.disabled=attempted||!h.sms;setStatus(h.sms?'گوشی واسط آنلاین است؛ وضعیت هر پیام در سوابق زیر نمایش داده می‌شود.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.');}
+  try{const h=await rpc('health');if(validDate(h.today))serverToday=h.today;updateBalance();await refresh();send.disabled=attempted||!h.sms;setStatus(h.sms?'گوشی واسط آنلاین است؛ وضعیت هر پیام در سوابق زیر نمایش داده می‌شود.':h.smsEnabled===false?'ارسال پیامک متوقف است؛ از ابزارهای داشبورد فعال کنید.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.');}
   catch{setStatus('به‌روزرسانی وضعیت تأیید نشد.');}
   finally{refreshBtn.disabled=false;}
  });
@@ -188,7 +190,7 @@ async function reminder(a,getCurrent){
  status.textContent='در حال بررسی گوشی واسط…';
  try{
   const [p,h,health]=await Promise.all([rpc('profile_get',{party:k}),rpc('history',{party:k}),rpc('health')]);if(!d.open)return;
-  status.textContent=health.sms?'گوشی واسط آنلاین است.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.';
+  status.textContent=health.sms?'گوشی واسط آنلاین است.':health.smsEnabled===false?'ارسال پیامک متوقف است.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.';
   const phone=field('شماره گیرنده',p.phone||a.phone,18),hist=el('div');
   body.append(phone.l);
   const draw=h=>{hist.replaceChildren();showHistory(hist,h,()=>{d.close();reminder(a,getCurrent);});};
@@ -202,7 +204,15 @@ const exportBtn=button('خروجی کامل سوابق پیامکی و مشخص�
 }catch{status.textContent='اتصال سرویس پیامکی یا مجوز مدیر تأیید نشد.';}}
 async function decoratePrint(w,s){if(!eligible(s)||!w||w.closed)return;try{const r=await rpc('proof',{party:party(s),snapshot:s});if(w.closed)return;const doc=w.document,main=doc.querySelector('main');if(!main||doc.getElementById('etSmsProof'))return;if(!r||r.status!=='accepted'||canonical(r.snapshot)!==canonical(s)||!safeImage(r.signature)){await appendPendingQr(w,s);return;}const box=doc.createElement('section');box.id='etSmsProof';box.style.cssText='border:1px solid #999;border-radius:6px;padding:6px;break-inside:avoid;font-size:10px;margin:5px 0';const label=doc.createElement('strong');label.textContent='تأیید پیامکی و امضای مشتری برای همین نسخه سند';box.append(label);for(const t of ['شناسه تأیید: '+r.id,'تاریخ و ساعت تهران: '+stamp(r.verified_at),'موبایل: '+r.phone.slice(0,4)+'***'+r.phone.slice(-4),'اثر دیجیتال سند: '+r.doc_hash,[r.profile?.province,r.profile?.city,r.profile?.address,r.profile?.postal].filter(Boolean).join('، ')])if(t){const p=doc.createElement('div');p.textContent=t;p.style.overflowWrap='anywhere';box.append(p);}const img=doc.createElement('img');img.src=r.signature;img.alt='امضای تأییدشده';img.style.cssText='max-width:100%;max-height:18mm;display:block;margin:auto';box.append(img);const target=main.querySelector('[data-et-customer-signature]');if(target)target.replaceChildren(box);else main.append(box);
 }catch{/* Local signature remains distinct; no SMS badge without server proof. */}}
-function mountSettings(){const page=$('settingsPage');if(!page)return;const box=el('section');box.className='mini-card';box.style.marginTop='14px';const status=el('p');box.append(el('h4','تأیید پیامکی و مستندات حقوقی'),el('p','اطلاعات سرویس فقط در Supabase تنظیم می‌شود. صدور و یادآوری با تأیید شما صورت می‌گیرد.'),button('بررسی سرویس',async()=>{try{const r=await rpc('health');status.textContent=r.protocol!=='short-v39'?'سرویس V39 هنوز نصب نشده است.':r.sms?'اتصال برقرار؛ گوشی ارسال پیامک کوتاه V39 آنلاین است.':'اتصال سرور برقرار؛ گوشی آفلاین یا تنظیمات ناقص است.';}catch{status.textContent='SQL، Edge Function یا مجوز مدیر هنوز فعال نیست.';}}),button('پشتیبان همه پرونده‌های پیامکی',async()=>{if(!confirm('فایل شامل مشخصات خصوصی و امضاهاست؛ در محلی امن نگه دارید. دانلود شود؟'))return;try{const data={profiles:[],documents:[],messages:[]};for(let offset=0;offset<=100000;offset+=20){const r=await rpc('export',{offset});for(const k of Object.keys(data))data[k].push(...r[k]);if(Object.keys(data).every(k=>r[k].length<20)){download('ET-V35-private-backup-'+Date.now()+'.json',{format:'ET-V35-evidence-export',exportedAt:new Date().toISOString(),...data});status.textContent='خروجی مستندات دریافت شد؛ این فایل واردکننده خودکار ندارد.';return;}}throw Error();}catch{status.textContent='پشتیبان کامل دریافت نشد.';}}),status);page.append(box);mountScheduleSettings(page);}
-window.ETAcceptV35={issue,customer,reminder,decoratePrint,eligible};mountSettings();
+function openSmsControl(){
+ const {d,body,status}=panel('کنترل گوشی واسط پیامک');
+ const toggle=button('در حال بررسی…',async()=>{}),refresh=button('به‌روزرسانی وضعیت',load);let enabled=null,busy=false;
+ async function load(){if(busy)return;busy=true;toggle.disabled=true;try{const r=await rpc('sms_control_get');if(!d.open)return;enabled=r.enabled===true;status.textContent=(enabled?'فعال برای ارسال':'ارسال متوقف است')+' · '+(r.online?'گوشی آنلاین':'گوشی آفلاین');toggle.textContent=enabled?'خاموش کردن ارسال پیامک':'روشن کردن ارسال پیامک';toggle.disabled=false;}catch{status.textContent='وضعیت تأیید نشد؛ نصب SQL و Edge V45 را بررسی کنید.';}finally{busy=false;}}
+ toggle.onclick=async()=>{if(busy||enabled===null)return;if(!confirm(enabled?'ارسال‌های در صف لغو شوند؟ پیام تحویل‌شده به گوشی ممکن است ارسال شده باشد. یادآوری‌های خودکار فقط در بازه معتبر خود پس از فعال‌سازی قابل ارسال‌اند.':'ارسال پیامک و یادآوری‌های معتبر فعال شوند؟'))return;toggle.disabled=true;busy=true;try{await rpc('sms_control_set',{enabled:!enabled});}catch{status.textContent='تغییر وضعیت تأیید نشد؛ دوباره وضعیت را بررسی کنید.';}finally{busy=false;await load();}};
+ body.append(el('p','این دکمه مجوز ارسال را کنترل می‌کند؛ Termux باید مانند قبل در گوشی نصب و در حال اجرا باشد. شماره سیم‌کارت تنظیم‌شده: 09385258209.'),toggle,refresh);void load();
+}
+function mountControl(){const actions=document.querySelector('.layout>.content>.topbar>.top-actions');if(actions&&!$('etSmsControlV45')){const b=button('کنترل پیامک / Termux',openSmsControl);b.id='etSmsControlV45';b.setAttribute('data-et-mobile-extra','');actions.append(b);}}
+function mountSettings(){const page=$('settingsPage');if(!page)return;const box=el('section');box.className='mini-card';box.style.marginTop='14px';const status=el('p');box.append(el('h4','تأیید پیامکی و مستندات حقوقی'),button('کنترل ارسال پیامک',openSmsControl),el('p','اطلاعات سرویس فقط در Supabase تنظیم می‌شود. صدور و یادآوری با تأیید شما صورت می‌گیرد.'),button('بررسی سرویس',async()=>{try{const r=await rpc('health');status.textContent=r.protocol!=='short-v39'?'سرویس V39 هنوز نصب نشده است.':r.sms?'اتصال برقرار؛ گوشی ارسال پیامک کوتاه V39 آنلاین است.':r.smsEnabled===false?'اتصال برقرار؛ ارسال پیامک متوقف است.':'اتصال سرور برقرار؛ گوشی آفلاین یا تنظیمات ناقص است.';}catch{status.textContent='SQL، Edge Function یا مجوز مدیر هنوز فعال نیست.';}}),button('پشتیبان همه پرونده‌های پیامکی',async()=>{if(!confirm('فایل شامل مشخصات خصوصی و امضاهاست؛ در محلی امن نگه دارید. دانلود شود؟'))return;try{const data={profiles:[],documents:[],messages:[]};for(let offset=0;offset<=100000;offset+=20){const r=await rpc('export',{offset});for(const k of Object.keys(data))data[k].push(...r[k]);if(Object.keys(data).every(k=>r[k].length<20)){download('ET-V35-private-backup-'+Date.now()+'.json',{format:'ET-V35-evidence-export',exportedAt:new Date().toISOString(),...data});status.textContent='خروجی مستندات دریافت شد؛ این فایل واردکننده خودکار ندارد.';return;}}throw Error();}catch{status.textContent='پشتیبان کامل دریافت نشد.';}}),status);page.append(box);mountScheduleSettings(page);}
+window.ETAcceptV35={issue,customer,reminder,decoratePrint,eligible};mountSettings();mountControl();
 const old=window.ETPaymentPortal?.decoratePrint;if(old)window.ETPaymentPortal.decoratePrint=async(w,s)=>{await decoratePrint(w,s);await old(w,s);};
 })();

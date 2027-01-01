@@ -54,18 +54,24 @@ async function decoratePrint(w,s){
 let dialog=null;
 function panel(title){if(dialog?.open)dialog.close();const d=node('dialog');dialog=d;d.dir='rtl';d.style.cssText='width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border:1px solid #b9a57a;border-radius:16px;padding:16px;background:var(--card,#fff8e7);color:var(--text,#30281b);font:inherit';const h=node('h3',title),body=node('div'),status=node('p');status.setAttribute('role','status');d.append(h,button('بستن',()=>d.close()),status,body);d.addEventListener('close',()=>{d.remove();if(dialog===d)dialog=null;});document.body.append(d);d.showModal();return {d,body,status};}
 const stat=v=>({pending:'در انتظار تأیید',processing:'نیازمند تکمیل تأیید',approved:'تأیید شده',rejected:'رد شده'})[v]||v;
-async function openInbox(){
+async function openInbox(mode='pending',offset=0){
  const {d,body,status}=panel('رسیدهای بانکی دریافتی');status.textContent='در حال دریافت…';
- try{const r=await rpc('inbox',{});if(!d.open)return;status.textContent=r.count+' رسید در انتظار رسیدگی';for(const x of r.items||[]){const card=node('article');card.className='mini-card';card.style.margin='8px 0';card.append(node('strong',x.document.name+' · '+fmt(x.amount)),node('p',x.document.number+' | '+x.paid_date+' | '+stat(x.status)),button('مشاهده و بررسی',()=>review(x.id)));body.append(card);}if(!r.items?.length)body.append(node('p','رسیدی وجود ندارد.'));}catch(e){status.textContent='اتصال یا مجوز پنل تأیید نشد؛ SQL را نصب و مدیر را مجاز کنید.';}
+ try{const r=await rpc('page_v45',{p_mode:mode,p_offset:offset});if(!d.open)return;status.textContent=r.count+(mode==='pending'?' رسید در انتظار رسیدگی':' رسید بایگانی‌شده');
+ const controls=node('div');controls.append(button('در انتظار رسیدگی',()=>openInbox('pending')),button('بایگانی تأیید / رد',()=>openInbox('archive')),button('به‌روزرسانی',()=>openInbox(mode,offset)));body.append(controls);
+ const items=(r.items||[]).filter(x=>mode==='pending'?['pending','processing'].includes(x.status):['approved','rejected'].includes(x.status));
+ for(const x of items){const card=node('article');card.className='mini-card';card.style.margin='8px 0';card.append(node('strong',x.document.name+' · '+fmt(x.approved_amount??x.amount)),node('p',x.document.number+' | '+(x.approved_date||x.paid_date)+' | '+stat(x.status)),button(x.status==='processing'?'تکمیل تأیید':'مشاهده و بررسی',()=>review(x.id)));body.append(card);}
+ if(!items.length)body.append(node('p',mode==='pending'?'رسید در انتظار رسیدگی وجود ندارد.':'رسید بایگانی‌شده وجود ندارد.'));
+ if(offset>0)body.append(button('صفحه قبل',()=>openInbox(mode,Math.max(0,offset-30))));if(offset+items.length<r.count&&items.length)body.append(button('صفحه بعد',()=>openInbox(mode,offset+30)));
+ }catch(e){status.textContent='اتصال یا مجوز پنل تأیید نشد؛ SQL را نصب و مدیر را مجاز کنید.';}
 }
 async function review(id){
  const {d,body,status}=panel('بررسی رسید بانکی');status.textContent='در حال دریافت رسید…';let r;
  try{r=await rpc('receipt',{p_id:id});if(!d.open)return;if(!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(r.image)||r.image.length>800000)throw Error('تصویر نامعتبر است.');}catch(e){status.textContent='رسید قابل دریافت نیست.';return;}
- status.textContent=stat(r.status);body.append(node('h4',r.document.name),node('p','سند: '+r.document.number+' · شماره پیگیری: '+r.reference));const img=node('img');img.alt='رسید پرداخت ارسالی';img.src='data:image/jpeg;base64,'+r.image;img.style.cssText='display:block;max-width:100%;max-height:420px;object-fit:contain;margin:8px auto';body.append(img);
- if(!['pending','processing'].includes(r.status))return;
+ status.textContent=stat(r.status);body.append(node('h4',r.document.name),node('p','سند: '+r.document.number+' · شماره پیگیری: '+r.reference));const img=node('img');img.alt='رسید پرداخت ارسالی';img.src='data:image/jpeg;base64,'+r.image;img.style.cssText='display:block;max-width:100%;max-height:420px;object-fit:contain;margin:8px auto';body.append(img,button('بازگشت به فهرست',()=>openInbox(['approved','rejected'].includes(r.status)?'archive':'pending')));
+ if(!['pending','processing'].includes(r.status)){if(r.status==='approved')body.append(node('p','مبلغ ثبت‌شده: '+fmt(r.approved_amount??r.amount)+' · '+(r.approved_date||r.paid_date)));return;}
  const a=field('مبلغ تأییدشده (تومان)',String(r.approved_amount??r.amount)),date=field('تاریخ واریز شمسی',r.approved_date||r.paid_date);a.i.inputMode='numeric';a.i.disabled=date.i.disabled=r.status==='processing';body.append(a.l,date.l);
  if(r.status==='pending')body.append(button('خواندن مجدد تصویر (پیشنهادی)',async()=>{status.textContent='در حال خواندن محلی…';try{const o=await C.ocr(r.image),v=C.parseReceipt(o.text);status.textContent='پیشنهاد OCR: '+(v.amount?fmt(v.amount):'مبلغ نامشخص')+' · '+(v.date||'تاریخ نامشخص')+(v.reference?' · '+v.reference:'')+'؛ با تصویر تطبیق دهید.';if(confirm('پیشنهادهای خوانده‌شده به فرم وارد شوند؟')){if(v.amount)a.i.value=v.amount;if(v.date)date.i.value=v.date;}}catch{status.textContent='خواندن خودکار ممکن نشد؛ از روی رسید بررسی کنید.';}}));
- const apply=button('بررسی و ثبت پرداخت',async()=>{
+ const apply=button(r.status==='processing'?'تکمیل تأیید (بدون ثبت دوباره)':'بررسی و ثبت پرداخت',async()=>{
   if(apply.disabled)return;apply.disabled=true;try{
    const amount=C.amount(a.i.value),day=C.date(date.i.value),L=window.ETPortalLedger;if(!L)throw Error('موتور مالی آماده نیست.');
    const plan=L.preview(r,amount,day);

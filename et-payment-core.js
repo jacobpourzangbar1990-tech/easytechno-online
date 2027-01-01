@@ -10,11 +10,21 @@ function amount(v){const t=digits(v).replace(/[\s,٬]/g,'');if(!/^\d{1,14}$/.tes
 function date(v){const s=digits(v).trim().replaceAll('-','/');const m=/^(1[34]\d{2})\/(\d{1,2})\/(\d{1,2})$/.exec(s);if(!m||+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>(+m[2]<=6?31:30))throw Error('تاریخ شمسی را به شکل ۱۴۰۵/۱۰/۱۰ وارد کنید.');return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');}
 function reference(v){const s=digits(v).trim().replace(/\s/g,'');if(!/^[0-9A-Za-z-]{3,64}$/.test(s))throw Error('شماره پیگیری را وارد کنید.');return s;}
 function parseReceipt(text){
- const t=digits(text),dates=[...t.matchAll(/\b1[34]\d{2}[-/]\d{1,2}[-/]\d{1,2}\b/g)].map(x=>{try{return date(x[0]);}catch{return null;}}).filter(Boolean);
- const amounts=[];for(const line of t.split(/\r?\n/)){if(!/مبلغ|amount|total|ریال|تومان|rial|toman/i.test(line))continue;const m=line.match(/(?:^|[^\d])([0-9][0-9,٬ ]{2,19})(?=\s*(?:ریال|تومان|rial|toman)\b|\s*(?:ریال|تومان))/i)||line.match(/(?:مبلغ|amount|total)\s*[:=]?\s*([\d,٬ ]{3,20})/i);if(!m)continue;try{let n=amount(m[1]);if(/ریال|rial/i.test(line)&&!/تومان|toman/i.test(line)){if(n%10)continue;n/=10;}else if(!/تومان|toman/i.test(line))continue;if(n>0)amounts.push(n);}catch{}}
- const refs=[...t.matchAll(/(?:شماره\s*پیگیری|کد\s*پیگیری|reference|tracking|trace)\s*[:=]?\s*([0-9A-Za-z-]{3,64})/gi)].map(x=>x[1]);
- const unique=a=>[...new Set(a)];
- return {amount:unique(amounts).length===1?amounts[0]:null,date:unique(dates).length===1?dates[0]:null,reference:unique(refs).length===1?refs[0]:null};
+ const t=digits(text).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200e\u200f]/g,' ').replace(/،/g,',').replace(/\u066c/g,',');
+ const dates=[...t.matchAll(/\b1[34]\d{2}\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{1,2}\b/g)].map(x=>{try{return date(x[0].replace(/\s/g,''));}catch{return null;}}).filter(Boolean);
+ const lines=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), amounts=[], fallback=[];
+ const forbidden=/مانده|موجودی|کارمزد|هزینه|شماره|پیگیری|مرجع|کارت|حساب|شبا|balance|fee|reference|card|account/i;
+ const label=/مبلغ|واریز|انتقال|amount|total/i,unit=/ریال|تومان|تومن|rial|toman/i;
+ function scan(line,explicit){
+  if(forbidden.test(line)||!unit.test(line)||/ریال|rial/i.test(line)&&/تومان|تومن|toman/i.test(line))return;
+  const m=line.match(/(?:^|[^\d])([0-9][0-9, ]{0,20})\s*(?:ریال|تومان|تومن|rial|toman)/i)||line.match(/(?:ریال|تومان|تومن|rial|toman)\s*[:=]?\s*([0-9][0-9, ]{0,20})/i);
+  if(!m)return;
+  try{let n=amount(m[1]);if(/ریال|rial/i.test(line)){if(n%10)return;n/=10;}if(n>0)(explicit?amounts:fallback).push(n);}catch{}
+ }
+ for(let i=0;i<lines.length;i++){const line=lines[i];if(forbidden.test(line))continue;scan(line,label.test(line));if(label.test(line)&&!unit.test(line)&&i+1<lines.length&&!forbidden.test(lines[i+1]))scan(line+' '+lines[i+1],true);}
+ const refs=[...t.matchAll(/(?:شماره\s*پیگیری|کد\s*پیگیری|شماره\s*مرجع|reference|tracking|trace)\s*[:=]?\s*([0-9A-Za-z-]{3,64})/gi)].map(x=>x[1]);
+ const unique=a=>[...new Set(a)], values=unique(amounts.length?amounts:fallback);
+ return {amount:values.length===1?values[0]:null,date:unique(dates).length===1?dates[0]:null,reference:unique(refs).length===1?refs[0]:null};
 }
 function token(){const a=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...a)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');}
 function portalURL(t){if(!/^[A-Za-z0-9_-]{43}$/.test(t))throw Error('Invalid link');const u=new URL('customer-portal.html',location.href);u.hash=t;return u.href;}
@@ -25,9 +35,9 @@ async function ocr(data,onStatus=()=>{}){
  const root=new URL('et-ocr-v1/',location.href),uri='data:image/jpeg;base64,'+data;
  if(!g.Tesseract){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('tesseract.min.js',root).href;script.onload=resolve;script.onerror=()=>reject(Error('موتور خواندن تصویر در دسترس نیست.'));document.head.append(script);});}
  let lang='eng';try{const r=await fetch(new URL('fas.traineddata.gz',root),{method:'HEAD'});if(r.ok&&(!r.headers.get('content-type')||!r.headers.get('content-type').includes('text/html')))lang='fas+eng';}catch{}
- let worker,timer;try{
- const task=(async()=>{worker=await g.Tesseract.createWorker(lang,1,{workerPath:new URL('worker.min.js',root).href,corePath:new URL('tesseract-core-lstm.js',root).href,langPath:root.href.replace(/\/$/,''),workerBlobURL:false,logger:()=>{}});const r=await worker.recognize(uri);return {text:String(r.data.text||''),lang};})();
- const result=await Promise.race([task,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('خواندن تصویر زمان‌بر شد؛ دستی وارد کنید.')),45000))]);onStatus(result.lang==='eng'?'خواندن ارقام انگلیسی؛ مدل فارسی نصب نیست.':'خواندن فارسی و انگلیسی انجام شد.');return result;
+ let worker,timer,expired=false;try{
+ const task=(async()=>{worker=await g.Tesseract.createWorker(lang,1,{workerPath:new URL('worker.min.js',root).href,corePath:new URL('tesseract-core-lstm.js',root).href,langPath:root.href.replace(/\/$/,''),workerBlobURL:false,logger:()=>{}});if(expired){await worker.terminate().catch(()=>{});throw Error("timeout");}const r=await worker.recognize(uri);return {text:String(r.data.text||''),lang};})();
+ const result=await Promise.race([task,new Promise((_,reject)=>timer=setTimeout(()=>{expired=true;reject(Error('خواندن تصویر زمان‌بر شد؛ دستی وارد کنید.'));},60000))]);onStatus(result.lang==='eng'?'خواندن ارقام انگلیسی؛ مدل فارسی نصب نیست.':'خواندن فارسی و انگلیسی انجام شد.');return result;
  }finally{clearTimeout(timer);if(worker)await worker.terminate().catch(()=>{});}
 }
 g.ETPaymentCore={digits,bank,ibanOK,amount,date,reference,parseReceipt,token,portalURL,qr,photo,ocr};

@@ -301,7 +301,22 @@ async function api(path,opts){
  }
  try{return await raw(path,opts,session.access_token);}catch(e){if([401,403].includes(e.status)){needsAuth=true;updateOfflineUi();}throw e;}
 }
-async function cloud(){const r=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1",{cache:"no-store"});return r[0]||null;}
+async function cloud(){
+ for(let attempt=0;attempt<2;attempt++){
+  let revision=null,offset=0,total=null,updated_at,parts=[],changed=false;
+  do{
+   let r;try{r=await api("/rest/v1/rpc/easytechno_read_chunk_v45",{method:"POST",body:JSON.stringify({p_expected:revision,p_offset:offset}),timeoutMs:25000,retryNetwork:true,retries:1});}
+   catch(e){if(offset===0&&e.serverCode==="PGRST202"){const rows=await api("/rest/v1/easytechno_state?select=revision,payload,updated_at&id=eq.1",{cache:"no-store"});return rows[0]||null;}throw Error("دریافت بخش "+(parts.length+1)+" کامل نشد؛ تغییرات محلی محفوظ‌اند. "+(e.name==="AbortError"?"مهلت اتصال تمام شد.":e.message));}
+   if(r===null&&offset===0)return null;
+   if(r?.changed){changed=true;break;}
+   if(!r||!Number.isSafeInteger(r.revision)||!Number.isSafeInteger(r.total)||r.total<1||r.total>128000000||!Number.isSafeInteger(r.next)||r.next<=offset||r.next>r.total||typeof r.chunk!=="string"||[...r.chunk].length!==r.next-offset||revision!==null&&(revision!==r.revision||total!==r.total))throw Error("پاسخ دریافت مرحله‌ای نامعتبر است.");
+   revision=r.revision;total=r.total;updated_at=r.updated_at;offset=r.next;parts.push(r.chunk);
+   if(syncProgressRun?.kind==="download")syncPhase("دریافت اطلاعات: "+Math.round(offset/total*100)+"٪ · "+parts.length+" بخش",55+Math.floor(offset/total*23),"download");
+  }while(offset<total);
+  if(!changed)return {revision,updated_at,payload:JSON.parse(parts.join(""))};
+ }
+ throw Error("نسخه سرور حین دریافت تغییر کرد؛ دوباره همگام‌سازی کنید.");
+}
 // A normal sync checks only the version, rather than downloading all records and documents.
 async function cloudRevision(){const r=await api("/rest/v1/easytechno_state?select=revision&id=eq.1",{cache:"no-store"});return r[0]||null;}
 // The change set is relative to the fingerprint of the acknowledged server revision.
@@ -445,7 +460,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v44";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v45";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1128,9 +1143,9 @@ async function syncMindShared(){
 }
 // Restricted merchant portal methods; no anonymous receipt API is exposed through this bridge.
 let portalPollAt=0;
-const portalMethods=new Set(['create','inbox','count','receipt','claim','finish','reject','links','revoke']);
+const portalMethods=new Set(['create','inbox','page_v45','count','receipt','claim','finish','reject','links','revoke']);
 async function acceptRpc(action,p={}){
- if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke','schedule_list','schedule_enable','schedule_cancel','schedule_cancel_all'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
+ if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke','schedule_list','schedule_enable','schedule_cancel','schedule_cancel_all','sms_control_get','sms_control_set'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
  if(action==='schedule_enable'){
   if(busy||restoring||conflicted||knownOffline||navigator.onLine===false||!syncedDigest)throw Error('ابتدا همگام‌سازی کامل کنید.');
   const account=prefix,raw=storage.getItem('productsWindows11RTL_v1'),remote=await cloud();
