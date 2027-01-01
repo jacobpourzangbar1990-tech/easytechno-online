@@ -8,7 +8,7 @@ const optional=['easytechno.webmanifest','easytechno-vazir-regular.woff2','easyt
 const lazyOCR=new Set(['et-ocr-v1/tesseract.min.js','et-ocr-v1/worker.min.js','et-ocr-v1/tesseract-core-lstm.js','et-ocr-v1/tesseract-core-lstm.wasm','et-ocr-v1/eng.traineddata.gz']);
 const allowed=new Set([...core,...optional,...lazyOCR]);
 // Versioned artwork is immutable: no network request on repeat launch once cached.
-const release='stable-v41';
+const release='stable-v44';
 const releaseShell=new Set(['dashboard.html','cloud.js','et-language.js','et-image-search.js','et-qr.js','et-payment-core.js','et-payment-admin.js','et-accept-admin.js']);
 const immutableArt=new Set(['easytechno-leather-grain-lite-v1.webp','easytechno-leather-gold-lite-v1.webp','easytechno-leather-chrome-lite-v1.webp']);
 const canonical=name=>new URL(name,scope).href;

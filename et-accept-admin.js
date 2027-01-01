@@ -51,7 +51,7 @@ async function issue(getSnapshot){
   const ready=health.sms&&health.protocol==='short-v39';
   status.textContent=ready?'گوشی واسط آنلاین است.':health.protocol!=='short-v39'?'تابع پیامکی V39 هنوز نصب نشده است.':'گوشی واسط آفلاین است یا تنظیمات کامل نشده است.';
   const f=field('شماره موبایل مشتری',p.phone||s.phone,18);
-  body.append(el('p',s.name+' · '+s.number+' · '+fmt(s.kind==='statement'?s.receivable:s.amount)),el('p','فقط مبلغ طلب و کد شش‌رقمی پیامک می‌شود. از QR خصوصی یا همین دستگاه برای مشاهده سند و امضای مشتری استفاده کنید. اعتبار ۵ دقیقه.'),f.l);
+  body.append(el('p',s.name+' · '+s.number+' · '+fmt(s.kind==='statement'?s.receivable:s.amount)),el('p','فقط مبلغ بدهی و کد شش‌رقمی پیامک می‌شود. از QR خصوصی یا همین دستگاه برای مشاهده سند و امضای مشتری استفاده کنید. اعتبار ۵ دقیقه.'),f.l);
   const links=el('div'),history=el('div');
   const refresh=async()=>{const nh=await rpc('history',{party:k});history.replaceChildren();showHistory(history,nh,()=>{d.close();issue(getSnapshot);});
    if(activeId){const rec=nh.documents?.find(x=>x.id===activeId);if(rec){status.textContent=delivery(rec.delivery)+' · '+state(rec);if(rec.status!=='pending'||Date.parse(rec.expires_at)<=Date.now())activeLink?.hide();}}
@@ -87,6 +87,46 @@ async function appendPendingQr(w,s){
 function legalText(a,p,due){return 'پیش‌نویس اظهارنامه مطالبه وجه (نیازمند بازبینی مدیریت/مشاور حقوقی)\nمخاطب: '+a.name+'\nنشانی اعلامی: '+[p.province,p.city,p.address,p.postal].filter(Boolean).join('، ')+'\nموضوع: مطالبه مانده بدهی\nبا سلام، حسب مستندات و گردش حساب پیوست، مانده طلب اعلامی فروشگاه تا تاریخ تهیه گزارش '+fmt(a.receivable)+' است. اصل طلب: '+fmt(a.receivablePrincipal??a.receivable)+'؛ کارمزد محاسبه‌شده (نیازمند بررسی): '+fmt(a.receivableFee??0)+'؛ مبلغ بدهی متقابل فروشگاه: '+fmt(a.payable)+'؛ خالص حساب: '+fmt(a.net)+'. سررسید اعلامی: '+(due||'نیازمند درج تاریخ معتبر')+'. خواهشمند است پس از بررسی مستندات، نسبت به تعیین تکلیف و پرداخت مبلغ مستند و سررسیدشده اقدام فرمایید. در صورت اختلاف یا پرداخت قبلی، مستندات را اعلام کنید. حق پیگیری قانونی محفوظ است.\nاین متن اظهارنامه رسمی ابلاغ‌شده نیست.';}
 function todayTehran(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'/'+p.month+'/'+p.day;}
 function normalizePhone(v){return digits(v).replace(/[\s-]/g,'').replace(/^(?:\+98|0098|98)(?=9)/,'0').replace(/^(9\d{9})$/,'0$1');}
+function scheduleStatus(r){
+ if(r.state==='claimed')return delivery(r.delivery);
+ if(r.state==='pending')return Date.parse(r.planned_at)<=Date.now()?'در انتظار گوشی یا بررسی رسید':'زمان‌بندی‌شده';
+ return ({cancelled:'لغو شده',expired:'مهلت گذشته؛ ارسال نشد',skipped:'متوقف؛ نیازمند بررسی حساب یا شماره'})[r.state]||r.state;
+}
+const schedulesOffsets=[[-3,'۳ روز قبل'],[0,'روز سررسید'],[3,'۳ روز بعد'],[7,'۷ روز بعد']];
+function scheduleTable(host,rows,all=false){
+ host.replaceChildren();
+ if(!rows.length){host.append(el('p','هیچ یادآوری خودکاری ثبت نشده.'));return;}
+ for(const r of rows){let name='';if(all){try{name=JSON.parse(r.party)[0]+' · ';}catch{}}
+  const item=el('p',name+stamp(r.planned_at)+' · '+(schedulesOffsets.find(x=>x[0]===r.offset_days)?.[1]||'')+' · '+scheduleStatus(r));
+  if(r.reason)item.title=r.reason;host.append(item);
+ }
+}
+function scheduleControls({a,k,getCurrent,getPhone,body,due}){
+ const box=el('section');box.className='mini-card';box.style.marginTop='12px';
+ const status=el('p'),table=el('div'),hour=field('ساعت ارسال (تهران، ۸ تا ۱۸)','10',2);
+ hour.i.inputMode='numeric';const choices=schedulesOffsets.map(([v,t])=>{const label=el('label',t),input=el('input');input.type='checkbox';input.checked=true;label.prepend(input);label.style.display='block';return {v,label,input};});
+ const reload=async()=>{try{const rows=await rpc('schedule_list',{party:k});scheduleTable(table,rows);status.textContent=rows.filter(x=>x.state==='pending'&&Date.parse(x.deadline)>Date.now()).length+' نوبت فعال';}
+ catch{status.textContent='جداول یا تابع نسخه V44 نصب نشده‌اند یا اتصال برقرار نیست.';}};
+ const enable=button('فعال‌سازی فقط برای این مشتری',async()=>{
+  if(enable.disabled)return;const c=getCurrent(),recipient=normalizePhone(getPhone()),day=digits(due.i.value).trim(),h=Number(digits(hour.i.value)),offsets=choices.filter(x=>x.input.checked).map(x=>x.v);
+  if(!c||!Number.isSafeInteger(c.receivable)||c.receivable<=0||c.payable>0||!/^09\d{9}$/.test(recipient)||!/^\d{4}\/\d{2}\/\d{2}$/.test(day)||!Number.isInteger(h)||h<8||h>18||!offsets.length){status.textContent='مبلغ، شماره، سررسید، ساعت و نوبت‌ها را بررسی کنید.';return;}
+  if(!confirm('یادآوری خودکار فقط برای '+a.name+' ('+recipient+') با سررسید '+day+'؟\nمانده پیش از ارسال از آخرین اطلاعات همگام‌شده محاسبه می‌شود. پرداخت آفلاین یا خارج از برنامه دیده نمی‌شود. برای اختلاف، پرداخت همگام‌نشده یا تغییر گیرنده، ابتدا توقف را بزنید. اخطار نهایی خودکار نیست.'))return;
+  enable.disabled=true;
+  try{const r=await rpc('schedule_enable',{party:k,phone:recipient,due:day,hour:h,offsets,amount:c.receivable});await reload();status.textContent=r.pending+' نوبت فعال شد؛ نوبت‌های منقضی یا قبلاً ارسال‌شده تکرار نمی‌شوند.';}
+  catch{status.textContent='فعال‌سازی تأیید نشد؛ شماره ثبت‌شده، همگام‌سازی و تاریخ را بررسی کنید. ابتدا وضعیت نوبت‌ها را به‌روزرسانی کنید.';}
+  finally{enable.disabled=false;}
+ });
+ const cancel=button('توقف یادآوری خودکار این مشتری',async()=>{if(!confirm('نوبت‌های آینده این مشتری لغو شوند؟ پیام در حال ارسال ممکن است دیگر قابل برگشت نباشد.'))return;try{await rpc('schedule_cancel',{party:k});await reload();}catch{status.textContent='توقف تأیید نشد؛ دوباره وضعیت را بررسی کنید.';}});
+ box.append(el('h4','یادآوری خودکار (اختیاری)'),el('p','تاریخ سررسید از فیلد بالا گرفته می‌شود. فقط نوبت‌های انتخاب‌شده و تا ساعت ۲۰ همان روز قابل ارسال‌اند؛ اخطار نهایی دستی است.'),hour.l,...choices.map(x=>x.label),enable,cancel,button('نمایش نوبت‌ها',reload),status,table);body.append(box);
+ // No RPC or implicit opt-in until the manager presses a button.
+}
+function mountScheduleSettings(page){
+ const box=el('section');box.className='mini-card';const status=el('p'),table=el('div');
+ const reload=async()=>{try{const rows=await rpc('schedule_list');scheduleTable(table,rows,true);status.textContent=rows.filter(x=>x.state==='pending'&&Date.parse(x.deadline)>Date.now()).length+' نوبت فعال (آخرین ۴۰۰ نوبت نشان داده می‌شوند).';}catch{status.textContent='سرویس V44 فعال نیست یا اتصال برقرار نشد.';}};
+ const stop=button('توقف تمام یادآوری‌های خودکار',async()=>{if(!confirm('تمام نوبت‌های آینده لغو شوند؟ پیام در حال ارسال ممکن است دیگر قابل برگشت نباشد.'))return;try{await rpc('schedule_cancel_all');await reload();}catch{status.textContent='توقف تأیید نشد؛ دوباره بررسی کنید.';}});
+ box.append(el('h4','مدیریت یادآوری خودکار'),el('p','فعال‌سازی فقط از پرونده مشتری و با تأیید مدیر انجام می‌شود.'),button('بررسی نوبت‌های پیامکی',reload),stop,status,table);page.append(box);
+}
+
 function reminderForm({a,k,getCurrent,getPhone,body,status,health,refresh}){
  const validDate=v=>typeof v==='string'&&/^\d{4}\/\d{2}\/\d{2}$/.test(v);
  let serverToday=validDate(health.today)?health.today:todayTehran();
@@ -140,6 +180,7 @@ function reminderForm({a,k,getCurrent,getPhone,body,status,health,refresh}){
   finally{refreshBtn.disabled=false;}
  });
  body.append(el('h4','پیامک یادآوری از گوشی واسط'),balance,due.l,todayButton,stageLabel,send,refreshBtn,feedback);
+ scheduleControls({a,k,getCurrent,getPhone,body,due});
  return due;
 }
 async function reminder(a,getCurrent){
@@ -161,7 +202,7 @@ const exportBtn=button('خروجی کامل سوابق پیامکی و مشخص�
 }catch{status.textContent='اتصال سرویس پیامکی یا مجوز مدیر تأیید نشد.';}}
 async function decoratePrint(w,s){if(!eligible(s)||!w||w.closed)return;try{const r=await rpc('proof',{party:party(s),snapshot:s});if(w.closed)return;const doc=w.document,main=doc.querySelector('main');if(!main||doc.getElementById('etSmsProof'))return;if(!r||r.status!=='accepted'||canonical(r.snapshot)!==canonical(s)||!safeImage(r.signature)){await appendPendingQr(w,s);return;}const box=doc.createElement('section');box.id='etSmsProof';box.style.cssText='border:1px solid #999;border-radius:6px;padding:6px;break-inside:avoid;font-size:10px;margin:5px 0';const label=doc.createElement('strong');label.textContent='تأیید پیامکی و امضای مشتری برای همین نسخه سند';box.append(label);for(const t of ['شناسه تأیید: '+r.id,'تاریخ و ساعت تهران: '+stamp(r.verified_at),'موبایل: '+r.phone.slice(0,4)+'***'+r.phone.slice(-4),'اثر دیجیتال سند: '+r.doc_hash,[r.profile?.province,r.profile?.city,r.profile?.address,r.profile?.postal].filter(Boolean).join('، ')])if(t){const p=doc.createElement('div');p.textContent=t;p.style.overflowWrap='anywhere';box.append(p);}const img=doc.createElement('img');img.src=r.signature;img.alt='امضای تأییدشده';img.style.cssText='max-width:100%;max-height:18mm;display:block;margin:auto';box.append(img);const target=main.querySelector('[data-et-customer-signature]');if(target)target.replaceChildren(box);else main.append(box);
 }catch{/* Local signature remains distinct; no SMS badge without server proof. */}}
-function mountSettings(){const page=$('settingsPage');if(!page)return;const box=el('section');box.className='mini-card';box.style.marginTop='14px';const status=el('p');box.append(el('h4','تأیید پیامکی و مستندات حقوقی'),el('p','اطلاعات سرویس فقط در Supabase تنظیم می‌شود. صدور و یادآوری با تأیید شما صورت می‌گیرد.'),button('بررسی سرویس',async()=>{try{const r=await rpc('health');status.textContent=r.protocol!=='short-v39'?'سرویس V39 هنوز نصب نشده است.':r.sms?'اتصال برقرار؛ گوشی ارسال پیامک کوتاه V39 آنلاین است.':'اتصال سرور برقرار؛ گوشی آفلاین یا تنظیمات ناقص است.';}catch{status.textContent='SQL، Edge Function یا مجوز مدیر هنوز فعال نیست.';}}),button('پشتیبان همه پرونده‌های پیامکی',async()=>{if(!confirm('فایل شامل مشخصات خصوصی و امضاهاست؛ در محلی امن نگه دارید. دانلود شود؟'))return;try{const data={profiles:[],documents:[],messages:[]};for(let offset=0;offset<=100000;offset+=20){const r=await rpc('export',{offset});for(const k of Object.keys(data))data[k].push(...r[k]);if(Object.keys(data).every(k=>r[k].length<20)){download('ET-V35-private-backup-'+Date.now()+'.json',{format:'ET-V35-evidence-export',exportedAt:new Date().toISOString(),...data});status.textContent='خروجی مستندات دریافت شد؛ این فایل واردکننده خودکار ندارد.';return;}}throw Error();}catch{status.textContent='پشتیبان کامل دریافت نشد.';}}),status);page.append(box);}
+function mountSettings(){const page=$('settingsPage');if(!page)return;const box=el('section');box.className='mini-card';box.style.marginTop='14px';const status=el('p');box.append(el('h4','تأیید پیامکی و مستندات حقوقی'),el('p','اطلاعات سرویس فقط در Supabase تنظیم می‌شود. صدور و یادآوری با تأیید شما صورت می‌گیرد.'),button('بررسی سرویس',async()=>{try{const r=await rpc('health');status.textContent=r.protocol!=='short-v39'?'سرویس V39 هنوز نصب نشده است.':r.sms?'اتصال برقرار؛ گوشی ارسال پیامک کوتاه V39 آنلاین است.':'اتصال سرور برقرار؛ گوشی آفلاین یا تنظیمات ناقص است.';}catch{status.textContent='SQL، Edge Function یا مجوز مدیر هنوز فعال نیست.';}}),button('پشتیبان همه پرونده‌های پیامکی',async()=>{if(!confirm('فایل شامل مشخصات خصوصی و امضاهاست؛ در محلی امن نگه دارید. دانلود شود؟'))return;try{const data={profiles:[],documents:[],messages:[]};for(let offset=0;offset<=100000;offset+=20){const r=await rpc('export',{offset});for(const k of Object.keys(data))data[k].push(...r[k]);if(Object.keys(data).every(k=>r[k].length<20)){download('ET-V35-private-backup-'+Date.now()+'.json',{format:'ET-V35-evidence-export',exportedAt:new Date().toISOString(),...data});status.textContent='خروجی مستندات دریافت شد؛ این فایل واردکننده خودکار ندارد.';return;}}throw Error();}catch{status.textContent='پشتیبان کامل دریافت نشد.';}}),status);page.append(box);mountScheduleSettings(page);}
 window.ETAcceptV35={issue,customer,reminder,decoratePrint,eligible};mountSettings();
 const old=window.ETPaymentPortal?.decoratePrint;if(old)window.ETPaymentPortal.decoratePrint=async(w,s)=>{await decoratePrint(w,s);await old(w,s);};
 })();

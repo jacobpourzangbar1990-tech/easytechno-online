@@ -445,7 +445,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v41";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v44";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1130,7 +1130,12 @@ async function syncMindShared(){
 let portalPollAt=0;
 const portalMethods=new Set(['create','inbox','count','receipt','claim','finish','reject','links','revoke']);
 async function acceptRpc(action,p={}){
- if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
+ if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke','schedule_list','schedule_enable','schedule_cancel','schedule_cancel_all'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
+ if(action==='schedule_enable'){
+  if(busy||restoring||conflicted||knownOffline||navigator.onLine===false||!syncedDigest)throw Error('ابتدا همگام‌سازی کامل کنید.');
+  const account=prefix,raw=storage.getItem('productsWindows11RTL_v1'),remote=await cloud();
+  if(account!==prefix||raw!==storage.getItem('productsWindows11RTL_v1')||Number(remote?.revision)!==revision||remote?.payload?.storage?.productsWindows11RTL_v1!==raw)throw Error('ابتدا همگام‌سازی کامل کنید.');
+ }
  return api('/functions/v1/et-accept-v35',{method:'POST',body:JSON.stringify({...p,action}),timeoutMs:action==='proof'?8000:45000});
 }
 async function portalRpc(method,args={}){
