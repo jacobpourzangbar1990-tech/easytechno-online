@@ -460,7 +460,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v47";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v47-fix1";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1159,7 +1159,7 @@ async function portalRpc(method,args={}){
 }
 async function receiptVision(receiptId){
  if(!session||!opened||needsAuth||!/^[a-f0-9-]{36}$/i.test(receiptId))throw Error('ابتدا آنلاین وارد شوید.');
- return api('/functions/v1/et-receipt-ocr-v47',{method:'POST',body:JSON.stringify({mode:'manager',receipt_id:receiptId,consent:true}),timeoutMs:70000});
+ return api('/functions/v1/hyper-function',{method:'POST',body:JSON.stringify({mode:'manager',receipt_id:receiptId,consent:true}),timeoutMs:70000});
 }
 async function portalPoll(force=false){
  const button=$('portalInbox');if(!button||!opened||!session)return;

@@ -7,7 +7,7 @@ const errors={DISABLED:'سرویس هوش مصنوعی هنوز فعال نیس�
 async function aiRead(){
  const k=String(cfg.publishableKey||'');if(!/^[A-Za-z0-9_-]{43}$/.test(token)||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(base)||!k)throw Error('لینک معتبر نیست.');
  const headers={apikey:k,'Content-Type':'application/json'};if(k.split('.').length===3)headers.Authorization='Bearer '+k;
- const r=await fetch(base+'/functions/v1/et-receipt-ocr-v47',{method:'POST',headers,body:JSON.stringify({mode:'public',token,image,consent:true}),cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(70000)});
+ const r=await fetch(base+'/functions/v1/hyper-function',{method:'POST',headers,body:JSON.stringify({mode:'public',token,image,consent:true}),cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(70000)});
  const x=await r.json().catch(()=>({}));if(!r.ok||!x.ok)throw Error(errors[x.code]||'خواندن آنلاین ممکن نشد؛ از روش دستی استفاده کنید.');return x.fields;
 }
 function summary(v){return 'پیشنهاد هوش مصنوعی: '+(v.amount?fmt(v.amount):'مبلغ نامشخص')+' | '+(v.date||'تاریخ نامشخص')+' | '+(v.reference?'پیگیری '+v.reference:'پیگیری نامشخص')+(v.bank?' | بانک '+v.bank:'')+(v.time?' | ساعت '+v.time:'')+(v.from_last4?' | چهار رقم آخر مبدأ '+v.from_last4:'')+(v.to_last4?' | چهار رقم آخر مقصد '+v.to_last4:'')+'؛ این اطلاعات از روی عکس است، نه تأیید بانک.';
