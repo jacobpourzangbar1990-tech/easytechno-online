@@ -1,0 +1,4 @@
+Persian OCR language model: fas.traineddata, Tesseract OCR tessdata_fast project.
+Source: https://github.com/tesseract-ocr/tessdata_fast/blob/main/fas.traineddata
+Licensed under Apache License 2.0 (LICENSE-traineddata.txt).
+The model is unchanged; gzip compression was applied for web transport.
