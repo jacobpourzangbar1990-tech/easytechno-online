@@ -2085,6 +2085,19 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 #debtPage .et-test-card{border:1px solid var(--border,#bbb);border-radius:14px;padding:10px;margin-block:8px;overflow-wrap:anywhere}
 #debtPage .et-test-message{white-space:pre-line;direction:rtl}
 #debtPage .et-test-preview{padding:10px;border:1px dashed currentColor;border-radius:12px;margin-block:8px}
+</style><style id="et-msg-v51-style">
+#etCustomerDialog .et-unified-actions[data-flow=receipt] .et-unified-receipt,#etCustomerDialog .et-unified-actions[data-flow=payout] .et-unified-payout{grid-column:1/-1}
+#etCustomerDialog .et-unified-print{grid-column:1/-1}
+#etCustomerDialog .et-hub-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#etCustomerDialog .et-hub-tools>button{white-space:normal;min-width:0;min-height:44px}
+.et-msg-section{border:1px solid var(--line,#bbb);border-radius:14px;padding:12px;display:grid;gap:10px}
+.et-msg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.et-msg-icon-btn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;padding:8px 2px!important;white-space:normal!important}
+.et-msg-icon{display:grid;place-items:center;border-radius:15px;width:44px;height:44px;color:white;font-size:25px;font-weight:800;background:linear-gradient(150deg,#ffffff77,transparent 45%),var(--et-msg-color);box-shadow:0 4px 0 #0004,0 7px 9px #0003,inset 0 2px 2px #fff6;text-shadow:0 2px 2px #0004}
+.et-msg-inactive{filter:grayscale(1);opacity:.6}
+.et-messenger-dialog{width:min(640px,calc(100vw - 24px));max-height:88dvh;overflow:auto;margin:auto;padding:16px;border:1px solid var(--line,#777);border-radius:16px;background:var(--card,#faf9f0);color:var(--text,#173425)}
+.et-messenger-dialog section{display:grid;gap:10px}.et-messenger-dialog textarea,.et-messenger-dialog select,.et-messenger-dialog input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+.et-msg-check{display:flex;align-items:center;gap:10px;min-height:35px}.et-msg-check input{width:20px;height:20px}.et-msg-actions{display:flex;flex-wrap:wrap;gap:8px}
 </style></head>
 <body>
 <div class="app">
@@ -6450,7 +6463,7 @@ const ETAcceptance=(()=>{
   const sign=button('ذخیره امضای مشتری',()=>run(async()=>{if(!check.checked||!ink||!clean(signer.value))throw Error('نام، رضایت مشتری و امضای لمسی الزامی هستند.');if(matching(s).some(r=>r.method==='signature'))throw Error('این نسخه قبلاً امضا شده است؛ سابقه قبلی جایگزین نمی‌شود.');let image=canvas.toDataURL('image/png');if(!safeImage(image)){const compact=document.createElement('canvas');compact.width=720;compact.height=450;compact.getContext('2d').drawImage(canvas,0,0,compact.width,compact.height);image=compact.toDataURL('image/png');}if(!safeImage(image))throw Error('تصویر امضا معتبر نیست.');const hash=await digest(canon(s));assertCurrent();if(matching(s).some(r=>r.method==='signature'))throw Error('امضا قبلاً ثبت شده است.');await append({id:crypto.randomUUID(),method:'signature',snapshot:s,hash,signer:clean(signer.value),image,consent,at:new Date().toISOString()});ctx.clearRect(0,0,canvas.width,canvas.height);ink=false;points=0;check.checked=false;statusEl.textContent='امضا و نسخه دقیق سند ذخیره شد. وضعیت همگام‌سازی را بررسی کنید.';}));
   const historyEl=document.createElement('div');historyEl.className='et-acceptance-history';
   function renderHistory(){historyEl.replaceChildren(text('h4','سوابق تأیید'));try{const h=history(s).slice().reverse();if(!h.length)historyEl.append(text('p','سابقه‌ای وجود ندارد.'));for(const r of h){const item=document.createElement('section'),isSame=same(r.snapshot,s);item.append(text('strong',(r.method==='signature'?'امضا':r.method==='sms-request'?'درخواست پیامکی قدیمی (غیرفعال)':'پاسخ پیامکی قدیمی (ثبت دستی)')+' · '+new Date(r.at).toLocaleString('fa-IR')+(isSame?'':' · نسخه قبلی سند')),text('p',r.signer||r.ref||''));if(r.method==='signature'&&safeImage(r.image)){const img=document.createElement('img');img.src=r.image;img.alt='امضای ذخیره‌شده';img.style.maxWidth='380px';img.style.width='100%';item.append(img);}const detail=document.createElement('details');detail.append(text('summary','نسخه ذخیره‌شده سند'),text('pre',JSON.stringify(r.snapshot,null,2)));item.append(detail,button('دانلود سابقه تأیید',()=>{const blob=new Blob([JSON.stringify({format:'EasyTechno-acceptance-v1',record:r},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='EasyTechno-acceptance-'+r.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}));historyEl.append(item);}}catch(e){historyEl.append(text('p',e.message));}}
-  controls.append(reset,sign);if(window.ETAcceptV35?.eligible(s))controls.append(button("تأیید پیامکی روی گوشی مشتری",()=>window.ETAcceptV35.issue(getSnapshot)));controls.append(close);body.append(header,details,signer,canvas,consentLabel,controls,statusEl,historyEl);dialog.append(head,body);document.body.append(dialog);
+  controls.append(reset,sign);if(window.ETMessenger)controls.append(button('ارسال فاکتور در پیام‌رسان',()=>window.ETMessenger.share(getSnapshot(),'','',{getSnapshot})));if(window.ETAcceptV35?.eligible(s))controls.append(button("تأیید پیامکی روی گوشی مشتری",()=>window.ETAcceptV35.issue(getSnapshot)));controls.append(close);body.append(header,details,signer,canvas,consentLabel,controls,statusEl,historyEl);dialog.append(head,body);document.body.append(dialog);
   if(!canSign(s)){sign.disabled=true;statusEl.textContent='این سند قابل تأیید نیست؛ سوابق قبلی قابل مشاهده‌اند.';}
   renderHistory();dialog.oncancel=e=>{e.preventDefault();close.click();};dialog.onclose=()=>{opened=null;dialog.remove();};dialog.showModal();
  }
@@ -6987,7 +7000,7 @@ function mountUnifiedPanel(){
  if(kind==='hub'||kind==='cases'){
   const a=ledgerAccounts().find(x=>ledgerPartyKey(x)===key);
   customerBody.replaceChildren();
-  if(a){if(kind==='hub'){customerBody.append(unifiedBalance(a),unifiedActions(a));const count=data.debts.filter(d=>ledgerPartyKey(d)===key).length;customerBody.append(btn('پرونده‌ها و تنظیم کارمزد ('+money(count)+')',()=>openUnifiedCases(a)),btn('مستندات مشتری',()=>openCustomerEvidence(a)),btn('مشخصات، پیامک و پرونده حقوقی',()=>window.ETAcceptV35?.customer(a,()=>ledgerAccounts().find(x=>ledgerPartyKey(x)===key))),btn(archivedCustomerKeys().includes(key)?'بازگردانی مشتری از بایگانی':'بایگانی مشتری',()=>toggleCustomerArchive(a)));}else{const cases=data.debts.filter(d=>ledgerPartyKey(d)===key).map(d=>({d,a:K.debt(d,today())}));customerBody.append(unifiedCases(a,cases));}}
+  if(a){if(kind==='hub'){customerBody.append(unifiedBalance(a),unifiedActions(a));const count=data.debts.filter(d=>ledgerPartyKey(d)===key).length;const tools=node('div',undefined,'et-hub-tools');tools.append(btn('پرونده‌ها و تنظیم کارمزد ('+money(count)+')',()=>openUnifiedCases(a)),btn('مستندات مشتری',()=>openCustomerEvidence(a)));customerBody.append(tools);const getSnapshot=()=>ETAcceptance.statement(a,ledgerSnapshot(a,today()),today());if(window.ETMessenger)customerBody.append(window.ETMessenger.render(a,getSnapshot,()=>mountUnifiedPanel()));customerBody.append(btn('مشخصات، پیامک و پرونده حقوقی',()=>window.ETAcceptV35?.customer(a,()=>ledgerAccounts().find(x=>ledgerPartyKey(x)===key))),btn(archivedCustomerKeys().includes(key)?'بازگردانی مشتری از بایگانی':'بایگانی مشتری',()=>toggleCustomerArchive(a)));}else{const cases=data.debts.filter(d=>ledgerPartyKey(d)===key).map(d=>({d,a:K.debt(d,today())}));customerBody.append(unifiedCases(a,cases));}}
   else customerBody.append(node('p','پرونده‌ای برای این مشتری باقی نمانده است.','hint'));
  }else if(kind==='statement'){renderUnifiedStatement(customerBody,unifiedEditor);}else if(kind==='docs'){if(changed||!customerBody.children.length)renderCustomerEvidence(customerBody,{...unifiedEditor});}
  else{const ids=unifiedPanels[kind];if(!ids)return false;const p=by(ids[0]);if(p.parentNode!==customerBody)customerBody.append(p);}
@@ -7052,7 +7065,7 @@ function renderUnifiedStatement(slot,name){
  const list=node('div',undefined,'et-inline-statement-rows');
  if(!snap.rows.length)list.append(node('p','گردشی ثبت نشده است.','hint'));
  for(const r of snap.rows){const item=node('div',undefined,'et-unified-case');item.append(node('small',r.date),node('strong',r.description),row('بدهکار',money(r.debit)),row('بستانکار',money(r.credit)));if(r.note)item.append(node('small',r.note));list.append(item);}
- slot.append(list,btn('تأیید و امضا · '+ETAcceptance.status(ETAcceptance.statement({...name,key:ledgerPartyKey(name)},snap,today())),()=>ETAcceptance.open(()=>ETAcceptance.statement({...name,key:ledgerPartyKey(name)},ledgerSnapshot(name,today()),today()),()=>renderUnifiedStatement(slot,name))),btn('چاپ / ذخیره PDF',()=>printCustomerStatement(name)));
+ slot.append(list,btn('تأیید و امضا · '+ETAcceptance.status(ETAcceptance.statement({...name,key:ledgerPartyKey(name)},snap,today())),()=>ETAcceptance.open(()=>ETAcceptance.statement({...name,key:ledgerPartyKey(name)},ledgerSnapshot(name,today()),today()),()=>renderUnifiedStatement(slot,name))),btn('چاپ / ذخیره PDF',()=>printCustomerStatement(name)),btn('ارسال ریزحساب در پیام‌رسان',()=>{const getSnapshot=()=>ETAcceptance.statement({...name,key:ledgerPartyKey(name)},ledgerSnapshot(name,today()),today());window.ETMessenger?.share(getSnapshot(),'','',{getSnapshot});}));
 }
 function openUnifiedStatement(a){if(!switchUnifiedEditor(a,'statement'))return;mountUnifiedPanel();}
 
@@ -7072,9 +7085,10 @@ function unifiedActions(a){
  const el=node('div',undefined,'debt-actions et-unified-actions');
  el.dataset.flow=a.receivable&&a.payable?'both':a.receivable?'receipt':a.payable?'payout':'settled';
  const action=(kind,label,fn)=>{const b=btn(label,fn);b.className+=' et-unified-'+kind;return b;};
+ el.append(action('customer','+ بدهی مشتری',()=>unifiedOperation(a,'receivable')),action('store','+ بدهی فروشگاه',()=>unifiedOperation(a,'payable')));
  if(a.receivable>0)el.append(action('receipt','دریافت وجه',()=>unifiedOperation(a,'receipt')));
  if(a.payable>0)el.append(action('payout','پرداخت وجه',()=>unifiedOperation(a,'payout')));
- el.append(action('customer','+ بدهی مشتری',()=>unifiedOperation(a,'receivable')),action('store','+ بدهی فروشگاه',()=>unifiedOperation(a,'payable')),action('print','فاکتور ریزحساب / چاپ',()=>openUnifiedStatement(a)));
+ el.append(action('print','فاکتور ریزحساب / چاپ',()=>openUnifiedStatement(a)));
  return el;
 }
 function unifiedCases(a,cases){
@@ -10860,8 +10874,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-language.js?v=stable-v50"></script>
-<script src="et-qr.js?v=stable-v50"></script><script src="et-payment-core.js?v=stable-v50"></script><script src="et-payment-admin.js?v=stable-v50"></script><script src="et-accept-admin.js?v=stable-v50"></script>
+<script src="et-language.js?v=stable-v51"></script>
+<script src="et-qr.js?v=stable-v51"></script><script src="et-payment-core.js?v=stable-v51"></script><script src="et-payment-admin.js?v=stable-v51"></script><script src="et-accept-admin.js?v=stable-v51"></script><script src="et-messenger.js?v=stable-v51"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){

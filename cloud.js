@@ -460,7 +460,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v50";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v51";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1143,7 +1143,7 @@ async function syncMindShared(){
 }
 // Restricted merchant portal methods; no anonymous receipt API is exposed through this bridge.
 let portalPollAt=0,portalPollGeneration=0;
-const portalMethods=new Set(['create','inbox','page_v45','page_v48','finalize_v48','count','receipt','claim','finish','reject','links','revoke']);
+const portalMethods=new Set(['create','inbox','page_v45','page_v48','page_v51','archive_v51','finalize_v48','count','receipt','claim','finish','reject','links','revoke']);
 async function acceptRpc(action,p={}){
  if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke','schedule_list','schedule_enable','schedule_cancel','schedule_cancel_all','sms_control_get','sms_control_set'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
  if(action==='schedule_enable'){

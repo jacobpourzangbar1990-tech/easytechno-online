@@ -22,7 +22,7 @@ function privateLink(value){
  return u.href;
 }
 function qrMarkup(link){return window.ETPaymentCore?.qr(privateLink(link));}
-function linkPanel(body,r,s,status){
+function linkPanel(body,r,s,status,recipientPhone){
  const link=privateLink(r.recipient_link),until=Date.parse(r.expires_at);
  if(!Number.isFinite(until)||until<=Date.now()||until>Date.now()+310000)throw Error('زمان اعتبار نامعتبر است.');
  const box=el('section');box.className='mini-card';box.style.margin='12px 0';
@@ -37,6 +37,7 @@ function linkPanel(body,r,s,status){
  }else if(pendingPrint?.id===r.id)pendingPrint=null;};
  const expiry=el('p','اعتبار تا '+stamp(r.expires_at)+'؛ فقط برای همین مشتری.');
  box.append(el('h4','تأیید خصوصی سند'),expiry,qr,open,el('p','مشتری روی دستگاه فروشگاه یا گوشی خودش سند را می‌خواند، شخصاً امضا و کد دریافتی را وارد می‌کند. QR را برای دیگران نفرستید.'),label);
+ box.append(button('اشتراک لینک خصوصی در پیام‌رسان',()=>{if(Date.now()>=until)return;window.ETMessenger?.share({...s,phone:recipientPhone},'','ایزی تکنو | بررسی و امضای سند\n'+link+'\nکد تأیید از طریق پیامک ارسال می‌شود. کد را فقط در صفحه سند وارد کنید.',{expires:until});}));
  body.append(box);
  const hide=()=>{if(pendingPrint?.id===r.id)pendingPrint=null;box.replaceChildren(el('p','مهلت یا وضعیت این لینک پایان یافته است.'));};
  setTimeout(hide,Math.max(0,until-Date.now()));
@@ -64,7 +65,7 @@ async function issue(getSnapshot){
    try{
     const r=await rpc('issue',{party:k,snapshot:s,phone,mode:'short_v39'});
     activeId=r.id;status.textContent=delivery(r.delivery)+' · شناسه درخواست '+r.id;
-    if(r.delivery==='queued'&&r.recipient_link){try{activeLink=linkPanel(links,r,s,status);}catch{status.textContent='پیام در صف است؛ لینک نمایش داده نشد. قبل از صدور دوباره سابقه را بررسی کنید.';}}
+    if(r.delivery==='queued'&&r.recipient_link){try{activeLink=linkPanel(links,r,s,status,phone);}catch{status.textContent='پیام در صف است؛ لینک نمایش داده نشد. قبل از صدور دوباره سابقه را بررسی کنید.';}}
     try{await refresh();}catch{}
    }catch{status.textContent='ارسال تأیید نشد؛ قبل از صدور دوباره سوابق و گوشی واسط را بررسی کنید.';}
   });
