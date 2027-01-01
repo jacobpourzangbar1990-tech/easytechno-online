@@ -81,6 +81,19 @@ async function review(id){
    await session().portalVerifyReceipt(proof);await rpc('finish',{p_id:id});void session()?.portalPoll?.(true);status.textContent='پرداخت و مستندات تأیید شدند.';await openInbox();
   }catch(e){status.textContent=e.message+' اگر ثبت محلی انجام شده، همان رسید را دوباره باز کنید؛ پرداخت تکرار نمی‌شود.';}finally{apply.disabled=false;}
  });body.append(apply);
+ if(r.status==='pending'){
+  const ai=button('خواندن با هوش مصنوعی آنلاین (اختیاری)',async()=>{
+   if(ai.disabled||apply.disabled||r.status!=='pending')return;
+   if(!confirm('با اجازه و رعایت حریم خصوصی مشتری، تصویر رسید به سرویس OpenAI ارسال می‌شود. ممکن است حاوی اطلاعات بانکی باشد و هزینه پردازش دارد. طبق شرایط سرویس، داده‌ها ممکن است در لاگ‌های امنیتی نگه‌داری شوند. ادامه می‌دهید؟'))return;
+   ai.disabled=apply.disabled=true;status.textContent='در حال خواندن با هوش مصنوعی آنلاین…';
+   try{const sess=session();if(!sess?.receiptVision)throw Error('نسخه جدید لازم است.');const v=(await sess.receiptVision(id)).fields;
+    const msg='پیشنهاد هوش مصنوعی: '+(v.amount?fmt(v.amount):'مبلغ نامشخص')+' · '+(v.date||'تاریخ نامشخص')+(v.reference?' · شماره ارجاع '+v.reference:'')+(v.bank?' · '+v.bank:'')+(v.time?' · '+v.time:'')+(v.from_last4?' · مبدأ …'+v.from_last4:'')+(v.to_last4?' · مقصد …'+v.to_last4:'')+'؛ با تصویر و گردش واقعی بانک تطبیق دهید.';
+    aiResult.textContent=msg;status.textContent=msg;if((v.amount||v.date)&&confirm(msg+'\nفقط مبلغ و تاریخ پیشنهادی در فرم قرار گیرد؟')){if(v.amount)a.i.value=v.amount;if(v.date)date.i.value=v.date;}
+   }catch(e){const errors={DISABLED:'هوش مصنوعی آنلاین هنوز فعال نیست.',LIMIT:'سقف درخواست آنلاین رسیده است.',PROVIDER_LIMIT:'اعتبار یا محدودیت سرویس هوش مصنوعی.',PROVIDER:'سرویس هوش مصنوعی پاسخ نداد.'};aiResult.textContent=(errors[e?.serverCode]||'خواندن آنلاین ممکن نشد.')+' بررسی دستی همچنان ممکن است.';status.textContent=aiResult.textContent;}
+   finally{ai.disabled=apply.disabled=false;}
+  });const aiResult=node('p');aiResult.setAttribute('role','status');aiResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';body.append(ai,aiResult);
+ }
+
  if(r.status==='pending')body.append(button('رد رسید',async()=>{if(!confirm('این رسید رد شود؟ هیچ گردش مالی ثبت نمی‌شود.'))return;try{await rpc('reject',{p_id:id});void session()?.portalPoll?.(true);await openInbox();}catch(e){status.textContent='رد رسید تأیید نشد؛ وضعیت را به‌روز کنید.';}}));
 }
 function linkValidity(r){if(r.revoked)return 'ابطال‌شده';if(r.expires_at==='infinity')return 'دائمی تا زمان ابطال';const dt=new Date(r.expires_at);return r.expires_at&&!Number.isNaN(dt.getTime())?(dt.getTime()<=Date.now()?'منقضی شده: ':'تا ')+dt.toLocaleDateString('fa-IR'):'اعتبار نامشخص';}

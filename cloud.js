@@ -460,7 +460,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v46";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v47";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1157,6 +1157,10 @@ async function portalRpc(method,args={}){
  if(!session||!opened||!portalMethods.has(method)||needsAuth)throw Error('ابتدا آنلاین وارد شوید.');
  return api('/rest/v1/rpc/et_portal_'+method,{method:'POST',body:JSON.stringify(args),timeoutMs:25000});
 }
+async function receiptVision(receiptId){
+ if(!session||!opened||needsAuth||!/^[a-f0-9-]{36}$/i.test(receiptId))throw Error('ابتدا آنلاین وارد شوید.');
+ return api('/functions/v1/et-receipt-ocr-v47',{method:'POST',body:JSON.stringify({mode:'manager',receipt_id:receiptId,consent:true}),timeoutMs:70000});
+}
 async function portalPoll(force=false){
  const button=$('portalInbox');if(!button||!opened||!session)return;
  let cfg;try{cfg=JSON.parse(storage.getItem('shopPortalBank_v1')||'null');}catch{}
@@ -1177,7 +1181,7 @@ async function portalVerifyReceipt(v){
  return true;
 }
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,saveApprovalArchive,acceptRpc,portalRpc,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,saveApprovalArchive,acceptRpc,portalRpc,receiptVision,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();
