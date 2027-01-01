@@ -460,7 +460,7 @@ function frame(open,view=null){
   dashboard.style.visibility="visible";
   dashboard.onload=null;
  };
- dashboard.src="dashboard.html?v=stable-v47-fix1";showMirrorStatus();
+ dashboard.src="dashboard.html?v=stable-v49";showMirrorStatus();
 }
 function showConflict(reason){conflicted=true;$("conflict").hidden=false;$("conflictText").textContent=reason;msg("همگام‌سازی متوقف شد؛ ابتدا اختلاف نسخه را حل کنید.","error");updateOfflineUi();}
 // Remote snapshots remain revision-checked. Auto-receive only a clean local copy,
@@ -1044,7 +1044,7 @@ function syncPolicy(){
  if(syncMode==='manual')return {poll:0,delay:0,audit:60000};
  if(syncMode==='fast')return {poll:8000,delay:900,audit:60000};
  if(syncMode==='low'||syncMode==='smart'&&weak)return {poll:45000,delay:5000,audit:120000};
- return {poll:mobile?20000:15000,delay:1800,audit:60000};
+ return {poll:mobile?15000:12000,delay:1100,audit:90000};
 }
 function syncPhase(s,value=30,kind="prepare"){msg(s);syncProgressAdvance(value,kind);}
 function syncSucceeded(){syncFailures=0;syncNotBefore=0;}
@@ -1142,8 +1142,8 @@ async function syncMindShared(){
  return getMindSyncState();
 }
 // Restricted merchant portal methods; no anonymous receipt API is exposed through this bridge.
-let portalPollAt=0;
-const portalMethods=new Set(['create','inbox','page_v45','count','receipt','claim','finish','reject','links','revoke']);
+let portalPollAt=0,portalPollGeneration=0;
+const portalMethods=new Set(['create','inbox','page_v45','page_v48','finalize_v48','count','receipt','claim','finish','reject','links','revoke']);
 async function acceptRpc(action,p={}){
  if(!session||!opened||needsAuth||!['health','export','issue','history','proof','profile_get','profile_save','reminder','revoke','schedule_list','schedule_enable','schedule_cancel','schedule_cancel_all','sms_control_get','sms_control_set'].includes(action))throw Error('ابتدا آنلاین وارد شوید.');
  if(action==='schedule_enable'){
@@ -1157,31 +1157,29 @@ async function portalRpc(method,args={}){
  if(!session||!opened||!portalMethods.has(method)||needsAuth)throw Error('ابتدا آنلاین وارد شوید.');
  return api('/rest/v1/rpc/et_portal_'+method,{method:'POST',body:JSON.stringify(args),timeoutMs:25000});
 }
-async function receiptVision(receiptId){
- if(!session||!opened||needsAuth||!/^[a-f0-9-]{36}$/i.test(receiptId))throw Error('ابتدا آنلاین وارد شوید.');
- return api('/functions/v1/hyper-function',{method:'POST',body:JSON.stringify({mode:'manager',receipt_id:receiptId,consent:true}),timeoutMs:70000});
-}
 async function portalPoll(force=false){
  const button=$('portalInbox');if(!button||!opened||!session)return;
  let cfg;try{cfg=JSON.parse(storage.getItem('shopPortalBank_v1')||'null');}catch{}
  if(!cfg?.portal){button.hidden=true;return;}button.hidden=false;
  if(!force&&Date.now()-portalPollAt<60000)return;
  if(navigator.onLine===false||needsAuth)return;
- const account=prefix;portalPollAt=Date.now();
- try{const data=await portalRpc('count');if(account!==prefix)return;const n=Number(data?.count)||0;button.textContent='رسیدهای دریافتی'+(n?' ('+n+')':'');}catch{if(account===prefix)button.textContent='رسیدهای دریافتی';}
+ const account=prefix,seq=++portalPollGeneration;portalPollAt=Date.now();
+ try{const data=await portalRpc('count');if(account!==prefix||seq!==portalPollGeneration)return;const n=Number(data?.count)||0;button.textContent='رسیدهای دریافتی'+(n?' ('+n+')':'');}catch{if(account===prefix&&seq===portalPollGeneration)button.textContent='رسیدهای دریافتی';}
 }
 async function portalVerifyReceipt(v){
  if(!/^[0-9a-f-]{36}$/i.test(v.id)||!Number.isSafeInteger(v.amount)||v.amount<=0||typeof v.image!=='string')throw Error('رسید نامعتبر است.');
- if(busy||approvalWriting||restoring||conflicted||needsAuth)throw Error('صبر کنید و همگام‌سازی را کامل کنید؛ سپس تأیید رسید را دوباره بزنید.');
- if(!(await refresh(true))||conflicted||dirtyCount!==0)throw Error('گردش محلی ممکن است ثبت شده باشد؛ همگام‌سازی هنوز تأیید نشده است. دوباره همان رسید را بررسی کنید.');
- const remote=await cloud(),p=validate(remote?.payload),s=JSON.parse(p.storage.productsWindows11RTL_v1),m='ETP:'+v.id,rows=[];
+ const account=prefix,deadline=Date.now()+20000;while((busy||approvalWriting)&&Date.now()<deadline&&account===prefix)await new Promise(r=>setTimeout(r,350));
+ if(account!==prefix||busy||approvalWriting||restoring||conflicted||needsAuth)throw Error('صبر کنید و همگام‌سازی را کامل کنید؛ سپس تأیید رسید را دوباره بزنید.');
+ if(!(await refresh(true))||account!==prefix||conflicted||dirtyCount!==0)throw Error('گردش محلی ممکن است ثبت شده باشد؛ همگام‌سازی هنوز تأیید نشده است. دوباره همان رسید را بررسی کنید.');
+ try{const result=await portalRpc('finalize_v48',{p_id:v.id});if(result?.status==='approved')return {finalized:true};if(result?.status==='unverified')throw Error('گردش و تصویر در نسخه ابری هنوز کامل نیستند؛ رسید به بخش تکمیل تأیید منتقل شد.');}catch(e){if(e?.serverCode!=='PGRST202')throw e;}
+ const remote=await cloud();if(account!==prefix)throw Error('حساب تغییر کرد.');const p=validate(remote?.payload),s=JSON.parse(p.storage.productsWindows11RTL_v1),m='ETP:'+v.id,rows=[];
  for(const d of s.etCommerce?.debts||[])for(const ev of d.events||[])if(ev.type==='payment'&&String(ev.note||'').split(' | ').includes(m))rows.push(ev);
  for(const x of s.etCommerce?.accountEntries||[])if(x.type==='receipt'&&x.note===m)rows.push(x);
  if(rows.some(r=>r.date!==v.date)||rows.reduce((n,r)=>n+r.amount,0)!==v.amount||!p.documents.some(d=>d.id==='portal-receipt-'+v.id&&d.data===v.image))throw Error('گردش و تصویر در نسخه ابری دقیقاً تأیید نشدند؛ دوباره بررسی کنید.');
- return true;
+ return {finalized:false};
 }
 function attachSession(){
- window.EasyTechnoSession={storage,dbPrefix:prefix,saveApprovalArchive,acceptRpc,portalRpc,receiptVision,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
+ window.EasyTechnoSession={storage,dbPrefix:prefix,saveApprovalArchive,acceptRpc,portalRpc,portalPoll,portalVerifyReceipt,getMindSyncState,syncMindShared,confirmMindCreation,onlineAssistantEnabled:cfg.assistantOnline===true,interpretAssistant,backup,publishDocuments:publishPrivateDocuments,getSharedDocuments,getSharedDocumentsState,acceptDocumentsVersion,documentsChanged,resolveDocumentsConflict,preserveDocumentsConflictCopies,listDocumentsConflictCopies,restore:()=>{if(navigator.onLine===false||knownOffline||needsAuth)return alert('بازیابی نسخه مشترک به اتصال آنلاین نیاز دارد.');$('restoreFile').click();},dashboardReady};
 }
 function exposeWorkspace(){
  if(!opened)applyStartupTheme();

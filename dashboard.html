@@ -2074,7 +2074,18 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 @media(max-width:320px){#debtPage #etcDebtCards:not(.hidden){grid-template-columns:1fr!important}}
 </style>
 <style id="et-acceptance-v27">.et-acceptance-dialog{width:min(900px,96vw);max-height:95dvh;overflow:auto;border:1px solid var(--line,#a98b60);border-radius:14px;background:var(--panel,#fff7e6);color:var(--text,#302015);padding:16px;box-sizing:border-box}.et-acceptance-dialog::backdrop{background:#0008}.et-acceptance-dialog canvas{display:block;touch-action:none;width:100%;height:auto;aspect-ratio:8/5;background:#fff;border:1px solid #aaa;border-radius:8px;margin:12px 0}.et-acceptance-dialog input:not([type=checkbox]){width:100%;box-sizing:border-box}.et-acceptance-dialog input[type=checkbox]{width:auto;min-width:20px}.et-acceptance-dialog label{display:flex;align-items:flex-start;gap:8px}.et-acceptance-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}.et-acceptance-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.et-acceptance-controls button{min-height:44px}.et-acceptance-history section{padding:10px;border-top:1px solid var(--line,#beaa81)}@media(max-width:650px){.et-acceptance-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0}}</style>
-</head>
+<style id="et-v49-test-css">
+#debtPage .et-contact-row{display:flex;flex:1 1 100%;gap:8px;align-items:stretch;flex-wrap:wrap}
+#debtPage .et-contact-row .et-debt-sms-btn{flex:1 1 145px}
+#debtPage .et-case-call{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;padding:8px 12px;flex:1 1 120px}
+#debtPage .et-test-toggle{display:flex;gap:8px;align-items:center;font-weight:700}
+#debtPage .et-test-toggle input{width:20px;height:20px;flex:none}
+#debtPage .et-test-box{margin-top:14px}
+#debtPage .et-test-box summary{cursor:pointer;padding:10px;overflow-wrap:anywhere}
+#debtPage .et-test-card{border:1px solid var(--border,#bbb);border-radius:14px;padding:10px;margin-block:8px;overflow-wrap:anywhere}
+#debtPage .et-test-message{white-space:pre-line;direction:rtl}
+#debtPage .et-test-preview{padding:10px;border:1px dashed currentColor;border-radius:12px;margin-block:8px}
+</style></head>
 <body>
 <div class="app">
   <div id="etMobileNav" aria-label="ناوبری موبایل"><button type="button" id="etMobileMenu">☰ منو</button><strong id="etMobileSection">داشبورد</strong></div>
@@ -2167,7 +2178,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
 
         <div class="dashboard-hero"><div><h3>🏠 داشبورد مدیریت</h3><p id="dashDate">نمای کلی موجودی، حساب اشخاص و کارهای روزانه</p></div><div class="dash-actions"><button type="button" class="btn" data-dash-nav="productsPage">📦 مدیریت کالاها</button><button type="button" class="btn-soft" data-dash-nav="calendarPage">🗓️ تقویم و یادآوری‌ها</button></div></div>
         <div class="dashboard-metrics" id="dashboardMetrics">
-          <div class="dash-metric"><span class="dash-ico">📦</span><small>تعداد محصولات</small><strong id="dashProducts">0</strong></div>
+          <div class="dash-metric"><span class="dash-ico">📦</span><small>تعداد نوع کالا</small><strong id="dashProducts">0</strong></div>
           <div class="dash-metric"><span class="dash-ico">📚</span><small>مجموع واحدهای موجود</small><strong id="dashUnits">0</strong></div>
           <div class="dash-metric"><span class="dash-ico">💰</span><small>ارزش خرید موجودی (تومان)</small><strong id="dashPurchase">0</strong></div>
           <div class="dash-metric"><span class="dash-ico">💵</span><small>ارزش بالقوه فروش موجودی (تومان)</small><strong id="dashSale">0</strong></div>
@@ -2179,8 +2190,8 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
         <div class="dash-grid"><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="productsPage">🕒 آخرین تغییرات کالاها</button></h4><div id="dashHistory"></div></section><section class="dash-box"><h4><button class="et-section-link" type="button" data-dash-nav="calendarPage">📌 خلاصه کارهای روز</button></h4><div id="dashTasks"></div><button class="btn-soft" type="button" data-dash-nav="calendarPage">مدیریت یادآوری‌ها</button></section></div>
       </section>
       <section class="stats" id="legacyStats" style="display:none">
-        <div class="stat-card glass"><div class="stat-icon">📦</div><div><div class="stat-label">کل محصولات</div><div class="stat-value" id="statCount">0</div></div></div>
-        <div class="stat-card glass"><div class="stat-icon">📚</div><div><div class="stat-label">موجودی فعلی</div><div class="stat-value" id="statQty">0</div></div></div>
+        <div class="stat-card glass"><div class="stat-icon">📦</div><div><div class="stat-label">تعداد نوع کالا</div><div class="stat-value" id="statCount">0</div></div></div>
+        <div class="stat-card glass"><div class="stat-icon">📚</div><div><div class="stat-label">تعداد واحدهای موجود</div><div class="stat-value" id="statQty">0</div></div></div>
         <div class="stat-card glass"><div class="stat-icon">⚠️</div><div><div class="stat-label">کم‌موجودی</div><div class="stat-value" id="statLow">0</div></div></div>
         <div class="stat-card glass"><div class="stat-icon">💰</div><div><div class="stat-label">ارزش خرید موجودی (تومان)</div><div class="stat-value" id="statValue">0</div></div></div>
         <div class="stat-card glass"><div class="stat-icon">💵</div><div><div class="stat-label">ارزش فروش موجودی (تومان)</div><div class="stat-value" id="statSaleValue">0</div></div></div>
@@ -2388,7 +2399,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
       <div class="etc-fields">
         <div class="field"><label for="etcLedgerName">نام مشتری *</label><input id="etcLedgerName" maxlength="120" required placeholder="نام و نام خانوادگی"></div>
         <div class="field"><label for="etcLedgerPhone">شماره تماس (اختیاری)</label><input id="etcLedgerPhone" maxlength="60" inputmode="tel"></div>
-        <div class="field"><label for="etcLedgerType">نوع گردش حساب</label><select id="etcLedgerType"><option value="receivable">ثبت بدهی مشتری به فروشگاه</option><option value="payable">ثبت بدهی فروشگاه به مشتری</option><option value="receipt">دریافت وجه از مشتری</option><option value="payout">پرداخت وجه به مشتری</option></select></div>
+        <div class="field etc-full" id="etTestLedgerWrap"><label class="et-test-toggle"><input id="etTestLedger" type="checkbox"> مشتری آزمایشی (جدا از حساب‌های اصلی)</label><small class="hint">فقط برای ثبت بدهی ساختگی؛ بدون اثر بر گزارش‌ها.</small></div><div class="field"><label for="etcLedgerType">نوع گردش حساب</label><select id="etcLedgerType"><option value="receivable">ثبت بدهی مشتری به فروشگاه</option><option value="payable">ثبت بدهی فروشگاه به مشتری</option><option value="receipt">دریافت وجه از مشتری</option><option value="payout">پرداخت وجه به مشتری</option></select></div>
         <div class="field"><label for="etcLedgerAmount">مبلغ (تومان) *</label><input id="etcLedgerAmount" data-etc-money inputmode="numeric" required placeholder="مثلاً 1,000,000"></div>
         <div class="field"><label for="etcLedgerDate">تاریخ شمسی *</label><input id="etcLedgerDate" inputmode="numeric" required placeholder="1405/10/10"></div>
         <div class="field" id="etcLedgerRateWrap"><label for="etcLedgerRate">کارمزد توافقی روزانه (%)</label><input id="etcLedgerRate" inputmode="decimal" value="0" placeholder="0"></div>
@@ -2415,6 +2426,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
     <div id="etcDebtCards" class="etc-cards"></div>
     <div class="etc-table-wrap hidden" id="etcDebtTableWrap"><table class="etc-table"><thead><tr><th>مشتری</th><th>طلب فروشگاه با کارمزد</th><th>بدهی فروشگاه با کارمزد</th><th>مانده خالص</th><th>عملیات</th></tr></thead><tbody id="etcDebtTable"></tbody></table></div>
     <p id="etcDebtEmpty" class="etc-empty hidden">موردی ثبت نشده است.</p>
+    <details id="etTestCustomers" class="etc-box et-test-box"><summary><strong id="etTestCustomerTitle">مشتریان آزمایشی (0)</strong></summary><p class="hint">اطلاعات ساختگی مستقل از مشتریان اصلی؛ بدون ارسال خودکار پیامک و بدون اثر مالی.</p><p id="etTestStatus" role="status" class="hint"></p><div id="etTestCards"></div><details><summary id="etTestTrashTitle">سطل بازیافت آزمایشی (0)</summary><div id="etTestTrash"></div></details></details>
   </div>
   <div class="etc-box">
     <div class="etc-head"><h4 id="etcDebtFormTitle">ثبت بدهی جدید</h4><button type="button" class="btn" id="etcDebtToggle" aria-expanded="false">افزودن بدهی</button></div>
@@ -2422,7 +2434,7 @@ body.dark #accountsPage .account-reference-balance strong{color:#fff2d6}
       <div class="etc-fields">
         <div class="field"><label for="etcDName">نام مشتری *</label><input id="etcDName" maxlength="120" required></div>
         <div class="field"><label for="etcDPhone">شماره موبایل</label><input id="etcDPhone" inputmode="tel" maxlength="60"></div>
-        <div class="field"><label for="etcDPrincipal">مبلغ بدهی (تومان) *</label><input id="etcDPrincipal" data-etc-money inputmode="numeric" required></div>
+        <div class="field etc-full" id="etTestDebtWrap"><label class="et-test-toggle"><input id="etTestDebt" type="checkbox"> مشتری آزمایشی (جدا از حساب‌های اصلی)</label><small class="hint">بدهی آزمایشی در گزارش‌های واقعی ثبت نمی‌شود.</small></div><div class="field"><label for="etcDPrincipal">مبلغ بدهی (تومان) *</label><input id="etcDPrincipal" data-etc-money inputmode="numeric" required></div>
         <div class="field"><label for="etcDDate">تاریخ بدهی (شمسی) *</label><div class="et-debt-date-line"><input id="etcDDate" inputmode="numeric" required><button type="button" class="btn-ghost" id="etcDDatePicker" aria-label="انتخاب تاریخ شمسی">تقویم</button></div></div>
         <div class="field"><label for="etcDDue">شروع کارمزد / سررسید (شمسی) *</label><div class="et-debt-date-line"><input id="etcDDue" inputmode="numeric" required><button type="button" class="btn-ghost" id="etcDDuePicker" aria-label="انتخاب تاریخ شمسی">تقویم</button></div><button type="button" class="btn-soft" id="etcFeeFromDebtDate">شروع کارمزد از تاریخ بدهی</button></div>
         <div class="field"><label for="etcDRate">کارمزد توافقی روزانه (%)</label><input id="etcDRate" inputmode="decimal" value="0" required></div>
@@ -3361,17 +3373,17 @@ function setProductDisplay(mode){
 }
 function renderProductCards(rows=filteredProducts()){
  $('#productCardGrid').innerHTML=rows.length?rows.map(p=>{
- const v=etMobileFastView()?detailedPrices(p):undefined;
+ const v=detailedPrices(p);
  const safeId=JSON.stringify(String(p.id)).replaceAll('"','&quot;');
  const img=(typeof p.imageData==='string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(p.imageData))?`<img src="${p.imageData}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:'<span class="product-card-no-image">📦</span>';
- return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong data-et-user dir="auto">${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><small class="price-unit">قیمت‌ها به تومان</small>${cardPriceRows(purchaseRows(p,v))}${cardPriceRows(sellingRows(p,v))}<div class="product-card-price"><span>موجودی</span><b>${fmt(p.qty)} عدد</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-edit" data-product-action="history" data-pid="${esc(p.id)}">سوابق خرید</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
+ return `<article class="product-shop-card"><div class="product-card-image">${img}</div><div class="product-card-body"><div class="product-card-heading"><strong data-et-user dir="auto">${esc(p.name)}</strong><span class="pill ${stockClass(p.qty)}">${stockText(p.qty)}</span></div><div class="product-card-sub">کد: ${esc(p.code||'-')} · ${esc(p.category||'بدون دسته')}<br>تاریخ: ${esc(p.jalaliDate||'-')}</div><div class="product-card-prices"><small class="price-unit">قیمت‌ها به تومان</small>${cardPriceRows(purchaseRows(p,v))}${cardPriceRows(sellingRows(p,v))}<div class="product-card-price et-v48-total"><span>موجودی</span><b>${fmt(quantityOf(p))} عدد</b></div><div class="product-card-price et-v48-total"><span>جمع خرید موجودی</span><b>${fmt(purchaseValue(p))}</b></div><div class="product-card-price et-v48-total"><span>جمع فروش موجودی</span><b>${fmt(sellingValue(p))}</b></div></div><div class="product-card-actions">${productTradeButtons(p)}<button type="button" class="action-btn action-add" data-product-action="add" data-pid="${esc(p.id)}">+ موجودی</button><button type="button" class="action-btn action-edit" data-product-action="edit" data-pid="${esc(p.id)}">ویرایش</button><button type="button" class="action-btn action-edit" data-product-action="history" data-pid="${esc(p.id)}">سوابق خرید</button><button type="button" class="action-btn action-link" data-product-action="lookup" data-pid="${esc(p.id)}">استعلام</button><button type="button" class="action-btn action-del" data-product-action="delete" data-pid="${esc(p.id)}">حذف</button></div></div></article>`;
  }).join(''):'<div class="empty">محصولی پیدا نشد.</div>';
 }
 // On phones, only materialize the chosen representation. Search and calculations still use every product.
 let etMobileProductLimit=40,etMobileProductFilter=null;
 function renderProductViews(){
  const more=$('#etMobileProductMore');
- if(!etMobileFastView()){more?.classList.add('hidden');renderProductsTable();renderProductCards();return;}
+ if(!etMobileFastView()){more?.classList.add('hidden');if(productDisplayMode==='cards'){$('#productsTable').replaceChildren();renderProductCards();}else{$('#productCardGrid').replaceChildren();renderProductsTable();}return;}
  const signature=JSON.stringify(['#searchInput','#categoryFilter','#stockFilter'].map(id=>$(id).value));
  if(signature!==etMobileProductFilter){etMobileProductFilter=signature;etMobileProductLimit=40;}
  const rows=filteredProducts(),visible=rows.slice(0,etMobileProductLimit);
@@ -3416,7 +3428,7 @@ $('#etInventoryActions').addEventListener('click',e=>{
 setProductDisplay(productDisplayMode);
 function renderCategories(){ const tbody = $('#categoriesTable'); if(!state.categories.length){ tbody.innerHTML = `<tr><td colspan="3" class="empty">دسته‌ای ثبت نشده است.</td></tr>`; return; } tbody.innerHTML = state.categories.map(cat => { const count = state.products.filter(p => (p.category||'')===cat).length; return `<tr><td>${esc(cat)}</td><td>${fmt(count)}</td><td><button class="action-btn action-edit" onclick="renameCategory('${encodeURIComponent(cat)}')">ویرایش</button><button class="action-btn action-del" onclick="deleteCategory('${encodeURIComponent(cat)}')">حذف</button></td></tr>`; }).join(''); }
 function renderReports(){ const totalProducts=state.products.length; const totalQty=state.products.reduce((a,b)=>a+Number(b.qty||0),0); const totalValue=state.products.reduce((a,b)=>a+purchaseValue(b),0); const totalSaleValue=state.products.reduce((a,b)=>a+sellingValue(b),0); const lowCount=state.products.filter(p=>stockType(p.qty)!=='ok').length; $('#reportSummary').innerHTML = `
-  <div class="mini-row"><span>تعداد محصولات</span><b>${fmt(totalProducts)}</b></div>
+  <div class="mini-row"><span>تعداد نوع کالا</span><b>${fmt(totalProducts)}</b></div>
   <div class="mini-row"><span>جمع موجودی</span><b>${fmt(totalQty)}</b></div>
   <div class="mini-row"><span>کالاهای کم‌موجودی</span><b>${fmt(lowCount)}</b></div>
   <div class="mini-row"><span>ارزش خرید موجودی</span><b>${fmt(totalValue)} تومان</b></div>
@@ -6588,6 +6600,7 @@ function load(){try{data=K.validate(state.etCommerce??K.seed(),today());ready=tr
 function commit(next,products=state.products,history=state.history,office=state.etOffice){
  if(!ready)throw Error('اطلاعات قابل ذخیره نیست. ابتدا مشکل ذخیره‌سازی را برطرف کنید.');
  K.validate(next,today());
+ validateTestDebts(next.testDebts);
  const raw=ETStorage.getItem(storageKey),prev=raw?JSON.parse(raw):null;
  if(prev&&(JSON.stringify(prev.etCommerce??null)!==JSON.stringify(state.etCommerce??null)||JSON.stringify(prev.products??[])!==JSON.stringify(state.products)||JSON.stringify(prev.etOffice??null)!==JSON.stringify(state.etOffice??null)||JSON.stringify(prev.etFinance??null)!==JSON.stringify(state.etFinance??null)))throw Error('اطلاعات در جای دیگری تغییر کرده است؛ برنامه را بازخوانی کنید.');
  const serial=JSON.stringify({...state,products,history,etCommerce:next,etOffice:office,people:undefined,ledger:undefined});
@@ -6609,6 +6622,7 @@ function debtEditFields(on){
  const locked=!ready||on&&!ETDebtTerms.canEdit(d);
  for(const id of ['etcDDate','etcDDue','etcDRate','etcDPrincipal','etcFeeFromDebtDate'])by(id).disabled=locked;
  by('etcDMethod').disabled=!ready||on;
+ show(by('etTestDebtWrap'),!on);by('etTestDebt').disabled=!ready||on;if(on)by('etTestDebt').checked=false;
  syncDebtDateButtons();refreshFeePreview();
 }
 function resetDebt(){
@@ -6674,6 +6688,7 @@ by('etcDebtForm').onsubmit=e=>{
    commit({...data,debts:data.debts.map(d=>d.id===id?{...updated,...common}:d)},state.products,debtHistory({...updated,...common},action,detail));
   }else{
    const {updated:{date,due,rate,principal}}=ETDebtTerms.prepare(null,feeFields(),today());if(!rateCheck(rate))return;
+   if(by('etTestDebt').checked){addTestDebt({...common,date,due,rate,principal,method:val('etcDMethod')});closeDebtForm();drawDebt();showTestCustomers();return;}
    id=makeRecordId();commit({...data,debts:[...data.debts,{...common,id,date,due,principal,rate,method:val('etcDMethod'),events:[],tradeId:null}]},state.products,debtHistory(common,'ثبت بدهی','اصل بدهی '+money(principal)+' تومان'));
   }
   const d=currentDebt(id),wasInline=unifiedEditor?.kind==='edit';const previousKey=unifiedEditor?.key,previousIndex=wasInline?[...by(view==='cards'?'etcDebtCards':'etcDebtTable').children].findIndex(e=>e.dataset.customerKey===previousKey):-1;if(wasInline){unifiedEditor.name=d.name;unifiedEditor.phone=d.phone||'';unifiedEditor.key=ledgerPartyKey(d);}closeDebtForm();if(wasInline&&previousIndex>=0)unifiedPinIndex=previousIndex;if(!wasInline){set('etcDebtSearch','');set('etcDebtFilter',d.archived?'archived':K.debt(d,today()).total>0?'open':'settled');}
@@ -6820,12 +6835,17 @@ function openDebtSms(input){
  }catch(e){debtFeedback(e.message,true);}
 }
 
+function caseCall(phone){
+ let p=ledgerPhoneKey(phone);if(/^9\d{9}$/.test(p))p='0'+p;
+ if(!/^09\d{9}$/.test(p))return null;
+ const a=node('a','تماس با مشتری','btn-soft et-case-call');a.href='tel:'+p;return a;
+}
 function debtActions(d,a,detail=false){
  const el=node('div',undefined,'debt-actions');
  if(d.mergedInto){if(!detail)el.append(btn('مشاهده سابقه ادغام',()=>openDebt(d)));if(currentDebt(d.mergedInto))el.append(btn('مشاهده پرونده مقصد',()=>openDebt(d.mergedInto)));return el;}
  if(!detail)el.append(btn(a.total?'جزئیات / پرداخت':'مشاهده سوابق',()=>openDebt(d)),btn('ویرایش',()=>editDebt(d)));
  if(!d.archived&&a.total>0)el.append(btn('تنظیم کارمزد',()=>openFeeSettings(d)));
- if(!d.archived&&a.total>0){const send=btn('ارسال پیامک بدهی',()=>openDebtSms(d));send.classList.add('et-debt-sms-btn');el.append(send);}
+ if(!d.archived&&a.total>0){const send=btn('ارسال پیامک بدهی',()=>openDebtSms(d));send.classList.add('et-debt-sms-btn');const row=node('div',undefined,'et-contact-row');row.append(send);const call=caseCall(d.phone);if(call)row.append(call);el.append(row);}else{const call=caseCall(d.phone);if(call)el.append(call);}
  if(!d.archived)el.append(btn('+ افزایش بدهی',()=>openDebt(d,'increase')),btn('اصلاح مبلغ',()=>openDebt(d,'adjustment')));
  if(detail||d.tradeId||d.serviceId||d.archived||d.events.length){
   const archive=btn(d.archived?'بازگردانی':'بایگانی',()=>archiveDebt(d));archive.className='btn-ghost debt-archive';el.append(archive);
@@ -6944,39 +6964,11 @@ function renderCustomerEvidence(slot,party){
 function openCustomerEvidence(a){if(switchUnifiedEditor(a,'docs'))mountUnifiedPanel();}
 
 // An explicit test-only deletion never reverses inventory, real payments or linked invoices.
-function testCustomerPlan(party){
- const key=ledgerPartyKey(party),nameKey=ledgerNameKey(party.name);
- if(!key||!nameKey)throw Error('مشتری نامعتبر است.');
- const debts=data.debts.filter(d=>ledgerPartyKey(d)===key),entries=(data.accountEntries||[]).filter(e=>ledgerPartyKey(e)===key);
- if(!debts.length&&!entries.length)throw Error('پرونده پیدا نشد.');
- if(debts.some(d=>d.tradeId||d.serviceId||d.mergedInto||d.events.length)||entries.some(e=>!['receivable','payable'].includes(e.type)))throw Error('حذف آزمایشی ممنوع: پرونده دارای پیوند فاکتور، پرداخت، ادغام یا سوابق عملیاتی است. از بایگانی استفاده کنید.');
- const sameName=r=>ledgerNameKey(r?.name||r?.customer||r?.person||'')===nameKey;
- if(data.trades.some(sameName)||(data.quotes||[]).some(sameName)||(state.etFinance?.serviceInvoices||[]).some(sameName)||(state.etFinance?.records||[]).some(sameName)||(state.people||[]).some(sameName)||ETAcceptance.read().some(r=>sameName(r.snapshot)))throw Error('سوابق دیگری با نام این مشتری وجود دارد؛ حذف آزمایشی برای حفاظت از اطلاعات مسدود است.');
- return {key,name:party.name,phone:party.phone||'',debts,entries};
-}
 const archivedCustomerKeys=()=>Array.isArray(data.archivedCustomers)?data.archivedCustomers.filter(x=>typeof x==='string'):[];
 function toggleCustomerArchive(a){
  const key=ledgerPartyKey(a),list=archivedCustomerKeys(),was=list.includes(key);
  if(!confirm(was?'این مشتری از بایگانی به فهرست فعال برگردد؟':'این مشتری بایگانی شود؟ مانده و تمام سوابق در محاسبات باقی می‌مانند.'))return;
  try{commit({...data,archivedCustomers:was?list.filter(x=>x!==key):[...list,key]},state.products,debtHistory(a,was?'بازگردانی مشتری':'بایگانی مشتری','بدون تغییر مانده و گردش'));closeCustomerDialog();unifiedPinned='';unifiedPinIndex=-1;drawDebt();debtFeedback(was?'مشتری بازگردانده شد.':'مشتری بایگانی شد.');}catch(e){customerNotice(e.message,true);}
-}
-async function deleteTestCustomer(a){
- if(customerDocsBusy)return;customerDocsBusy=true;
- try{
-  const first=testCustomerPlan(a),snapshot=JSON.stringify(first),anchors=customerDocAnchors(a);
-  const docs=await customerDocTxn('readonly',s=>s.getAll());
-  if(docs.some(d=>ETCustomerEvidence.belongs(d,anchors)))throw Error('این مشتری مستند دارد. ابتدا مستندات را پشتیبان‌گیری و بررسی کنید؛ حذف آزمایشی مسدود است.');
-  const current=testCustomerPlan(a);if(JSON.stringify(current)!==snapshot)throw Error('پرونده تغییر کرده؛ دوباره تلاش کنید.');
-  const bal=ledgerSnapshot(a,today());
-  if(!confirm('حذف فقط برای اطلاعات ساختگی است.\n'+a.name+'\nطلب با کارمزد: '+money(bal.receivable)+' تومان\nبدهی با کارمزد: '+money(bal.payable)+' تومان\n'+current.debts.length+' پرونده و '+current.entries.length+' گردش اولیه به سطل بازیافت منتقل می‌شوند. موجودی کالا و فاکتورها تغییر نمی‌کنند.\nادامه؟'))return;
-  if(prompt('برای تأیید آزمایشی بودن و حذف، نام مشتری را عیناً بنویسید:')!==a.name)return;
-  const final=testCustomerPlan(a);if(JSON.stringify(final)!==snapshot)throw Error('پرونده تغییر کرده؛ دوباره تلاش کنید.');
-  const debtIds=new Set(final.debts.map(d=>d.id)),entryIds=new Set(final.entries.map(d=>d.id));
-  const office=OfficeCore.addTrash(state.etOffice,'customerTest',final,a.name,makeRecordId(),new Date().toISOString());
-  const next={...data,debts:data.debts.filter(d=>!debtIds.has(d.id)),accountEntries:(data.accountEntries||[]).filter(e=>!entryIds.has(e.id)),archivedCustomers:archivedCustomerKeys().filter(k=>k!==final.key)};
-  commit(next,state.products,debtHistory(a,'حذف مشتری آزمایشی','پرونده و گردش اولیه به سطل بازیافت منتقل شد؛ معامله و موجودی بدون تغییر.'),office);
-  customerDocsBusy=false;closeCustomerDialog();unifiedPinned='';unifiedPinIndex=-1;drawDebt();debtFeedback('مشتری آزمایشی به سطل بازیافت منتقل شد.');window.etRenderOffice?.();
- }catch(e){customerNotice(e.message,true);}finally{customerDocsBusy=false;}
 }
 window.etRestoreTestCustomer=(r,office)=>{
  load();if(!ready||!r||!Array.isArray(r.debts)||!Array.isArray(r.entries)||!(r.debts.length+r.entries.length)||r.debts.some(x=>x.tradeId||x.serviceId||x.mergedInto||x.events?.length)||r.entries.some(x=>!['receivable','payable'].includes(x.type)))throw Error('پرونده آزمایشی قابل بازگردانی نیست.');
@@ -6995,7 +6987,7 @@ function mountUnifiedPanel(){
  if(kind==='hub'||kind==='cases'){
   const a=ledgerAccounts().find(x=>ledgerPartyKey(x)===key);
   customerBody.replaceChildren();
-  if(a){if(kind==='hub'){customerBody.append(unifiedBalance(a),unifiedActions(a));const count=data.debts.filter(d=>ledgerPartyKey(d)===key).length;customerBody.append(btn('پرونده‌ها و تنظیم کارمزد ('+money(count)+')',()=>openUnifiedCases(a)),btn('مستندات مشتری',()=>openCustomerEvidence(a)),btn('مشخصات، پیامک و پرونده حقوقی',()=>window.ETAcceptV35?.customer(a,()=>ledgerAccounts().find(x=>ledgerPartyKey(x)===key))),btn(archivedCustomerKeys().includes(key)?'بازگردانی مشتری از بایگانی':'بایگانی مشتری',()=>toggleCustomerArchive(a)),btn('حذف مشتری آزمایشی',()=>deleteTestCustomer(a)));}else{const cases=data.debts.filter(d=>ledgerPartyKey(d)===key).map(d=>({d,a:K.debt(d,today())}));customerBody.append(unifiedCases(a,cases));}}
+  if(a){if(kind==='hub'){customerBody.append(unifiedBalance(a),unifiedActions(a));const count=data.debts.filter(d=>ledgerPartyKey(d)===key).length;customerBody.append(btn('پرونده‌ها و تنظیم کارمزد ('+money(count)+')',()=>openUnifiedCases(a)),btn('مستندات مشتری',()=>openCustomerEvidence(a)),btn('مشخصات، پیامک و پرونده حقوقی',()=>window.ETAcceptV35?.customer(a,()=>ledgerAccounts().find(x=>ledgerPartyKey(x)===key))),btn(archivedCustomerKeys().includes(key)?'بازگردانی مشتری از بایگانی':'بایگانی مشتری',()=>toggleCustomerArchive(a)));}else{const cases=data.debts.filter(d=>ledgerPartyKey(d)===key).map(d=>({d,a:K.debt(d,today())}));customerBody.append(unifiedCases(a,cases));}}
   else customerBody.append(node('p','پرونده‌ای برای این مشتری باقی نمانده است.','hint'));
  }else if(kind==='statement'){renderUnifiedStatement(customerBody,unifiedEditor);}else if(kind==='docs'){if(changed||!customerBody.children.length)renderCustomerEvidence(customerBody,{...unifiedEditor});}
  else{const ids=unifiedPanels[kind];if(!ids)return false;const p=by(ids[0]);if(p.parentNode!==customerBody)customerBody.append(p);}
@@ -7109,8 +7101,57 @@ function unifiedBalance(a){
  if(a.receivable&&a.payable)box.append(row('خالص حساب',ledgerNetLabel(a)+' · '+money(Math.abs(a.net))+' تومان'));
  return box;
 }
+function validateTestDebts(records){
+ if(records===undefined)return [];
+ if(!Array.isArray(records)||records.some(d=>!d||d.tradeId!==null||d.serviceId||d.mergedInto))throw Error('ساختار حساب‌های آزمایشی نامعتبر است.');
+ K.validate({...K.seed(),debts:records},today());return records;
+}
+function testDebts(){return validateTestDebts(data.testDebts);}
+function addTestDebt(fields){
+ const record={...fields,id:makeRecordId(),tradeId:null,events:[],archived:false};
+ const list=[...testDebts(),record];commit({...data,testDebts:list});
+}
+function changeTestDebt(id,transform){
+ const list=testDebts();if(!list.some(d=>d.id===id))throw Error('پرونده آزمایشی دیگر موجود نیست.');
+ const next=list.map(d=>d.id===id?transform(d):d);commit({...data,testDebts:next});drawTestCustomers();
+}
+function showTestCustomers(){const section=by('etTestCustomers');section.open=true;by('etTestStatus').textContent='مشتری آزمایشی ثبت شد؛ هیچ گردش واقعی ایجاد نشد.';section.scrollIntoView({block:'start',behavior:'smooth'});}
+function testAction(fn){try{fn();}catch(e){by('etTestStatus').textContent=e.message;}}
+function testSmsPreview(d){
+ const a=K.debt(d,today()),id=d.id.replace(/[^a-z0-9]/gi,'').slice(-8).toUpperCase();
+ const msg='ایزی تکنو\nآزمایشی - بدهی\n'+money(a.total)+' تومان\nموعد '+d.due+'\n'+today()+' '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hour12:false})+'\n#'+id;
+ // Preview only: explicitly not an authenticated acceptance request.
+ const section=node('div',undefined,'et-test-preview');section.append(node('p',msg,'et-test-message'),node('small','پیش‌نمایش آزمایشی؛ هیچ پیامکی ارسال نمی‌شود.','hint'));
+ const copy=btn('کپی متن آزمایشی',async()=>{try{await navigator.clipboard.writeText(msg);by('etTestStatus').textContent='متن آزمایشی کپی شد.';}catch{by('etTestStatus').textContent='کپی خودکار ممکن نبود؛ متن را انتخاب کنید.';}});section.append(copy);
+ return section;
+}
+function drawTestCustomers(){
+ const root=by('etTestCards'),trash=by('etTestTrash');if(!root||!trash)return;
+ const expanded=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.testId));
+ root.replaceChildren();trash.replaceChildren();
+ try{
+  const list=testDebts(),live=list.filter(d=>!d.archived),removed=list.filter(d=>d.archived);
+  by('etTestCustomerTitle').textContent='مشتریان آزمایشی ('+live.length+')';
+  by('etTestTrashTitle').textContent='سطل بازیافت آزمایشی ('+removed.length+')';
+  if(!live.length)root.append(node('p','هنوز مشتری آزمایشی ثبت نشده است.','hint'));
+  for(const d of live){
+   const a=K.debt(d,today()),card=node('details',undefined,'et-test-card'),head=node('summary',d.name+' · '+money(a.total)+' تومان');
+   card.dataset.testId=d.id;card.open=expanded.has(d.id);
+   card.append(head,node('p','آزمایشی | '+(d.phone||'بدون شماره')+' | '+(d.reason||'بدون بابت'),'hint'),row('اصل مانده',money(a.principal)+' تومان'),row('کارمزد',money(a.fee)+' تومان'),row('مانده با کارمزد',money(a.total)+' تومان'),row('سررسید',d.due),row('پرداخت آزمایشی',money(a.paid)+' تومان'));
+   const actions=node('div',undefined,'etc-actions');
+   if(a.total>0){
+    actions.append(btn('ثبت پرداخت آزمایشی',()=>testAction(()=>{const raw=prompt('مبلغ پرداخت ساختگی (تومان):');if(raw===null)return;const amount=C.amount(raw);if(amount<=0||amount>a.total)throw Error('مبلغ باید مثبت و حداکثر برابر مانده آزمایشی باشد.');changeTestDebt(d.id,x=>({...x,events:[...x.events,{id:makeRecordId(),type:'payment',amount,date:today(),note:'پرداخت آزمایشی'}]}));by('etTestStatus').textContent='پرداخت آزمایشی ذخیره شد.';})));
+   }
+   actions.append(btn('پیش‌نمایش پیامک',()=>{const prev=card.querySelector('.et-test-preview');if(prev)prev.remove();else card.append(testSmsPreview(d));}),btn('حذف مشتری آزمایشی',()=>testAction(()=>{if(!confirm('فقط این پرونده آزمایشی به سطل بازیافت منتقل شود؟'))return;changeTestDebt(d.id,x=>({...x,archived:true}));by('etTestStatus').textContent='به سطل بازیافت آزمایشی منتقل شد.';})));
+   card.append(actions);root.append(card);
+  }
+  if(!removed.length)trash.append(node('p','سطل بازیافت خالی است.','hint'));
+  for(const d of removed){const item=node('div',undefined,'et-test-card');item.append(node('strong',d.name+' · آزمایشی'),btn('بازگردانی',()=>testAction(()=>{changeTestDebt(d.id,x=>({...x,archived:false}));by('etTestStatus').textContent='مشتری آزمایشی بازگردانی شد.';})));trash.append(item);}
+ }catch(e){by('etTestStatus').textContent=e.message;}
+}
 function drawDebt(){
  if(!ready)return;
+ drawTestCustomers();
  const savedScroll=captureCustomerScroll();
  const all=data.debts.map(d=>({d,a:K.debt(d,today())})),ac=ledgerAccounts(),totalOf=k=>ac.reduce((n,a)=>n+a[k],0);
  const groups=new Map();for(const x of all){const key=ledgerPartyKey(x.d);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
@@ -7440,7 +7481,7 @@ function updateReceiptFields(){
 by('etcLedgerReceiptTarget').addEventListener('change',updateReceiptFields);
 by('etcLedgerFullReceipt').onclick=()=>{try{const opts=receiptOptions(),amount=receiptAvailable(opts,val('etcLedgerReceiptTarget'));if(amount>0){set('etcLedgerAmount',money(amount));updateReceiptFields();}}catch(e){by('etcLedgerReceiptInfo').textContent=e.message;}};
 function ledgerMode(){
- const type=val('etcLedgerType'),opening=['receivable','payable'].includes(type);updateReceiptFields();show(by('etcLedgerRateWrap'),opening);show(by('etcLedgerDueWrap'),opening);by('etcLedgerRate').disabled=!opening||!ready;by('etcLedgerDue').disabled=!opening||!ready;
+ const type=val('etcLedgerType'),opening=['receivable','payable'].includes(type);const testAllowed=ready&&!ledgerQuickName&&type==='receivable';show(by('etTestLedgerWrap'),testAllowed);by('etTestLedger').disabled=!testAllowed;if(!testAllowed)by('etTestLedger').checked=false;updateReceiptFields();show(by('etcLedgerRateWrap'),opening);show(by('etcLedgerDueWrap'),opening);by('etcLedgerRate').disabled=!opening||!ready;by('etcLedgerDue').disabled=!opening||!ready;
  const hint=by('etcLedgerFeeCalc');hint.textContent='';
  if(!opening){if(type==='payout')try{const amount=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate'));K.day(date);if(date>today())return;const balance=ledgerSnapshot(ledgerCurrentParty(),date).payable;hint.textContent=amount<=balance?'مانده بدهی فروشگاه پس از پرداخت در این تاریخ: '+money(balance-amount)+' تومان':'مبلغ بیشتر از مانده بدهی فروشگاه است.';}catch{}return;}
  try{const principal=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate')),due=val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date,rate=C.bp(val('etcLedgerRate')||'0');if(due<date||date>today())return;
@@ -7454,6 +7495,13 @@ by('etcLedgerForm').onsubmit=e=>{
   const name=val('etcLedgerName'),phone=val('etcLedgerPhone'),type=val('etcLedgerType'),amount=C.amount(val('etcLedgerAmount')),date=C.cleanDate(val('etcLedgerDate')),reason=val('etcLedgerReason'),note=val('etcLedgerNote');
   if(!name||name.length>120||phone.length>60||amount<=0)throw Error('نام مشتری و مبلغ مثبت را وارد کنید.');
   K.day(date);if(date>today())throw Error('تاریخ گردش نمی‌تواند در آینده باشد.');
+  if(by('etTestLedger').checked){
+   if(ledgerQuickName||type!=='receivable')throw Error('برای مشتری آزمایشی، مشتری واقعی انتخاب نکنید و نوع گردش را بدهی مشتری قرار دهید.');
+   const due=val('etcLedgerDue')?C.cleanDate(val('etcLedgerDue')):date,rate=C.bp(val('etcLedgerRate')||'0');K.day(due);if(due<date)throw Error('سررسید قبل از تاریخ بدهی است.');
+   if(!rateCheck(rate))return;
+   addTestDebt({name,phone,reason,note,date,due,rate,principal:amount,method:'fee'});
+   by('etcLedgerForm').reset();closeCustomerDialog();drawDebt();showTestCustomers();return;
+  }
   const opening=['receivable','payable'].includes(type),side=type==='receivable'||type==='receipt'?'receivable':'payable';
   const related=(data.accountEntries||[]).filter(a=>ledgerPartyKey(a)===ledgerPartyKey({name,phone})&&(['receivable','receipt'].includes(a.type)?side==='receivable':side==='payable'));
   if(type==='payout'&&related.some(a=>a.date>date))throw Error('برای حفظ ترتیب محاسبه کارمزد، تاریخ پرداخت نباید قبل از آخرین گردش این طرف حساب باشد.');
@@ -10813,9 +10861,8 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=stable-v47-fix1"></script>
-<script src="et-language.js?v=stable-v47-fix1"></script>
-<script src="et-qr.js?v=stable-v47-fix1"></script><script src="et-payment-core.js?v=stable-v47-fix1"></script><script src="et-payment-admin.js?v=stable-v47-fix1"></script><script src="et-accept-admin.js?v=stable-v47-fix1"></script>
+<script src="et-language.js?v=stable-v49"></script>
+<script src="et-qr.js?v=stable-v49"></script><script src="et-payment-core.js?v=stable-v49"></script><script src="et-payment-admin.js?v=stable-v49"></script><script src="et-accept-admin.js?v=stable-v49"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
@@ -12316,9 +12363,9 @@ const ETMindCore=(()=>{
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeDialog();});
  dialog.addEventListener('close',()=>{leaveRoom();by('etMindPageSlot').append(host);if(!movingToFull&&shelf()?.sealed&&!dirty&&!busy&&!autoTask)exitRoom();movingToFull=false;requestAnimationFrame(paint);});
  dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeDialog();}});
- by('etMindFull').onclick=()=>act(async()=>{await flush();if(dialog.open){movingToFull=true;dialog.close();}switchPage('mindPage');requestAnimationFrame(paint);});
+ by('etMindFull').onclick=()=>act(async()=>{await flush();if(dialog.open){movingToFull=true;dialog.close();}switchPage('mindPage',{etMindFull:true});requestAnimationFrame(paint);});
  const oldSwitch=window.switchPage||switchPage;
- if(typeof oldSwitch==='function')switchPage=function(pid,...args){if(pid!=='mindPage'){leaveRoom();if(dirty)schedule();else if(shelf()?.sealed&&!busy&&!autoTask)exitRoom();}else if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead()){if(scope==='shared')void window.etMindReceiveShared();else load();}return oldSwitch.call(this,pid,...args);};
+ if(typeof oldSwitch==='function')switchPage=function(pid,...args){if(pid==='mindPage'&&!args[0]?.etMindFull){launch.click();return;}if(pid!=='mindPage'){leaveRoom();if(dirty)schedule();else if(shelf()?.sealed&&!busy&&!autoTask)exitRoom();}else if(!dirty&&!busy&&!autoTask&&loadedRaw!==rawRead()){if(scope==='shared')void window.etMindReceiveShared();else load();}return oldSwitch.call(this,pid,...args);};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopRecording(true);if(dirty)schedule();}else if(scope==='shared'){void refreshMindSyncStatus();}});
  window.addEventListener('beforeunload',ev=>{if(window.etMindHasUnsaved()||assistantPending){ev.preventDefault();ev.returnValue='';}});
  load();
@@ -12507,3 +12554,57 @@ html body[data-ux-ready=true][data-ux-premium=true] #uxBottom button[aria-curren
 @media(max-width:600px){html body[data-ux-ready=true][data-ux-premium=true] .dashboard-page{padding:7px!important}}
 }
 </style>
+<style id="et-v48-refinements">
+@media screen{
+html body #productCardGrid{gap:14px!important;align-items:stretch}
+html body #productCardGrid .product-shop-card{border-radius:18px!important;min-width:0}
+html body #productCardGrid .product-card-image{height:auto!important;min-height:116px;padding:14px 8px;background:transparent!important;overflow:hidden}
+html body #productCardGrid .product-card-image img,html body #productCardGrid .product-card-no-image{display:grid;place-items:center;box-sizing:border-box;width:112px!important;height:112px!important;max-width:100%;border-radius:50%!important;object-fit:contain!important;padding:12px!important;background:#fff!important;border:1px solid var(--ux-line,var(--line));box-shadow:0 3px 10px #0001}
+html body #productCardGrid .product-card-body{gap:8px;padding:12px!important}
+html body #productCardGrid .product-card-heading{flex-wrap:wrap;align-items:center;min-width:0}
+html body #productCardGrid .product-card-heading strong{font-size:15px!important;line-height:1.55;flex:1 1 100%;overflow-wrap:anywhere}
+html body #productCardGrid .product-card-prices{gap:5px}
+html body #productCardGrid .product-card-price{gap:4px;font-size:12px;align-items:start}
+html body #productCardGrid .product-card-price b{font-size:13px!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+html body #productCardGrid .et-v48-total{padding:7px 6px;border-radius:8px;background:var(--ux-soft,var(--panel));border:1px solid var(--ux-line,var(--line))}
+html body #productCardGrid .product-card-actions button{padding:9px 4px!important;min-height:37px;white-space:normal!important;overflow-wrap:anywhere}
+html body .ux-icon>.ux-icon-viewport{inset:13%!important}
+html body .ux-icon>.ux-icon-viewport>.ux-icon-fallback{font-size:min(1em,24px)!important;overflow:visible!important}
+html body #uxBottom .ux-icon>.ux-icon-viewport>.ux-icon-fallback{font-size:15px!important}
+html body :is(#etMindLaunch,#etCalcLaunch,#etAssistantLaunch,#etDebtQuoteLaunch){box-sizing:border-box!important;overflow:hidden!important;padding:4px!important}
+html body :is(#etMindLaunch,#etCalcLaunch,#etAssistantLaunch,#etDebtQuoteLaunch)>span{max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;overflow:hidden!important}
+#etAccountFloat,#etMindDialog,.et-receipt-dialog{box-sizing:border-box!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(94vw,760px)!important;max-width:94vw!important;max-height:88dvh!important;overflow:auto!important;overscroll-behavior:contain;border:1px solid var(--ux-line,var(--line));border-radius:18px;color:var(--ux-text,var(--text));background:var(--ux-panel,var(--panel-strong));padding:12px}
+#etAccountFloat::backdrop,.et-receipt-dialog::backdrop{background:#10181088}
+#etAccountFloat .et-v48-float-head,.et-receipt-head{position:sticky;top:0;z-index:3;background:var(--ux-panel,var(--panel-strong,#fff));padding:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--ux-line,var(--line));margin-bottom:8px}
+#etAccountFloat .et-v48-float-head h3,.et-receipt-head h3{margin:0;flex:1;font-size:17px}
+.et-receipt-head p{flex:1 1 100%;margin:0;overflow-wrap:anywhere;font-size:13px}
+.et-receipt-dialog .et-receipt-field{display:grid;gap:5px;margin:10px 0;font-weight:700}
+.et-receipt-dialog .et-receipt-field input{box-sizing:border-box;display:block;width:100%;min-width:0;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--ux-panel,var(--panel-strong));color:inherit}
+.et-receipt-dialog img.et-receipt-expanded{max-height:none!important;cursor:zoom-out}
+.et-receipt-dialog img{cursor:zoom-in}
+.et-receipt-dialog button{margin:4px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#etAccountFloat #accountDetail{width:100%!important;min-width:0!important;max-width:100%!important}
+@media(max-width:550px){html body #productCardGrid{gap:9px!important}html body #productCardGrid .product-card-image img,html body #productCardGrid .product-card-no-image{width:92px!important;height:92px!important}html body #productCardGrid .product-card-image{min-height:98px;padding:8px 4px}html body #productCardGrid .product-card-body{padding:8px!important}html body #productCardGrid .product-card-price{font-size:11px}html body #productCardGrid .product-card-price b{font-size:12px!important}}
+}
+</style>
+<dialog id="etAccountFloat" dir="rtl" aria-label="دفتر حساب شخص"><header class="et-v48-float-head"><h3>دفتر حساب شخص</h3><button type="button" class="btn-ghost" id="etAccountFloatClose">بستن</button></header><div id="etAccountFloatBody"></div></dialog>
+<script id="et-v48-account-float">
+(()=>{
+ const dlg=document.getElementById('etAccountFloat'),slot=document.getElementById('etAccountFloatBody'),list=document.getElementById('accountPeople'),detail=document.getElementById('accountDetail'),page=document.getElementById('accountsPage');
+ if(!dlg||!detail||!list||!page)return;
+ const previous=renderAccounts;
+ renderAccounts=function(...args){
+   const result=previous.apply(this,args);
+   if(accountExpanded&&!page.classList.contains('hidden')&&!detail.classList.contains('hidden')&&detail.innerHTML.trim()){
+     slot.append(detail);if(!dlg.open)dlg.showModal();
+   }else if(dlg.open)dlg.close();
+   return result;
+ };
+ const close=()=>{if(dlg.open)dlg.close();};
+ document.getElementById('etAccountFloatClose').onclick=close;
+ dlg.addEventListener('close',()=>{if(dlg.open)return;accountExpanded=false;list.after(detail);detail.classList.add('hidden');});
+ dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
+ // Existing edit and settlement forms remain on the account page; release the top layer before opening them.
+ detail.addEventListener('click',e=>{if(e.target.closest('[data-account-action="editperson"],[data-entry-edit],[data-entry-settle]'))close();},true);
+})();
+</script>
