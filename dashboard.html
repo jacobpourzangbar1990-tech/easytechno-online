@@ -6769,7 +6769,15 @@ const smsCopy=btn('کپی متن پیامک',async()=>{
  catch{smsBody.focus();smsBody.select();smsStatus.textContent='متن انتخاب شد؛ آن را به‌صورت دستی کپی کنید.';}
 });smsCopy.id='etDebtSmsCopy';
 const smsClose=btn('بستن',()=>debtSmsDialog.close());
-smsActions.append(smsLink,smsCopy,smsClose);
+const smsGateway=btn('ارسال یادآوری از گوشی واسط',()=>{
+ try{
+  assertSmsCurrent();
+  const d=currentDebt(smsSnapshot.id),key=ledgerPartyKey(d),getCurrent=()=>ledgerAccounts().find(x=>ledgerPartyKey(x)===key),account=getCurrent();
+  if(!account||!window.ETAcceptV35?.reminder)throw Error('سرویس ارسال از گوشی واسط آماده نیست.');
+  window.ETAcceptV35.reminder(account,getCurrent);
+ }catch(err){smsStatus.textContent=err.message;}
+});
+smsActions.append(smsGateway,smsLink,smsCopy,smsClose);
 debtSmsDialog.append(smsTitle,smsIntro,smsCustomer,smsNumberLabel,smsNumber,smsNumberHint,smsLangLabel,smsLang,smsBodyLabel,smsBody,smsHint,smsStatus,smsActions);document.body.append(debtSmsDialog);
 let smsSnapshot=null;
 function assertSmsCurrent(){
@@ -10799,9 +10807,9 @@ body[data-ux-mask=true] #homeCalSelectedNotes{display:none!important}
 /* Narrow screens keep the existing stacked natural-height cards instead of creating empty space. */
 @media(max-width:720px){#homeTopCards{align-items:start}}
 </style>
-<script src="et-image-search.js?v=stable-v35"></script>
-<script src="et-language.js?v=stable-v35"></script>
-<script src="et-qr.js?v=stable-v35"></script><script src="et-payment-core.js?v=stable-v35"></script><script src="et-payment-admin.js?v=stable-v35"></script><script src="et-accept-admin.js?v=stable-v35"></script>
+<script src="et-image-search.js?v=stable-v38"></script>
+<script src="et-language.js?v=stable-v38"></script>
+<script src="et-qr.js?v=stable-v38"></script><script src="et-payment-core.js?v=stable-v38"></script><script src="et-payment-admin.js?v=stable-v38"></script><script src="et-accept-admin.js?v=stable-v38"></script>
 <style id="et-tablet-toolbar-v1">
 /* A compact toolbar is enabled only when the original desktop-style actions actually wrap. */
 @media screen and (min-width:1081px){
