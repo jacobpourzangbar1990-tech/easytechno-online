@@ -88,36 +88,58 @@ function legalText(a,p,due){return 'پیش‌نویس اظهارنامه مطا�
 function todayTehran(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'/'+p.month+'/'+p.day;}
 function normalizePhone(v){return digits(v).replace(/[\s-]/g,'').replace(/^(?:\+98|0098|98)(?=9)/,'0').replace(/^(9\d{9})$/,'0$1');}
 function reminderForm({a,k,getCurrent,getPhone,body,status,health,refresh}){
- const due=field('سررسید مورد پیگیری (شمسی)','',10),stage=el('select'),balance=el('p');
- due.i.placeholder=todayTehran();
+ const validDate=v=>typeof v==='string'&&/^\d{4}\/\d{2}\/\d{2}$/.test(v);
+ let serverToday=validDate(health.today)?health.today:todayTehran();
+ const due=field('سررسید مورد پیگیری (شمسی)',serverToday,10),stage=el('select'),balance=el('p'),feedback=el('p');
+ feedback.setAttribute('role','status');feedback.style.cssText='font-size:0.95em;line-height:1.55;border:1px solid currentColor;border-radius:8px;padding:8px;margin:8px 0';
+ const setStatus=t=>{feedback.textContent=t;status.textContent=t;};
  for(const [v,t] of [['before','قبل از سررسید'],['due','روز سررسید'],['late','بدهی معوق'],['final','اخطار نهایی']]){const o=el('option',t);o.value=v;stage.append(o);}
+ stage.value='due';due.i.placeholder=serverToday;due.i.inputMode='text';
+ const autoStage=()=>{const v=digits(due.i.value).trim();if(validDate(v)){if(v<serverToday){if(stage.value!=='final')stage.value='late';}else stage.value=v===serverToday?'due':'before';}};
+ due.i.onchange=autoStage;
+ const todayButton=button('امروز',()=>{due.i.value=serverToday;stage.value='due';});
  const stageLabel=el('label','نوع یادآوری');stageLabel.append(stage);
  const updateBalance=()=>{const c=getCurrent();balance.textContent=c?'مانده کل حساب مشتری با کارمزد: '+fmt(c.receivable):'حساب دیگر در دسترس نیست.';};updateBalance();
+ const errors={
+  REMDATE:'تاریخ و نوع یادآوری با تاریخ سرور سازگار نیست. وضعیت را به‌روزرسانی و تاریخ را بررسی کنید.',
+  REMINVALID:'اطلاعات درخواست معتبر نیست؛ مبلغ، تاریخ و پرونده را بررسی کنید.',
+  REMPHONE:'شماره گیرنده معتبر نیست.',
+  REMOFFLINE:'گوشی واسط آفلاین است. Termux را فعال و وضعیت را به‌روزرسانی کنید.',
+  REMCONFIG:'تنظیمات پیامک کامل نیست.',
+  REMLIMIT:'برای این شماره اخیراً یادآوری ثبت شده یا محدودیت ارسال فعال است؛ سوابق را بررسی کنید.',
+  REMAUTH:'مجوز مدیر برای ثبت یادآوری تأیید نشد.',
+  REMFORMAT:'ساخت متن پیامک ناموفق بود.',
+  REMDBERR:'ثبت یادآوری در پایگاه داده تأیید نشد؛ قبل از تلاش دوباره سابقه را بررسی کنید.',
+  REMQUEUE:'وضعیت ورود به صف نامشخص است؛ ابتدا سوابق را بررسی کنید.',
+  REMHEALTH:'اتصال صف پیامک برقرار نشد.',
+  REMOTHER:'درخواست یادآوری تأیید نشد.'
+ };
  let attempted=false;
  const send=button('بررسی و ارسال یادآوری',async()=>{
   if(send.disabled||attempted)return;
   const c=getCurrent();
-  if(!c||!Number.isSafeInteger(c.receivable)||c.receivable<=0||c.net<=0||c.payable>0){status.textContent='طلب قابل پیگیری نیست یا حساب دوطرفه است. ابتدا مبلغ را بررسی کنید.';return;}
-  const day=digits(due.i.value).trim(),phone=normalizePhone(getPhone()),mode=stage.value,today=todayTehran();
-  if(!/^\d{4}\/\d{2}\/\d{2}$/.test(day)){status.textContent='سررسید را با قالب ۱۴۰۵/۱۰/۱۰ وارد کنید.';return;}
+  if(!c||!Number.isSafeInteger(c.receivable)||c.receivable<=0||c.net<=0||c.payable>0){setStatus('طلب قابل پیگیری نیست یا حساب دوطرفه است. ابتدا مبلغ را بررسی کنید.');return;}
+  const day=digits(due.i.value).trim(),phone=normalizePhone(getPhone()),mode=stage.value;
+  if(!validDate(day)){setStatus('سررسید را با قالب ۱۴۰۵/۱۰/۱۰ وارد کنید.');return;}
   const [,m,d]=day.split('/').map(Number);
-  if(m<1||m>12||d<1||d>(m<=6?31:30)){status.textContent='روز یا ماه سررسید معتبر نیست.';return;}
-  if((mode==='before'&&day<=today)||(mode==='due'&&day!==today)||(['late','final'].includes(mode)&&day>=today)){status.textContent='نوع یادآوری با تاریخ سررسید سازگار نیست.';return;}
-  if(!/^09\d{9}$/.test(phone)){status.textContent='شماره موبایل گیرنده معتبر نیست.';return;}
+  if(m<1||m>12||d<1||d>(m<=6?31:30)){setStatus('روز یا ماه سررسید معتبر نیست.');return;}
+  if((mode==='before'&&day<=serverToday)||(mode==='due'&&day!==serverToday)||(['late','final'].includes(mode)&&day>=serverToday)){setStatus('نوع یادآوری با تاریخ سررسید سازگار نیست.');return;}
+  if(!/^09\d{9}$/.test(phone)){setStatus('شماره موبایل گیرنده معتبر نیست.');return;}
   if(!confirm('گیرنده: '+phone+' · '+a.name+'\nمانده کل حساب: '+fmt(c.receivable)+'\nسررسید: '+day+' · '+stage.selectedOptions[0].textContent+'\nفقط پس از بررسی مبلغ، کارمزد و نبود پرداخت یا اعتراض، ارسال کنید. ادامه؟'))return;
-  send.disabled=true;attempted=true;
-  try{const r=await rpc('reminder',{party:k,phone,amount:c.receivable,due:day,stage:mode});status.textContent=delivery(r.delivery)+' · شناسه درخواست '+r.id;}
-  catch{status.textContent='نتیجه ارسال تأیید نشد؛ قبل از تلاش دوباره سابقه و وضعیت گوشی را بررسی کنید.';}
+  send.disabled=true;attempted=true;setStatus('در حال ثبت و فرستادن به صف گوشی…');
+  try{const r=await rpc('reminder',{party:k,phone,amount:c.receivable,due:day,stage:mode});setStatus(delivery(r.delivery)+' · شناسه درخواست '+r.id);}
+  catch(e){const code=e?.serverCode;const safe=['REMDATE','REMINVALID','REMPHONE','REMOFFLINE','REMCONFIG','REMFORMAT','REMHEALTH'].includes(code);if(safe){attempted=false;send.disabled=code==='REMOFFLINE'||code==='REMCONFIG'||code==='REMHEALTH';}setStatus((errors[code]||'نتیجه ارسال تأیید نشد؛ سوابق و وضعیت گوشی را بررسی کنید.')+(errors[code]?' ('+code+')':e?.status?' (HTTP '+e.status+')':''));}
   try{await refresh();}catch{}
  });
  send.disabled=!health.sms;
+ setStatus(health.sms?'تاریخ امروز و نوع یادآوری پیش‌فرض وارد شده‌اند؛ پیش از ارسال سررسید واقعی را بررسی کنید.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.');
  const refreshBtn=button('به‌روزرسانی وضعیت ارسال',async()=>{
   refreshBtn.disabled=true;
-  try{const h=await rpc('health');updateBalance();await refresh();send.disabled=attempted||!h.sms;status.textContent=h.sms?'گوشی واسط آنلاین است؛ وضعیت هر پیام در سوابق زیر نمایش داده می‌شود.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.';}
-  catch{status.textContent='بروزرسانی وضعیت تأیید نشد.';}
+  try{const h=await rpc('health');if(validDate(h.today))serverToday=h.today;updateBalance();await refresh();send.disabled=attempted||!h.sms;setStatus(h.sms?'گوشی واسط آنلاین است؛ وضعیت هر پیام در سوابق زیر نمایش داده می‌شود.':'گوشی واسط آفلاین است یا تنظیمات ناقص است.');}
+  catch{setStatus('به‌روزرسانی وضعیت تأیید نشد.');}
   finally{refreshBtn.disabled=false;}
  });
- body.append(el('h4','پیامک یادآوری از گوشی واسط'),balance,due.l,stageLabel,send,refreshBtn);
+ body.append(el('h4','پیامک یادآوری از گوشی واسط'),balance,due.l,todayButton,stageLabel,send,refreshBtn,feedback);
  return due;
 }
 async function reminder(a,getCurrent){
